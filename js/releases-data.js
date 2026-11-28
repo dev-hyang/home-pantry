@@ -2,6 +2,9 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-11-28.38", title: { zh: "录小票时选好的「替换 / 都留」不再自己跳回去", en: "Your “replace / keep both” choice no longer resets by itself" }, items: [
+    { k: "fix", zh: "录小票时，选了「用这张小票替换它」或「以这次为准」，过一会儿（家人同步了新记录时）选择会自己被取消，现在选好的会一直保留。", en: "When adding a receipt, your “replace it with this receipt” or “use this one” choice could be cleared a moment later when a family member's changes synced; it now stays selected." }
+  ] },
   { v: "2026-11-28.37", title: { zh: "对账单里有好几笔像的，可以自己选是哪一笔", en: "Pick which bank line when several look alike" }, items: [
     { k: "better", zh: "录小票时，如果银行对账单里有好几笔金额和日期都差不多，现在会列出来让你选是哪一笔，默认选最像的；选哪一笔，替换的就是哪一笔。", en: "When several bank-statement lines look like the same receipt, you can now choose which one to replace; the closest match is preselected." }
   ] },

@@ -53,6 +53,8 @@ export function nearRows(day, amount) {
   return POOL.filter((p) => p.amount != null && cents(p.amount) === amt && Math.abs(new Date(p.purchased_at).getTime() - tm) <= WINDOW_DAYS * DAY)
     .sort((a, b) => String(b.purchased_at).localeCompare(String(a.purchased_at)) || String(b.id).localeCompare(String(a.id)));
 }
+/** 这一天前后的花费已经读进来了吗（false = 缓存刚被清空 / 还没读，此时「没找到」不代表真的没有，别据此清掉用户的选择） */
+export const poolReady = (day) => !!day && covered(shiftDay(day, -PAD_DAYS), shiftDay(day, PAD_DAYS));
 /** 这张小票（store / day / 合计）以前有没有已经从对账单导成一整笔：同步，只看已经读过的日期段（先 await loadNear） */
 export function sameLumps({ store, day, total, card = "" }) {
   if (!day || !covered(shiftDay(day, -PAD_DAYS), shiftDay(day, PAD_DAYS))) return [];

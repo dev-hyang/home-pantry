@@ -5,7 +5,7 @@ import { $, esc, fmt, fmtShort, num, spaceOf, todayISO } from "../core/util.js";
 import { FEES_CAT, buildPool, noteFor } from "./scan-parse.js";
 import { aiReady, visionCapable } from "../core/ai.js";
 import { aiSettings, providerOf } from "../core/ai-common.js";
-import { dupNote, loadNear, matchOpenShopping, sameLumps, sameReceipt, similarPurchases } from "../stats/dup-check.js";
+import { dupNote, loadNear, matchOpenShopping, poolReady, sameLumps, sameReceipt, similarPurchases } from "../stats/dup-check.js";
 import { purchasePayFields } from "../bills/card-picker.js";
 import { href } from "../core/router.js";
 import { itemNameOptions } from "../core/item-match.js";
@@ -187,15 +187,18 @@ export function lumpHtml(lump, mode, total, all = [lump]) {
 export function markDups(box) {
   loadNear(dupCands(box)).then((fresh) => { if (fresh && box.isConnected) markDups(box); }).catch(() => {});
   const store = box.querySelector('[name="store"]').value, date = box.querySelector('[name="date"]').value || todayISO();
-  const rc = sc.result?.receipts[+box.dataset.r], mine = boxRows(box), hit = sameReceipt({ store, day: date, rows: mine });
+  const rc = sc.result?.receipts[+box.dataset.r], mine = boxRows(box);
+  // 实时同步会清空查重缓存：缓存没读回来时「没找到」不算「没有重复」，沿用上一次的结果，不清掉已选的处理方式（读回来会再标一遍）
+  const ready = poolReady(date), hit = ready ? sameReceipt({ store, day: date, rows: mine }) : box._rcptDup || null;
   if (rc && !hit) rc.dupMode = "";
   const mode = hit ? rc?.dupMode || "" : "", banner = box.querySelector(".rcpt-dup");
   box._rcptDup = hit;
   {   // 对账单里的整笔
-    const total = mine.reduce((s, r) => s + num(r.amount), 0), lumps = sameLumps({ store, day: date, total, card: purchasePayFields(box.querySelector('[name="pay"]')?.value || "").card_id || "" }), lump = lumps.find((p) => p.id === rc?.lumpId) || lumps[0] || null;   // 候选不止一笔：按用户选的；没选 / 选的不在了就用最像的
+    const total = mine.reduce((s, r) => s + num(r.amount), 0), lumps = ready ? sameLumps({ store, day: date, total, card: purchasePayFields(box.querySelector('[name="pay"]')?.value || "").card_id || "" }) : box._lump ? [box._lump] : [], lump = lumps.find((p) => p.id === rc?.lumpId) || lumps[0] || null;   // 候选不止一笔：按用户选的；没选 / 选的不在了就用最像的；缓存重读中沿用上次那一笔
     if (rc && !lump) rc.lumpMode = "";
     box._lump = lump; const lb = box.querySelector(".rcpt-lump");
-    if (lb) { const html = lump ? lumpHtml(lump, rc?.lumpMode || "", total, lumps) : ""; if (lb.dataset.html !== html) { lb.innerHTML = html; lb.dataset.html = html; } lb.hidden = !lump; }
+    if (lb && !ready) { /* 缓存重读中：保留原提示，不闪没 */ }
+    else if (lb) { const html = lump ? lumpHtml(lump, rc?.lumpMode || "", total, lumps) : ""; if (lb.dataset.html !== html) { lb.innerHTML = html; lb.dataset.html = html; } lb.hidden = !lump; }
   }
   if (banner) { const html = hit ? rcptDupHtml(hit, mode, mine, rc?.dropSel) : ""; if (banner.dataset.html !== html) { banner.innerHTML = html; banner.dataset.html = html; } banner.hidden = !hit; }
   let n = 0; const taken = new Set();
