@@ -4,8 +4,8 @@
 import { Store } from "../core/store.js";
 import { esc, fmtShort, money, num } from "../core/util.js";
 import { t } from "../core/i18n.js";
-import { undoSup } from "./bank-superseded.js";
-import { spendChanged } from "../core/spend-data.js";
+import { undoWithChoice } from "./sup-undo.js";
+import { go, href } from "../core/router.js";
 
 const CACHE = new Map();   // 小票花费 id → [被它替换的对账单整笔]（没有 = []）
 window.addEventListener("spend-rows-changed", () => CACHE.clear());
@@ -35,14 +35,17 @@ const listHtml = (rows) => `<ul class="bank-sup-list">${rows.map((r) => `<li><sp
 
 /** 详情页的占位块：页面画出来后再调 fillDetail(id) 填内容 */
 export const detailSlot = (id) => `<div id="supLink" data-id="${esc(id)}"></div>`;
-export async function fillDetail(id) {
+export async function fillDetail(id, anchor) {
   const box = document.getElementById("supLink"); if (!box || box.dataset.id !== id) return;
   await load([id]);
-  const rows = CACHE.get(id) || [], again = () => fillDetail(id);
+  const rows = CACHE.get(id) || [], again = () => fillDetail(id, anchor);
   if (!rows.length) { box.innerHTML = ""; return; }
   box.innerHTML = `<div class="panel"><h3 style="margin:0 0 6px">${esc(t("替换了对账单里的整笔"))}</h3><p class="muted" style="margin:0 0 8px;font-size:13px">${esc(t("这张小票录入时替换了下面的对账单整笔：它们不再算进花费统计（免得重复），对账单页仍保留。"))}</p>${listHtml(rows)}</div>`;
-  box.onclick = (e) => {
+  box.onclick = async (e) => {
     const b = e.target.closest("[data-sup-undo]"); if (!b) return;
-    undoSup(b.dataset.supUndo, b.dataset.batch, () => {}, async () => { CACHE.clear(); spendChanged(); }).then(again);
+    const r = rows.find((x) => x.id === b.dataset.supUndo); if (!r) return;
+    const res = await undoWithChoice(r, anchor);
+    if (res === "deleted") go(`${href("bills", "spend")}?tab=records`, { replace: true });   // 当前这笔也删了：回花费列表
+    else if (res) again();
   };
 }

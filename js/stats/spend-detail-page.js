@@ -35,6 +35,6 @@ export function spendDetailPage({ id }) {
   const link = bill ? block(t("关联的账单缴费"), edit("link"), [row(t("账单"), `<a href="${href("bill", bill.id)}">${esc(bill.name)}</a>`), row(t("缴费记录"), `<a href="${href("bill", bill.id)}?sec=pay&edit=${encodeURIComponent(p.pay_id)}">${t("打开这条缴费记录")}</a>`)])
     : p.virtual === "medical" ? block(t("关联的医疗账单"), "", [row(t("医疗账单"), `<a href="${href("otbill", p.bill_id)}">${t("到医疗账单里看 / 改")}</a>`)]) : "";
   const html = `<section class="section">${crumb(p.name)}<div class="section-head"><div class="sh-title"><h2>${esc(p.name)}</h2><p>${esc(fmtDay(p.purchased_at))}</p></div>${p.virtual ? "" : `<div class="head-acts">${moreMenu([{ label: t("复制"), action: "spend-copy", data: { id: p.id }, first: true }, { label: t("删除"), action: "purchase-del", data: { id: p.id }, danger: true }])}</div>`}</div>${basic}${pay}${kind}${link}${p.virtual ? "" : detailSlot(p.id)}</section>`;
-  if (!p.virtual) requestAnimationFrame(() => fillDetail(p.id));   // 页面画出来后再查：这张小票有没有替换过对账单整笔
+  if (!p.virtual) requestAnimationFrame(() => fillDetail(p.id, p));   // 页面画出来后再查：这张小票有没有替换过对账单整笔
   return html;
 }

@@ -2,6 +2,11 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-11-28.40", title: { zh: "替换对账单：只记自己那张小票；撤销时可以一起删明细", en: "Replacing a bank line: only its own receipt is linked; undo can also remove the items" }, items: [
+    { k: "fix", zh: "一次录好几张小票时，被替换的对账单整笔现在只关联替换它的那一张小票，不会再出现在别的小票的详情里。", en: "When several receipts are added at once, each replaced bank line is now linked only to its own receipt, not shown on the others." },
+    { k: "better", zh: "「撤销替换」会先问：只撤销（小票明细保留），还是连这张小票的明细一起删掉，避免同一笔记两遍。", en: "“Undo replace” now asks whether to keep the receipt items or delete them too, so the same spending isn't counted twice." },
+    { k: "better", zh: "「撤销替换」按钮靠右对齐。", en: "The “Undo replace” button is now right-aligned." }
+  ] },
   { v: "2026-11-28.39", title: { zh: "小票替换过的对账单整笔，在花费里直接能看到、能撤销", en: "See and undo the bank lines a receipt replaced, right in Spending" }, items: [
     { k: "new", zh: "花费明细里，替换过对账单整笔的小票行会带一个「替换了对账单 …」的小标签；点开详情能看到被替换的是哪一笔，并直接「撤销替换」，不用再去 银行导入 → 最近导入 里找。", en: "In Spending, a receipt that replaced a bank line now carries a “Replaced bank line …” tag; open its details to see which line it replaced and undo it there, no need to dig through Bank import." }
   ] },

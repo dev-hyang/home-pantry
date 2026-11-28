@@ -2379,7 +2379,9 @@ html.force-phone .today-layout { grid-template-columns: minmax(0, 1fr); }
 .bank-sup { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 4px; }
 .bank-sup-list { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 6px; }
 .bank-sup-list li { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-top: 1px dashed var(--line); }
-.bank-sup-list .grow { min-width: 0; overflow-wrap: anywhere; }
+.bank-sup-list .grow { flex: 1; min-width: 0; overflow-wrap: anywhere; }   /* 撤销替换按钮靠右 */
+.bank-sup-list .ui-btn { flex: none; margin-left: auto; }
+.sup-undo-list { margin: 0 0 4px; padding-left: 20px; font-size: 14px; }
 
 .bank-batch-acts { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
 .bank-batch-count { font-size: 12.5px; margin: 8px 0 0; text-align: center; }
