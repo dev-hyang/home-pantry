@@ -14,6 +14,7 @@ export const demoSuperseded = {
     return back.length;
   },
   async listSuperseded(batch = null) { return (this.db.purchases_superseded || []).filter((s) => !batch || s.import_batch === batch).map((s) => ({ ...s })); },
+  async supersededBy(ids) { const w = new Set(ids); return (this.db.purchases_superseded || []).filter((s) => (s.superseded_by || []).some((x) => w.has(x))).map((s) => ({ ...s })); },
   async supersededOfBatches(ids) { const w = new Set(ids); return (this.db.purchases_superseded || []).filter((s) => w.has(s.import_batch)).map((s) => ({ import_batch: s.import_batch, amount: s.amount })); },
   async deleteSupersededByBatch(batch) { this.db.purchases_superseded = (this.db.purchases_superseded || []).filter((s) => s.import_batch !== batch); this.persist(); },
 };

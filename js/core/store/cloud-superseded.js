@@ -27,6 +27,13 @@ export const cloudSuperseded = {
     if (r.error) { if (MISSING.test(r.error.message || "")) return []; throw new Error(r.error.message); }
     return r.data || [];
   },
+  /** 被这些小票花费替换掉的对账单整笔（按 superseded_by 反查）；没有归档表 = 空 */
+  async supersededBy(ids) {
+    if (!ids.length) return [];
+    const r = await this.sb.from("purchases_superseded").select("id,import_batch,amount,purchased_at,store,name,superseded_by").eq("household_id", this.hid).overlaps("superseded_by", ids).limit(500);
+    if (r.error) { if (MISSING.test(r.error.message || "")) return []; throw new Error(r.error.message); }
+    return r.data || [];
+  },
   /** 一批对账单的归档行（只取 import_batch、amount 两列，对账单页的笔数 / 合计要加上它们才和导入时一样） */
   async supersededOfBatches(ids) {
     const r = await this.sb.from("purchases_superseded").select("import_batch,amount").eq("household_id", this.hid).in("import_batch", ids).limit(5000);

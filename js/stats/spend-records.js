@@ -23,6 +23,7 @@ import { NO_SPEND_FILTER } from "./records-lite.js";
 import { medNames } from "./records-lite-common.js";
 import { lpAttr } from "../core/long-press.js";
 import { dots } from "../core/dots.js";
+import { decorateList } from "./superseded-link.js";
 
 /* ── 花费记录：搜索 + 分类树 / 性质 / 房产 / 商店 / 年份 / 月份筛选 + 排序，按月分组带小计；服务器分页（迁移 054 / 055），任何一年、全部年份都能看 ──
  * 筛选、排序、合计、月小计都在数据库里做（spend_page / spend_stats），这里只把界面上的筛选翻译成筛选对象（spendParams）；
@@ -77,7 +78,7 @@ export function spendParamsOf(f) {
 export const spendList = serverList("spend", {
   host: "#spendList",
   map: (r) => ({ ...r, id: r.virtual ? `med:${r.id}` : r.id, category: canonCat(r.category) }),
-  draw: (facetsChanged) => (facetsChanged && document.activeElement?.id !== "spendSearch" ? renderSpendRecords() : renderSpendList()),
+  draw: (facetsChanged) => { if (facetsChanged && document.activeElement?.id !== "spendSearch") renderSpendRecords(); else renderSpendList(); decorateList($("#spendList")); },   // 之后给替换过对账单整笔的小票行补标签
 });
 /** 花费变了（实时同步、自己记 / 改 / 删、医疗付款变了）：明细的统计 + 第一页重读（mergeMedical 发出 spend-rows-changed） */
 export const reloadSpendList = () => spendList.reload();

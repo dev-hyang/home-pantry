@@ -12,6 +12,7 @@ import { memberName } from "../core/logic.js";
 import { paymentPayLabel } from "../bills/card-picker.js";
 import { storeOf } from "./store-lite.js";
 import { findRow, spendRecordsHref } from "./spend-form-page.js";
+import { detailSlot, fillDetail } from "./superseded-link.js";
 
 const row = dtRow, block = dtBlock;
 
@@ -33,5 +34,7 @@ export function spendDetailPage({ id }) {
   const kind = block(t("统计口径"), edit("kind"), [row(t("经济性质"), esc(t(natureName(nat))) + (xfer ? ` <span class="badge xfer-badge">${t("转账 · 不算花费")}</span>` : "")), state.properties.length > 1 || prop ? row(t("关联房产"), esc(prop || "")) : ""].filter(Boolean));
   const link = bill ? block(t("关联的账单缴费"), edit("link"), [row(t("账单"), `<a href="${href("bill", bill.id)}">${esc(bill.name)}</a>`), row(t("缴费记录"), `<a href="${href("bill", bill.id)}?sec=pay&edit=${encodeURIComponent(p.pay_id)}">${t("打开这条缴费记录")}</a>`)])
     : p.virtual === "medical" ? block(t("关联的医疗账单"), "", [row(t("医疗账单"), `<a href="${href("otbill", p.bill_id)}">${t("到医疗账单里看 / 改")}</a>`)]) : "";
-  return `<section class="section">${crumb(p.name)}<div class="section-head"><div class="sh-title"><h2>${esc(p.name)}</h2><p>${esc(fmtDay(p.purchased_at))}</p></div>${p.virtual ? "" : `<div class="head-acts">${moreMenu([{ label: t("复制"), action: "spend-copy", data: { id: p.id }, first: true }, { label: t("删除"), action: "purchase-del", data: { id: p.id }, danger: true }])}</div>`}</div>${basic}${pay}${kind}${link}</section>`;
+  const html = `<section class="section">${crumb(p.name)}<div class="section-head"><div class="sh-title"><h2>${esc(p.name)}</h2><p>${esc(fmtDay(p.purchased_at))}</p></div>${p.virtual ? "" : `<div class="head-acts">${moreMenu([{ label: t("复制"), action: "spend-copy", data: { id: p.id }, first: true }, { label: t("删除"), action: "purchase-del", data: { id: p.id }, danger: true }])}</div>`}</div>${basic}${pay}${kind}${link}${p.virtual ? "" : detailSlot(p.id)}</section>`;
+  if (!p.virtual) requestAnimationFrame(() => fillDetail(p.id));   // 页面画出来后再查：这张小票有没有替换过对账单整笔
+  return html;
 }

@@ -2,6 +2,9 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-11-28.39", title: { zh: "小票替换过的对账单整笔，在花费里直接能看到、能撤销", en: "See and undo the bank lines a receipt replaced, right in Spending" }, items: [
+    { k: "new", zh: "花费明细里，替换过对账单整笔的小票行会带一个「替换了对账单 …」的小标签；点开详情能看到被替换的是哪一笔，并直接「撤销替换」，不用再去 银行导入 → 最近导入 里找。", en: "In Spending, a receipt that replaced a bank line now carries a “Replaced bank line …” tag; open its details to see which line it replaced and undo it there, no need to dig through Bank import." }
+  ] },
   { v: "2026-11-28.38", title: { zh: "录小票时选好的「替换 / 都留」不再自己跳回去", en: "Your “replace / keep both” choice no longer resets by itself" }, items: [
     { k: "fix", zh: "录小票时，选了「用这张小票替换它」或「以这次为准」，过一会儿（家人同步了新记录时）选择会自己被取消，现在选好的会一直保留。", en: "When adding a receipt, your “replace it with this receipt” or “use this one” choice could be cleared a moment later when a family member's changes synced; it now stays selected." }
   ] },
