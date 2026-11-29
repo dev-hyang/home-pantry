@@ -17,4 +17,7 @@ function card(c) {
     <span class="ov-top"><span class="ov-ico" aria-hidden="true">${c.icon}</span><span class="ov-total"><b>${n}</b><small>${t("件")}</small></span></span>
     <span class="ov-name">${esc(t(c.name))}</span><span class="ov-tags"><small class="muted">${esc(t("近 {d} 天", { d: c.days }))} · ${esc(t(c.how))}</small></span></a>`;
 }
-export const recentCards = () => [RECENT.restock, RECENT.fresh].map(card).join("");
+/** 录入购物：第二行的第一张（原来在第一行最后），后面接最近入库、新物品 */
+const scanCard = () => `<a class="ov-card ov-scan" href="${esc(href("pantry", "scan"))}"><span class="ov-top"><span class="ov-ico" aria-hidden="true">🧾</span></span>
+    <span class="ov-name">${t("录入购物")}</span><span class="ov-tags"><small class="muted">${t("拍小票或粘贴订单，一次入库")}</small></span></a>`;
+export const recentCards = () => scanCard() + [RECENT.restock, RECENT.fresh].map(card).join("");

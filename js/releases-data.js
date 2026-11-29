@@ -2,6 +2,10 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-11-29.5", title: { zh: "储藏概览：新增「全部库存」卡片", en: "Stock overview: new “All stock” card" }, items: [
+    { k: "new", zh: "概览第一行新增「全部库存」卡片：数字是三个组别的合计，点进去直接看全部物品。", en: "A new “All stock” card on the overview adds up all groups; tap it to see every item." },
+    { k: "better", zh: "「录入购物」卡片挪到第二行，放在「最近入库」前面。", en: "The “Add purchases” card moved to the second row, before “Recently stocked”." }
+  ] },
   { v: "2026-11-29.4", title: { zh: "选分类时，打小类名或物品名也能找到", en: "Search categories by sub-category or item name" }, items: [
     { k: "new", zh: "添加物品、录入购物选分类时，直接打小类名（保健品、护理器具……）或说明里的例子（体温计、鱼油、洗鼻器……），就能找到对应的大类，并标出是靠哪个词找到的。", en: "When picking a category, type a sub-category (supplements, care devices…) or an example item (thermometer, fish oil…) to find it; the matching word is shown next to the result." }
   ] },

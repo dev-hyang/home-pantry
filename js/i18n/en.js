@@ -4764,4 +4764,5 @@ export const EN = {
   "密封胶、修补材料（胶带、胶水、腻子）、润滑防锈、螺丝五金、替换零件；钻头批头 → 工具": "Sealant, repair materials (tape, glue, putty), lubricant, screws & hardware, replacement parts; drill bits → Tools",
   "地板护理、外墙清洗、木作防护、瓷砖石材；洗洁精、洗衣液 → 纸品清洁": "Floor care, siding wash, wood protection, tile & stone; dish soap, laundry → Paper & cleaning",
   "油液、雨刮与灯泡、清洁美容（洗车液、蜡）、应急耗材；千斤顶、搭电器、备胎 → 车载用品": "Fluids, wipers & bulbs, cleaning & detailing, emergency supplies; jacks, jump starters, spare tire → In-car gear",
+  "全部库存": "All stock",
 };

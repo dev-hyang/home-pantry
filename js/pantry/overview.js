@@ -1,5 +1,5 @@
 /* 储藏 · 概览（2026-11-22 重排）：
- *   ① 仪表卡片：日常消耗品 / 汽车房屋消耗品 / 家居耐用品（缺货、少货、临期的件数 + 共几件，点进库存下对应的二级页）+ 录入购物
+ *   ① 仪表卡片：全部库存（所有组别汇总）+ 日常消耗品 / 汽车房屋消耗品 / 家居耐用品（缺货、少货、临期的件数 + 共几件，点进库存下对应的二级页）；录入购物在第二行，最近入库前面
  *   ② 该补货了   ③ 先吃这些（有临期的才有）   ④ 问咩咩：几个现成的问题，默认折叠，点开才看提问按钮和回答
  * 添加物品的「＋」只在库存页保留，概览不放。 */
 import { state } from "../core/state.js";
@@ -29,11 +29,23 @@ function groupCard(id, icon, title, url) {
     <span class="ov-top"><span class="ov-ico" aria-hidden="true">${icon}</span><span class="ov-total"><b>${total}</b><small>${t("件")}</small></span></span>
     <span class="ov-name">${esc(title)}</span><span class="ov-tags">${tags}</span></a>`;
 }
+/** 「全部库存」：所有组别汇总——件数是三张组别卡上数字之和（家居耐用品按件数），缺货 / 少货 / 临期是日常消耗品和汽车房屋消耗品的合计；点进库存的物品视图（全部组别） */
+function allCard() {
+  const spaces = INV_SUBS.filter(([, , , , on]) => on()).map(([id]) => id), list = state.enriched.filter((x) => spaces.some((s) => inSpace(s)(x)));
+  const food = list.filter((x) => !inSpace("gear")(x)), n = (s) => food.filter((x) => x.status === s).length;
+  const out = n("out"), low = n("low") + n("soon"), exp = food.filter((x) => x.exp && inSpace("pantry")(x)).length;
+  const total = list.reduce((a, x) => a + (inSpace("gear")(x) ? num(x.qty) : 1), 0);
+  const tags = !list.length ? badge("neutral", t("空"))
+    : out || low || exp ? [out && badge("danger", t("缺货 {n}", { n: out })), low && badge("warn", t("少货 {n}", { n: low })), exp && badge("caution", t("临期 {n}", { n: exp }))].filter(Boolean).join("")
+    : badge("ok", t("充足"));
+  const title = t("全部库存");
+  return `<a class="ov-card ${out ? "has-out" : low || exp ? "has-low" : ""}" href="${esc(href("pantry", "inventory"))}" aria-label="${esc(`${title}，${t("共 {n} 件", { n: total })}`)}">
+    <span class="ov-top"><span class="ov-ico" aria-hidden="true">📦</span><span class="ov-total"><b>${total}</b><small>${t("件")}</small></span></span>
+    <span class="ov-name">${esc(title)}</span><span class="ov-tags">${tags}</span></a>`;
+}
 function dashCards() {
   const cards = INV_SUBS.filter(([, , , , on]) => on()).map(([id, icon, name, h]) => groupCard(id, icon, t(name), h()));
-  const scan = `<a class="ov-card ov-scan" href="${esc(href("pantry", "scan"))}"><span class="ov-top"><span class="ov-ico" aria-hidden="true">🧾</span></span>
-    <span class="ov-name">${t("录入购物")}</span><span class="ov-tags"><small class="muted">${t("拍小票或粘贴订单，一次入库")}</small></span></a>`;
-  return `<div class="ov-grid">${cards.join("")}${scan}</div>`;
+  return `<div class="ov-grid">${allCard()}${cards.join("")}</div>`;
 }
 /** 问咩咩的问题：id 固定（答案缓存 7 天）；问题里带上现在的缺货 / 临期名单 */
 function askList(list, alerts, expiring) {
