@@ -2,6 +2,11 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-11-29.2", title: { zh: "装备和房屋耗材：更多小类，每个分类都有说明", en: "Gear and home supplies: more sub-categories, a note on every category" }, items: [
+    { k: "new", zh: "新增小类：厨具餐具 · 水杯保温、家用电器 · 个护电器、数码电子 · 智能穿戴、装饰收纳 · 鞋架门厅、婴童用品 · 护理工具、园艺工具 · 围栏防护、玩具游戏 · 手工绘画、水与管道 · 花洒水龙头。", en: "New sub-categories such as Bottles & lunch boxes, Personal-care appliances, Wearables, Entryway, Care tools, Fencing & netting, Crafts & drawing and Shower heads & faucets." },
+    { k: "better", zh: "装备和房屋耗材的每个分类，选中后都有一行说明，写清这类放什么、容易混的东西该去哪。", en: "Every gear and home-supply category now shows a note on what belongs where." },
+    { k: "better", zh: "添加物品时，按名字自动选小类认得更多了（鞋架、保温杯、吹风机、花洒、胶带……）。", en: "Adding an item now guesses the sub-category for many more names." }
+  ] },
   { v: "2026-11-29.1", title: { zh: "药品健康细分：药、保健品、护理器具分开放", en: "Health split up: medicine, supplements and care devices apart" }, items: [
     { k: "new", zh: "「药品健康」新增小类：感冒过敏、肠胃、外用药、保健品（鱼油、益生菌，不是药）、处方药、护理器具（洗鼻器、体温计、口罩）。", en: "Health gets new sub-categories: cold & allergy, stomach, topical, supplements (fish oil, probiotics — not medicine), prescription and care devices (nasal rinse, thermometer, masks)." },
     { k: "new", zh: "「个人护理」新增防晒、彩妆、剃须美发；「纸品清洁」新增洗碗用品、一次性餐具；「母婴耗材」新增婴儿洗护、尿布桶袋；食品、零食等也细分了几个小类。", en: "Personal care, cleaning, baby and food categories also gained a few finer sub-categories." },

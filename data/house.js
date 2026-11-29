@@ -11,7 +11,7 @@
   // ── 汽车房屋消耗品分类（追加到全局 CATEGORIES，space = "house"）──
   const HOUSE_CATEGORIES = [
     { id: "house_hvac",   name: "暖通与空气", icon: "🌀", color: "#3b7fc4", loc: "地下室", subs: ["炉子滤网", "加湿器滤芯", "新风滤网", "空调配件"] },
-    { id: "house_water",  name: "水与管道",   icon: "🚰", color: "#24897d", loc: "地下室", subs: ["净水滤芯", "软水盐", "疏通除臭", "浴缸水疗"] },
+    { id: "house_water",  name: "水与管道",   icon: "🚰", color: "#24897d", loc: "地下室", subs: ["净水滤芯", "软水盐", "疏通除臭", "浴缸水疗", "花洒水龙头"] },
     { id: "house_season", name: "季节与庭院", icon: "❄️", color: "#5f7fa8", loc: "车库",   subs: ["融雪用品", "土壤肥料", "防潮除湿"] },
     { id: "house_pest",   name: "防虫防鼠",   icon: "🐜", color: "#b07a1a", loc: "车库",   subs: ["捕鼠", "防虫诱饵", "驱蚊"] },
     { id: "house_safety", name: "电池灯泡",   icon: "🔋", color: "#c75a85", loc: "储物间", subs: ["电池", "灯泡灯管", "保险丝"] },

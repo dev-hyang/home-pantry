@@ -4,6 +4,7 @@
  * 每条：[从哪些分类来（null = 家居耐用品之间互相调整）, 正则, 新分类, 新小类]；新分类为 null = 例外，命中就不动。
  * 同一组里先具体后笼统，第一条命中的算。正则只用 PostgreSQL 也认的写法（不用 \b、后行断言），迁移里原样用 ~*（不区分大小写）。
  * 短英文词前后加边界 w()，免得 tea 命中 steak、egg 命中 eggplant、fan 命中 infant。 */
+import { GEAR_RULES } from "./sub-guess-gear.js";
 import { FOOD_EXTRA, FROZEN_EXTRA, HEALTH_RULES, HOME_RULES, PERSONAL_RULES, w } from "./sub-guess-pantry.js";
 const FOOD = ["fresh", "meat_dairy", "dry", "snacks", "drink"];
 
@@ -62,6 +63,7 @@ export const RULES = [
   [["daily"], "储物箱|收纳箱|收纳盒|storage bin|storage box|organizer", "gear_decor", "收纳箱"],
   [["daily"], "擦手布|毛巾|浴巾|towel", "gear_home", "毛巾浴巾"],
   // ── 家居耐用品（from = null：只在耐用品之间调整）──
+  ...GEAR_RULES,
   [null, "pack ?& ?play|pack ?n ?play|旅行床|travel crib", "gear_baby", "出行用品"],
   [null, "婴儿床|摇篮|尿布台|哺乳椅|crib|bassinet|changing table|glider|nursing chair", "gear_baby", "婴儿房"],
   [null, "晾衣|晾晒|衣架|毛巾架|浴室置物|浴室架|drying rack|clothes rack|clothes drying|clothesline|towel rack|towel bar|shower caddy", "gear_decor", "晾晒·浴室收纳"],   // 放在「柜子」「毛巾」前面：浴室置物架、毛巾架不是柜子也不是毛巾
