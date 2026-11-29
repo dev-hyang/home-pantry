@@ -2,6 +2,9 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-11-28.42", title: { zh: "只记花费的行，也能选花费分类", en: "Spend-only rows can pick a spending category" }, items: [
+    { k: "new", zh: "录入购物时，选了「只记花费，不入库」的行，现在也有「花费分类」可选，不用再记完去花费页逐条改；默认还是「综合购物（待细分）」。", en: "When adding purchases, rows set to “spend only, don't stock” now have a Spending category dropdown, so you no longer have to fix each one afterwards; the default is still “General shopping (to sort)”." }
+  ] },
   { v: "2026-11-28.41", title: { zh: "录入购物时可以选小类", en: "Pick a sub-category when adding purchases" }, items: [
     { k: "new", zh: "录入购物（小票、订单、手动添加）时，新物品的分类后面多了一个「小类」下拉，例如「文具耗材」下选文具、练习本；默认按名称猜，也可以自己改。", en: "When adding purchases, new items now have a Sub-category dropdown right after Category (e.g. Stationery → Pens, Notebooks); it is guessed from the name and you can change it." }
   ] },

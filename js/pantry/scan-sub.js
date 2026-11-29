@@ -4,6 +4,7 @@
 import { catOf, esc } from "../core/util.js";
 import { t } from "../core/i18n.js";
 import { subGuess } from "./scan-common.js";
+import { categoryOptions } from "./meals-sync.js";
 
 /** 小类下拉的选项：selected 不在列表里（旧值）也保留；第一项是「（不分小类）」 */
 export function subOptionsHtml(cat, selected) {
@@ -13,6 +14,10 @@ export function subOptionsHtml(cat, selected) {
 }
 /** 一行里的「小类」下拉（跟在分类后面；和分类一样只在「新建物品」的行显示） */
 export const subFieldHtml = (x) => `<label class="span-2 scan-cat scan-sub">${t("小类")}<select name="sub" data-search>${subOptionsHtml(x.category, x.sub ?? subGuess(x.name, x.category))}</select></label>`;
+
+/** 「只记花费」的行：花费分类（和手动记一笔花费共用同一份「一级 · 二级」分组下拉）；放在新物品分类的位置，只在不是「新建物品」的行显示。
+ *  x.scat = 这一行自己选的；没选过用这张小票的默认（JSON 导入没对上库存的是「综合购物（待细分）」） */
+export const spendCatFieldHtml = (x, rcCat) => `<label class="span-2 scan-spendcat">${t("花费分类")}<select name="scat" data-search>${categoryOptions(x.scat || rcCat || "other", { spend: true })}</select></label>`;
 
 /** 把这一行的小类重新按「分类 + 名称」选一次（用户自己选过的不动） */
 function resync(row) {

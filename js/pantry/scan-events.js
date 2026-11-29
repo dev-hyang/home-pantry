@@ -161,7 +161,7 @@ async function confirm(ctx) {
     return [...box.querySelectorAll(".scan-row")].filter((r) => r.querySelector('[name="inc"]').checked).map((r) => {
       const g = (n) => r.querySelector(`[name="${n}"]`).value;
       const nm = g("name").trim(), same = g("target") === "__new" ? findItem(nm, { spaces: ["pantry", "house"] }) : null;   // 「新建」但库存里已有写法一样的：补到那件，不建第二件
-      return { bi, store, now, pay, spendCat: sc.result.receipts[+box.dataset.r]?.spendCat || "", name: nm, qty: num(g("qty"), 0), unit: Units.normalize(g("unit")) || "个", amount: g("amount") === "" ? null : Math.round(num(g("amount")) * 100) / 100,   /* 负数 = 退货 / 整单优惠（11-14：以前被截成 0） */ target: same ? same.id : g("target"), cat: g("cat"), sub: r.querySelector('[name="sub"]')?.value || "", fee: r.classList.contains("scan-fee-row") };
+      return { bi, store, now, pay, spendCat: r.querySelector('[name="scat"]')?.value || sc.result.receipts[+box.dataset.r]?.spendCat || "", name: nm, qty: num(g("qty"), 0), unit: Units.normalize(g("unit")) || "个", amount: g("amount") === "" ? null : Math.round(num(g("amount")) * 100) / 100,   /* 负数 = 退货 / 整单优惠（11-14：以前被截成 0） */ target: same ? same.id : g("target"), cat: g("cat"), sub: r.querySelector('[name="sub"]')?.value || "", fee: r.classList.contains("scan-fee-row") };
     });
   });
   if (!boxes.length && [...f.querySelectorAll(".scan-rcpt")].some(refSkip)) { sc.error = t("这个订单已经录入过了。要再录一次，勾选订单上方的「这次是新的，仍然录入」。"); return repaint2(); }
@@ -242,7 +242,7 @@ function repaint2() {
       rc.include = box.querySelector('[name="rinc"]')?.checked !== false; rc.refForce = !!box.querySelector('[name="refforce"]')?.checked; rc.store = box.querySelector('[name="store"]').value; rc.date = box.querySelector('[name="date"]').value; rc.pay = box.querySelector('[name="pay"]')?.value ?? rc.pay;
       box.querySelectorAll(".scan-row").forEach((r) => {
         const x = rc.rows[+r.dataset.i], g = (n) => r.querySelector(`[name="${n}"]`).value;
-        Object.assign(x, { include: r.querySelector('[name="inc"]').checked, name: g("name"), qty: num(g("qty"), 0), unit: g("unit"), amount: g("amount") === "" ? null : num(g("amount")), category: g("cat"), sub: r.querySelector('[name="sub"]')?.value ?? x.sub, match: g("target") === "__new" ? "" : g("target") === "__skip" ? "skip" : g("target") });
+        Object.assign(x, { include: r.querySelector('[name="inc"]').checked, name: g("name"), qty: num(g("qty"), 0), unit: g("unit"), amount: g("amount") === "" ? null : num(g("amount")), category: g("cat"), sub: r.querySelector('[name="sub"]')?.value ?? x.sub, scat: r.querySelector('[name="scat"]')?.value ?? x.scat, match: g("target") === "__new" ? "" : g("target") === "__skip" ? "skip" : g("target") });
       });
     });
   }
