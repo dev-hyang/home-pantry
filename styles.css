@@ -4854,3 +4854,7 @@ body.scan-mask-open { overflow: hidden; }
 /* 药品适用人群：一组勾选项，窄屏自动折行，每项点按区域 ≥44px */
 .aud-opts { display: flex; flex-wrap: wrap; gap: 0 6px; margin: 0 -8px; }
 .form-grid .item-audience > span { font-size: 13px; font-weight: 700; }
+
+/* 相近分类的一行说明（core/cat-hints.js）：灰色小字，没有说明就不占位 */
+.cat-hint { display: block; font-weight: 400; line-height: 1.4; text-wrap: balance; }   /* 两行时平均断开，不留一两个字孤零零在第二行 */
+.cat-hint:empty { display: none; }

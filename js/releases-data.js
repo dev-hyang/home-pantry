@@ -2,6 +2,11 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-11-28.43", title: { zh: "相近分类有说明，浴帘、晾衣杆、橡皮擦能自动归类", en: "Hints for look-alike categories; shower curtains, drying racks and erasers sort themselves" }, items: [
+    { k: "new", zh: "选「文具耗材」「图书乐器」「家纺床品」「家具」等容易混的分类时，下面会有一行小字说明这类放什么、别的东西该去哪；录入购物和物品表单都有。", en: "Picking easily confused categories (Stationery vs Books & instruments, Linens vs Furniture, …) now shows a one-line note on what belongs where, in both Add purchases and the item form." },
+    { k: "new", zh: "「装饰收纳」下新增小类「晾晒·浴室收纳」（晾衣杆、晾衣架、毛巾架、浴室置物架）。", en: "New sub-category “Drying & bath storage” under Decor & storage (drying rods and racks, towel racks, bathroom shelves)." },
+    { k: "better", zh: "橡皮、圆规、直尺、练习本会自动归到文具耗材的对应小类，「浴帘」归到窗帘地毯。", en: "Erasers, compasses, rulers and notebooks now land in the right Stationery sub-category, and shower curtains in Curtains & rugs." }
+  ] },
   { v: "2026-11-28.42", title: { zh: "只记花费的行，也能选花费分类", en: "Spend-only rows can pick a spending category" }, items: [
     { k: "new", zh: "录入购物时，选了「只记花费，不入库」的行，现在也有「花费分类」可选，不用再记完去花费页逐条改；默认还是「综合购物（待细分）」。", en: "When adding purchases, rows set to “spend only, don't stock” now have a Spending category dropdown, so you no longer have to fix each one afterwards; the default is still “General shopping (to sort)”." }
   ] },

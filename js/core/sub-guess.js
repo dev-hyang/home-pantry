@@ -47,6 +47,9 @@ export const RULES = [
   [["baby"], "勺|碗|喂食器|奶瓶|吸奶器|spoon|feeder|bottle|pump", "gear_baby", "喂养用品"],
   [["baby"], "湿巾|wipes", "baby", "湿巾"],
   [["baby"], "尿布|纸尿裤|diaper|nappy", "baby", "纸尿裤"],
+  // ── 文具耗材：笔盒里的东西 ──
+  [["study"], "练习本|作业本|笔记本|本子|notebook|composition book|workbook", "study", "练习本"],
+  [["study"], `橡皮|铅笔|圆规|直尺|量角器|尺规|文具|荧光笔|马克笔|eraser|pencil|compass|protractor|geometry set|ruler|marker|highlighter|${w("pens?")}`, "study", "文具"],
   // ── 纸品清洁 ──
   [["daily"], "冷冻袋|保鲜袋|保鲜膜|锡纸|垃圾袋|密封袋|foil|ziploc|zip ?lock|trash bag|garbage bag|plastic wrap|freezer bag", "daily", "厨房耗材"],
   [["daily"], "洗衣|oxiclean|detergent|laundry|softener|stain", "daily", "洗衣用品"],
@@ -58,6 +61,7 @@ export const RULES = [
   // ── 家居耐用品（from = null：只在耐用品之间调整）──
   [null, "pack ?& ?play|pack ?n ?play|旅行床|travel crib", "gear_baby", "出行用品"],
   [null, "婴儿床|摇篮|尿布台|哺乳椅|crib|bassinet|changing table|glider|nursing chair", "gear_baby", "婴儿房"],
+  [null, "晾衣|晾晒|衣架|毛巾架|浴室置物|浴室架|drying rack|clothes rack|clothes drying|clothesline|towel rack|towel bar|shower caddy", "gear_decor", "晾晒·浴室收纳"],   // 放在「柜子」「毛巾」前面：浴室置物架、毛巾架不是柜子也不是毛巾
   [null, "床架|床垫|上下床|bed ?frame|mattress|bunk bed", "gear_furniture", "床架床垫"],
   [null, "床头柜|柜子|衣柜|书架|置物架|nightstand|dresser|cabinet|bookshelf|shelf", "gear_furniture", "柜子床头柜"],
   [null, "沙发|sofa|couch|loveseat", "gear_furniture", "沙发"],
@@ -65,7 +69,7 @@ export const RULES = [
   [null, "台灯|落地灯|lamp", "gear_furniture", "灯具"],
   [null, "电热毯|electric blanket|heated blanket", "gear_home", "电热毯"],
   [null, "被子|枕|床单|被罩|四件套|床品|duvet|pillow|bed sheet|comforter|quilt", "gear_home", "床品被褥"],
-  [null, `窗帘|地毯|地垫|curtain|carpet|${w("rugs?")}`, "gear_home", "窗帘地毯"],
+  [null, `窗帘|浴帘|地毯|地垫|curtain|carpet|${w("rugs?")}`, "gear_home", "窗帘地毯"],
   [null, "温湿度计|温度计|湿度计|hygrometer|thermometer", "gear_digital", "智能家居"],
   [null, `大富翁|桌游|拼图|monopoly|twister|board game|puzzle|${w("uno")}`, "gear_toys", "桌游"],
   [null, `乐高|积木|玩具|毛绒|lego|plush|${w("toys?")}`, "gear_toys", "玩具"],

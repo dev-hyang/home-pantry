@@ -13,6 +13,7 @@ import { t } from "../core/i18n.js";
 import { MAX_IMAGES, sc } from "./scan-common.js";
 import { categoryOptions } from "./meals-sync.js";
 import { spendCatFieldHtml, subFieldHtml } from "./scan-sub.js";
+import { hintHtml } from "../core/cat-hints.js";
 import { cardSelectHtml } from "../bills/card-picker.js";
 import { storeDatalist } from "../stats/store-lite.js";
 
@@ -107,7 +108,7 @@ function rowHtml(x, ri, i, cur) {
         <div class="form-grid">
           <label class="span-2">${t("放进库存")}<select name="target" data-search data-def="${esc(x.def || "")}" ${lockSpend ? "disabled" : ""}>${targetOptions(x)}</select></label>
           <label class="span-2">${t("名称")}<input name="name" maxlength="60" list="scanItemNames" autocomplete="off" value="${esc(x.name)}"></label>
-          <label class="span-2 scan-cat">${t("新物品的分类")}<select name="cat">${categoryOptions(x.category)}</select></label>
+          <label class="span-2 scan-cat">${t("新物品的分类")}<select name="cat" data-cat-hint>${categoryOptions(x.category)}</select>${hintHtml(x.category)}</label>
           ${subFieldHtml(x)}
           ${spendCatFieldHtml(x, sc.result?.receipts[ri]?.spendCat)}
           <label>${t("数量")}<input name="qty" ${numAttrs("qty", { min: null })} value="${esc(fmt(x.qty))}"></label>

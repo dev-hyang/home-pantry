@@ -1,3 +1,4 @@
+import { hintHtml } from "../core/cat-hints.js";
 import { numAttrs } from "../core/ui-num.js";
 import { state } from "../core/state.js";
 import { ownerField } from "./owner.js";
@@ -138,7 +139,7 @@ export function viewItemForm() {
             </label>
             ${spacePick(spaceOf(v.category), !it)}
             <label>${t("大类")}
-              <select name="category" required data-search>${categoryOptions(v.category, { withOther: false, only: spaceOf(v.category) })}</select>
+              <select name="category" required data-search data-cat-hint>${categoryOptions(v.category, { withOther: false, only: spaceOf(v.category) })}</select>${hintHtml(v.category)}
             </label>
             <label>${t("小类")}
               <select name="subcategory" data-search>${subOptions(v.category, v.subcategory)}</select>

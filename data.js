@@ -36,7 +36,7 @@ window.GEAR_CATEGORIES = [
   { id: "gear_toys",   name: "玩具游戏", icon: "🧸", color: "#e0913a", loc: "储物间", subs: ["桌游", "玩具", "户外玩具"] },   // 2026-11-14 新增
   { id: "gear_study",  name: "图书乐器", icon: "📚", color: "#4a5fb0", loc: "卧室",   subs: ["图书绘本", "教材教辅", "乐器", "学习用品"] },   // 学习用品 = 书包、计算器这类耐用的
   { id: "gear_car",    name: "车载用品", icon: "🚗", color: "#7a5c8e", loc: "车内",   subs: ["应急工具", "备胎", "车载电器", "车内收纳"] },
-  { id: "gear_decor",  name: "装饰收纳", icon: "🎁", color: "#9a7fb0", loc: "储物间", subs: ["节日装饰", "收纳箱", "摆件"] },   // 2026-11-14 新增
+  { id: "gear_decor",  name: "装饰收纳", icon: "🎁", color: "#9a7fb0", loc: "储物间", subs: ["节日装饰", "收纳箱", "摆件", "晾晒·浴室收纳"] },   // 2026-11-14 新增
 ].map((c) => ({ ...c, space: "gear" }));
 window.CATEGORIES.push(...window.GEAR_CATEGORIES);
 window.MEDICAL_GROUP = { id: "medical", name: "医疗", icon: "🏥", color: "#c2475f" };   // 医疗账单的付款（js/bills/medical.js 变成虚拟花费并进统计）；叶子分类 medical
