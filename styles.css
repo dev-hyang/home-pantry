@@ -1287,7 +1287,7 @@ form.one-sec fieldset + fieldset { border-top: 0; padding-top: 0; }
 .scan-rows { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 10px; }
 .scan-inc { margin-bottom: 8px; }
 .scan-row .scan-cat { display: none; }
-.scan-row.is-new .scan-cat { display: grid; }
+.scan-row.is-new .scan-cat { display: grid; }   /* 分类和小类（.scan-sub）都只在「新建物品」的行显示 */
 .scan-row:has(input[name="inc"]:not(:checked)) .form-grid { opacity: .45; }
 @media (min-width: 720px) { .scan-row .form-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } .scan-row .scan-cat { grid-column: span 2; } }
 

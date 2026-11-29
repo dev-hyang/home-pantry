@@ -12,6 +12,7 @@ import { itemNameOptions } from "../core/item-match.js";
 import { t } from "../core/i18n.js";
 import { MAX_IMAGES, sc } from "./scan-common.js";
 import { categoryOptions } from "./meals-sync.js";
+import { subFieldHtml } from "./scan-sub.js";
 import { cardSelectHtml } from "../bills/card-picker.js";
 import { storeDatalist } from "../stats/store-lite.js";
 
@@ -107,6 +108,7 @@ function rowHtml(x, ri, i, cur) {
           <label class="span-2">${t("放进库存")}<select name="target" data-search data-def="${esc(x.def || "")}" ${lockSpend ? "disabled" : ""}>${targetOptions(x)}</select></label>
           <label class="span-2">${t("名称")}<input name="name" maxlength="60" list="scanItemNames" autocomplete="off" value="${esc(x.name)}"></label>
           <label class="span-2 scan-cat">${t("新物品的分类")}<select name="cat">${categoryOptions(x.category)}</select></label>
+          ${subFieldHtml(x)}
           <label>${t("数量")}<input name="qty" ${numAttrs("qty", { min: null })} value="${esc(fmt(x.qty))}"></label>
           <label>${t("单位")}<input name="unit" list="unitList" maxlength="10" value="${esc(t(x.unit))}"></label>
           <label>${t("金额")}（${esc(cur)}）<input name="amount" ${numAttrs("money", { min: null })} value="${x.amount ?? ""}" ${lockStock ? "disabled" : ""}></label>

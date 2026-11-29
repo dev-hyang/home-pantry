@@ -2,6 +2,9 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-11-28.41", title: { zh: "录入购物时可以选小类", en: "Pick a sub-category when adding purchases" }, items: [
+    { k: "new", zh: "录入购物（小票、订单、手动添加）时，新物品的分类后面多了一个「小类」下拉，例如「文具耗材」下选文具、练习本；默认按名称猜，也可以自己改。", en: "When adding purchases, new items now have a Sub-category dropdown right after Category (e.g. Stationery → Pens, Notebooks); it is guessed from the name and you can change it." }
+  ] },
   { v: "2026-11-28.40", title: { zh: "替换对账单：只记自己那张小票；撤销时可以一起删明细", en: "Replacing a bank line: only its own receipt is linked; undo can also remove the items" }, items: [
     { k: "fix", zh: "一次录好几张小票时，被替换的对账单整笔现在只关联替换它的那一张小票，不会再出现在别的小票的详情里。", en: "When several receipts are added at once, each replaced bank line is now linked only to its own receipt, not shown on the others." },
     { k: "better", zh: "「撤销替换」会先问：只撤销（小票明细保留），还是连这张小票的明细一起删掉，避免同一笔记两遍。", en: "“Undo replace” now asks whether to keep the receipt items or delete them too, so the same spending isn't counted twice." },
