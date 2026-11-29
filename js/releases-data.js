@@ -2,6 +2,9 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-11-29.4", title: { zh: "选分类时，打小类名或物品名也能找到", en: "Search categories by sub-category or item name" }, items: [
+    { k: "new", zh: "添加物品、录入购物选分类时，直接打小类名（保健品、护理器具……）或说明里的例子（体温计、鱼油、洗鼻器……），就能找到对应的大类，并标出是靠哪个词找到的。", en: "When picking a category, type a sub-category (supplements, care devices…) or an example item (thermometer, fish oil…) to find it; the matching word is shown next to the result." }
+  ] },
   { v: "2026-11-29.3", title: { zh: "已有物品补上小类，换了分类的请你确认", en: "Existing items got sub-categories; please confirm the ones that moved" }, items: [
     { k: "better", zh: "已有的 78 件没有小类的物品，按名字补上了新小类（洗鼻器、体温计 → 药品健康 · 护理器具，鱼油 → 保健品，防晒霜 → 个人护理 · 防晒……）。", en: "78 existing items without a sub-category were sorted into the new ones (e.g. nasal rinse and thermometer → Health · Care devices, fish oil → Supplements)." },
     { k: "better", zh: "其中 21 件换了大类，首页「请确认分类」里能一件件确认，或一键改回原来的。", en: "21 of them changed category; confirm or revert them one by one under “Please confirm categories” on the home page." }
