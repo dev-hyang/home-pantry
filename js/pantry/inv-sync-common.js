@@ -11,8 +11,8 @@ import { stockedAt } from "./stocked.js";
 export const VIEW_KEY = "hmh-inv-view";
 /** 物品视图里的几个容器：日常消耗品，开着的话再加汽车房屋消耗品、家居耐用品 */
 export const invSpaces = () => ["pantry", ...(state.houseEnabled ? ["house"] : []), ...(state.gearEnabled ? ["gear"] : [])];
-/** 物品视图的筛选：分类（从概览货架点进来）+ 搜索 / 状态 / 位置；小类不用 */
-export const rowMatch = (it) => matchItem(it, { ...state.filter, sub: "all" });
+/** 物品视图的筛选：大类 + 小类（筛选条里的两个下拉，js/pantry/inventory-filters.js）+ 搜索 / 状态 / 位置 */
+export const rowMatch = (it) => matchItem(it, state.filter);
 /** 同一分类内的排序：默认缺货 / 少货在前；其余按名称、数量、保质期、更新时间 */
 export const invSorter = (mode) => ({
   name: (a, b) => compare(a.name, b.name),

@@ -2,6 +2,10 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-11-29.6", title: { zh: "库存筛选：可以按大类、小类筛选", en: "Stock filters: by category and sub-category" }, items: [
+    { k: "new", zh: "库存的筛选面板里新增「大类」和「小类」两个下拉：选「全部组别」时列出全部大类，选了某个组别只列那个组别的大类；小类跟着大类走，只列有物品的小类并标出件数。", en: "The stock filter panel gains Category and Sub-category dropdowns that follow the selected group." },
+    { k: "better", zh: "大类下拉里直接打小类名或常见物品（体温计、鱼油……）也能找到对应的大类。", en: "Typing a sub-category or common item (thermometer, fish oil…) in the category dropdown finds its category." }
+  ] },
   { v: "2026-11-29.5", title: { zh: "储藏概览：新增「全部库存」卡片", en: "Stock overview: new “All stock” card" }, items: [
     { k: "new", zh: "概览第一行新增「全部库存」卡片：数字是三个组别的合计，点进去直接看全部物品。", en: "A new “All stock” card on the overview adds up all groups; tap it to see every item." },
     { k: "better", zh: "「录入购物」卡片挪到第二行，放在「最近入库」前面。", en: "The “Add purchases” card moved to the second row, before “Recently stocked”." }

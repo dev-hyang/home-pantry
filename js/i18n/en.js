@@ -4765,4 +4765,6 @@ export const EN = {
   "地板护理、外墙清洗、木作防护、瓷砖石材；洗洁精、洗衣液 → 纸品清洁": "Floor care, siding wash, wood protection, tile & stone; dish soap, laundry → Paper & cleaning",
   "油液、雨刮与灯泡、清洁美容（洗车液、蜡）、应急耗材；千斤顶、搭电器、备胎 → 车载用品": "Fluids, wipers & bulbs, cleaning & detailing, emergency supplies; jacks, jump starters, spare tire → In-car gear",
   "全部库存": "All stock",
+  "按大类筛选": "Filter by category",
+  "全部大类": "All categories",
 };

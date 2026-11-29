@@ -1,4 +1,5 @@
 /* 表单控件的 change 事件：下拉、勾选、日期、文件选择等（一个页面一个分支）。 */
+import { invFilterPatch } from "../../pantry/inventory-filters.js";
 import { $, catOf, fillUnitList, fmtDay, num, setDateFormat, spaceOf, toast } from "../../core/util.js";
 import * as Backup from "../../core/backup.js";
 import { Store } from "../../core/store.js";
@@ -71,6 +72,7 @@ export async function onMainChange(e) {
   if (e.target.matches("input[data-unit-for]")) return setShopUnit(e.target.dataset.unitFor, e.target.value);   // 购物车：改单位   // 购物车：直接输入数量
   if (e.target.id === "invCatSel") { Object.assign(state.filter, { cat: e.target.value, sub: "all" }); state.catSort = false; state.catForm = null; render(); }
   if (e.target.id === "invSubSel") { state.filter.sub = e.target.value; render(); }
+  { const p = invFilterPatch(e.target.id, e.target.value); if (p) { Object.assign(state.filter, p); render(); } }   // 物品视图筛选条的大类 / 小类下拉（js/pantry/inventory-filters.js）
   if (e.target.id === "invSpaceSel") { const v = e.target.value; return go(v === "house" ? `${href("pantry", "inventory")}?space=house` : v === "gear" ? href("pantry", "gear") : v === "pantry" ? `${href("pantry", "inventory")}?space=pantry` : href("pantry", "inventory")); }   // 库存范围：和以前的范围芯片同样的地址
   if (e.target.id === "invStatus") { state.filter.status = e.target.value; renderInvList(); }
   if (e.target.id === "invOwner") { Object.assign(state.filter, { owner: e.target.value, ownerScope: false }); renderInvList(); }

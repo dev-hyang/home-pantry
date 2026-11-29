@@ -4,6 +4,7 @@ import { $, catOf, esc, fmt, fmtShort, inSpace, isGear, num, spaceOf, stampText,
 import { FD, changed, clearFiltersBtn } from "../core/clear-filters.js";
 import { STATUS, state } from "../core/state.js";
 import { Store } from "../core/store.js";
+import { catFilter, subFilter } from "./inventory-filters.js";
 import { addedFilter, addedRule, catDashboard, catSelOpts, chipGroups, grpName, isPhone, locationFilter, spaceFilter } from "./inventory.js";
 import { t } from "../core/i18n.js";
 import { discardBtn, shelfGrid } from "./restock.js";
@@ -35,7 +36,7 @@ export const fab = (space, label) => (String(space).includes("&cat=")
 
 function viewInvRows(space) {
   const f = state.filter;
-  if (f.space !== space) Object.assign(f, { space, cat: "all" });
+  if (f.space !== space) Object.assign(f, { space, cat: "all", sub: "all" });
   const all = state.enriched.filter((x) => (space === "all" ? invSpaces().some((s) => inSpace(s)(x)) : inSpace(space)(x)));   // 范围下拉：全部组别（默认）或某一个组别
   const cur = f.cat !== "all" ? catOf(f.cat) : null;
   return `<section class="section inv-rows-page">
@@ -44,6 +45,7 @@ function viewInvRows(space) {
       <div class="toolbar">
         <input type="search" id="invSearch" placeholder="${t("搜索物品，例如：纸、蛋")}" value="${esc(f.q)}" aria-label="${t("搜索物品")}">
         ${spaceFilter(space, { all: true })}
+        ${catFilter(space, f)}${subFilter(space, f, all)}
         ${space === "gear" ? "" : `<select id="invStatus" aria-label="${t("按提醒筛选")}">
           ${[["all", "全部状态"], ["alert", "需要补货"], ["out", "缺货"], ["low", "少货"], ["soon", "即将告罄"], ["exp", "临期或过期"], ["ok", "充足"]]
             .map(([v, l]) => `<option value="${v}" ${f.status === v ? "selected" : ""}>${t(l)}</option>`).join("")}
