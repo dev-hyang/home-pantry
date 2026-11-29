@@ -7,6 +7,7 @@ const PC = ["personal_care"], HL = ["health"], HLP = ["health", "personal_care",
 
 /** 个人护理：先防晒、彩妆、护肤，再洗发沐浴等 */
 export const PERSONAL_RULES = [
+  [PC, "nasal gel|saline nasal|鼻腔凝胶", "health", "感冒过敏"],   // 鼻腔保湿凝胶：名字里常带「防晒霜」之类的别名，先挑出来
   [PC, "防晒|sunscreen|sunblock|spf", "personal_care", "防晒"],
   [PC, "彩妆|眼影|口红|唇膏|睫毛|眉笔|眉粉|粉底|遮瑕|腮红|卸妆|makeup|eyeshadow|lipstick|mascara|eyebrow|foundation|concealer|blush", "personal_care", "彩妆"],
   [PC, "面霜|面膜|精华|眼霜|爽肤|化妆水|润肤|保湿|护手霜|身体乳|洗面奶|马鲁拉|face cream|facial|serum|lotion|moisturi|retinol|hyaluron|niacinamide|cleanser|toner|body butter|hand cream|marula", "personal_care", "护肤"],

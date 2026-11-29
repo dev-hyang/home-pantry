@@ -2,6 +2,10 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-11-29.3", title: { zh: "已有物品补上小类，换了分类的请你确认", en: "Existing items got sub-categories; please confirm the ones that moved" }, items: [
+    { k: "better", zh: "已有的 78 件没有小类的物品，按名字补上了新小类（洗鼻器、体温计 → 药品健康 · 护理器具，鱼油 → 保健品，防晒霜 → 个人护理 · 防晒……）。", en: "78 existing items without a sub-category were sorted into the new ones (e.g. nasal rinse and thermometer → Health · Care devices, fish oil → Supplements)." },
+    { k: "better", zh: "其中 21 件换了大类，首页「请确认分类」里能一件件确认，或一键改回原来的。", en: "21 of them changed category; confirm or revert them one by one under “Please confirm categories” on the home page." }
+  ] },
   { v: "2026-11-29.2", title: { zh: "装备和房屋耗材：更多小类，每个分类都有说明", en: "Gear and home supplies: more sub-categories, a note on every category" }, items: [
     { k: "new", zh: "新增小类：厨具餐具 · 水杯保温、家用电器 · 个护电器、数码电子 · 智能穿戴、装饰收纳 · 鞋架门厅、婴童用品 · 护理工具、园艺工具 · 围栏防护、玩具游戏 · 手工绘画、水与管道 · 花洒水龙头。", en: "New sub-categories such as Bottles & lunch boxes, Personal-care appliances, Wearables, Entryway, Care tools, Fencing & netting, Crafts & drawing and Shower heads & faucets." },
     { k: "better", zh: "装备和房屋耗材的每个分类，选中后都有一行说明，写清这类放什么、容易混的东西该去哪。", en: "Every gear and home-supply category now shows a note on what belongs where." },
