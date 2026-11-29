@@ -4,14 +4,17 @@
  * 每条：[从哪些分类来（null = 家居耐用品之间互相调整）, 正则, 新分类, 新小类]；新分类为 null = 例外，命中就不动。
  * 同一组里先具体后笼统，第一条命中的算。正则只用 PostgreSQL 也认的写法（不用 \b、后行断言），迁移里原样用 ~*（不区分大小写）。
  * 短英文词前后加边界 w()，免得 tea 命中 steak、egg 命中 eggplant、fan 命中 infant。 */
-const w = (...words) => words.map((x) => `(^|[^a-z])${x}([^a-z]|$)`).join("|");
+import { FOOD_EXTRA, FROZEN_EXTRA, HEALTH_RULES, HOME_RULES, PERSONAL_RULES, w } from "./sub-guess-pantry.js";
 const FOOD = ["fresh", "meat_dairy", "dry", "snacks", "drink"];
 
 export const RULES = [
+  // ── 个人护理、药品健康、纸品清洁、母婴、宠物（2026-11-29，js/core/sub-guess-pantry.js）：放在食品规则前面，免得 cream / 鱼油 被食品规则抢走 ──
+  ...HOME_RULES, ...PERSONAL_RULES, ...HEALTH_RULES,
   // ── 食品：先放例外和容易误判的 ──
   [FOOD, "鸡毛菜|牛蒡|鱼腥草|eggplant", "fresh", "蔬菜"],
   [FOOD, "牛油果|avocado", "fresh", "水果"],
   [FOOD, "奶油南瓜|butternut", "fresh", "蔬菜"],
+  ...FOOD_EXTRA(FOOD),
   [FOOD, `料酒|蚝油|豉油|酱油|生抽|老抽|醋|味噌|miso|蜂蜜|honey|研磨盐|^盐|海盐|胡椒|调料|sauce|vinegar|ketchup|mayo|${w("salt")}`, "dry", "调味品"],
   [FOOD, "罐头|canned|罐装", "dry", "罐头"],
   [FOOD, "面粉|澄粉|粘米粉|绿豆粉|淀粉|酵母|泡打粉|小苏打|flour|yeast|baking", "dry", "烘焙原料"],
@@ -36,6 +39,7 @@ export const RULES = [
   [FOOD, `苹果|梨|葡萄|提子|香蕉|橙|柑|橘|柚|柿|李子|桃|樱桃|草莓|蓝莓|树莓|莓|芒果|菠萝|西瓜|哈密瓜|猕猴桃|奇异果|石榴|柠檬|apple|grape|banana|orange|mandarin|clementine|pomelo|persimmon|plum|peach|cherr|berr|mango|pineapple|melon|kiwi|pomegranate|lemon|${w("pears?", "limes?")}`, "fresh", "水果"],
   [FOOD, `大米|糙米|紫米|小米|燕麦|薏米|藜麦|红豆|赤小豆|绿豆|西米|杂粮|rice|quinoa|grain|${w("oats?", "oatmeal")}`, "dry", "米面杂粮"],
   // ── 冷冻：留在冷冻里，只换小类 ──
+  ...FROZEN_EXTRA,
   [["frozen"], "冰淇淋|雪糕|冰棍|ice cream|popsicle|gelato", "frozen", "冰品甜点"],
   [["frozen"], "火锅丸|肉丸|牛肉丸|鱼丸|meatball", "frozen", "冷冻肉禽"],
   [["frozen"], "毛豆|蓝莓|草莓|南瓜|玉米|豌豆|西兰花|笋|蔬菜|水果|edamame|berr|veggie|vegetable|corn|peas|broccoli", "frozen", "冷冻蔬果"],
@@ -43,7 +47,6 @@ export const RULES = [
   [["frozen"], "牛|猪|羊|鸡|鸭|火鸡|五花|排骨|肉|香肠|肉肠|beef|pork|lamb|chicken|turkey|steak|sausage|meat", "frozen", "冷冻肉禽"],
   [["frozen"], "饺子|馄饨|包子|馒头|汤圆|丸|饼|皮|dumpling|wonton", "frozen", "速冻面点"],
   // ── 母婴 ──
-  [["baby"], "尿布桶|diaper genie|pail", null, null],   // 尿布桶袋子：是消耗品，但不是纸尿裤，不动
   [["baby"], "勺|碗|喂食器|奶瓶|吸奶器|spoon|feeder|bottle|pump", "gear_baby", "喂养用品"],
   [["baby"], "湿巾|wipes", "baby", "湿巾"],
   [["baby"], "尿布|纸尿裤|diaper|nappy", "baby", "纸尿裤"],
@@ -52,7 +55,7 @@ export const RULES = [
   [["study"], `橡皮|铅笔|圆规|直尺|量角器|尺规|文具|荧光笔|马克笔|eraser|pencil|compass|protractor|geometry set|ruler|marker|highlighter|${w("pens?")}`, "study", "文具"],
   // ── 纸品清洁 ──
   [["daily"], "冷冻袋|保鲜袋|保鲜膜|锡纸|垃圾袋|密封袋|foil|ziploc|zip ?lock|trash bag|garbage bag|plastic wrap|freezer bag", "daily", "厨房耗材"],
-  [["daily"], "洗衣|oxiclean|detergent|laundry|softener|stain", "daily", "洗衣用品"],
+  [["daily"], "洗衣|washing machine|oxiclean|detergent|laundry|softener|stain", "daily", "洗衣用品"],
   [["daily"], "纸巾|卫生纸|厨房纸|餐巾纸|抽纸|tissue|toilet paper|paper towel|napkin", "daily", "纸品"],
   // ── 放错进消耗品的耐用品（裤子、储物箱、擦手布）──
   [["daily"], "裤|裙|衣服|衬衫|外套|袜|pants|shirt|dress|jacket|socks", "gear_clothes", "裤裙"],

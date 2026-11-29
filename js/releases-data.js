@@ -2,6 +2,12 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-11-29.1", title: { zh: "药品健康细分：药、保健品、护理器具分开放", en: "Health split up: medicine, supplements and care devices apart" }, items: [
+    { k: "new", zh: "「药品健康」新增小类：感冒过敏、肠胃、外用药、保健品（鱼油、益生菌，不是药）、处方药、护理器具（洗鼻器、体温计、口罩）。", en: "Health gets new sub-categories: cold & allergy, stomach, topical, supplements (fish oil, probiotics — not medicine), prescription and care devices (nasal rinse, thermometer, masks)." },
+    { k: "new", zh: "「个人护理」新增防晒、彩妆、剃须美发；「纸品清洁」新增洗碗用品、一次性餐具；「母婴耗材」新增婴儿洗护、尿布桶袋；食品、零食等也细分了几个小类。", en: "Personal care, cleaning, baby and food categories also gained a few finer sub-categories." },
+    { k: "better", zh: "每个日常储备分类选中后都有一行说明（药品健康按小类写得最详细），说清这类放什么、别的东西该去哪。", en: "Every everyday-stock category now shows a one-line note on what belongs where." },
+    { k: "better", zh: "添加物品时，按名字自动选小类认得更多了（洗鼻器、鱼油、防晒霜、洗碗液……）。", en: "Adding an item now guesses the sub-category for many more names." }
+  ] },
   { v: "2026-11-28.43", title: { zh: "相近分类有说明，浴帘、晾衣杆、橡皮擦能自动归类", en: "Hints for look-alike categories; shower curtains, drying racks and erasers sort themselves" }, items: [
     { k: "new", zh: "选「文具耗材」「图书乐器」「家纺床品」「家具」等容易混的分类时，下面会有一行小字说明这类放什么、别的东西该去哪；录入购物和物品表单都有。", en: "Picking easily confused categories (Stationery vs Books & instruments, Linens vs Furniture, …) now shows a one-line note on what belongs where, in both Add purchases and the item form." },
     { k: "new", zh: "「装饰收纳」下新增小类「晾晒·浴室收纳」（晾衣杆、晾衣架、毛巾架、浴室置物架）。", en: "New sub-category “Drying & bath storage” under Decor & storage (drying rods and racks, towel racks, bathroom shelves)." },

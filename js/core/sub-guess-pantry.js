@@ -1,0 +1,58 @@
+/* 日常储备（药品健康、个人护理、纸品清洁、母婴耗材、宠物、食品里新拆的小类）的名称识别规则（2026-11-29）。
+ * 格式、规则和 sub-guess.js 的 RULES 一样：[从哪些分类来, 正则, 新分类, 新小类]；同一组里先具体后笼统，第一条命中的算；
+ * 正则只用 PostgreSQL 也认的写法（迁移 115 原样用 ~*）。sub-guess.js 把这几组放在 RULES 里合适的位置。
+ * 为什么个人护理、药品健康放在食品规则前面：面霜（cream）、鱼油（鱼）、维生素水这类名字会被食品规则抢先认走。 */
+export const w = (...words) => words.map((x) => `(^|[^a-z])${x}([^a-z]|$)`).join("|");
+const PC = ["personal_care"], HL = ["health"], HLP = ["health", "personal_care", "gear_baby", "baby"];
+
+/** 个人护理：先防晒、彩妆、护肤，再洗发沐浴等 */
+export const PERSONAL_RULES = [
+  [PC, "防晒|sunscreen|sunblock|spf", "personal_care", "防晒"],
+  [PC, "彩妆|眼影|口红|唇膏|睫毛|眉笔|眉粉|粉底|遮瑕|腮红|卸妆|makeup|eyeshadow|lipstick|mascara|eyebrow|foundation|concealer|blush", "personal_care", "彩妆"],
+  [PC, "面霜|面膜|精华|眼霜|爽肤|化妆水|润肤|保湿|护手霜|身体乳|洗面奶|马鲁拉|face cream|facial|serum|lotion|moisturi|retinol|hyaluron|niacinamide|cleanser|toner|body butter|hand cream|marula", "personal_care", "护肤"],
+  [PC, "牙膏|牙刷|漱口|牙线|口腔|toothpaste|toothbrush|mouthwash|floss", "personal_care", "口腔护理"],
+  [PC, "剃须|刮胡|剃刀|脱毛|染发|发胶|发蜡|razor|shav|depilat|hair dye|hair gel|hair spray", "personal_care", "剃须美发"],
+  [PC, "卫生巾|卫生棉|棉条|护垫|tampon|sanitary|panty liner", "personal_care", "卫生用品"],
+  [PC, "洗发|沐浴|护发|润发|shampoo|conditioner|body wash|shower gel", "personal_care", "洗发沐浴"],
+];
+
+/** 药品健康：器具 → 保健品 → 维生素 → 处方药 → 外用药 → 肠胃 → 感冒过敏 → 急救 → 常备药（其余常见退烧止痛） */
+export const HEALTH_RULES = [
+  [HLP, "洗鼻|鼻腔冲洗|sinus rinse|neti pot|nasal wash|nasal rinse|nasal irrigat|体温计|额温|耳温|forehead|infrared thermom|non-contact thermom|口罩|n95|kn95|surgical mask|血压计|血糖仪|血氧|oximeter|blood pressure|雾化|nebulizer|吸鼻器|nasal aspirator|检测试纸|test strips|covid test", "health", "护理器具"],
+  [HL, "鱼油|fish oil|omega|益生菌|probiotic|褪黑素|melatonin|蛋白粉|protein powder|胶原蛋白|collagen|辅酶|coq10|叶黄素|lutein|葡萄糖胺|glucosamine|灵芝|人参|蜂胶|螺旋藻|spirulina|elderberry|接骨木", "health", "保健品"],
+  [HL, "维生素|vitamin|钙片|钙镁|calcium (pill|tablet|chew|supplement)|zinc|锌片|叶酸|folic|magnesium|multivitamin|d3|b12|supplement", "health", "维生素营养"],
+  [HL, "处方|prescription|(^|[^a-z])rx([^a-z]|$)", "health", "处方药"],
+  [HL, "药膏|软膏|痔疮|hemorrhoid|ointment|hydrocortisone|贴布|膏药|撒隆巴斯|salonpas|眼药水|eye drops|ear drops|滴耳|止痒|antifungal|lidocaine|icy hot|tiger balm|红花油|消炎", "health", "外用药"],
+  [HL, "开塞露|glycerin|suppositor|止泻|泻药|胃药|健胃|消化|antacid|tums|pepto|imodium|laxative|miralax|simethicone|gas-x|mylanta|omeprazole|pepcid|famotidine|oral rehydration|pedialyte|电解质", "health", "肠胃"],
+  [HL, "感冒|咳嗽|止咳|喉糖|润喉|鼻塞|鼻喷|抗过敏|过敏药|cold medicine|cold & flu|cough|lozenge|decongest|antihistamin|allergy relief|zyrtec|claritin|benadryl|cetirizine|loratadine|mucinex|nasal spray|sudafed|dayquil|nyquil|theraflu", "health", "感冒过敏"],
+  [HL, "创可贴|纱布|碘伏|酒精棉|棉签|绷带|冰袋|热敷|医用胶带|bandage|band-aid|gauze|first aid|antiseptic|cotton swab|ice pack|heating pad|neosporin|bacitracin", "health", "急救护理"],
+  [HL, "退烧|止痛|布洛芬|对乙酰氨基酚|泰诺|tylenol|advil|motrin|ibuprofen|acetaminophen|aspirin|naproxen|aleve|fever|pain relie", "health", "常备药"],
+];
+
+/** 纸品清洁里新拆的：洗碗、一次性餐具、洗衣机清洁；母婴、宠物 */
+export const HOME_RULES = [
+  [["daily", "personal_care", "gear_baby"], "洗洁精|洗碗|dish soap|dishwash|dish detergent|dishwasher", "daily", "洗碗用品"],
+  [["daily"], "hot tub|浴缸水疗|spa filter", "house_water", "浴缸水疗"],
+  [["daily"], "一次性|纸盘|纸杯|塑料杯|塑料叉|paper plate|paper cup|plastic cup|plastic fork|disposable|cutlery", "daily", "一次性餐具"],
+  [["baby", "gear_baby"], "防溢乳垫|储奶|乳头霜|nursing pad|breast ?milk|lansinoh", "baby", "哺乳耗材"],
+  [["baby", "gear_baby"], "尿布桶|diaper genie|pail", "baby", "尿布桶袋"],
+  [["baby", "gear_baby"], "aquaphor|护臀|婴儿(乳液|洗发|沐浴|润肤)|diaper cream|desitin|baby (lotion|wash|shampoo|oil|powder)", "baby", "婴儿洗护"],
+  [["pet"], "驱虫|跳蚤|flea|tick|dewormer|heartworm|nexgard|frontline", "pet", "保健驱虫"],
+  [["pet"], "猫砂|尿垫|litter|pee pad", "pet", "猫砂尿垫"],
+  [["pet"], "猫粮|狗粮|dog food|cat food|kibble", "pet", "主粮"],
+];
+
+/** 食品里新拆的小类：要放在调味品 / 饮用水 / 奶酪黄油 / 饼干糖果 / 肉禽 / 米面杂粮 之前 */
+export const FOOD_EXTRA = (FOOD) => [
+  [FOOD, "椰子水|椰汁|coconut water", "drink", "果汁汽水"],
+  [FOOD, "肉干|牛肉干|猪肉脯|海苔|jerky|seaweed snack|nori", "snacks", "肉干海苔"],
+  [FOOD, "枣|蜜饯|西梅|prune|dried fruit|dates", "snacks", "坚果果干"],
+  [FOOD, "麦片|谷物圈|玉米片|燕麦片|cereal|granola|cheerios|oatmeal", "dry", "早餐谷物"],
+  [FOOD, "果酱|苹果酱|花生酱|榛子酱|蜂蜜|糖浆|枫糖|jam|jelly|peanut butter|nutella|honey|syrup|applesauce", "dry", "果酱蜂蜜"],
+  [FOOD, "泡菜|腌菜|榨菜|kimchi|pickle|sauerkraut", "fresh", "泡菜腌渍"],
+  [FOOD, `培根|火腿|香肠|肉肠|热狗|腊肠|腊肉|午餐肉|bacon|sausage|hot ?dog|salami|pepperoni|deli meat|${w("ham")}`, "meat_dairy", "加工肉品"],
+  [FOOD, "薯片|爆米花|膨化|虾片|chips|pretzel|popcorn|puffs|cheetos|doritos", "snacks", "膨化薯片"],
+];
+export const FROZEN_EXTRA = [
+  [["frozen"], "披萨|pizza|薯条|fries|nugget|便当|burrito|lasagna|waffle|华夫|ready meal|entree", "frozen", "冷冻成品餐"],
+];
