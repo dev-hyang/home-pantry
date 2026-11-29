@@ -2,6 +2,10 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-11-29.7", title: { zh: "订单 JSON 导入带上大类和小类", en: "Order JSON import now carries category and sub-category" }, items: [
+    { k: "new", zh: "导入线上订单 JSON 时，每个商品行会带上大类和小类（体温计 → 药品健康 · 护理器具，鞋架 → 装饰收纳 · 鞋架门厅……），不用再逐行选；确认页里还能改。", en: "Imported online-order lines now come with a category and sub-category you can still change on the review page." },
+    { k: "better", zh: "JSON 里没写分类的行，会按名字猜一次；猜不到才是「综合购物（待细分）」。", en: "Lines without a category are guessed from the name; only unknown ones stay as general shopping." }
+  ] },
   { v: "2026-11-29.6", title: { zh: "库存筛选：可以按大类、小类筛选", en: "Stock filters: by category and sub-category" }, items: [
     { k: "new", zh: "库存的筛选面板里新增「大类」和「小类」两个下拉：选「全部组别」时列出全部大类，选了某个组别只列那个组别的大类；小类跟着大类走，只列有物品的小类并标出件数。", en: "The stock filter panel gains Category and Sub-category dropdowns that follow the selected group." },
     { k: "better", zh: "大类下拉里直接打小类名或常见物品（体温计、鱼油……）也能找到对应的大类。", en: "Typing a sub-category or common item (thermometer, fish oil…) in the category dropdown finds its category." }

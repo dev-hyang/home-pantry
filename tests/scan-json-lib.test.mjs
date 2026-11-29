@@ -44,3 +44,21 @@ test("part：2/3 → 第几份 / 共几份", () => {
   assert.equal(partOf("3/2"), null);
   assert.equal(partOf(""), null);
 });
+
+// 2026-11-29：行里可选的 cat / sub（/pantry-orders 按分类表填）
+const CATS = new Map([["health", ["常备药", "保健品", "护理器具"]], ["gear_decor", ["节日装饰", "鞋架门厅"]]]);
+const order = (line) => ({ v: 1, orders: [{ order_ref: "111-0000000-0000000", date: "2026-11-01", lines: [{ name: "x", qty: 1, amount: 5, ...line }] }] });
+test("订单 JSON：cat / sub 在分类表里就带上", () => {
+  const l = parseOrders(order({ cat: "health", sub: "护理器具" }), { cats: CATS }).receipts[0].lines[0];
+  assert.equal(l.cat, "health"); assert.equal(l.sub, "护理器具");
+});
+test("订单 JSON：sub 不属于这个分类就丢掉小类、分类留着；cat 不存在两个都丢", () => {
+  const a = parseOrders(order({ cat: "health", sub: "鞋架门厅" }), { cats: CATS }).receipts[0].lines[0];
+  assert.equal(a.cat, "health"); assert.equal(a.sub, undefined);
+  const b = parseOrders(order({ cat: "nope", sub: "x" }), { cats: CATS }).receipts[0].lines[0];
+  assert.equal(b.cat, undefined); assert.equal(b.sub, undefined);
+});
+test("订单 JSON：没传分类表时不带 cat / sub（旧调用不变）", () => {
+  const l = parseOrders(order({ cat: "health", sub: "护理器具" })).receipts[0].lines[0];
+  assert.equal(l.cat, undefined);
+});

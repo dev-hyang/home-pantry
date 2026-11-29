@@ -90,11 +90,11 @@ function buildReceipt(j) {
       return { include: true, fee: l.fee, raw: String(l.raw || ""), name: String(l.name || "").trim().slice(0, 60) || t(FEE_KINDS[l.fee]), qty: "", unit: "", amount: Number.isFinite(a) ? Math.round(a * 100) / 100 : null, def: "", match: "skip", category: FEES_CAT, order: false };
     }
     const m = (Number.isInteger(l.match) ? sc.pool[l.match] : null) || findItem(l.name, { spaces: ["pantry", "house"] });   // AI 没对上：写法一样的已有物品
-    const valid = window.CATEGORIES.some((c) => c.id === l.category && c.space !== "gear");
+    const valid = window.CATEGORIES.some((c) => c.id === l.category && (c.space !== "gear" || l.json));   // 订单 JSON（/pantry-orders）的行可以是耐用品（鞋架、电器）
     const amount = l.amount == null || l.amount === "" ? null : num(l.amount, NaN);
     const q0 = num(l.qty, 1), refund = q0 < 0 || REFUND.test(`${l.raw || ""} ${l.name || ""}`);   // 退货：数量为负（见 finishRefunds）
     return { include: true, raw: String(l.raw || ""), name: String(l.name).trim().slice(0, 60), qty: Math.abs(q0) > 0 ? Math.abs(q0) : 1, refund, unit: pickUnit(l.unit, l.name, m),
-      amount: Number.isFinite(amount) ? Math.round(amount * 100) / 100 : null, def: m?.id || "", match: m?.id || "", category: valid ? l.category : m?.category || "other", order: !!l.order_discount };
+      amount: Number.isFinite(amount) ? Math.round(amount * 100) / 100 : null, def: m?.id || "", match: m?.id || "", category: valid ? l.category : m?.category || "other", order: !!l.order_discount, ...(l.json && l.sub ? { sub: l.sub } : {}), ...(l.json && l.scat ? { scat: l.scat } : {}) };
   }).filter((r) => !INFO_LINE.test(r.raw) && !INFO_LINE.test(r.name));
   mergeDiscounts(rows); spreadOrderDiscounts(rows); finishRefunds(rows);
   const found = /^\d{4}-\d{2}-\d{2}$/.test(j?.date || "") && j.date <= todayISO();

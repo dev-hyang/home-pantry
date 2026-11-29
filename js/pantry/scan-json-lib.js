@@ -15,8 +15,9 @@ export function parseOrdersText(text) {
 }
 
 /** 校验并整理。返回 { receipts, meta, part, from, to, skipped }：
- *  receipts[i] = { store, date, currency, total, lines: [{ raw, name, qty, unit, amount, fee? }] }；meta[i] = { orderRef, cardLast4 }（和 receipts 同序） */
-export function parseOrders(obj) {
+ *  receipts[i] = { store, date, currency, total, lines: [{ raw, name, qty, unit, amount, fee?, cat?, sub? }] }；meta[i] = { orderRef, cardLast4 }（和 receipts 同序）
+ *  行里可选的 cat / sub（2026-11-29，/pantry-orders 按分类表填）：cats = Map(分类 id → 小类数组) 传进来时才校验——cat 不在表里就丢掉，sub 不在这个分类的小类里就丢掉（分类留着）；不传 cats 一律不带。 */
+export function parseOrders(obj, { cats = null } = {}) {
   if (!obj || obj.v !== 1 || !Array.isArray(obj.orders)) throw new Error("格式不对：不是 /pantry-orders 生成的订单 JSON（缺少 v: 1 和 orders）。");
   if (obj.orders.length > MAX_ORDERS) throw new Error(`一次最多 ${MAX_ORDERS} 个订单，这份有 ${obj.orders.length} 个，请分成几份。`);
   const receipts = [], meta = []; let skipped = 0;
@@ -25,7 +26,9 @@ export function parseOrders(obj) {
       const amount = money(l?.amount), fee = FEES.has(l?.fee) ? l.fee : null, name = String(l?.name ?? "").trim().slice(0, 60);
       if (!fee && !name) return null;
       const q = Number(l?.qty);
-      return fee ? { raw: name, name, qty: 1, unit: "", amount, fee } : { raw: name, name, qty: Number.isFinite(q) && q > 0 ? q : 1, unit: "", amount };
+      if (fee) return { raw: name, name, qty: 1, unit: "", amount, fee };
+      const cat = cats && typeof l?.cat === "string" && cats.has(l.cat) ? l.cat : null, sub = cat && typeof l?.sub === "string" && cats.get(cat).includes(l.sub) ? l.sub : null;
+      return { raw: name, name, qty: Number.isFinite(q) && q > 0 ? q : 1, unit: "", amount, ...(cat ? { cat } : {}), ...(sub ? { sub } : {}) };
     }).filter(Boolean);
     if (!lines.length) { skipped++; continue; }
     receipts.push({ store: String(o?.store || "Amazon").trim().slice(0, 40), date: isDay(o?.date) ? o.date : null, currency: String(o?.currency || "USD"), total: money(o?.total), lines });

@@ -3,8 +3,18 @@ import { state } from "../core/state.js";
 import { t } from "../core/i18n.js";
 import { normalize } from "./scan-parse.js";
 import { parseOrders, parseOrdersText, partOf } from "./scan-json-lib.js";
+import { guessNew } from "../core/sub-guess.js";
+import { spaceOf } from "../core/util.js";
 import { markRefDups } from "./scan-order.js";
 import { repaint, sc } from "./scan-common.js";
+
+/** 一行商品的分类：JSON 里带的 cat / sub（/pantry-orders 按分类表填的）优先，花费分类也跟着记成它；没带的按名称猜（日常 → 装备 → 房屋），猜不到是「综合购物（待细分）」。都只是确认页里的默认值，可以改 */
+function lineCat(l) {
+  if (l.cat) return { category: l.cat, sub: l.sub, scat: l.cat };
+  for (const sp of ["pantry", "gear", "house"]) { const g = guessNew(l.name, sp, spaceOf); if (g) return { category: g[0], sub: g[1] }; }
+  return { category: "shop_misc" };
+}
+const allCats = () => new Map(window.CATEGORIES.map((c) => [c.id, c.subs || []]));
 
 /** 付款卡尾号只对上一张在用的卡才自动选（两张同尾号就不猜） */
 const uniqueCard = (last4) => { const m = (state.cards || []).filter((c) => c.active !== false && String(c.last4 || "") === last4); return m.length === 1 ? m[0] : null; };
@@ -12,12 +22,12 @@ const uniqueCard = (last4) => { const m = (state.cards || []).filter((c) => c.ac
 export async function importOrdersJson() {
   sc.error = ""; const keepDate = sc.date;
   try {
-    const r = parseOrders(parseOrdersText(sc.json));
+    const r = parseOrders(parseOrdersText(sc.json), { cats: allCats() });
     sc.kind = "order"; sc.record = "spend"; sc.date = "";   // 以前的订单：默认只记花费、不入库；日期用 JSON 里每个订单自己的
-    const res = normalize([{ receipts: r.receipts.map((x, i) => ({ ...x, ref: i + 1, lines: x.lines.map((l) => (l.fee ? l : { ...l, category: "shop_misc" })) })) }]);   // ref 借来记「第几个订单」，对上 meta
+    const res = normalize([{ receipts: r.receipts.map((x, i) => ({ ...x, ref: i + 1, lines: x.lines.map((l) => (l.fee ? l : { ...l, ...lineCat(l), json: true })) })) }]);   // ref 借来记「第几个订单」，对上 meta
     for (const rc of res.receipts) {
       const m = r.meta[rc.refNo - 1]; if (!m) continue;
-      rc.orderRef = m.orderRef; rc.spendCat = "shop_misc";   // 没对上库存物品、只记花费的行：花费分类记「综合购物（待细分）」，不是「其他」
+      rc.orderRef = m.orderRef; rc.spendCat = "life_shopping";   // 没对上库存物品、只记花费的行：花费分类记「综合购物（待细分）」，不是「其他」（叶子 id 是 life_shopping；以前写成二级 id shop_misc，下拉里没有这一项，确认页会显示成第一项「蔬果」）
       const c = m.cardLast4 && uniqueCard(m.cardLast4); if (c) rc.pay = c.id;
     }
     await markRefDups(res.receipts);
