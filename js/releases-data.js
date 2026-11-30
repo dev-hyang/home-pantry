@@ -2,6 +2,9 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-11-30.6", title: { zh: "库存里的设备档案标出属于哪套房产", en: "Equipment in Stock shows which property it belongs to" }, items: [
+    { k: "better", zh: "库存里「设备档案」每一行的描述里，多套房产时会标出 🏠 房产名，和汽车房屋消耗品的标签一致；搜索框里输入房产名也能找到这套房产的设备。只有一套房产时不显示。", en: "With more than one property, each Equipment row in Stock now shows 🏠 the property name, like the supplies rows, and the search box also finds equipment by property name. Hidden with a single property." },
+  ] },
   { v: "2026-11-30.5", title: { zh: "清理了 22 件没有小类的旧物品；户外灯串自动归「户外灯具」", en: "22 older items without a subcategory tidied; outdoor string lights go to Outdoor lighting" }, items: [
     { k: "better", zh: "把 22 件没有小类的旧物品补上了小类，其中 15 件换了更合适的大类（豆腐干 → 蔬果·豆制品、洗碗液 → 纸品清洁·洗碗用品、体温计 → 药品健康 等）。换了大类的都在首页「请确认分类」里，看一眼，不对可以改回去。", en: "22 older items without a subcategory got one; 15 of them moved to a better category (tofu to Produce, dish soap to Paper & cleaning, thermometer to Health…). Moved items are listed under “Check categories” on Today, and you can change any back." },
     { k: "better", zh: "名字里带户外 / 太阳能的灯串，输入时自动归到 户外庭院 · 户外灯具；室内灯串仍是家具 · 灯具。", en: "String lights with outdoor / solar in the name now go to Outdoor & patio · Outdoor lighting; indoor ones stay under Furniture · Lamps." },

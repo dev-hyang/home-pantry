@@ -8,13 +8,15 @@ import { state } from "../core/state.js";
 import { href } from "../core/router.js";
 import { pageLimit, pageMoreBtn } from "../core/pager.js";
 import { normName } from "../core/item-match.js";
+import { multiProperty, propertyName, propertyTag } from "../core/alerts.js";
 import { assetName } from "../house/assets-logic.js";
 import { SERVICE_BADGE, isFixture } from "../house/asset-common.js";
 
 /** 能映射进库存的设备：在用的设备和工具（不含车辆、固定装置、已退役的） */
 export const mirrorAssets = () => (state.assetsEnriched || []).filter((a) => a.kind !== "vehicle" && !a.retired && !isFixture(a));
 const filtered = (f) => (f.cat === "all" && f.status === "all" && (f.loc || "all") === "all");
-const searchText = (a) => `${assetName(a)}${a.brand || ""}${a.model || ""}${a.location || ""}${t(a.location || "")}`.toLowerCase();
+/** 搜索：名称、品牌、型号、位置；有多套房产时也能搜房产名（输入「Gardenia」找这套房产的设备） */
+const searchText = (a) => `${assetName(a)}${a.brand || ""}${a.model || ""}${a.location || ""}${t(a.location || "")}${multiProperty() ? propertyName(a.property_id) : ""}`.toLowerCase();
 
 /** 名称和某台设备一样或互相包含（台面微波炉 ↔ 微波炉）：手动加耐用品时提醒「设备档案里已经有了」，不重复记（只提醒，不拦着） */
 export function similarAssets(name, limit = 1) {
@@ -24,7 +26,7 @@ export function similarAssets(name, limit = 1) {
 
 function assetRow(a) {
   const url = href("asset", a.id), sv = SERVICE_BADGE[a.service] || SERVICE_BADGE.none, nm = esc(assetName(a));
-  const meta = [`⚙️ ${t(a.kind === "tool" ? "工具" : "设备")}`, a.brand && esc(a.brand), a.location && `📍${esc(t(a.location))}`].filter(Boolean).join(" · ");
+  const meta = [`⚙️ ${t(a.kind === "tool" ? "工具" : "设备")}`, a.brand && esc(a.brand), propertyTag(a.property_id), a.location && `📍${esc(t(a.location))}`].filter(Boolean).join(" · ");
   return `<li class="ui-row inv-row" data-row-open="${esc(url)}">
     <span class="inv-bar" aria-hidden="true"></span>
     <div class="inv-main"><div class="inv-name"><a href="${esc(url)}" class="inv-link">${nm}</a>${sv.label ? `<span class="badge ${sv.cls}">${t(sv.label)}</span>` : ""}</div><div class="inv-meta">${meta}</div></div>
