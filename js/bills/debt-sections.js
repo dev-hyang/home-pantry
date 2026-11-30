@@ -34,8 +34,8 @@ export function debtRows(e) {
   };
 }
 /** 借贷详情页的分块卡片（每块带「编辑」，只改这一块；个人借贷没有还款安排 / 关联两块） */
-export function debtBlocks(e) {
+export function debtBlocks(e, keys = null) {   // keys = 只显示这几块（贷款详情的概览页只放基本信息和备注，其余在「条款」次级页面里）
   const personal = isPersonalDebt(e), rows = debtRows(e), ed = (sec) => debtHref(e.id, `&edit=1&sec=${sec}`);
-  const blocks = Object.keys(DEBT_SEC_NAMES).filter((k) => !(personal && (k === "pay" || k === "link"))).map((k) => dtBlock(t(DEBT_SEC_NAMES[k]), ed(k), rows[k]));
+  const blocks = Object.keys(DEBT_SEC_NAMES).filter((k) => !keys || keys.includes(k)).filter((k) => !(personal && (k === "pay" || k === "link"))).map((k) => dtBlock(t(DEBT_SEC_NAMES[k]), ed(k), rows[k]));
   return `<div class="dt-grid dd-secs">${blocks.join("")}</div>`;
 }

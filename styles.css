@@ -2254,13 +2254,8 @@ a.kpi { color: inherit; text-decoration: none; display: block; }
 .dd-tbl thead th { font-size: 12.5px; color: var(--muted); font-weight: 700; white-space: nowrap; }
 .dd-tbl .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .dd-tbl tbody tr:last-child td, .dd-tbl tbody tr:last-child th { border-bottom: 0; }
-.dd-pay td small { display: block; font-size: 12px; }
-.dd-diff { color: var(--low); }
 .dd-ok { color: var(--ok); font-weight: 600; }
 .dd-warn { color: var(--out); font-weight: 600; }
-.dd-stale td { background: var(--low-bg); }
-.dd-act { text-align: right; }
-.dd-act .ui-btn { margin: 2px 0 2px 4px; }
 .dd-edit { margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface-2); }
 .dd-edit-title { margin: 0 0 10px; }
 .dd-fold { margin-top: 12px; }
@@ -2288,7 +2283,6 @@ a.kpi { color: inherit; text-decoration: none; display: block; }
 .dr-edit .ui-acts { flex-wrap: wrap; align-items: center; gap: 8px; }
 .dr-edit label small { display: block; margin-top: 4px; font-weight: 400; }
 .dd-rec-form { margin-bottom: 12px; }
-.dd-act .act-more { display: inline-block; vertical-align: middle; }
 @media (max-width: 640px) { .dr-row > .dd-row-act, .dr-row > .dr-edit { grid-column: 1 / -1; } }
 .dd-note { font-size: 13px; margin: 0 0 8px; }
 .dd-notes { white-space: pre-line; margin: 10px 0 0; font-size: 13px; }
@@ -2306,19 +2300,6 @@ a.kpi { color: inherit; text-decoration: none; display: block; }
   .dd-head { grid-template-columns: minmax(0, 1fr) auto; }
   .dd-edit-btn { grid-column: 2; grid-row: 1 / span 2; }
   .dd-title h2 { font-size: 20px; }
-  /* 逐期表：一期一张卡片（标签在数值上面），不横向滚动 */
-  .dd-pay-wrap { overflow: visible; }
-  .dd-pay thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-  .dd-pay, .dd-pay tbody { display: block; }
-  .dd-pay tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
-  .dd-pay tbody tr:last-child { border-bottom: 0; }
-  .dd-pay td { display: block; border: 0; padding: 0; min-width: 0; }
-  .dd-pay td.num { text-align: left; white-space: normal; }
-  .dd-pay td[data-label]::before { content: attr(data-label); display: block; font-size: 12px; color: var(--muted); font-weight: 400; }
-  .dd-pay td:first-child, .dd-pay .dd-src, .dd-pay .dd-act { grid-column: 1 / -1; }
-  .dd-pay td:first-child::before, .dd-pay .dd-src::before { display: none; }
-  .dd-pay .dd-act { display: flex; flex-wrap: wrap; gap: 6px; text-align: left; }
-  .dd-pay .dd-act .ui-btn { margin: 0; }
   .dd-escrow-row { grid-template-columns: 1fr; }
 }
 @media (max-width: 560px) { .dd-kpis .kpi:last-child { grid-column: auto; } }
@@ -2328,16 +2309,6 @@ a.kpi { color: inherit; text-decoration: none; display: block; }
 .clear-filters[hidden] { display: none !important; }
 .clear-filters:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .qdel::after { content: ""; position: absolute; inset: -11px; }   /* 小 × 的点按范围扩到 44px */
-/* 每期还款拆分：「按对账单改」「关联一笔花费」在这一期下面展开 */
-.dd-pay tr.dd-open > td { background: var(--surface-2); }
-.dd-pay tr.dd-inline > td { padding: 0 10px 12px; background: var(--surface-2); }
-.dd-inline .dd-edit { margin-top: 0; background: var(--surface); }
-@media (max-width: 640px) {
-  .dd-pay tr.dd-open { background: var(--surface-2); border-bottom: 0; padding: 10px 10px; border-radius: var(--r-md) var(--r-md) 0 0; }
-  .dd-pay tr.dd-open > td { background: none; }
-  .dd-pay tr.dd-inline { display: block; padding: 0 10px 12px; background: var(--surface-2); border-radius: 0 0 var(--r-md) var(--r-md); margin-bottom: 8px; }
-  .dd-pay tr.dd-inline > td { display: block; padding: 0; background: none; }
-}
 /* 2026-11-02.2 排版统一：「要处理」标题和其他区块标题同一个样式（20px 粗体，无图标），后面一个计数徽章 */
 .attn-count { min-width: 24px; justify-content: center; font-size: 12px; font-weight: 600; background: var(--surface-2); color: var(--ink); font-variant-numeric: tabular-nums; }
 .attn-count.b-out { background: var(--out-bg); color: var(--out); }
@@ -2350,10 +2321,6 @@ a.kpi { color: inherit; text-decoration: none; display: block; }
 .dr-row > .dd-row-act .ui-btn { padding: 4px 12px; }
 .dr-row > .dr-edit { grid-column: 1 / -1; grid-row: 3; }
 @media (max-width: 640px) { .dr-row > .dd-row-act { grid-column: 3; } .dr-row > .dr-edit { grid-column: 1 / -1; } }
-/* 每期还款拆分：操作按钮一行排开（「⋯」不掉到下一行） */
-.dd-pay td.dd-act { white-space: nowrap; vertical-align: middle; }
-.dd-pay td.dd-act .ui-btn, .dd-pay td.dd-act .act-more { vertical-align: middle; }
-.dd-pay td { vertical-align: middle; }
 /* 没有类名的普通链接（正文里的「去资产页更新估值」、借贷名、表格里的资产名）：统一用主色，不出现浏览器默认的蓝 / 紫 */
 #main a:not([class]) { color: var(--pine); text-underline-offset: 2px; }
 #main a:not([class]):hover { color: var(--ink); }
@@ -4908,17 +4875,34 @@ body.scan-mask-open { overflow: hidden; }
 .closing-q > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 600; }
 .closing-q > p { margin: 0 0 10px; line-height: 1.55; }
 .closing-buyer-fields { margin-top: 8px; }
-/* 贷款概览：四组数字，笔记本两列、手机一列 */
+/* 贷款概览：几组带底色的小卡，组标题（15px 粗体）比字段（14px）大；笔记本 2 列（贷款详情页 3 列）、手机 1 列 */
 .loan-summary { margin-bottom: 14px; }
-.ls-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 28px; }
-.ls-group h4 { margin: 10px 0 2px; font-size: .78rem; letter-spacing: .04em; color: var(--muted); font-weight: 600; }
-.ls-group .fact dd { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-@media (max-width: 640px) { .ls-grid { grid-template-columns: 1fr; } }
+.ls-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.ls-grid.is-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.ls-group { background: var(--surface-2); border-radius: var(--r-md); padding: 12px 14px 8px; min-width: 0; }
+.ls-group h4 { margin: 0 0 6px; font-size: 15px; line-height: 1.3; font-weight: 700; color: var(--ink); }
+.ls-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 7px 0; border-top: 1px dashed var(--line); font-size: 14px; min-height: 32px; }
+.ls-row > span { color: var(--muted); flex: none; }
+.ls-row > b { font-weight: 600; text-align: right; min-width: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.ls-row small { display: block; font-size: 12px; font-weight: 400; color: var(--muted); }
+@media (max-width: 900px) { .ls-grid.is-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .ls-grid, .ls-grid.is-3 { grid-template-columns: 1fr; } }
+/* 贷款详情的目录：一行一个入口，整行 ≥ 56px 好点 */
+.dd-catalog { margin: 16px 0; }
+.dd-catalog .ui-list { list-style: none; margin: 0; padding: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); overflow: hidden; }
+.dd-catalog li + li { border-top: 1px solid var(--line); }
+.dd-cat-row { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 14px; color: inherit; text-decoration: none; }
+.dd-cat-row:hover { background: var(--surface-2); }
+.dd-cat-row:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
+.dd-cat-row .mi { flex: none; width: 32px; height: 32px; display: grid; place-items: center; font-size: 18px; background: var(--surface-2); border-radius: 50%; }
+.dd-cat-t { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.dd-cat-t b { font-size: 15px; }
+.dd-cat-t small { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+.dd-resplit-bar { margin: 0 0 10px; display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
 
 .dd-wide { margin: 6px 0 0; }
 /* 每期还款拆分（记录行）：展开的表单接在这一行下面 */
-.dd-pay-list .dd-inline-li { list-style: none; padding: 0 10px 12px; background: var(--surface-2); border-radius: 0 0 var(--r-md) var(--r-md); margin-bottom: 8px; }
-.dd-pay-row.dd-open { background: var(--surface-2); border-radius: var(--r-md) var(--r-md) 0 0; border-bottom: 0; }
+.dd-stale { background: var(--low-bg); }
 .dd-pay-row .dr-name small { display: block; font-weight: 400; font-size: 12px; }
 .dd-pay-row .dr-amt small.dd-ok { color: var(--ok); font-weight: 600; }
 .dd-pay-row .dr-amt small.dd-warn { color: var(--out); font-weight: 600; }

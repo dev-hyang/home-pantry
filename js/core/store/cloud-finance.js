@@ -1,6 +1,7 @@
 /* 云端模式（Supabase）的数据读写：收入记录、预算、借贷、账户余额、净资产。 */
 import { INCOME_FIELDS, balanceRow, debtRow, debtTxnRow, incomeTotal, pick, schemaFlags, snapshotRow, valuationRow } from "../store.js";
 import { state } from "../state.js";
+import { uid } from "../util.js";
 
 export const cloudFinance = {
   /** 预算（收入、储蓄比例、各类预算）：每个家庭一行；迁移 022 还没执行时读不到，当作还没设置 */

@@ -2,8 +2,8 @@
 import { numAttrs } from "../core/ui-num.js";
 import * as A from "../core/amortization.js";
 import { DIRECTIONS, debtCat, isClosedStatus, isLoanBillCat, isPersonalDebt } from "../core/debt-rules.js";
-import { amortHtml, breakdownHtml, daysText, kpi, termsHtml } from "./debt-detail-tables.js";
-import { payTableHtml } from "./debt-pay-rows.js";
+import { daysText, kpi } from "./debt-detail-tables.js";
+import { catalogHtml, isView, subPage } from "./debt-subpages.js";
 import { payPage } from "./debt-pay-page.js";
 import { assetName } from "../house/assets.js";
 import { debt060, debtHref, paymentTable } from "./debt-logic.js";
@@ -48,7 +48,7 @@ export function loadPayTable(id) {
     .finally(() => { ui().ptLoading = null; if (state.route.q.get("id") === id) hooks.render(false); });
 }
 /** 用对账单校准：填一期的日期、本金、利息（和还款后余额）→ 和摊还表对照；可以存成校准（本息以对账单为准）或者作为记录起点 */
-function calibrateHtml(e) {
+export function calibrateHtml(e) {
   const c = ui().calib?.id === e.id ? ui().calib : null, sc = e.statement_check || {}, v = c?.input || sc, cur = e.currency;
   const res = c?.res;
   const hint = (h) => ({
@@ -79,7 +79,7 @@ function calibrateHtml(e) {
     </form>${out}
     ${e.statement_check ? `<p class="muted dd-note">${t("已校准：{d} 本金 {p} + 利息 {i}", { d: fmtDate(sc.date), p: mny(sc.principal, cur), i: mny(sc.interest, cur) })}</p>` : ""}`;
 }
-function recordForm(e) {
+export function recordForm(e) {
   const personal = isPersonalDebt(e), recv = e.direction === "receivable";
   const kinds = personal ? [["repay", recv ? t("对方还我") : t("我还对方")], ["lend", recv ? t("又借出") : t("又借入")]] : [["extra", t("额外还本金")]];
   const accts = (state.cards || []).filter((c) => c.active !== false);
@@ -97,7 +97,7 @@ function recordForm(e) {
 /** 迁移按名字猜的车辆：请用户确认 */
 const proposalHtml = (e) => (e.asset_id && e.link_confirmed === false ? `<p class="notice" role="status">${t("迁移时按名字猜这笔车贷对应「{v}」。对吗？", { v: e.asset ? assetName(e.asset) : "?" })}
       <button type="button" class="ui-btn" data-size="sm" data-tone="primary" data-debt="link-confirm" data-id="${esc(e.id)}">${t("对，确认")}</button> <button type="button" class="ui-btn" data-size="sm" data-tone="ghost" data-debt="link-clear" data-id="${esc(e.id)}">${t("不对，解除")}</button></p>` : "");
-function linkPanel(e) {
+export function linkPanel(e) {
   const bills = state.billsEnriched.filter((b) => isLoanBillCat(b.category) && b.direction !== "receivable" && (!b.debt_id || b.debt_id === e.id));
   const target = debtCat(e.category).target;
   const props = state.properties.filter((p) => !p.archived || p.id === e.property_id), vs = vehicles().filter((a) => window.VEHICLES.isActive(a) || a.id === e.asset_id);
@@ -107,7 +107,6 @@ function linkPanel(e) {
     ${target !== "property" ? `<label>${t("车辆")}<select name="asset_id"><option value="">${t("不关联")}</option>${vs.map((a) => `<option value="${esc(a.id)}" ${a.id === e.asset_id ? "selected" : ""}>${esc(assetName(a))}</option>`).join("")}</select></label>` : ""}
     <div class="ui-acts" style="grid-column:1/-1"><button class="ui-btn" data-size="sm">${t("保存关联")}</button></div></form>`;
 }
-const fold = (title, sub, body, { open = false, id = "" } = {}) => `<details class="panel ref-panel dd-fold"${id ? ` id="${id}"` : ""} ${open ? "open" : ""}><summary><b>${title}</b>${sub ? `<small>${sub}</small>` : ""}<span class="ui-chev" aria-hidden="true">›</span></summary><div class="dd-fold-body">${body}</div></details>`;
 /** 详情头部：名称、类型 / 状态、对方 · 资产 · 账单、编辑 */
 function headHtml(e) {
   const personal = isPersonalDebt(e), who = personal ? e.counterparty_name || e.name : e.name;
@@ -144,6 +143,8 @@ export function detail(id) {
   const e = enrichDebt(d), c = e.currency;
   if (isPersonalDebt(e)) return personalDetail(e);
   if (ui().ptRoute !== state.route) { ui().ptRoute = state.route; ui().pt = null; ui().editPay = null; }   // 每次打开详情都重新读逐期表（缴费可能在账单页改过）
+  const view = state.route.q.get("view");
+  if (isView(view) && !state.route.q.get("pay")) return subPage(e, view);   // 次级页面（每期还款 / 条款 / 摊还表 / 校准 / 额外还本 / 关联）
   if (state.route.q.get("pay")) return payPage(e, state.route.q.get("pay"), state.route.q.get("act"));   // 一期还款的详情页 / 独立表单页
   const pay = periodPay(e);
   return `<section class="section debt-detail">${headHtml(e)}
@@ -154,24 +155,13 @@ export function detail(id) {
       ${kpi(t("下次还款"), e.nextDue ? esc(fmtDate(e.nextDue)) : "—", e.nextDue ? `<span class="${e.overdue ? "dd-warn" : ""}">${esc(daysText(e.nextDue))}</span>` : e.bill ? t("账单没填到期日") : t("没挂账单"))}
     </div>
     ${proposalHtml(e)}
-    ${loanSummaryHtml(e)}
-    <div class="dd-grid">
-      <div class="panel dd-card"><h3>${t("下一期构成")}</h3>${breakdownHtml(e)}</div>
-      <div class="panel dd-card"><h3>${t("贷款条款")}</h3>${termsHtml(e)}</div>
-    </div>
-    ${debtBlocks(e)}
-    <div class="section-head dd-sec"><h2>${t("每期还款拆分")}</h2>${e.bill && e.split ? `<div class="dd-resplit"><label class="check-inline"><input type="checkbox" data-debt-overwrite ${ui().overwrite ? "checked" : ""}><span>${t("覆盖手动改过的")}</span></label><button type="button" class="ui-btn" data-size="sm" data-debt="resplit" data-id="${esc(e.id)}">${t("按摊还表重新拆分")}</button></div>` : ""}</div>
-    <div class="panel">${payTableHtml(e)}</div>
-    <p class="hint">${t("本息只按摊还表算（第 k 期 = 第一期还款日往后 k−1 个月，早几天晚几天交都对到那一期）；Escrow = 实付 − 本息 − 额外本金。本金记成「融资 / 还本」（不算消费），利息{e}算消费。", { e: e.escrow ? t("和 Escrow（房产税、保险）") : "" })}</p>
-    ${otherTxnsHtml(e)}
-    ${fold(t("摊还表"), t("按原始本金、利率、期限算"), amortHtml(e))}
-    ${fold(t("用对账单校准"), t("核对第几期、本金和利息是否逐分一致"), calibrateHtml(e), { open: ui().calib?.id === e.id })}
-    ${fold(t("额外还本金"), t("不和月供一起付的"), recordForm(e))}
-    ${fold(t("关联账单和资产"), "", linkPanel(e), { open: !e.bill })}
+    ${loanSummaryHtml(e, { compact: true })}
+    ${debtBlocks(e, ["basic", "notes"])}
+    ${catalogHtml(e)}
   </section>`;
 }
 /** 不挂缴费的流水（额外还本、放款、调整） */
-function otherTxnsHtml(e) {
+export function otherTxnsHtml(e) {
   const others = () => txnsOf0(e.id).filter((x) => !x.bill_payment_id);
   return others().length ? `<div class="section-head dd-sec"><h2>${t("其他流水")}</h2></div><div class="panel">${recordsList(`o-${e.id}`, { txns: others })}</div>` : "";
 }

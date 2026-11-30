@@ -1,6 +1,7 @@
 /* 一期还款的详情页（#/bills/debts?id=…&pay=…）：按块列出这一期的信息（摊还拆分 / 缴费记录 / 关联花费 / 借贷流水），每块有自己的「编辑」；
  * 「按对账单改」「关联一笔花费」各自是一个独立页面（&act=override | link），保存后回到这一期的详情页。右上角 ⋯ 和列表里的是同一份菜单。 */
 import { debtHref } from "./debt-logic.js";
+import { viewHref } from "./debt-subpages.js";
 import { esc, fmtDate } from "../core/util.js";
 import { href } from "../core/router.js";
 import { moreMenu } from "../core/more-menu.js";
@@ -31,7 +32,7 @@ function sections(e, r) {
   return [card("split", "🧮", t("摊还拆分"), split, r.init ? "" : pageHref("override")), card("pay", "🧾", t("缴费记录"), pay, p ? `${href("bill", e.bill.id)}?sec=pay&edit=${encodeURIComponent(r.id)}` : ""),
     card("link", "🔗", t("关联的花费"), link, p ? pageHref("link") : ""), card("txn", "📒", t("借贷流水"), txn)].join("");
 }
-const crumb = (e, r, act) => `<nav class="crumb" aria-label="${esc(t("返回"))}"><a href="${esc(debtHref(e.id))}">← ${esc(e.name)}</a>${act ? ` <a href="${esc(debtHref(e.id, `&pay=${encodeURIComponent(r.id)}`))}">/ ${esc(fmtDate(r.paid_on))}</a>` : ""}</nav>`;
+const crumb = (e, r, act) => `<nav class="crumb" aria-label="${esc(t("返回"))}"><a href="${esc(viewHref(e.id, "pays"))}">← ${esc(e.name)} / ${esc(t("每期还款拆分"))}</a>${act ? ` <a href="${esc(debtHref(e.id, `&pay=${encodeURIComponent(r.id)}`))}">/ ${esc(fmtDate(r.paid_on))}</a>` : ""}</nav>`;
 
 /** 这一期的页面；找不到（缴费被删了、还没读完）给出说明 */
 export function payPage(e, payId, act) {

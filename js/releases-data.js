@@ -2,6 +2,12 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-11-30.28", title: { zh: "贷款详情拆成「概览 + 目录」，修好标记初始 Escrow 报错", en: "Loan detail split into an overview plus a contents list; initial escrow marking fixed" }, items: [
+    { k: "fix", zh: "点「标记为初始 Escrow」报「uid is not defined」的问题修好了：标记后期数重新对齐，缺的拆分记录会自动补上。", en: "Marking Initial Escrow no longer fails with \"uid is not defined\"; periods realign and missing split records are filled in." },
+    { k: "better", zh: "贷款详情页变短了：上面是关键数字、贷款概览和基本信息，下面是「目录」——每期还款拆分、条款与下一期构成、摊还表、对账单校准、额外还本金、关联账单和资产，点进去是各自的页面。", en: "The loan page is shorter: key numbers, overview and basics on top, then a contents list \u2014 per-period payments, terms, amortization, statement check, extra principal, links \u2014 each opening its own page." },
+    { k: "better", zh: "贷款概览的每一组加了底色，组标题比字段大、加粗，看起来更清楚。", en: "Each overview group now has a tinted background and a larger bold heading." },
+    { k: "better", zh: "「全部账单」里每一行，点一下空白处就能进入这张账单的详情。", en: "In All bills, tapping a row's blank area opens that bill's detail." },
+  ] },
   { v: "2026-11-30.27", title: { zh: "Closing statement 的 AI 录入：对方（买方）栏的细项也一起记", en: "Closing statement AI entry: the buyer column's lines are recorded too" }, items: [
     { k: "better", zh: "用结算单照片自动填时，对方（买方）那一栏的每一行也会读出来，不用勾选、直接一并记下，作为历史参考，不进任何合计和税务计算；已经录过的行自动跳过，金额仍可在核对时修改。", en: "When filling from statement photos, every line of the other side's (buyer) column is read too and recorded without any ticking, as history only and never counted in any total or tax calculation; lines already recorded are skipped, and amounts can still be edited while reviewing." },
     { k: "better", zh: "核对面板里单据上的合计现在卖方、买方都会列出来，勾上「同时填入单据上的合计」就一起保存。", en: "The review panel now lists the printed totals for both seller and buyer; tick “Also fill in the statement totals” to save them together." },
