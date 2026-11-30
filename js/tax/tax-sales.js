@@ -86,7 +86,7 @@ export function homeCard(p) {
     ${closingBlock(p)}
     ${step("①", t("买入价"), (() => { const b = buyPriceOf(p); return `<p><b>${b.price != null ? money(b.price) : NA}</b> <span class="muted">${b.fromDeal ? t("来自 房屋 → 交易 里填的价格；交易点「完成交割」后会写进房屋记录") : b.price != null ? t("来自 房屋 的记录，这里只读") : t("房屋记录里还没有买入价；在 房屋 → 交易 的买入交易里填价格")}</span></p>`; })())}
     ${listBlock(p, SECS[0])}${listBlock(p, SECS[1])}${listBlock(p, SECS[2])}
-    ${step("⑤", t("卖出价"), `<p><b>${p.sale_price != null ? money(p.sale_price) : NA}</b> <span class="muted">${t("来自 房屋 → 交易 的记录，这里只读")}</span></p>`)}
+    ${step("⑤", t("卖出价（合同成交价）"), `<p><b>${p.sale_price != null ? money(p.sale_price) : NA}</b> <span class="muted">${t("来自 房屋 → 交易 的记录，这里只读")}</span></p>`, t("填合同成交价（Sale Price of Property）。不要用 closing statement 最后的 Due to Seller：它已扣掉还贷、地税分摊和各项费用，费用要在 ⑥ 里单独算，否则会重复扣。"))}
     ${listBlock(p, SECS[3])}
     ${step("⑦", t("自住满 2 年？"), lived, t("卖出前 5 年里自己住满 2 年（夫妻都要满足使用条件），才有 50 万美元的排除额度。"))}
     <section class="tax-step tax-result"><h4>${t("结果（参考）")}</h4><dl class="dt-list">${row(t("成本基础"), g.basis == null ? NA : money(g.basis))}${row(t("扣掉卖出费用后的卖价"), g.realized == null ? NA : money(g.realized))}</dl>${g.T.creditItems ? `<p class="hint">${t("closing 退款已调整成本基础：已按买入时的退款 / credit {a} 调低（不算收入）。", { a: money(g.T.creditItems) })}</p>` : ""}${verdict}</section>

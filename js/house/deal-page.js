@@ -222,7 +222,7 @@ function dealForm(d, cancelHref) {
       <label>${t("交割日")}<input name="closing_on" type="date" value="${v("closing_on")}"><small>${t("停服务、保险、交割后事项按它推算")}</small></label>
       <label>${t("律师审查截止")}<input name="review_deadline" type="date" value="${v("review_deadline")}"></label>
       ${isCash(d) ? "" : `<label>${t("贷款条款截止")}<input name="financing_deadline" type="date" value="${v("financing_deadline")}"></label>`}
-      ${priceInput(`<label>${t("成交价")}<input name="price" ${numAttrs("money")} value="${v("price")}"></label>`, "price", d.price)}
+      ${priceInput(`<label>${t(d.kind === "sell" ? "合同成交价" : "成交价")}<input name="price" ${numAttrs("money")} value="${v("price")}"></label>`, "price", d.price)}
       ${priceInput(`<label>${t("定金")}<input name="earnest_money" ${numAttrs("money")} value="${v("earnest_money")}"></label>`, "earnest_money", d.earnest_money)}
       <label>${t("律师")}<input name="attorney" maxlength="120" placeholder="${t("姓名 · 电话 / 邮箱")}" value="${v("attorney")}"></label>
       ${isCash(d) ? "" : `<label>${t("贷款行 / 贷款经纪")}<input name="lender" maxlength="120" value="${v("lender")}"></label>`}
@@ -244,8 +244,9 @@ function closeoutPanel(p, deal) {
     <input type="hidden" name="deal_id" value="${esc(deal.id)}">
     <div class="form-grid">
       <label>${deal.kind === "move_out" ? t("退租日") : t("交割日")}<input name="closing_on" type="date" required value="${esc(closing)}"></label>
-      ${deal.kind === "sell" ? priceInput(`<label>${t("成交价")}<input name="sale_price" ${numAttrs("money")} value="${esc(deal.price ?? "")}"></label>`, "sale_price", deal.price) : ""}
+      ${deal.kind === "sell" ? priceInput(`<label>${t("合同成交价")}<input name="sale_price" ${numAttrs("money")} value="${esc(deal.price ?? "")}"></label>`, "sale_price", deal.price) : ""}
     </div>
+    ${deal.kind === "sell" ? `<p class="hint">${t("填合同上的成交价（closing statement 里的 Sale Price of Property），不是扣完费用后的 Due to Seller。")}</p>` : ""}
     <h3 style="font-size:15px;margin:14px 0 6px">${t("这套房产的账单（{n} 条）", { n: bills.length })}</h3>
     <p class="muted" style="font-size:13px;margin:0 0 8px">${t("结束日期之后不再提醒；水电气网默认多留 2–6 周等最后一期账单。自动扣款的请在清单里按“取消自动扣款”任务逐条去取消。")}</p>
     ${bills.length ? `<ul class="bill-list">${bills.map((b) => `<li class="ui-row bill-row" data-variant="record">

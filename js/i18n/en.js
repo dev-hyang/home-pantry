@@ -4907,4 +4907,7 @@ export const EN = {
   "手工材料": "Craft materials",
   "笔、橡皮、尺、圆规、练习本、打印纸墨（打印纸、墨盒）、美术用品（颜料、蜡笔、卡纸）、手工材料（毛线、针织、布料、珠子、胶枪）；做好的手工成品摆件 → 装饰收纳；书包、计算器、教材 → 图书乐器": "Pens, erasers, rulers, notebooks, printer paper & ink, art supplies (paint, crayons, card), craft materials (yarn, fabric, beads, glue gun); finished crafts → Decor & storage; backpacks, calculators, textbooks → Books & instruments",
   "周期按「距上次成功备份满 N 天」算（每周 = 7 天，每月 = 30 天），不是日历上的周 / 月；每台设备各算各的。需要你点一下授权的备份，同一天最多自动尝试、提醒一次。": "Counted as N days since the last successful backup (weekly = 7 days, monthly = 30), not calendar weeks/months, and per device. Backups that need your tap are tried and announced at most once a day.",
+  "合同成交价": "Contract sale price", "卖出价（合同成交价）": "Sale price (contract price)",
+  "填合同上的成交价（closing statement 里的 Sale Price of Property），不是扣完费用后的 Due to Seller。": "Enter the contract price (Sale Price of Property on the closing statement), not Due to Seller after costs.",
+  "填合同成交价（Sale Price of Property）。不要用 closing statement 最后的 Due to Seller：它已扣掉还贷、地税分摊和各项费用，费用要在 ⑥ 里单独算，否则会重复扣。": "Use the contract price (Sale Price of Property). Don't use Due to Seller from the end of the closing statement: it already has payoffs, tax prorations and costs taken out, and costs are counted separately in ⑥, so they would be deducted twice.",
 };

@@ -2,6 +2,10 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-11-30.16", title: { zh: "卖房：卖出价填合同成交价，不是到手的钱", en: "Selling a home: enter the contract price, not the cash you receive" }, items: [
+    { k: "better", zh: "卖出交易里的「成交价」改名「合同成交价」，并写明填 closing statement 里的 Sale Price of Property，不要填最后的 Due to Seller（它已经扣掉还贷、地税分摊和各项费用）。", en: "“Price” on a sale deal is now “Contract sale price”, with a note to use Sale Price of Property from the closing statement, not Due to Seller (which already has payoffs, tax prorations and costs taken out)." },
+    { k: "better", zh: "税务 → 买卖与成本基础的「卖出价」步骤加了同样的说明：费用在 ⑥ 里单独算，避免重复扣。", en: "The Sale price step in Tax → Buy / sell & cost basis has the same note: costs are counted separately in ⑥ so they are not deducted twice." },
+  ] },
   { v: "2026-11-30.15", title: { zh: "已有物品和设备的位置对应到房间 / 点位；手机上位置不再被截断", en: "Existing items and equipment now sit in rooms and spots; places are no longer cut off on phones" }, items: [
     { k: "better", zh: "已有的物品和设备都对应到了房间和点位：冷藏 → 厨房 · 冰箱冷藏，冷冻 → 地下室 · 冷冻柜，常温 → 厨房 · 食品储藏柜，衣柜 → 主卧 · 衣柜，卫生间 → 主卫，车内 → 车辆的「车内」等；没有归属的物品挂到了 Gardenia家。设备里微波炉、洗衣机、暖风炉等也填了房间。", en: "Existing items and equipment were matched to rooms and spots (refrigerated → Kitchen · Fridge, frozen → Basement · Chest freezer, room temperature → Kitchen · Pantry cabinet, closet → Primary bedroom · Closet, in-car → the vehicle…); items without an owner were attached to Gardenia, and equipment such as the microwave, washer and furnace got rooms too." },
     { k: "better", zh: "手机上物品那一行里的「小类 · 存放条件 · 房间 · 点位」太长时换行显示完整，不再用省略号藏起来。", en: "On phones, the long “subcategory · storage · room · spot” line wraps instead of being cut off with an ellipsis." },
