@@ -1,7 +1,10 @@
 /* 发布日志的数据（我的 → 发布日志；今日页顶上的「新版本」提示也读这里）。
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
-export const RELEASES = [
+export const RELEASES = [
+  { v: "2026-11-30.21", title: { zh: "Closing statement：单据类型和合计也默认折叠", en: "Closing statement: statement type and totals are collapsed by default too" }, items: [
+    { k: "better", zh: "「单据类型和单据上印的合计」这一块也默认收起，页面一进来只看到汇总和三个折叠区；点开才填，展开状态在你操作时不会自己收起。", en: "The “Statement type and printed totals” block is collapsed by default too, so the page opens with just the summary and the collapsed sections; open it to fill it in, and it stays open while you work." },
+  ] },
   { v: "2026-11-30.20", title: { zh: "Closing statement 页面更清爽：单据类型有说明、两栏可折叠", en: "Closing statement page tidied: statement types explained, both columns collapsible" }, items: [
     { k: "new", zh: "单据类型改成三张选择卡，每个选项下面一行小字说明（ALTA 结算单、Closing Disclosure、其他）；页面底部新增折叠的「名词解释 / 常见问题」，讲清 ALTA 结算单和 CD 是什么、怎么分、卖房看哪几项。", en: "Statement type is now three choice cards with a one-line explanation under each (ALTA, Closing Disclosure, Other); a collapsible Glossary / FAQ at the bottom explains what an ALTA statement and a CD are, how to tell them apart and what matters when selling." },
     { k: "better", zh: "「我方（卖方）这一栏」和「对方（买方）那一栏」并列成两个折叠区，默认收起，点开才看；对方栏的合计移到对方那一栏里，前面一个复选框，勾上才展开；不再有单独的「也录对方那一栏」开关。", en: "“Our side (seller)” and “Other side (buyer)” are now two collapsible sections, collapsed by default; the other side's totals moved into its section behind a checkbox, and the separate “also record the other side” switch is gone." },
