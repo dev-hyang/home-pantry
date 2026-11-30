@@ -2,6 +2,10 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-11-29.9", title: { zh: "录入完回概览；备份提醒不再每次打开都弹", en: "Back to the overview after adding purchases; fewer backup reminders" }, items: [
+    { k: "better", zh: "录入购物确认入库后，回到储藏概览（最近入库卡片能看到刚入的），不再跳到采购页。", en: "After confirming a purchase entry you land on the stock overview instead of the shopping page." },
+    { k: "better", zh: "定时备份需要你点一下授权时，同一天只尝试、提醒一次，不再每次打开都弹；备份设置里写明了周期的算法（距上次成功备份满 N 天，不是日历周）。", en: "A backup waiting for your tap is now tried and announced once a day, not on every open; the settings explain how the interval is counted." }
+  ] },
   { v: "2026-11-29.8", title: { zh: "文具耗材新增「手工材料」", en: "New “Craft materials” under Stationery" }, items: [
     { k: "new", zh: "「文具耗材」下新增小类「手工材料」：毛线、针织、布料、珠子、胶枪；打印纸、墨盒归「打印纸墨」，颜料、蜡笔、卡纸归「美术用品」，扎带归「螺丝五金」。录入时按名字会自动选好。", en: "Stationery gets a “Craft materials” sub-category (yarn, fabric, beads, glue gun); printer paper and ink, art supplies and zip ties now sort themselves by name." }
   ] },

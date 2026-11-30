@@ -68,6 +68,7 @@ export function backupPanel() {
       <div class="bk-sched"><label>${t("多久备份一次")} <select name="every" aria-label="${esc(t("多久备份一次"))}">${[["off", "不自动备份"], ["week", "每周"], ["month", "每月"], ["custom", "自定义（天）"]].map(([v, l]) => `<option value="${v}" ${s.every === v ? "selected" : ""}>${t(l)}</option>`).join("")}</select></label>
         <label data-backup-days ${s.every === "custom" ? "" : "hidden"}>${t("每隔几天")} <input name="days" ${numAttrs("int", { max: 365, min: 1, step: null })} value="${s.days}" aria-label="${esc(t("每隔几天"))}"> ${t("天")}</label></div>
       <p class="muted">${t("网页关着时跑不了：到期后下次打开应用时自动备份一次。")}</p>
+      <p class="muted">${t("周期按「距上次成功备份满 N 天」算（每周 = 7 天，每月 = 30 天），不是日历上的周 / 月；每台设备各算各的。需要你点一下授权的备份，同一天最多自动尝试、提醒一次。")}</p>
       <h3>${t("备份到哪")} <small class="muted">${t("可多选")}</small></h3>
       <div class="bk-cards">
         ${card("folder", has("folder"), "☁️", t("云盘同步文件夹"), t("Google Drive / Dropbox / OneDrive / iCloud Drive 的电脑客户端都有一个同步文件夹，选它就等于备份上了那家云盘；也可以选电脑上任何位置。只留 {n} 天。", { n: KEEP_DAYS }), folderBody)}

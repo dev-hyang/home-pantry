@@ -230,7 +230,7 @@ async function confirm(ctx) {
     if (fixed || dropIds.length || lumpIds.length) spendChanged();
     for (const s of new Set(rows.map((x) => x.store).filter(Boolean))) rememberStore(s);
     toast((boxes.length > 1 ? t("已录入 {r} 张小票：", { r: boxes.length }) : t("已录入：")) + t("入库 {a} 项，新建 {b} 项，只记花费 {c} 项", { a: stocked, b: created, c: spendOnly }) + (fixed ? t("；更正了之前录的 {n} 项", { n: fixed }) : "") + (dropIds.length ? t("，删掉 {m} 项", { m: dropIds.length }) : "") + (lumpArchived ? (lumpArchived.archived ? t("；对账单里的 {n} 笔整笔已放进「已被小票替换」，可在 银行导入 → 最近导入 里撤销", { n: lumpArchived.n }) : t("；注意：还没执行迁移 114，对账单里的 {n} 笔整笔已直接删除，不能撤销", { n: lumpArchived.n })) : "") + (cartDone ? t("；购物车 {n} 项已标成已买到", { n: cartDone }) : "") + (convs.length ? t("；已换算单位：{list}", { list: convs.join("、") }) : "") + (warns.length ? t("；{names} 的单位无法换算，按原数字记入了，请核对库存", { names: warns.join("、") }) : ""));
-    resetScan(); ctx.go(href("shopping")); ctx.refresh();
+    resetScan(); ctx.go(href("pantry")); ctx.refresh();   // 录入完回储藏概览（最近入库卡片能看到刚入的），不是采购页
   } catch (e) { sc.busy = false; sc.error = t("入库中途失败：{msg}。已写入的部分请回到库存和统计核对，不要直接重复提交。", { msg: e.message }); repaint2(); }
 }
 /** 确认页重画：先把用户改过的行存回 sc.result，避免出错提示一出现就丢掉改动 */

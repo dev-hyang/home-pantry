@@ -194,16 +194,21 @@ export async function runBackup(targets, { gesture = false } = {}) {
     } catch (e) { if (e.message === "NEED_GESTURE") needGesture = true; failed.push([tg, e.message === "NO_FOLDER" ? t("还没选文件夹") : e.message === "NEED_GESTURE" ? (tg === "gdrive" ? t("需要重新登录 Google") : t("需要你点一下授权")) : e.message]); }
   }
   const sqlN = lastSqlCopied; lastSqlCopied = 0;
-  if (ok.length) saveSettings({ last: new Date().toISOString(), lastInfo: `${name} · ${ok.join("+")} · ${rowCount(data)} ${t("行")}${sqlN ? ` · ${t("SQL {n} 个", { n: sqlN })}` : ""}` });
+  if (ok.length) saveSettings({ pend: false, last: new Date().toISOString(), lastInfo: `${name} · ${ok.join("+")} · ${rowCount(data)} ${t("行")}${sqlN ? ` · ${t("SQL {n} 个", { n: sqlN })}` : ""}` });
   return { ok, failed, needGesture, name, rows: rowCount(data), sqlN };
 }
 /** 打开应用时的定时检查：到期了就在后台做一次（文件夹要点一下授权的，记下来让界面提示） */
 let checked = false;
+const todayKey = () => new Date().toISOString().slice(0, 10);
 export async function runScheduled() {
   if (checked) return null; checked = true;
   const s = settings(); if (!isDue(s) || !s.targets.length) return null;
   if (Store.mode === "cloud" && !CloudStore.hid) return null;
-  try { const r = await runBackup(s.targets, { gesture: false }); state.backupPending = r.needGesture; return r; }
+  // 同一天只自动试一次（2026-11-29）：写文件夹 / 云盘要点一下授权的，上次没点就不会更新「上次备份」，到期状态一直在；
+  // 以前每次打开应用都重试一遍（还要先把全部数据读一遍）并弹一次提示。现在当天试过就不再试、不再弹，设置页里的「在等你点一下」照旧显示；第二天再试。
+  if (s.tryDay === todayKey()) { state.backupPending = !!s.pend; return null; }
+  saveSettings({ tryDay: todayKey() });
+  try { const r = await runBackup(s.targets, { gesture: false }); state.backupPending = r.needGesture; saveSettings({ pend: r.needGesture }); return r; }
   catch (e) { state.backupPending = false; return { ok: [], failed: [["all", e.message]], needGesture: false }; }
 }
 
