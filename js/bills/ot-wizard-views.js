@@ -2,6 +2,7 @@
  * 逻辑在 ot-wizard.js；样式沿用周期性向导（.wiz / .wz-*）。设计见 docs/design-bills-overview.md §16.5。 */
 import { numAttrs } from "../core/ui-num.js";
 import { state } from "../core/state.js";
+import { avatarOf } from "../core/person-avatar.js";
 import { Store } from "../core/store.js";
 import { $, esc } from "../core/util.js";
 import { go, href } from "../core/router.js";
@@ -41,10 +42,10 @@ function stepKind(d) {
 }
 function stepWho(d) {
   const K = Kof(d), subs = K.subs.map(([k, n, ic]) => `<option value="${k}" ${d.subkind === k ? "selected" : ""}>${ic} ${esc(t(n))}</option>`).join("");
-  const kinds = peopleFor(d.kind), ICON = { adult: "🧑", child: "🧒", pet: "🐾" };
+  const kinds = peopleFor(d.kind);
   // 医疗 / 宠物：从家庭成员里选（大人、孩子 / 宠物）；其余种类是「事项 / 项目名」，自己写
   const who = kinds
-    ? `<label>${t(K.who)}<select name="patient_id"><option value="">${t("（未选）")}</option>${(state.people || []).filter((p) => kinds.includes(p.kind)).map((p) => `<option value="${esc(p.id)}" ${p.id === d.patient_id ? "selected" : ""}>${ICON[p.kind] || ""} ${esc(p.name)}</option>`).join("")}</select>
+    ? `<label>${t(K.who)}<select name="patient_id"><option value="">${t("（未选）")}</option>${(state.people || []).filter((p) => kinds.includes(p.kind)).map((p) => `<option value="${esc(p.id)}" ${p.id === d.patient_id ? "selected" : ""}>${avatarOf(p)} ${esc(p.name)}</option>`).join("")}</select>
         <small>${(state.people || []).some((p) => kinds.includes(p.kind)) ? t("家庭成员里没有他 / 她？创建后在账单页的“这是什么账单 → 编辑”里添加。") : t("还没有家庭成员：创建后在账单页的“这是什么账单 → 编辑”里添加，或先到 {link}。", { link: `<a href="${href("bills", "onetime")}?people=1">${t("管理家庭成员")}</a>` })}</small></label>`
     : `<label>${t(K.who)}<input name="patient" maxlength="40" value="${esc(d.patient)}"></label>`;
   return `<div class="form-grid">

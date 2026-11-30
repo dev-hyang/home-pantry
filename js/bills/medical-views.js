@@ -2,6 +2,7 @@ import { numAttrs } from "../core/ui-num.js";
 import { assetSelectHtml } from "./asset-ui.js";
 import { copyOf } from "../core/more-menu.js";
 import { state } from "../core/state.js";
+import { avatarOf } from "../core/person-avatar.js";
 import { Store } from "../core/store.js";
 import { $, esc, fmtDate, num, toast, todayISO } from "../core/util.js";
 import { lang, t } from "../core/i18n.js";
@@ -204,8 +205,7 @@ export function onKindPick(e) {
 }
 /* ───────────── 家庭成员 / 孩子 / 宠物名册：选人、新增（查重）、管理 ───────────── */
 const rerender = () => window.dispatchEvent(new HashChangeEvent("hashchange"));
-const KIND_ICON = { adult: "🧑", child: "👶", pet: "🐾" };
-const peopleOptions = (kinds, selected, legacyText) => `<option value="">${t("（未选）")}</option>${state.people.filter((p) => kinds.includes(p.kind)).map((p) => `<option value="${esc(p.id)}" ${p.id === selected ? "selected" : ""}>${KIND_ICON[p.kind] || ""} ${esc(p.name)}</option>`).join("")}${legacyText && !selected ? `<option value="__text" selected>${esc(legacyText)}（${t("旧记录，未关联")}）</option>` : ""}<option value="__new">＋ ${t("新增…")}</option>`;
+const peopleOptions = (kinds, selected, legacyText) => `<option value="">${t("（未选）")}</option>${state.people.filter((p) => kinds.includes(p.kind)).map((p) => `<option value="${esc(p.id)}" ${p.id === selected ? "selected" : ""}>${avatarOf(p)} ${esc(p.name)}</option>`).join("")}${legacyText && !selected ? `<option value="__text" selected>${esc(legacyText)}（${t("旧记录，未关联")}）</option>` : ""}<option value="__new">＋ ${t("新增…")}</option>`;
 const personAddPanel = (kind) => `<div id="personAdd" class="panel" hidden style="margin:10px 0;background:var(--surface-2)">
     <div class="form-grid"><label>${t("姓名")}<input id="personAddName" maxlength="40"></label>
       <label>${t("类别")}<select id="personAddKind">${(peopleFor(kind) || ["adult"]).map((k) => `<option value="${k}">${t(PEOPLE_KINDS[k])}</option>`).join("")}${kind === "medical" ? "" : ""}</select></label></div>
@@ -226,7 +226,7 @@ function selectPerson(id) {
   const box = $("#personAdd"), sel = box?.dataset.target && $(`#medBillForm select[name=${box.dataset.target}]`);
   for (const s of personSelects()) {   // 新人加进所有适用的下拉（患者只列大人 / 孩子或宠物，担保人只列大人）
     const p = state.people.find((x) => x.id === id), ok = s.name === "guarantor_id" ? p.kind === "adult" : (peopleFor($("#medBillForm").elements.kind.value) || []).includes(p.kind);
-    if (ok && !s.querySelector(`option[value="${id}"]`)) s.insertBefore(new Option(`${KIND_ICON[p.kind] || ""} ${p.name}`, id), s.querySelector('option[value="__new"]'));
+    if (ok && !s.querySelector(`option[value="${id}"]`)) s.insertBefore(new Option(`${avatarOf(p)} ${p.name}`, id), s.querySelector('option[value="__new"]'));
   }
   if (sel && sel.querySelector(`option[value="${id}"]`)) { sel.value = id; sel.dataset.last = id; }
   personAddCancel();

@@ -1,4 +1,5 @@
 import { state } from "../core/state.js";
+import { avatarOf } from "../core/person-avatar.js";
 import { CloudStore, DemoStore, Store } from "../core/store.js";
 import { $, esc, fmtDate, fmtDateTime, toast } from "../core/util.js";
 import { t } from "../core/i18n.js";
@@ -15,7 +16,6 @@ export { adultPeople, deviceLinkPrompt, devicesOf, myMember, myName, myPersonOf,
 
 const personOk = (p) => amOwner() || p.id === myPersonOf();
 const roleOf = (p) => (devicesOf(p.id).some((d) => d.role === "owner") ? "owner" : devicesOf(p.id).length ? "member" : null);
-const avatarOf = (p) => (p.kind === "pet" ? "🐾" : p.kind === "child" ? (p.gender === "female" ? "👧" : p.gender === "male" ? "👦" : "🧒") : p.gender === "female" ? "👩" : p.gender === "male" ? "👨" : "🧑");
 /** 把设备链接到某个人（空 = 取消链接）；设备自己、或家主可以 */
 export async function setDevicePerson(userId, personId) {
   if (demo()) { DemoStore.demoMember(userId).person_id = personId || null; DemoStore.persist(); }

@@ -2,6 +2,9 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-11-29.10", title: { zh: "医疗 / 一次性账单选人带性别头像", en: "Gendered avatars in the person pickers of bills" }, items: [
+    { k: "better", zh: "医疗账单、一次性账单里选人的下拉，现在按家庭成员的性别显示头像（男 / 女 / 孩子），和家庭成员页一致。", en: "The person dropdowns in medical and one-time bills now show gender-aware avatars, matching the family page." }
+  ] },
   { v: "2026-11-29.9", title: { zh: "录入完回概览；备份提醒不再每次打开都弹", en: "Back to the overview after adding purchases; fewer backup reminders" }, items: [
     { k: "better", zh: "录入购物确认入库后，回到储藏概览（最近入库卡片能看到刚入的），不再跳到采购页。", en: "After confirming a purchase entry you land on the stock overview instead of the shopping page." },
     { k: "better", zh: "定时备份需要你点一下授权时，同一天只尝试、提醒一次，不再每次打开都弹；备份设置里写明了周期的算法（距上次成功备份满 N 天，不是日历周）。", en: "A backup waiting for your tap is now tried and announced once a day, not on every open; the settings explain how the interval is counted." }
