@@ -2,6 +2,10 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-11-30.26", title: { zh: "点一期还款进详情页：拆分、缴费、关联花费、借贷流水分块可编辑", en: "Tap a loan payment to open its detail page: split, payment, linked expense and ledger, each editable" }, items: [
+    { k: "new", zh: "贷款的每期还款卡片点一下，进入这一期的详情页：摊还拆分、缴费记录、关联的花费、借贷流水，每一块都有自己的「编辑」。", en: "Tap a period card to open its detail page with split, payment, linked expense and ledger blocks, each with its own Edit." },
+    { k: "better", zh: "「按对账单改」和「关联一笔花费」不再在列表里就地展开，各自是一个独立页面，保存或取消后回到这一期的详情页；⋯ 菜单和长按菜单里的这些项直接进对应页面。", en: "\"Edit by statement\" and \"Link an expense\" are now their own pages instead of expanding inline; saving or cancelling returns to the period's page, and the \u22ef and long-press menus open them directly." },
+  ] },
   { v: "2026-11-30.25", title: { zh: "每期还款拆分改成一行一期的卡片，右上角「⋯」和长按菜单一样", en: "Per-period loan payments are now one card per period, with the same menu on \u22ef and long-press" }, items: [
     { k: "better", zh: "贷款的「每期还款拆分」从宽表格改成一期一张卡片：日期和期数、实付、本金 / 利息 / Escrow / 余额一目了然，手机上不用左右滑。", en: "The per-period loan table is now one card per period \u2014 date, period, amount, principal / interest / escrow / balance at a glance, no sideways scrolling on phones." },
     { k: "better", zh: "每一期右上角的「⋯」和手机长按（电脑右键）弹出的是同一份菜单：按对账单改、按摊还表、记为额外本金、手动编辑这笔缴费、关联一笔花费、标记初始 Escrow、删除这笔缴费。", en: "The \u22ef at the top right and long-press (right-click on desktop) open the same menu: edit by statement, reset to schedule, mark extra principal, edit payment, link expense, mark initial escrow, delete payment." },

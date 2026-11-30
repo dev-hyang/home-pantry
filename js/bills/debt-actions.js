@@ -19,6 +19,9 @@ import { dwIntercept } from "./debt-wizard.js";
 /* ───────────── 动作 ───────────── */
 const guard = async (fn) => { try { await fn(); } catch (e) { toast(t("操作失败：{msg}", { msg: e.message })); } };
 const numOrNull = (v) => (v === "" || v == null ? null : Math.round(num(v) * 10000) / 10000);
+/** 在「这一期」的独立表单页里：返回这一期的详情页（保存 / 取消后） */
+const inPayForm = () => !!state.route.q.get("act");
+const backToPay = () => go(debtHref(state.route.q.get("id"), `&pay=${encodeURIComponent(state.route.q.get("pay"))}`));
 const after = async () => { ui().pt = null; ui().editPay = null; ui().linkPay = null; ui().recEdit = null; await loadDebts(); hooks.render(false); };
    // 逐期表重新读
 
@@ -97,10 +100,11 @@ export function initDebts({ render, refresh }) {
     const act = b.dataset.debt, id = b.dataset.id, d = id ? debtById(id) : null;
     if (act === "tx-more") { ui().txLimit = (ui().txLimit || 50) + 50; return render(false); }
     if (act === "rec-open") { ui().recOpen = ui().recOpen === id ? null : id; render(false); requestAnimationFrame(() => document.querySelector(ui().recOpen ? "#dd-rec-form select, #dd-rec-form input" : `[data-debt="rec-open"]`)?.focus()); return; }
+    if ((act === "pay-link" || act === "pay-edit") && !b.dataset.pay && inPayForm()) return backToPay();   // 独立页里的「取消」
     if (act === "pay-link") { ui().payWide = null; ui().linkPay = b.dataset.pay && ui().linkPay !== b.dataset.pay ? b.dataset.pay : null; ui().payCand = null; ui().editPay = null; b.closest("details")?.removeAttribute("open"); render(false); if (ui().linkPay) requestAnimationFrame(() => { const f = document.getElementById("dd-link"); f?.scrollIntoView({ block: "nearest" }); f?.querySelector("select, button")?.focus({ preventScroll: true }); }); return; }
     if (act === "pay-wide") { ui().payWide = ui().payWide === b.dataset.pay ? null : b.dataset.pay; ui().payCand = null; render(false); return; }   // 扩大 / 收回候选范围
     if (act === "pay-cand-refresh") { ui().payFresh = b.dataset.pay; ui().payCand = null; render(false); return; }   // ↻：重新读前后几天的花费再找
-    if (act === "pay-del" && d) { if (!confirmDelete(t("删除这条缴费记录？"))) return; return guard(async () => { const back = await deleteBillPay(b.dataset.pay); await hooks.refresh(); toast(back ? t("已删除这条记录，到期日回到 {d}", { d: fmtDate(back) }) : t("已删除这条记录")); await after(); }); }
+    if (act === "pay-del" && d) { if (!confirmDelete(t("删除这条缴费记录？"))) return; return guard(async () => { const back = await deleteBillPay(b.dataset.pay); await hooks.refresh(); toast(back ? t("已删除这条记录，到期日回到 {d}", { d: fmtDate(back) }) : t("已删除这条记录")); await after(); if (state.route.q.get("pay")) go(debtHref(d.id)); }); }
     if (act === "amort-all") { ui().amortAll = ui().amortAll === id ? null : id; return render(false); }
     if (act === "resplit" && d) return guard(async () => { b.disabled = true; const n = await resplitDebt(d, { overwrite: !!ui().overwrite }); toast(t("已按摊还表拆分 {n} 笔还款", { n })); await after(); });
     if (act === "pay-edit") { ui().linkPay = null; ui().editPay = b.dataset.pay && ui().editPay !== b.dataset.pay ? b.dataset.pay : null; render(false); if (ui().editPay) requestAnimationFrame(() => document.querySelector("#dd-edit input")?.focus()); return; }
@@ -139,9 +143,9 @@ export function initDebts({ render, refresh }) {
       f.querySelector('button[data-tone="primary"]').disabled = true;
       const ok = await relinkPaymentPurchase(d, f.dataset.pay, pid);
       ui().linkPay = null; ui().payCand = null; await hooks.refresh();
-      toast(ok ? t("已关联，这笔缴费记在那笔花费上") : t("没有变化")); await after();
+      toast(ok ? t("已关联，这笔缴费记在那笔花费上") : t("没有变化")); await after(); if (inPayForm()) backToPay();
     });
-    if (kind === "override" && d) return guard(async () => { await overrideSplit(d, f.dataset.pay, { principal: g("principal"), interest: g("interest"), escrow: g("escrow"), extra: g("extra") }); toast(t("已按对账单改")); await after(); });
+    if (kind === "override" && d) return guard(async () => { await overrideSplit(d, f.dataset.pay, { principal: g("principal"), interest: g("interest"), escrow: g("escrow"), extra: g("extra") }); toast(t("已按对账单改")); await after(); if (inPayForm()) backToPay(); });
     if (kind === "calib" && d) return guard(async () => {
       const input = { date: g("date"), principal: g("principal"), interest: g("interest"), balance: g("balance") };
       if (!input.date || input.principal === "" || input.interest === "") return toast(t("请填日期、本金和利息"));

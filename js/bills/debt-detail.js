@@ -4,6 +4,7 @@ import * as A from "../core/amortization.js";
 import { DIRECTIONS, debtCat, isClosedStatus, isLoanBillCat, isPersonalDebt } from "../core/debt-rules.js";
 import { amortHtml, breakdownHtml, daysText, kpi, termsHtml } from "./debt-detail-tables.js";
 import { payTableHtml } from "./debt-pay-rows.js";
+import { payPage } from "./debt-pay-page.js";
 import { assetName } from "../house/assets.js";
 import { debt060, debtHref, paymentTable } from "./debt-logic.js";
 import { loanSummaryHtml } from "./loan-summary.js";
@@ -143,6 +144,7 @@ export function detail(id) {
   const e = enrichDebt(d), c = e.currency;
   if (isPersonalDebt(e)) return personalDetail(e);
   if (ui().ptRoute !== state.route) { ui().ptRoute = state.route; ui().pt = null; ui().editPay = null; }   // 每次打开详情都重新读逐期表（缴费可能在账单页改过）
+  if (state.route.q.get("pay")) return payPage(e, state.route.q.get("pay"), state.route.q.get("act"));   // 一期还款的详情页 / 独立表单页
   const pay = periodPay(e);
   return `<section class="section debt-detail">${headHtml(e)}
     <div class="kpis dd-kpis">
