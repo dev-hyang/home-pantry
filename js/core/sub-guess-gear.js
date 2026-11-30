@@ -33,6 +33,7 @@ export const GEAR_RULES = [
   [["gear_travel"], "bike rack|自行车(停放|架)|bicycle|helmet|头盔", "gear_travel", "自行车"],
   [["gear_travel"], "篮网|basketball|篮球|soccer|足球|badminton|羽毛球|racket|yoga|瑜伽|dumbbell|哑铃|跳绳", "gear_travel", "运动器材"],
   // 房屋耗材
+  [["house_repair", "gear_tools", "study"], "扎带|束线|zip ?ties?|cable ?ties?", "house_repair", "螺丝五金"],
   [["house_water"], "花洒|shower head|showerhead|水龙头|faucet|起泡器", "house_water", "花洒水龙头"],
   [["house_pest"], "ant killer|杀蚁|杀虫|roach|蟑螂|insect killer|wasp|hornet", "house_pest", "防虫诱饵"],
 ];

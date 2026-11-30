@@ -43,6 +43,13 @@ export const HOME_RULES = [
   [["pet"], "猫粮|狗粮|dog food|cat food|kibble", "pet", "主粮"],
 ];
 
+/** 文具耗材里的打印纸墨、美术用品、手工材料（2026-11-29）；扎带归房屋耗材的螺丝五金（sub-guess-gear.js） */
+export const STUDY_RULES = [
+  [["study"], "毛线|针织(线|材料|套装|工具)|织毛衣|钩针|棒针|编织|刺绣|绣线|布料|串珠|珠子|毛毡|胶枪|热熔胶|扭扭棒|手工材料|yarn|knitting (kit|needle)|crochet|bead|felt|glue gun|pipe cleaner|craft supply", "study", "手工材料"],
+  [["study"], "墨盒|墨水|硒鼓|打印纸|复印纸|ink cartridge|printer ink|toner|printer paper|copy paper|a4 paper", "study", "打印纸墨"],
+  [["study"], "颜料|水彩|画笔|蜡笔|彩铅|涂色本|卡纸|折纸|watercolor|acrylic paint|tempera|paint ?brush|crayon|colored pencil|coloring book|cardstock|construction paper|origami", "study", "美术用品"],
+];
+
 /** 食品里新拆的小类：要放在调味品 / 饮用水 / 奶酪黄油 / 饼干糖果 / 肉禽 / 米面杂粮 之前 */
 export const FOOD_EXTRA = (FOOD) => [
   [FOOD, "椰子水|椰汁|coconut water", "drink", "果汁汽水"],

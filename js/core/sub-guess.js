@@ -5,12 +5,12 @@
  * 同一组里先具体后笼统，第一条命中的算。正则只用 PostgreSQL 也认的写法（不用 \b、后行断言），迁移里原样用 ~*（不区分大小写）。
  * 短英文词前后加边界 w()，免得 tea 命中 steak、egg 命中 eggplant、fan 命中 infant。 */
 import { GEAR_RULES } from "./sub-guess-gear.js";
-import { FOOD_EXTRA, FROZEN_EXTRA, HEALTH_RULES, HOME_RULES, PERSONAL_RULES, w } from "./sub-guess-pantry.js";
+import { FOOD_EXTRA, FROZEN_EXTRA, HEALTH_RULES, HOME_RULES, PERSONAL_RULES, STUDY_RULES, w } from "./sub-guess-pantry.js";
 const FOOD = ["fresh", "meat_dairy", "dry", "snacks", "drink"];
 
 export const RULES = [
   // ── 个人护理、药品健康、纸品清洁、母婴、宠物（2026-11-29，js/core/sub-guess-pantry.js）：放在食品规则前面，免得 cream / 鱼油 被食品规则抢走 ──
-  ...HOME_RULES, ...PERSONAL_RULES, ...HEALTH_RULES,
+  ...HOME_RULES, ...STUDY_RULES, ...PERSONAL_RULES, ...HEALTH_RULES,
   // ── 食品：先放例外和容易误判的 ──
   [FOOD, "鸡毛菜|牛蒡|鱼腥草|eggplant", "fresh", "蔬菜"],
   [FOOD, "牛油果|avocado", "fresh", "水果"],

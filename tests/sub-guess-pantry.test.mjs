@@ -65,3 +65,13 @@ const gear = [
   ["Terro T901-2 Ant Killer杀蚁药剂", "house_pest", ["house_pest", "防虫诱饵"]],
 ];
 for (const [name, cat, want] of gear) test(`装备：${name.slice(0, 30)} → ${want.join(" / ")}`, () => assert.deepEqual(guessFor(name, cat, null), want));
+
+// 手工材料、打印纸墨、美术用品、扎带（2026-11-29）
+for (const [n, c, want] of [
+  ["Chunky Yarn 毛线球 12 pack", "study", ["study", "手工材料"]],
+  ["Knitting Kit 针织套装", "study", ["study", "手工材料"]],
+  ["HP 67 Color Ink Cartridge 彩色墨盒", "study", ["study", "打印纸墨"]],
+  ["Printer Paper 500 sheets", "study", ["study", "打印纸墨"]],
+  ["Crayola Crayons 64 ct", "study", ["study", "美术用品"]],
+  ["Assorted Size Cable Zip Ties 多种尺寸扎带", "house_repair", ["house_repair", "螺丝五金"]],
+]) test(`${n} → ${want.join(" / ")}`, () => assert.deepEqual(guessFor(n, c, null), want));

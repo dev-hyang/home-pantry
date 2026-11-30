@@ -1,0 +1,42 @@
+import{a as k,c as A,d as H,e as I,g as L,i as N}from"./chunk-TTS3SUSA.js";import{a as E,b as O,d as z,f as Q}from"./chunk-ZQFPNSLA.js";import{b as D}from"./chunk-6TD7F7GE.js";import"./chunk-QLGNID45.js";import{a as y}from"./chunk-E2CQ4IYM.js";import{c as B}from"./chunk-LAODW36U.js";import"./chunk-X4RDEUHC.js";import"./chunk-CC7KGHFG.js";import"./chunk-YQ5YNLRW.js";import"./chunk-3OX4IUEZ.js";import"./chunk-JUF6U47A.js";import"./chunk-23TFUFSZ.js";import"./chunk-U7BPE6PK.js";import{b as j}from"./chunk-U6ZDD6PN.js";import"./chunk-Q5UD75C5.js";import{a as q}from"./chunk-JACEE6GU.js";import{c as S}from"./chunk-DAK2F7W2.js";import"./chunk-KWPTHLJW.js";import"./chunk-V7YHLPR3.js";import"./chunk-TZBLDSUG.js";import{d as f}from"./chunk-LM6XNZSS.js";import{a as m}from"./chunk-U5HZKQ5I.js";import{f as l,g as b,h as w,o as C,u as h}from"./chunk-OHPGPL63.js";import{k as s}from"./chunk-VUUAXKTH.js";var F={restock:{days:7,kind:"all",icon:"📥",name:"最近入库",how:"补货或新入库"},fresh:{days:30,kind:"new",icon:"🆕",name:"新物品",how:"第一次建进库存"}},R=()=>m.enriched.filter(a=>D().some(n=>h(n)(a)));function T(a){let n=R().filter(r=>B(r,a.days,a.kind)).length,o=`${f("pantry","inventory")}?added=${a.days}&kind=${a.kind}`;return`<a class="ov-card" href="${l(o)}" aria-label="${l(`${s(a.name)}，${s("近 {d} 天",{d:a.days})}，${s("共 {n} 件",{n})}`)}">
+    <span class="ov-top"><span class="ov-ico" aria-hidden="true">${a.icon}</span><span class="ov-total"><b>${n}</b><small>${s("件")}</small></span></span>
+    <span class="ov-name">${l(s(a.name))}</span><span class="ov-tags"><small class="muted">${l(s("近 {d} 天",{d:a.days}))} · ${l(s(a.how))}</small></span></a>`}var U=()=>`<a class="ov-card ov-scan" href="${l(f("pantry","scan"))}"><span class="ov-top"><span class="ov-ico" aria-hidden="true">🧾</span></span>
+    <span class="ov-name">${s("录入购物")}</span><span class="ov-tags"><small class="muted">${s("拍小票或粘贴订单，一次入库")}</small></span></a>`,M=()=>U()+[F.restock,F.fresh].map(T).join("");function x(a,n,o,r,e){let i=`${f("pantry","buys")}?sort=${a}&range=90`;return`<a class="ov-card" href="${l(i)}" aria-label="${l(`${o}，${e||""} ${r}`)}">
+    <span class="ov-top"><span class="ov-ico" aria-hidden="true">${n}</span><span class="ov-total"><b>${l(r)}</b></span></span>
+    <span class="ov-name">${l(o)}</span><span class="ov-tags"><small class="muted">${l(e||"")}</small></span></a>`}function V(a){let n=a?I(a):0,o=a&&n?H(a)[0]:null,r=o&&A(o);return x("deals","🏷️",s("特价命中"),a?s("{n} 样",{n}):"…",a?r?`${o.name} · ${L(r)}`:s("常买的东西现在没有特价"):s("正在读取…"))}function P(){let a=N(90),n=q(),o=!a.groups,r=o?null:k(a.groups,"count")[0],e=o||!n?null:k(a.groups,"spend")[0],i=t=>t?`${t.name} · ${s("近 {d} 天",{d:90})}`:o?s("正在读取…"):s("近 90 天还没有购买记录");return[x("count","🛍️",s("最常购买"),o?"…":r?s("{n} 次",{n:r.n}):"—",i(r)),n?x("spend","💸",s("花费最多"),o?"…":e?C(e.spend):"—",i(e)):"",V(a.groups)].join("")}document.addEventListener("toggle",a=>{let n=a.target;n?.matches?.("details[data-ask-q]")&&((m.ovAskOpen||={})[n.dataset.askQ]=n.open)},!0);var $=(a,n)=>`<span class="ui-badge" data-tone="${a}" data-size="sm">${l(n)}</span>`;function _(a,n,o,r){let e=m.enriched.filter(h(a)),i=p=>e.filter(g=>g.status===p).length,t=i("out"),c=i("low")+i("soon"),u=a==="pantry"?e.filter(p=>p.exp).length:0,v=a==="gear"?e.length?"":$("neutral",s("空")):e.length?t||c||u?[t&&$("danger",s("缺货 {n}",{n:t})),c&&$("warn",s("少货 {n}",{n:c})),u&&$("caution",s("临期 {n}",{n:u}))].filter(Boolean).join(""):$("ok",s("充足")):$("neutral",s("空")),d=a==="gear"?e.reduce((p,g)=>p+b(g.qty),0):e.length;return`<a class="ov-card ${t?"has-out":c||u?"has-low":""}" href="${l(r)}" aria-label="${l(`${o}，${s("共 {n} 件",{n:d})}`)}">
+    <span class="ov-top"><span class="ov-ico" aria-hidden="true">${n}</span><span class="ov-total"><b>${d}</b><small>${s("件")}</small></span></span>
+    <span class="ov-name">${l(o)}</span><span class="ov-tags">${v}</span></a>`}function G(){let a=y.filter(([,,,,d])=>d()).map(([d])=>d),n=m.enriched.filter(d=>a.some(p=>h(p)(d))),o=n.filter(d=>!h("gear")(d)),r=d=>o.filter(p=>p.status===d).length,e=r("out"),i=r("low")+r("soon"),t=o.filter(d=>d.exp&&h("pantry")(d)).length,c=n.reduce((d,p)=>d+(h("gear")(p)?b(p.qty):1),0),u=n.length?e||i||t?[e&&$("danger",s("缺货 {n}",{n:e})),i&&$("warn",s("少货 {n}",{n:i})),t&&$("caution",s("临期 {n}",{n:t}))].filter(Boolean).join(""):$("ok",s("充足")):$("neutral",s("空")),v=s("全部库存");return`<a class="ov-card ${e?"has-out":i||t?"has-low":""}" href="${l(f("pantry","inventory"))}" aria-label="${l(`${v}，${s("共 {n} 件",{n:c})}`)}">
+    <span class="ov-top"><span class="ov-ico" aria-hidden="true">📦</span><span class="ov-total"><b>${c}</b><small>${s("件")}</small></span></span>
+    <span class="ov-name">${l(v)}</span><span class="ov-tags">${u}</span></a>`}function J(){let a=y.filter(([,,,,n])=>n()).map(([n,o,r,e])=>_(n,o,s(r),e()));return`<div class="ov-grid">${G()}${a.join("")}</div>`}function K(a,n,o){let r=(c,u=v=>v.name)=>c.slice(0,15).map(u).filter(Boolean).join("、"),e=[s("家庭人数 {n}",{n:m.members?.length||1})],i=n.length?[s("要补：{s}",{s:r(n,c=>c.name||c.item?.name)})]:[];return`<div class="ov-asks">${[["restock",s("要补的东西怎么安排采购最省钱？"),s("该补货了"),s("这些要补的东西怎么安排采购最省钱省时间？哪些可以等？"),[...e,...i],n.length],["eat-first",s("快过期的怎么先吃完？"),s("先吃这些"),s("这些快到期的食材，怎么在过期前吃完或用掉？"),[...e,s("临期：{s}",{s:r(o)})],o.length],["often-out",s("总缺货的东西怎么办？"),s("经常缺货"),s("哪些东西总是缺货？应该怎么调整少货线、一次买多少才不会反复断货？"),[...e,...i,s("共 {n} 件物品",{n:a.length})],a.length],["overstock",s("有没有囤太多的？"),s("囤货检查"),s("按家里人数，哪些东西可能囤得太多、可以先不买？"),[...e,s("共 {n} 件物品",{n:a.length})],a.length],["home-supplies",s("滤网、电池这类多久换？"),s("汽车房屋消耗品"),s("滤网、电池、融雪盐这类汽车房屋消耗品，一般多久换一次，家里该备多少？"),[...e,s("共 {n} 件汽车房屋消耗品",{n:m.enriched.filter(h("house")).length})],m.houseEnabled]].filter(c=>c[5]).map(([c,u,v,d,p])=>`<details class="ov-ask" data-ask-q="${c}"${m.ovAskOpen?.[c]?" open":""}><summary><span>${l(u)}</span><span class="ui-chev" data-dir="down" aria-hidden="true">▾</span></summary>
+    <div class="ov-ask-body">${S({id:`pantry-ov-${c}`,title:v,question:d,context:p})}</div></details>`).join("")}</div>`}var W=()=>{let a=m.shopping.filter(n=>n.status!=="bought").length;return`<a class="ui-btn cart-btn" data-size="sm" href="${f("shopping","list")}" aria-label="${l(s("购物车，{n} 项",{n:a}))}"><span aria-hidden="true">🛒</span> ${s("购物车")}${a?` <b class="num">${a}</b>`:""}</a>`};function xs(){let a=m.houseEnabled,n=m.enriched.filter(h("pantry")),o=a?m.enriched.filter(h("house")):[],r=[...n,...o],e=j(r),i=n.filter(t=>t.exp).sort((t,c)=>t.expDays-c.expDays);return`${z()}
+    <section class="section" aria-labelledby="h-ov"><h2 id="h-ov" class="sr-only">${s("储藏概览")}</h2>${J()}</section>
+
+    <section class="section" aria-labelledby="h-recent">
+      <div class="section-head"><h2 id="h-recent">${s("最近动态")}</h2><p>${s("点进去看清单，数字和清单对得上")}</p></div>
+      <div class="ov-grid">${M()}</div>
+    </section>
+
+    <section class="section" aria-labelledby="h-buys">
+      <div class="section-head"><h2 id="h-buys">${s("购买洞察")}</h2><p>${s("近 90 天，点进去看每一笔")}</p></div>
+      <div class="ov-grid">${P()}</div>
+    </section>
+
+    <section class="section" aria-labelledby="h-restock">
+      <div class="section-head"><h2 id="h-restock">${s("该补货了")}</h2>
+        <div class="head-acts">${e.length?`<button type="button" class="ui-btn" data-size="sm" data-tone="soft" data-action="shop-add-alerts" data-space="${a?"all":"pantry"}">＋ ${s("全部加入购物车")}</button>`:""}${W()}</div></div>
+      ${e.length?O():""}
+      <div class="panel">${e.length?E(e):`<div class="empty"><strong>${s("库存都很充足")}</strong>${s("用掉东西时在“库存”里点一下 −，提醒会更准。")}</div>`}</div>
+    </section>
+
+    ${i.length?`<section class="section" aria-labelledby="h-exp">
+      <div class="section-head"><h2 id="h-exp">${s("先吃这些")}</h2><p>${s("菜单推荐会优先用到它们")}</p></div>
+      <div class="panel"><ul class="restock-list">${i.slice(0,6).map(t=>`<li>
+        <span class="badge b-exp">${t.exp==="expired"?s("已过期"):t.expDays===0?s("今天到期"):s("{d} 天后到期",{d:t.expDays})}</span>
+        <div class="grow"><span class="name">${l(t.name)}</span><small>${l(s(t.location||""))} ${s("剩 {q} {u}",{q:w(t.dqty),u:l(s(t.du))})}</small></div>${t.exp==="expired"&&t.qty>0?Q(t):""}</li>`).join("")}</ul></div>
+    </section>`:""}
+
+    <section class="section" aria-labelledby="h-ovask">
+      <div class="section-head"><h2 id="h-ovask">${s("问咩咩")}</h2><p>${s("点一个问题展开，再点「问咩咩」得到回答")}</p></div>
+      ${K(r,e,i)}
+    </section>
+`}export{xs as viewDashboard};

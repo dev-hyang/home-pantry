@@ -2,6 +2,9 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-11-29.8", title: { zh: "文具耗材新增「手工材料」", en: "New “Craft materials” under Stationery" }, items: [
+    { k: "new", zh: "「文具耗材」下新增小类「手工材料」：毛线、针织、布料、珠子、胶枪；打印纸、墨盒归「打印纸墨」，颜料、蜡笔、卡纸归「美术用品」，扎带归「螺丝五金」。录入时按名字会自动选好。", en: "Stationery gets a “Craft materials” sub-category (yarn, fabric, beads, glue gun); printer paper and ink, art supplies and zip ties now sort themselves by name." }
+  ] },
   { v: "2026-11-29.7", title: { zh: "订单 JSON 导入带上大类和小类", en: "Order JSON import now carries category and sub-category" }, items: [
     { k: "new", zh: "导入线上订单 JSON 时，每个商品行会带上大类和小类（体温计 → 药品健康 · 护理器具，鞋架 → 装饰收纳 · 鞋架门厅……），不用再逐行选；确认页里还能改。", en: "Imported online-order lines now come with a category and sub-category you can still change on the review page." },
     { k: "better", zh: "JSON 里没写分类的行，会按名字猜一次；猜不到才是「综合购物（待细分）」。", en: "Lines without a category are guessed from the name; only unknown ones stay as general shopping." }

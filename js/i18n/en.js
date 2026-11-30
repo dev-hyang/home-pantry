@@ -4767,4 +4767,6 @@ export const EN = {
   "全部库存": "All stock",
   "按大类筛选": "Filter by category",
   "全部大类": "All categories",
+  "手工材料": "Craft materials",
+  "笔、橡皮、尺、圆规、练习本、打印纸墨（打印纸、墨盒）、美术用品（颜料、蜡笔、卡纸）、手工材料（毛线、针织、布料、珠子、胶枪）；做好的手工成品摆件 → 装饰收纳；书包、计算器、教材 → 图书乐器": "Pens, erasers, rulers, notebooks, printer paper & ink, art supplies (paint, crayons, card), craft materials (yarn, fabric, beads, glue gun); finished crafts → Decor & storage; backpacks, calculators, textbooks → Books & instruments",
 };
