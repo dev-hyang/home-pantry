@@ -33,6 +33,8 @@ export function ownerField(v, preset = "") {
     <option value="">${t("全家共用")}</option>${options().map(([val, l]) => `<option value="${esc(val)}" ${cur === val ? "selected" : ""}>${esc(l)}</option>`).join("")}</select>
     <small class="muted">${t("多套房产或车辆时，用它区分这件消耗品是哪一处的。")}</small></label>`;
 }
+/** 归属选项：[["p:房产id", "🏠 名称"], ["a:车辆id", "🚗 名称"]]（位置选择器 place-picker.js 也用） */
+export const ownerOptions = () => options();
 /** 库存筛选条里的「属于」下拉 */
 export function ownerFilter(f) {
   if (!showOwner()) return "";

@@ -1,7 +1,7 @@
 // 房间清单的生成与对照（2026-11-30.9）：独栋 4 房 3 卫带地下室车库、公寓 2 房 2 卫、中国地区、楼层前缀
 import test from "node:test";
 import assert from "node:assert/strict";
-import { defaultLayout, diffPlaces, layoutOf, placeLabel, planRooms, splitFloors } from "../js/core/rooms-logic.js";
+import { defaultLayout, diffPlaces, layoutOf, placeLabel, placePath, planRooms, splitFloors } from "../js/core/rooms-logic.js";
 
 const names = (rooms) => rooms.map((r) => r.name);
 const room = (rooms, key) => rooms.find((r) => r.key === key);
@@ -102,4 +102,22 @@ test("单卫生间在每层分布下只有一个「浴室」", () => {
   const rooms = planRooms({ region: "na", houseType: "condo", layout: { floors: 2, floor_plan: [{ beds: 0, baths: 0 }, { beds: 2, baths: 1 }] } });
   const baths = rooms.filter((r) => r.type === "bath");
   assert.deepEqual(baths.map((r) => [r.name, r.floor]), [["浴室", 2]]);
+});
+
+// 2026-11-30.12 位置选择器：完整显示名
+test("placePath：点位 =「房间 · 点位」，房间带楼层前缀，英文界面用 name_en，自己起的名字走翻译", () => {
+  const P = "p1", all = [
+    { id: "r1", kind: "room", property_id: P, type: "bath", name: "客卫", name_en: "Guest bath", floor: 1 },
+    { id: "r2", kind: "room", property_id: P, type: "bath", name: "客卫", name_en: "Guest bath", floor: 2 },
+    { id: "s1", kind: "spot", parent_id: "r2", name: "水槽下柜", name_en: "Under-sink cabinet" },
+    { id: "r3", kind: "room", property_id: P, type: null, name: "游戏室", name_en: null },
+    { id: "s2", kind: "spot", parent_id: "r3", name: "墙角置物架", name_en: null },
+  ];
+  assert.equal(placePath(all[2], all), "2 楼客卫 · 水槽下柜");
+  assert.equal(placePath(all[2], all, true), "Floor 2 Guest bath · Under-sink cabinet");
+  assert.equal(placePath(all[0], all), "1 楼客卫");
+  const tr = (s) => ({ 游戏室: "Game room", 墙角置物架: "Corner shelf" }[s] || s);
+  assert.equal(placePath(all[4], all, true, tr), "Game room · Corner shelf");
+  assert.equal(placePath(all[4], all, false, tr), "游戏室 · 墙角置物架".replace("游戏室", "Game room").replace("墙角置物架", "Corner shelf"));
+  assert.equal(placePath(null, all), "");
 });

@@ -2,6 +2,11 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-11-30.12", title: { zh: "物品和设备的位置改成：房产（或车辆）→ 房间 → 点位", en: "Item and equipment places are now: property (or vehicle) → room → spot" }, items: [
+    { k: "new", zh: "添加 / 编辑物品时，「放在哪里」先选房产或车辆（或全家共用），再选房间和点位（例如 厨房 · 水槽下柜、2 楼客卫 · 浴室柜）；选项来自 房屋资料 → 房间与存放位置，选了哪套房产就只列那套的房间。所有物品都能选归属，不再只有汽车房屋消耗品。", en: "When adding or editing an item, “Kept at” now picks a property or vehicle (or the whole family), then a room and spot, e.g. Kitchen · Under-sink cabinet. Options come from Home profile → Rooms & storage spots, and every item can have an owner now." },
+    { k: "new", zh: "设备也选房间和点位；选车辆时自动有「车内」和后备箱、手套箱、座椅下、车门储物格、中控储物。", en: "Equipment can pick a room and spot too; a vehicle automatically gets Inside the car with trunk, glove box, under the seats, door pockets and console." },
+    { k: "better", zh: "这套房产还没有房间清单时，位置仍用原来的下拉，不挡着录入；已有的旧位置不会被改动。物品列表、详情里的位置会跟着语言和房间改名自动显示。", en: "If a property has no room list yet, the old place list still works and nothing existing is changed; places shown in lists and details follow the language and room renames." },
+  ] },
   { v: "2026-11-30.11", title: { zh: "修复：生成房间清单时保存失败", en: "Fix: generating the room list failed to save" }, items: [
     { k: "fix", zh: "房屋资料 → 房间与存放位置：点「生成房间清单」会因为数据库报错而没有生成，现在可以正常生成了。", en: "Home profile → Rooms & storage spots: “Generate the room list” hit a database error and created nothing; it now works." },
   ] },

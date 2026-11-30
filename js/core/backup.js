@@ -228,7 +228,7 @@ export async function restore(data, onProgress = () => {}) {
   if (Store.mode === "demo") { DemoStore.db = data.db; DemoStore.persist(); DemoStore.load(); return { done: { demo: rowCount(data) }, skipped: {}, errors: [] }; }
   const sb = CloudStore.sb, hid = CloudStore.hid, me = state.user?.id, exporter = data.exporter, members = new Set((state.members || []).map((m) => m.user_id));
   const uid = (v) => (v && v === exporter ? me : v);   // 导出者 → 现在登录的人；别的家人 id 原样留着（没有外键的列只是查不到名字）
-  const done = {}, skipped = {}, errors = [], cardBills = [], billDebts = [];
+  const done = {}, skipped = {}, errors = [], cardBills = [], billDebts = [], assetPlaces = [];
   for (const tb of TABLES) {
     let rows = tableRows(data, tb).map((r) => ({ ...r, household_id: hid }));
     if (!rows.length) continue;
@@ -238,6 +238,7 @@ export async function restore(data, onProgress = () => {}) {
     if (tb === "household_people") rows = rows.map(({ name_key, ...r }) => r);   // name_key 同理
     if (tb === "items") rows = rows.map(({ name_key, ...r }) => r);   // items.name_key 也是算出来的（迁移 066）
     if (tb === "item_aliases") rows = rows.map(({ alias_key, ...r }) => r);
+    if (tb === "assets") rows = rows.map(({ place_id, ...r }) => { if (place_id) assetPlaces.push([r.id, place_id]); return r; });   // places（车辆的房间）引用 assets，assets.place_id 引用 places：先不带 place_id，places 写完再补
     if (tb === "cards") rows = rows.map((r) => { if (r.bill_id) cardBills.push([r.id, r.bill_id]); return { ...r, bill_id: null }; });
     if (tb === "bills_recurring") rows = rows.map(({ debt_id, ...r }) => { if (debt_id) billDebts.push([r.id, debt_id]); return r; });   // 借贷表在后面才写   // 和 bills 互相引用：先不带 bill_id
     if (tb === "stock_logs") {   // id 是自增、不能指定：去掉 id，按 (item_id, created_at) 跳过已有的
@@ -259,6 +260,7 @@ export async function restore(data, onProgress = () => {}) {
     }
     done[tb] = n;
   }
+  for (const [id, place_id] of assetPlaces) await sb.from("assets").update({ place_id }).eq("id", id).then(() => {}, () => {});
   for (const [id, bill_id] of cardBills) await sb.from("cards").update({ bill_id }).eq("id", id).then(() => {}, () => {});
   for (const [id, debt_id] of billDebts) await sb.from("bills_recurring").update({ debt_id }).eq("id", id).then(() => {}, () => {});
   return { done, skipped, errors };

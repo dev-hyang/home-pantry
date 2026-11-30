@@ -8,6 +8,7 @@ import { state } from "../core/state.js";
 import { href } from "../core/router.js";
 import { pageLimit, pageMoreBtn } from "../core/pager.js";
 import { normName } from "../core/item-match.js";
+import { placeText } from "../core/place-text.js";
 import { multiProperty, propertyName, propertyTag } from "../core/alerts.js";
 import { assetName } from "../house/assets-logic.js";
 import { SERVICE_BADGE, isFixture } from "../house/asset-common.js";
@@ -26,7 +27,7 @@ export function similarAssets(name, limit = 1) {
 
 function assetRow(a) {
   const url = href("asset", a.id), sv = SERVICE_BADGE[a.service] || SERVICE_BADGE.none, nm = esc(assetName(a));
-  const meta = [`⚙️ ${t(a.kind === "tool" ? "工具" : "设备")}`, a.brand && esc(a.brand), propertyTag(a.property_id), a.location && `📍${esc(t(a.location))}`].filter(Boolean).join(" · ");
+  const meta = [`⚙️ ${t(a.kind === "tool" ? "工具" : "设备")}`, a.brand && esc(a.brand), propertyTag(a.property_id), placeText(a) && `📍${esc(placeText(a))}`].filter(Boolean).join(" · ");
   return `<li class="ui-row inv-row" data-row-open="${esc(url)}">
     <span class="inv-bar" aria-hidden="true"></span>
     <div class="inv-main"><div class="inv-name"><a href="${esc(url)}" class="inv-link">${nm}</a>${sv.label ? `<span class="badge ${sv.cls}">${t(sv.label)}</span>` : ""}</div><div class="inv-meta">${meta}</div></div>

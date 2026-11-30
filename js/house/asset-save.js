@@ -7,7 +7,7 @@ import { leaveAsset, typeOptions } from "./asset-form.js";
 import { readAsset } from "./asset-read.js";
 import { vwIntercept } from "./veh-wizard.js";
 import { num, toast } from "../core/util.js";
-import { resolveLocation } from "../core/locations.js";
+import { readPlace } from "../pantry/place-picker.js";
 import { state } from "../core/state.js";
 import { t } from "../core/i18n.js";
 import { H, OWNER_OPTS } from "./asset-common.js";
@@ -67,7 +67,7 @@ export async function saveAssetForm(f, { silent = false } = {}) {
   const btn = f.querySelector('button[type="submit"]');
   btn.disabled = true;
   try {
-    a.location = await resolveLocation(fe);
+    Object.assign(a, await readPlace(fe, state.assets.find((x) => x.id === a.id)));   // 房间 / 点位 → place_id + 位置文字；车辆和没有房间清单的房产走旧下拉
     const savedId = await Store.saveAsset(a);
     if (fe.replaces?.value) await finishReplace(fe.replaces.value, a.id || savedId);   // 召回换新：旧机标成已更换、退役
     if (silent) return true;

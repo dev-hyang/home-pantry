@@ -127,3 +127,15 @@ export function placeLabel(place, all, en = false) {
   const bare = onFloor === 1 ? base.replace(/\s+\d+$/, "") : base;
   return en ? `Floor ${place.floor} ${bare}` : `${place.floor} 楼${bare}`;
 }
+
+/** 房间 / 点位的完整显示名：点位 =「房间 · 点位」（厨房 · 水槽下柜），房间 = 房间名（同类在不同楼层时带「1 楼」前缀）。
+ *  all = 全部 places；tr = 翻译函数（自己起的名字走「自定义名称的翻译」，内置的用 name_en）；en = 英文界面 */
+export function placePath(place, all, en = false, tr = (s) => s) {
+  if (!place) return "";
+  const owner = (p) => p.property_id || p.asset_id || null, list = all || [];
+  const rooms = list.filter((r) => r.kind === "room" && owner(r) === owner(place.kind === "spot" ? list.find((x) => x.id === place.parent_id) || place : place));
+  const nm = (p) => (en ? p.name_en || tr(p.name) : p.name_en ? p.name : tr(p.name));
+  const roomText = (r) => placeLabel({ ...r, name: r.name_en ? r.name : tr(r.name) }, rooms, en);
+  if (place.kind === "spot") { const room = list.find((x) => x.id === place.parent_id); return [room ? roomText(room) : "", nm(place)].filter(Boolean).join(" · "); }
+  return roomText(place);
+}

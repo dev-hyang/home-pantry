@@ -1,0 +1,75 @@
+/* 存放位置选择器（2026-11-30.12，位置重构）：物品 / 设备表单里的「放在哪里」= 归属（房产或车辆）→ 房间 → 点位。
+ *   · 选项来自 places 表（房屋资料 → 房间与存放位置）：选了哪套房产，就只列那套的房间；点位随房间变。
+ *   · 这套房产 / 车辆还没有房间清单时，退回原来的平铺「存放位置」下拉，不挡着录入（旧数据也照样能改）。
+ *   · 选了车辆又没有「车内」时自动建一个（后备箱、手套箱、座椅下……）。
+ *   · 存的是 place_id（点位优先，没选点位就是房间）；location 文字同时写成「房间 · 点位」，旧页面、筛选、备份照样读得到。 */
+import { esc, uid } from "../core/util.js";
+import { lang, t } from "../core/i18n.js";
+import { state } from "../core/state.js";
+import { Store } from "../core/store.js";
+import { VEHICLE_SPOTS } from "../core/rooms-data.js";
+import { placePath } from "../core/rooms-logic.js";
+import { activeProperties } from "../core/lifecycle.js";
+import { locationField, resolveLocation } from "../core/locations.js";
+import { ownerKey, ownerOptions, showOwner } from "./owner.js";
+
+const places = () => state.places || [];
+const mine = (key) => (key.startsWith("p:") ? places().filter((p) => p.property_id === key.slice(2)) : key.startsWith("a:") ? places().filter((p) => p.asset_id === key.slice(2)) : []);
+const roomsOf = (key, keepId = "") => mine(key).filter((p) => p.kind === "room" && (p.enabled !== false || p.id === keepId)).sort((a, b) => (a.sort ?? 0) - (b.sort ?? 0));
+const spotsOf = (roomId, keepId = "") => places().filter((p) => p.parent_id === roomId && (p.enabled !== false || p.id === keepId)).sort((a, b) => (a.sort ?? 0) - (b.sort ?? 0));
+const tr = (s) => t(s);
+const roomOptions = (key, roomId) => `<option value="">${t("未选房间")}</option>${roomsOf(key, roomId).map((r) => `<option value="${r.id}" ${r.id === roomId ? "selected" : ""}>${esc(placePath(r, places(), lang === "en", tr))}</option>`).join("")}`;
+const spotOptions = (roomId, spotId) => `<option value="">${t("整个房间")}</option>${roomId ? spotsOf(roomId, spotId).map((s) => `<option value="${s.id}" ${s.id === spotId ? "selected" : ""}>${esc(lang === "en" ? s.name_en || tr(s.name) : s.name_en ? s.name : tr(s.name))}</option>`).join("") : ""}`;
+
+/** 表单里的「放在哪里」：opts.fixedOwner = 设备（归属固定为它所在的房产）；opts.preset = 从某套房产 / 车辆的页面点「添加」带来的归属 */
+export function placeFields(v, { preset = "", fixedOwner = null } = {}) {
+  const only = activeProperties().length === 1 ? `p:${activeProperties()[0].id}` : "";
+  const cur = fixedOwner || (v.id ? ownerKey(v) : ownerKey(v) || preset || (state.propertyId ? `p:${state.propertyId}` : "")) || (showOwner() ? "" : only);
+  const sel = v.place_id ? places().find((p) => p.id === v.place_id) : null, roomId = sel ? (sel.kind === "spot" ? sel.parent_id : sel.id) : "", spotId = sel?.kind === "spot" ? sel.id : "";
+  const hasRooms = roomsOf(cur).length > 0;
+  const ownerSel = fixedOwner || !showOwner() ? `<input type="hidden" name="place_owner" value="${esc(cur)}">`
+    : `<label class="span-2">${t("放在哪里")}<select name="place_owner" data-nosearch><option value="">${t("全家共用")}</option>${ownerOptions().map(([val, l]) => `<option value="${esc(val)}" ${cur === val ? "selected" : ""}>${esc(l)}</option>`).join("")}</select></label>`;
+  const old = v.id && v.location && !v.place_id ? `<small class="muted">${t("现在的位置：{loc}（旧写法）。选一个房间 / 点位会替换它。", { loc: esc(v.location) })}</small>` : "";
+  return `${ownerSel}<div class="span-2 place-picker" data-place-picker>
+    <div class="place-rooms form-grid" ${hasRooms ? "" : "hidden"}>
+      <label>${t("房间")}<select name="place_room" data-search>${roomOptions(cur, roomId)}</select></label>
+      <label>${t("点位")}<select name="place_spot" data-search>${spotOptions(roomId, spotId)}</select></label>
+      ${old ? `<div class="span-2">${old}</div>` : ""}
+    </div>
+    <div class="place-legacy" ${hasRooms ? "hidden" : ""}>${locationField(v.location)}<small class="muted place-note">${t("这一处还没有房间清单：在 房屋资料 → 房间与存放位置 里生成后，这里就能选房间和点位。")}</small></div>
+  </div>`;
+}
+
+/** 保存表单时取位置：选了房间 / 点位就存 place_id 并把 location 写成文字；房间清单还没有就走旧的下拉；返回 { place_id, location } */
+export async function readPlace(fe, it) {
+  const box = fe.place_room?.closest("[data-place-picker]");
+  const roomId = fe.place_room?.value || "", spotId = fe.place_spot?.value || "";
+  const roomsMode = box && !box.querySelector(".place-rooms").hidden;
+  if (roomsMode && roomId) {
+    const p = places().find((x) => x.id === (spotId || roomId));
+    return { place_id: p?.id || null, location: p ? placePath(p, places(), false, (s) => s) : null };
+  }
+  if (roomsMode) return { place_id: null, location: it?.place_id ? null : it?.location || null };   // 清空了房间：原来有 place_id 的位置文字也清掉；旧文字位置保持不变
+  return { place_id: null, location: fe.location ? await resolveLocation(fe) : it?.location || null };
+}
+
+/** 车辆还没有房间清单：建「车内」和后备箱、手套箱等点位（一次写入） */
+async function ensureVehicle(assetId) {
+  if (mine(`a:${assetId}`).length) return;
+  const rid = uid(), base = { asset_id: assetId };
+  await Store.addPlaces([{ ...base, id: rid, kind: "room", type: "cabin", key: "cabin", name: "车内", name_en: "Inside the car", sort: 0, enabled: true },
+    ...VEHICLE_SPOTS.map((s, i) => ({ ...base, id: uid(), parent_id: rid, kind: "spot", key: s.id, name: s.zh, name_en: s.en, built_in: false, sort: i, enabled: true }))]);
+  state.places = (await Store.listPlaces()) || [];
+}
+function fill(form, key) {
+  const rooms = form.querySelector(".place-rooms"), legacy = form.querySelector(".place-legacy"), has = roomsOf(key).length > 0;
+  const rs = form.elements.place_room, ss = form.elements.place_spot;
+  rs.innerHTML = roomOptions(key, ""); ss.innerHTML = spotOptions("", "");
+  rooms.hidden = !has; legacy.hidden = has;
+}
+async function onChange(e) {
+  const form = e.target.form, box = form?.querySelector?.("[data-place-picker]"); if (!box) return;
+  if (e.target.name === "place_owner") { const key = e.target.value; if (key.startsWith("a:")) await ensureVehicle(key.slice(2)); fill(form, key); }
+  else if (e.target.name === "place_room") form.elements.place_spot.innerHTML = spotOptions(e.target.value, "");
+}
+if (typeof document !== "undefined") document.addEventListener("change", (e) => { onChange(e).catch((err) => console.warn("[place]", err.message)); });

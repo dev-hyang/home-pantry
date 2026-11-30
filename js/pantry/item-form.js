@@ -1,7 +1,6 @@
 import { hintHtml } from "../core/cat-hints.js";
 import { numAttrs } from "../core/ui-num.js";
 import { state } from "../core/state.js";
-import { ownerField } from "./owner.js";
 import { aliasesOf, findItem, similarItems } from "../core/item-match.js";
 import { similarAssets } from "./inv-assets.js";
 import { assetName } from "../house/assets-logic.js";
@@ -13,7 +12,7 @@ import { SECTIONS, go, href } from "../core/router.js";
 import { crumbNav } from "../core/hub.js";
 import { memberName, openShopFor } from "../core/logic.js";
 import { t } from "../core/i18n.js";
-import { locationField } from "../core/locations.js";
+import { placeFields } from "./place-picker.js";
 import { autofillBar } from "../core/autofill.js";
 import { unitSelect } from "../core/unit-pick.js";
 import { assetField, buyField, guessCategory, muteField } from "./item-form-fields.js";
@@ -147,11 +146,10 @@ export function viewItemForm() {
               <select name="subcategory" data-search>${subOptions(v.category, v.subcategory)}</select>
             </label>
             ${audienceField(v)}
-            ${locationField(v.location)}
+            ${placeFields(v, { preset: r.q.get("prop") ? `p:${r.q.get("prop")}` : r.q.get("veh") ? `a:${r.q.get("veh")}` : "" })}
             <label class="not-gear">${t("保质期至")}
               <input name="expiry_date" type="date" value="${esc(v.expiry_date || "")}">
             </label>
-            ${ownerField(v, r.q.get("prop") ? `p:${r.q.get("prop")}` : r.q.get("veh") ? `a:${r.q.get("veh")}` : "")}
             ${assetField(v)}
           </div>`, true, "", it ? basicsAside(it) : "")}
         ${fsec(it?.id, "qty", `<span class="not-gear">${t("数量与提醒")}</span><span class="only-gear">${t("数量")}</span>`, `

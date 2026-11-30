@@ -4,7 +4,7 @@ import { Store } from "../core/store.js";
 import { aliasesOf, findItem, normName } from "../core/item-match.js";
 import { muteChoice } from "./item-form-fields.js";
 import { audienceOf, readAudience, sameAudience } from "./item-audience.js";
-import { resolveLocation } from "../core/locations.js";
+import { readPlace } from "./place-picker.js";
 import { state } from "../core/state.js";
 import { t } from "../core/i18n.js";
 import { leaveItem } from "./item-form-common.js";
@@ -50,13 +50,13 @@ export async function saveItemForm(f, { silent = false } = {}) {
     const ids = [...(fe.asset_ids?.selectedOptions || [])].map((o) => o.value);
     if (ids.length || raw.asset_ids?.length) it.asset_ids = ids;
   } else if (raw.asset_ids?.length) it.asset_ids = [];
-  // 属于：只有汽车房屋消耗品存；其余永远为空
-  const ow = spaceOf(it.category) === "house" ? (fe.owner?.value || "") : "";
+  // 属于哪套房产 / 哪辆车（2026-11-30.12 起所有物品都能选，不再只有汽车房屋消耗品）
+  const ow = fe.place_owner?.value || "";
   it.property_id = ow.startsWith("p:") ? ow.slice(2) : null; it.owner_asset_id = ow.startsWith("a:") ? ow.slice(2) : null;
   const btn = f.querySelector('button[type="submit"]');
   btn.disabled = true;
   try {
-    it.location = await resolveLocation(fe);   // 选了“＋ 新位置…”会先建位置
+    Object.assign(it, await readPlace(fe, raw));   // 房间 / 点位 → place_id + 位置文字；房间清单还没有就走旧下拉（选了“＋ 新位置…”会先建位置）
     const savedId = await Store.saveItem(it);
     if (fe.aliases && (savedId || it.id)) {   // 别名：整组替换（和名字本身一样的、空的去掉）
       const id = savedId || it.id, list = [...new Set(fe.aliases.value.split(/[,，、;；]/).map((x) => x.trim().slice(0, 60)).filter((x) => x && normName(x) !== normName(it.name)))];

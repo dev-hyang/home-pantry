@@ -22,6 +22,7 @@ import { lpAttr } from "../core/long-press.js";
 import { addedActive, stockStamp } from "./stocked.js";
 import { audienceFilter, audienceLabel } from "./item-audience.js";
 import { assetCardHtml } from "./inv-assets.js";
+import { placeText } from "../core/place-text.js";
 
 export function invView() { try { return localStorage.getItem(VIEW_KEY) === "cats" ? "cats" : "rows"; } catch { return "rows"; } }
 const viewSeg = (cur) => `<div class="view-bar">${viewSwitch([["rows", "物品", "☰"], ["cats", "分类", "▦"]], cur, { action: "inv-view", attr: "view" })}</div>`;
@@ -113,7 +114,7 @@ function remindChip(it, plain) {
 /** 物品一行：状态色条 | 名称、状态 / 提醒标签、小类 · 位置 · 约够几天 | − 数量 单位 + */
 export function itemRow(it) {
   const st = STATUS[it.status], c = catOf(it.category), inList = openShopFor(it.id);
-  const meta = [`${c.icon} ${esc(t(it.subcategory || c.name))}`, ownerTag(it) && `<span class="own-tag">${esc(ownerTag(it))}</span>`, it.location && `📍${esc(t(it.location))}`, audienceLabel(it) && `👥${esc(audienceLabel(it))}`,
+  const meta = [`${c.icon} ${esc(t(it.subcategory || c.name))}`, ownerTag(it) && `<span class="own-tag">${esc(ownerTag(it))}</span>`, placeText(it) && `📍${esc(placeText(it))}`, audienceLabel(it) && `👥${esc(audienceLabel(it))}`,
     it.daysLeft != null && it.qty > 0 && `${t("约够 {d} 天", { d: Math.max(0, Math.floor(it.daysLeft)) })}`, showStock() && esc(stockStamp(it, state.filter.addKind))].filter(Boolean).join(" · ");
   const badges = `${it.status !== "ok" ? `<span class="badge ${st.cls}">${t(st.label)}</span>` : remindChip(it, !!state.invSel)}${it.exp ? `<span class="badge b-exp">${it.exp === "expired" ? t("已过期") : t("{d} 天内到期", { d: it.expDays })}</span>` : ""}${inList ? cartTag() : ""}`;
   const step = Units.step(it.du), nm = esc(it.name), sel = state.invSel, on = sel?.has(it.id);
@@ -239,11 +240,11 @@ export function itemCard(it) {
   if (isGear(it)) {
     const meta = [
       it.subcategory && `<span>${esc(t(it.subcategory))}</span>`,
-      it.location && `<span>📍${esc(t(it.location))}</span>`,
+      placeText(it) && `<span>📍${esc(placeText(it))}</span>`,
       it.notes && `<span class="note" title="${esc(it.notes)}">${esc(it.notes.length > 40 ? `${it.notes.slice(0, 40)}…` : it.notes)}</span>`,
       stamp,
     ].filter(Boolean).join("");
-    return `<article class="item is-gear" aria-label="${esc(`${it.name}，${fmt(it.dqty)} ${du}${it.location ? t("，在{loc}", { loc: t(it.location) }) : ""}`)}">
+    return `<article class="item is-gear" aria-label="${esc(`${it.name}，${fmt(it.dqty)} ${du}${placeText(it) ? t("，在{loc}", { loc: placeText(it) }) : ""}`)}">
       <span class="gear-ico" aria-hidden="true">${catOf(it.category).icon}</span>
       <div class="item-main">
         <div class="item-title"><button type="button" data-action="edit" data-id="${it.id}">${esc(it.name)}</button></div>

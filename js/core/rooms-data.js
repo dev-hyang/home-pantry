@@ -30,6 +30,7 @@ export const ROOM_TYPES = {
   storage_unit: { zh: "独立储藏间", en: "Storage unit", group: "storage", spots: [S("shelf", "置物架", "Shelving")] },
   balcony: { zh: "阳台", en: "Balcony", group: "outdoor", spots: [S("washer_spot", "洗衣机位", "Washer spot"), S("shelf", "置物架", "Shelf"), S("storage_cab", "储物柜", "Storage cabinet")] },
   garage: { zh: "车库", en: "Garage", group: "outdoor", spots: [S("shelving", "货架", "Shelving"), S("tool_wall", "工具墙", "Tool wall"), S("overhead_cab", "吊柜", "Overhead cabinets", true), S("freezer", "冷冻柜", "Chest freezer")] },
+  cabin: { zh: "车内", en: "Inside the car", group: "outdoor", spots: [] },   // 车辆的房间：点位用 VEHICLE_SPOTS（见文件末尾）
   yard: { zh: "院子", en: "Yard", group: "outdoor", spots: [S("shed", "棚屋", "Shed"), S("outdoor_cab", "户外储物柜", "Outdoor storage")] },
   patio: { zh: "露台", en: "Patio / deck", group: "outdoor", spots: [S("deck_box", "户外储物箱", "Deck box"), S("grill_spot", "烧烤位", "Grill spot")] },
 };
