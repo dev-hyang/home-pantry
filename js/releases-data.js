@@ -2,6 +2,10 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-11-30.4", title: { zh: "设备档案成了库存里单独的一张卡；「手机」英文改成 Phones", en: "Equipment is now its own card in Stock; “手机” is “Phones” in English" }, items: [
+    { k: "better", zh: "库存里的「设备档案」现在是和日常消耗品、汽车房屋消耗品、家居耐用品并列的一张卡，有自己的标题和台数，可以折叠；物品视图排在家居耐用品后面，分类视图里放在分类下面。", en: "Equipment is now its own card next to the other stock groups, with its own title and count, and can be folded; it sits after Home durables in the item view and below the categories in the category view." },
+    { k: "better", zh: "数码电子里的「手机」英文名改成 Phones。", en: "The Phones subcategory under Digital now reads “Phones” in English." },
+  ] },
   { v: "2026-11-30.3", title: { zh: "从概览点进库存，页面停在最上面", en: "Opening Stock from the overview now lands at the top" }, items: [
     { k: "fix", zh: "在概览点「家居耐用品」「汽车房屋消耗品」卡片进入库存时，页面会停在最上面，搜索框和筛选条一开始就能看到，不会再被滚到下面。", en: "Opening Stock from the Home durables or Home & car supplies cards now starts at the top, so the search box and filters are visible right away." },
   ] },

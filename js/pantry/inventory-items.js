@@ -21,7 +21,7 @@ import { groupedCats, matchItem } from "./inventory-match.js";
 import { lpAttr } from "../core/long-press.js";
 import { addedActive, stockStamp } from "./stocked.js";
 import { audienceFilter, audienceLabel } from "./item-audience.js";
-import { assetMirrorHtml } from "./inv-assets.js";
+import { assetCardHtml } from "./inv-assets.js";
 
 export function invView() { try { return localStorage.getItem(VIEW_KEY) === "cats" ? "cats" : "rows"; } catch { return "rows"; } }
 const viewSeg = (cur) => `<div class="view-bar">${viewSwitch([["rows", "物品", "☰"], ["cats", "分类", "▦"]], cur, { action: "inv-view", attr: "view" })}</div>`;
@@ -89,10 +89,10 @@ function renderInvRows(host) {
         : `<strong>${t("库存还是空的")}</strong>${t("从最常用的几样开始，例如鸡蛋、大米、抽纸。")}`}</div>`;
     return `<details class="pv-card inv-sec" data-fold="${space}" id="invSec-${space}" ${fold[space] !== 0 ? "open" : ""}>
       <summary><span class="pv-ico" aria-hidden="true">${icon}</span><span class="pv-ttl"><b>${esc(title)}</b><small>${list.length === mine.length ? t("{n} 件", { n: mine.length }) : t("{a} / {b} 件符合", { a: list.length, b: mine.length })}</small></span><span class="ui-chev" data-dir="down" aria-hidden="true">▾</span></summary>
-      <div class="pv-body">${need.length && !state.invSel ? `<div class="inv-sec-bar"><span class="muted">${t("{n} 件要补货", { n: need.length })}</span><button type="button" class="ui-btn" data-size="sm" data-action="inv-sec-shop" data-space="${space}">🛒 ${t("全部加入购物车")}</button></div>` : ""}${body}${space === "gear" ? assetMirrorHtml(f) : ""}</div></details>`;
+      <div class="pv-body">${need.length && !state.invSel ? `<div class="inv-sec-bar"><span class="muted">${t("{n} 件要补货", { n: need.length })}</span><button type="button" class="ui-btn" data-size="sm" data-action="inv-sec-shop" data-space="${space}">🛒 ${t("全部加入购物车")}</button></div>` : ""}${body}</div></details>`;
   };
   const SEC = { pantry: ["🥫", t("日常消耗品")], house: ["🧰", t("汽车房屋消耗品")], gear: ["🛋️", t("家居耐用品")] };
-  host.innerHTML = `${addedRule(state.filter, visibleItemIds().length)}<div class="pv-cards">${invSpaces().filter((s) => f.space === "all" || s === f.space).map((s) => sec(s, ...SEC[s])).join("")}</div>`;
+  host.innerHTML = `${addedRule(state.filter, visibleItemIds().length)}<div class="pv-cards">${invSpaces().filter((s) => f.space === "all" || s === f.space).map((s) => sec(s, ...SEC[s]) + (s === "gear" ? assetCardHtml(f) : "")).join("")}</div>`;
 }
 /** 库存状态标签（缺货 / 少货 / 即将告罄 / 充足）：库存行用 badge，物品编辑页标题右边也用 */
 export const statusTag = (it) => `<span class="badge ${STATUS[it.status].cls}">${t(STATUS[it.status].label)}</span>`;
@@ -186,6 +186,7 @@ export function viewInventory(space = "all") {
       ${subBar}
       ${dash && !cf ? `<div id="dashWrap" data-space="${space}">${catDashboard(space, mine)}</div>` : ""}
       <div id="invList" ${dash ? "hidden" : ""}></div>
+      ${gear ? `<div id="invEquip" class="pv-cards"></div>` : ""}
       ${fab(`${space}${cur ? `&cat=${cur.id}` : ""}`, gear ? t("添加家居耐用品") : t("添加物品"))}
     </section>`;
 }
@@ -194,6 +195,8 @@ export function renderInvList() {
   const rowsHost = $("#invRows");
   if (rowsHost) return renderInvRows(rowsHost);
   const f = state.filter;
+  const eqHost = $("#invEquip");   // 分类视图（家居耐用品）：分类下面的「设备档案」卡
+  if (eqHost) eqHost.innerHTML = f.space === "gear" ? assetCardHtml(f) : "";
   const mine = state.enriched.filter(inSpace(f.space));
   const list = mine.filter((it) => matchItem(it, f));
   const host = $("#invList");

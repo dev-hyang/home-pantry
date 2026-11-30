@@ -1,7 +1,7 @@
-/* 库存 · 家居耐用品里的「设备档案」（2026-11-29.15）：设备表里的设备和工具只读映射一份，和耐用品放在一起看。
+/* 库存里的「设备档案」卡片（2026-11-29.15 起映射进库存；2026-11-30.4 起是和日常 / 房屋 / 家居耐用品并列的独立一张卡）：设备表里的设备和工具只读映射一份。
  *   · 不复制数据：设备仍只存在设备表里，点一行去设备页；这里不能改数量、不进补货和采购提醒。
  *   · 固定装置（门、马桶、屋顶、配电箱…）按类记一条，没有「几件」的意义，不显示；车辆有自己的页面，也不显示。
- *   · 只在没有大类 / 状态 / 位置筛选时显示（设备没有这些字段）；搜索框照常：名称、品牌、位置。 */
+ *   · 物品视图里排在「家居耐用品」卡后面，分类视图里在分类下面；只在没有大类 / 状态 / 位置筛选时显示（设备没有这些字段）；搜索框照常：名称、品牌、位置。 */
 import { esc } from "../core/util.js";
 import { t } from "../core/i18n.js";
 import { state } from "../core/state.js";
@@ -32,14 +32,16 @@ function assetRow(a) {
   </li>`;
 }
 
-/** 家居耐用品容器里、物品列表下面的「设备档案」一块；没有可显示的返回空串 */
-export function assetMirrorHtml(f = state.filter) {
+/** 「设备档案」独立一张卡（2026-11-30.4：样式和库存里其他分组卡一样，可折叠，折叠状态记在本机；物品视图在家居耐用品卡后面，分类视图在分类下面）；没有可显示的返回空串 */
+export function assetCardHtml(f = state.filter) {
   if (!filtered(f)) return "";
   const q = (f.q || "").trim().toLowerCase(), all = mirrorAssets(), list = q ? all.filter((a) => searchText(a).includes(q)) : all;
   if (!list.length) return "";
   const lim = pageLimit("inv-assets", q), part = list.slice(0, lim);
-  return `<div class="inv-assets">
-    <div class="inv-sec-bar"><b>⚙️ ${t("设备档案")}</b><span class="muted">${t("{n} 台 · 在「设备保养」里管理", { n: list.length })}</span></div>
-    <ul class="inv-list">${part.map(assetRow).join("")}</ul>${pageMoreBtn("inv-assets", list.length, lim)}
-  </div>`;
+  const fold = (() => { try { return JSON.parse(localStorage.getItem("hmh-pv-fold") || "{}"); } catch { return {}; } })();
+  const count = list.length === all.length ? t("{n} 台", { n: all.length }) : t("{a} / {b} 台符合", { a: list.length, b: all.length });
+  return `<details class="pv-card inv-sec" data-fold="equip" id="invSec-equip" ${fold.equip !== 0 ? "open" : ""}>
+    <summary><span class="pv-ico" aria-hidden="true">⚙️</span><span class="pv-ttl"><b>${t("设备档案")}</b><small>${count}</small></span><span class="ui-chev" data-dir="down" aria-hidden="true">▾</span></summary>
+    <div class="pv-body"><p class="muted inv-assets-note">${t("来自「设备保养」，只读；点一行去设备页管理。")}</p>
+      <ul class="inv-list">${part.map(assetRow).join("")}</ul>${pageMoreBtn("inv-assets", list.length, lim)}</div></details>`;
 }
