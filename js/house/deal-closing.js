@@ -9,8 +9,9 @@ import { state } from "../core/state.js";
 import { pricesOk } from "../core/finance-access.js";
 import { closingOf, closingUi, ensureClosing } from "./closing-data.js";
 import { closingAiBlock } from "./deal-closing-ai.js";
+import { faqPanel, typeField } from "./deal-closing-help.js";
 import { dealHref } from "./deal-tasks.js";
-import { BUCKETS, BUCKET_NAME, CALC_BUCKETS, FORM_TYPES, SECTIONS, reconcile, reconcileState, summarize } from "./closing-lib.js";
+import { BUCKETS, BUCKET_NAME, CALC_BUCKETS, SECTIONS, reconcile, reconcileState, summarize } from "./closing-lib.js";
 
 export { closingOf, closingUi, ensureClosing, reloadClosing } from "./closing-data.js";
 const NA = `<span class="muted">—</span>`;
@@ -41,15 +42,16 @@ function summary(deal, head, sum, rc) {
     ${buckets ? `<h4 class="closing-h">${t("按去向")}</h4><dl class="dt-list">${buckets}</dl>` : ""}
     <p class="${ok === false ? "form-error" : "muted"}" role="status">${ok === true ? t("✓ 填了的单据合计都对上了。") : ok === false ? t("和单据上的数有差额：多半是少录了一行、金额录错，或借 / 贷方向选反。") : t("在下面填单据上印的合计（可选），就能核对有没有录漏。")}</p></section>`;
 }
+const moneyField = (head, k, label) => `<label>${t(label)}<input name="${k}" ${numAttrs("money")} value="${esc(head[k] ?? "")}" placeholder="0.00"></label>`;
+/** 单据上印的合计（卖方这一栏 + 单据类型）：用来对账；对方栏的合计放在对方那一栏的区块里 */
 function headForm(deal, head) {
-  const n = (k) => esc(head[k] ?? ""), f = (k, label) => `<label>${t(label)}<input name="${k}" ${numAttrs("money")} value="${n(k)}" placeholder="0.00"></label>`;
-  return `<details class="panel closing-head" ${head.form_type || head.cash_to_seller != null ? "" : "open"}><summary><b>${t("单据上印的合计（用来对账）")}</b></summary>
+  const f = (k, label) => moneyField(head, k, label);
+  return `<details class="panel closing-head" ${head.form_type || head.cash_to_seller != null ? "" : "open"}><summary><b>${t("单据类型和单据上印的合计（用来对账）")}</b></summary>
     <form data-closing-head="${esc(deal.id)}" novalidate><div class="form-grid">
-      <label>${t("单据类型")}${sel("form_type", FORM_TYPES, head.form_type || "alta")}</label>
+      ${typeField(head.form_type || "alta")}
       ${f("seller_debits", "卖方借方合计 Seller Debits")}${f("seller_credits", "卖方贷方合计（含成交价）Seller Credits")}${f("cash_to_seller", "到手现金 Balance Due TO Seller")}
     </div>
-    <details class="closing-buyer"><summary class="muted">${t("对方（买方）栏的合计，可不填")}</summary><div class="form-grid">${f("buyer_debits", "买方借方合计")}${f("buyer_credits", "买方贷方合计")}${f("buyer_cash", "买方应付 Balance Due FROM Buyer")}</div></details>
-    <div class="ui-acts"><button class="ui-btn" data-tone="primary" type="submit">${t("保存合计")}</button></div></form></details>`;
+    <div class="ui-acts"><button class="ui-btn" data-tone="primary" type="submit">${t("保存")}</button></div></form></details>`;
 }
 function itemRow(x, own) {
   const credit = x.direction === "credit";
@@ -63,18 +65,34 @@ function groups(items, own) {
   return order.filter((k) => by.has(k)).map((k) => { const list = by.get(k), tot = list.reduce((a, x) => a + (x.direction === "credit" ? -x.amount : +x.amount), 0);
     return `<section class="closing-sec"><h4 class="closing-h">${esc(t(SEC_NAME[k] || k))} <span class="muted">${m(Math.round(tot * 100) / 100)}</span></h4><ul class="tax-imps">${list.map((x) => itemRow(x, own)).join("")}</ul></section>`; }).join("");
 }
-function addForm(deal) {
-  if (!closingUi.add) return `<button type="button" class="ui-btn tax-add-btn" data-size="sm" data-tone="ghost" data-closing-add>＋ ${t("添加一项")}</button>`;
+/** 「＋ 添加一项」或展开的小表单；side = 这一栏（卖方 / 买方）。买方栏的行去向恒为「历史参考」，所以不选去向 */
+function addForm(deal, side) {
+  if (closingUi.add !== side) return `<button type="button" class="ui-btn tax-add-btn" data-size="sm" data-tone="ghost" data-closing-add="${side}">＋ ${t("添加一项")}</button>`;
+  const who = side === "buyer" ? "买方" : "卖方";
   return `<form class="tax-item-form closing-form" data-closing-item="${esc(deal.id)}" novalidate>
+    <input type="hidden" name="side" value="${side}">
     <label>${t("分组")}${sel("section", SECTIONS, "title")}</label>
     <label>${t("这一项是什么")}<input name="label" maxlength="120" placeholder="${esc(t("例如：Title - Escrow Fees"))}" autocomplete="off"></label>
     <label>${t("金额")}<input name="amount" ${numAttrs("money", { min: 0.01 })} placeholder="0.00"></label>
-    <label>${t("方向")}${sel("direction", [["debit", "借方（卖方付）"], ["credit", "贷方（卖方收到）"]], "debit")}</label>
-    <label>${t("去向")}${sel("bucket", [["", "自动判断"], ...BUCKETS.map(([k, n]) => [k, n])], "")}</label>
+    <label>${t("方向")}${sel("direction", [["debit", `借方（${who}付）`], ["credit", `贷方（${who}收到）`]], "debit")}</label>
+    ${side === "seller" ? `<label>${t("去向")}${sel("bucket", [["", "自动判断"], ...BUCKETS.map(([k, n]) => [k, n])], "")}</label>` : ""}
     <label>${t("日期（可不填）")}<input name="on_date" type="date"></label>
-    ${closingUi.other ? `<label>${t("哪一栏")}${sel("side", [["seller", "我方（卖方）"], ["buyer", "对方（买方，历史参考）"]], "seller")}</label>` : `<input type="hidden" name="side" value="seller">`}
     <div class="ui-acts tax-item-actions"><button type="button" class="ui-btn" data-size="sm" data-tone="ghost" data-closing-add-cancel>${t("取消")}</button><button type="submit" class="ui-btn" data-size="sm" data-tone="primary">${t("添加")}</button></div>
     <p class="form-error tax-item-err" role="alert"></p></form>`;
+}
+/** 一栏一个可折叠的区块（默认折叠；展开状态记在 closingUi.open，重画不会收起；正在添加时一定展开） */
+const fold = (side, title, meta, body) => `<details class="panel closing-items" data-closing-open="${side}" ${closingUi.open[side] || closingUi.add === side ? "open" : ""}><summary><b>${title}</b> <span class="muted">${meta}</span></summary>${body}</details>`;
+const sellerSection = (deal, mine, sum) => fold("seller", t("我方（卖方）这一栏"), `· ${t("{n} 行", { n: mine.length })} · ${t("借方")} ${m(sum.debits)}`,
+  `${mine.length ? groups(mine, true) : `<p class="muted">${t("还没有。点下面「添加一项」开始。")}</p>`}${addForm(deal, "seller")}`);
+/** 对方（买方）那一栏：历史参考，不进任何计算；这一栏单据上印的合计（可选）也在这里，前面一个复选框，勾上才展开 */
+function buyerSection(deal, theirs, head) {
+  const has = ["buyer_debits", "buyer_credits", "buyer_cash"].some((k) => head[k] != null);
+  return fold("buyer", t("对方（买方）那一栏"), `· ${t("历史参考")} · ${t("{n} 行", { n: theirs.length })}`,
+    `<p class="muted tax-wrap">${t("想留一份完整的单据时记在这里；只作历史参考，不进任何合计和税务计算。")}</p>
+    ${theirs.length ? groups(theirs, false) : `<p class="muted">${t("还没有。")}</p>`}${addForm(deal, "buyer")}
+    <label class="check-inline"><input type="checkbox" data-closing-buyer-totals ${has ? "checked" : ""}><span>${t("填对方栏单据上印的合计（可选，用来核对）")}</span></label>
+    <form class="closing-buyer-fields" data-closing-head="${esc(deal.id)}" ${has ? "" : "hidden"} novalidate><div class="form-grid">${moneyField(head, "buyer_debits", "买方借方合计")}${moneyField(head, "buyer_credits", "买方贷方合计")}${moneyField(head, "buyer_cash", "买方应付 Balance Due FROM Buyer")}</div>
+    <div class="ui-acts"><button class="ui-btn" data-size="sm" data-tone="primary" type="submit">${t("保存合计")}</button></div></form>`);
 }
 
 export function closingPage(deal) {
@@ -88,8 +106,5 @@ export function closingPage(deal) {
   const sum = summarize(items, { price: deal.price }), rc = reconcile(head, sum, deal.price);
   return wrap(`<p class="muted tax-wrap">${t("把成交结算单（Settlement Statement / Closing Disclosure）上卖方那一栏的费用一行一行录进来。合同成交价不用在这里填。录完对一下单据上的合计；「卖出费用」会自动带进 税务 → 买卖与成本基础 的 ⑥。参考用，税务处理以 CPA 和官方说明为准。")}</p>
     ${closingAiBlock(deal)}${summary(deal, head, sum, rc)}${headForm(deal, head)}
-    <section class="panel closing-items"><h3 class="closing-h">${t("我方（卖方）这一栏")}</h3>
-      ${mine.length ? groups(mine, true) : `<p class="muted">${t("还没有。点下面「添加一项」开始。")}</p>`}${addForm(deal)}
-      <label class="check-inline"><input type="checkbox" data-closing-other ${closingUi.other || theirs.length ? "checked" : ""}><span>${t("也录对方（买方）那一栏（只作历史参考，不进计算）")}</span></label></section>
-    ${closingUi.other || theirs.length ? `<section class="panel closing-items"><h3 class="closing-h">${t("对方（买方）那一栏 · 历史参考")}</h3>${theirs.length ? groups(theirs, false) : `<p class="muted">${t("还没有。添加时在「哪一栏」选对方。")}</p>`}</section>` : ""}`);
+    ${sellerSection(deal, mine, sum)}${buyerSection(deal, theirs, head)}${faqPanel()}`);
 }

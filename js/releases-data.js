@@ -1,7 +1,11 @@
 /* 发布日志的数据（我的 → 发布日志；今日页顶上的「新版本」提示也读这里）。
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
-export const RELEASES = [
+export const RELEASES = [
+  { v: "2026-11-30.20", title: { zh: "Closing statement 页面更清爽：单据类型有说明、两栏可折叠", en: "Closing statement page tidied: statement types explained, both columns collapsible" }, items: [
+    { k: "new", zh: "单据类型改成三张选择卡，每个选项下面一行小字说明（ALTA 结算单、Closing Disclosure、其他）；页面底部新增折叠的「名词解释 / 常见问题」，讲清 ALTA 结算单和 CD 是什么、怎么分、卖房看哪几项。", en: "Statement type is now three choice cards with a one-line explanation under each (ALTA, Closing Disclosure, Other); a collapsible Glossary / FAQ at the bottom explains what an ALTA statement and a CD are, how to tell them apart and what matters when selling." },
+    { k: "better", zh: "「我方（卖方）这一栏」和「对方（买方）那一栏」并列成两个折叠区，默认收起，点开才看；对方栏的合计移到对方那一栏里，前面一个复选框，勾上才展开；不再有单独的「也录对方那一栏」开关。", en: "“Our side (seller)” and “Other side (buyer)” are now two collapsible sections, collapsed by default; the other side's totals moved into its section behind a checkbox, and the separate “also record the other side” switch is gone." },
+  ] },
   { v: "2026-11-30.19", title: { zh: "Closing statement 可以用照片自动填", en: "Closing statement can be filled from photos" }, items: [
     { k: "new", zh: "交易 → Closing statement 页多了「用结算单照片自动填」：拍 / 截图结算单，AI 读出卖方那一栏的每一行和单据上的合计，先给你核对（金额可改、可取消勾选），再加进去。已经录过的行默认不重复添加。", en: "The Closing statement page has “Fill from statement photos”: photograph or screenshot the statement and the AI reads each seller-column line and the printed totals; you review (amounts editable, lines can be unticked) before anything is added, and lines already recorded aren't added twice." },
     { k: "better", zh: "对方（买方）那一栏也能读，默认不记；勾上的会作为历史参考保存，不进任何计算。图片不保存，姓名、地址、parcel 号等不会记下。", en: "The buyer column can be read too but isn't recorded by default; ticked lines are kept as history only and never counted. Images aren't saved, and names, addresses and parcel numbers aren't recorded." },

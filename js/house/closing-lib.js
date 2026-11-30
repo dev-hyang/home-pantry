@@ -16,7 +16,12 @@ export const BUCKETS = [
 ];
 export const BUCKET_NAME = Object.fromEntries([...BUCKETS.map(([k, n]) => [k, n]), ["ref", "历史参考"]]);
 export const CALC_BUCKETS = new Set(BUCKETS.filter((b) => b[2]).map((b) => b[0]));
-export const FORM_TYPES = [["alta", "ALTA Settlement Statement"], ["cd", "Closing Disclosure（CD）"], ["other", "其他"]];
+/** 单据类型：[值, 名称, 一行说明]（说明显示在选项下面） */
+export const FORM_TYPES = [
+  ["alta", "ALTA Settlement Statement（ALTA 结算单）", "产权 / 托管公司用的行业通用结算单，卖方、买方各分借方和贷方两栏。现金交易最常见。"],
+  ["cd", "Closing Disclosure（CD，成交披露表）", "有按揭贷款的买方拿到的标准 5 页表；卖方部分在 Seller-Paid 栏和 Summaries of Transactions。"],
+  ["other", "其他", "旧版 HUD-1、手写或别的格式：照着单据的卖方那一栏录就行。"],
+];
 
 /** 按描述猜去向（只是默认值，可改）：先认最具体的（卖方自己的地税 / 还款 / 分摊 / credit），再认费用类，认不出来的归「其他（待判断）」 */
 export function guessBucket(desc) {

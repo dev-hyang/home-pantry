@@ -4895,3 +4895,16 @@ body.scan-mask-open { overflow: hidden; }
 .closing-form select, .closing-head select { width: 100%; }
 .closing-head summary, .closing-buyer summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; }
 .closing-head .ui-acts { margin-top: 8px; }
+
+/* Closing statement：单据类型选择卡、折叠区、名词解释 */
+.closing-types { display: grid; gap: 8px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.closing-types legend { padding: 0; margin-bottom: 6px; font-size: 13px; font-weight: 600; }
+.closing-type { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 10px; row-gap: 2px; align-items: start; min-height: 44px; padding: 10px 12px; box-sizing: border-box; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; }
+.closing-type:has(input:checked) { border-color: var(--pine); background: var(--surface-2); }
+.closing-type input { grid-row: 1 / span 2; margin: 3px 0 0; }
+.closing-type small { grid-column: 2; line-height: 1.4; }
+.closing-page details.panel > summary { cursor: pointer; min-height: 44px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.closing-q { border-top: 1px dashed var(--line); }
+.closing-q > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 600; }
+.closing-q > p { margin: 0 0 10px; line-height: 1.55; }
+.closing-buyer-fields { margin-top: 8px; }

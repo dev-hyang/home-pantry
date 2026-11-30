@@ -21,26 +21,29 @@ async function addItem(f) {
   await run(Store.saveClosingItem({ deal_id, side, section: String(fd.get("section") || "misc"), label, amount, direction: fd.get("direction") === "credit" ? "credit" : "debit",
     bucket: side === "buyer" ? "ref" : String(fd.get("bucket") || "") || guessBucket(label), on_date: String(fd.get("on_date") || "") || null, sort, note: null }));
 }
+/** 保存单据合计：表单有两个（卖方 + 单据类型、买方），只改表单里有的项，另一个表单里的值保留 */
 async function saveHead(f) {
-  const fd = new FormData(f), h = { form_type: String(fd.get("form_type") || "") || null, note: null };
-  for (const k of ["seller_debits", "seller_credits", "cash_to_seller", "buyer_debits", "buyer_credits", "buyer_cash"]) h[k] = numOrNull(fd.get(k));
-  await run(Store.saveClosingHead(f.dataset.closingHead, h)); toast(t("已保存"));
+  const id = f.dataset.closingHead, h = { ...closingOf({ id }).head };
+  for (const [k, v] of new FormData(f).entries()) h[k] = k === "form_type" ? String(v || "") || null : numOrNull(v);
+  await run(Store.saveClosingHead(id, h)); toast(t("已保存"));
 }
 
 if (typeof document !== "undefined") {
   document.addEventListener("click", (e) => {
-    const el = e.target.closest?.("[data-closing-add], [data-closing-add-cancel], [data-closing-del]"); if (!el || !el.closest(".closing-page")) return;
-    if ("closingAdd" in el.dataset) { closingUi.add = true; return render(false); }
+    const el = e.target.closest?.("[data-closing-add], [data-closing-add-cancel], [data-closing-del], [data-closing-faq]"); if (!el || !el.closest(".closing-page")) return;
+    if ("closingFaq" in el.dataset) { const d = el.closest(".closing-page").querySelector(".closing-faq"); if (d) { d.open = true; d.scrollIntoView({ block: "start" }); } return; }   // 展开底部的说明并滚过去（不重画，正在填的表单不丢）
+    if ("closingAdd" in el.dataset) { closingUi.add = el.dataset.closingAdd === "buyer" ? "buyer" : "seller"; return render(false); }
     if ("closingAddCancel" in el.dataset) { closingUi.add = false; return render(false); }
     run(Store.deleteClosingItem(el.dataset.closingDel));
   });
   document.addEventListener("change", (e) => {
     const el = e.target; if (!el.closest?.(".closing-page")) return;
-    if ("closingOther" in el.dataset) { closingUi.other = el.checked; return render(false); }
+    if ("closingBuyerTotals" in el.dataset) { const f = el.closest(".closing-page").querySelector(".closing-buyer-fields"); if (f) f.hidden = !el.checked; return; }   // 勾上才展开对方栏的合计（不重画，别的表单里没保存的输入不丢）
     if (el.dataset.closingBucket) {   // 改一行的去向（自动分类猜错时）
       const it = closingOf({ id: dealOf(el) }).items.find((x) => x.id === el.dataset.closingBucket); if (it) run(Store.saveClosingItem({ ...it, bucket: el.value }));
     }
   });
+  document.addEventListener("toggle", (e) => { const d = e.target, k = d?.dataset?.closingOpen; if (k && d.closest(".closing-page")) closingUi.open[k] = d.open; }, true);   // 折叠区展开 / 收起：记住，重画不会收起
   document.addEventListener("submit", (e) => {
     const f = e.target; if (!f?.closest?.(".closing-page")) return;
     if (f.dataset.closingItem) { e.preventDefault(); addItem(f); } else if (f.dataset.closingHead) { e.preventDefault(); saveHead(f); }
