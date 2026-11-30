@@ -2,6 +2,10 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-11-30.27", title: { zh: "Closing statement 的 AI 录入：对方（买方）栏的细项也一起记", en: "Closing statement AI entry: the buyer column's lines are recorded too" }, items: [
+    { k: "better", zh: "用结算单照片自动填时，对方（买方）那一栏的每一行也会读出来，不用勾选、直接一并记下，作为历史参考，不进任何合计和税务计算；已经录过的行自动跳过，金额仍可在核对时修改。", en: "When filling from statement photos, every line of the other side's (buyer) column is read too and recorded without any ticking, as history only and never counted in any total or tax calculation; lines already recorded are skipped, and amounts can still be edited while reviewing." },
+    { k: "better", zh: "核对面板里单据上的合计现在卖方、买方都会列出来，勾上「同时填入单据上的合计」就一起保存。", en: "The review panel now lists the printed totals for both seller and buyer; tick “Also fill in the statement totals” to save them together." },
+  ] },
   { v: "2026-11-30.26", title: { zh: "点一期还款进详情页：拆分、缴费、关联花费、借贷流水分块可编辑", en: "Tap a loan payment to open its detail page: split, payment, linked expense and ledger, each editable" }, items: [
     { k: "new", zh: "贷款的每期还款卡片点一下，进入这一期的详情页：摊还拆分、缴费记录、关联的花费、借贷流水，每一块都有自己的「编辑」。", en: "Tap a period card to open its detail page with split, payment, linked expense and ledger blocks, each with its own Edit." },
     { k: "better", zh: "「按对账单改」和「关联一笔花费」不再在列表里就地展开，各自是一个独立页面，保存或取消后回到这一期的详情页；⋯ 菜单和长按菜单里的这些项直接进对应页面。", en: "\"Edit by statement\" and \"Link an expense\" are now their own pages instead of expanding inline; saving or cancelling returns to the period's page, and the \u22ef and long-press menus open them directly." },

@@ -40,9 +40,9 @@
 
 ## ③ 卖房结算单录制（房屋 → 交易 → Closing statement →「用结算单照片自动填」）
 - 代码：`js/house/deal-closing-ai.js`（界面）、`closing-ai-lib.js`（提示词 + `tidy()` + `dupOf()`）。
-- 读什么：**卖方那一栏**每一行（借方 = 卖方付，贷方 = 卖方收到）+ 单据合计（卖方借 / 贷合计、到手现金 Balance Due TO Seller）；可选读买方栏。支持 ALTA Settlement Statement 和 Closing Disclosure 的卖方部分。
+- 读什么：**卖方那一栏**每一行（借方 = 卖方付，贷方 = 卖方收到）+ **买方那一栏**每一行（单据上有就一定读全）+ 单据合计（卖方借 / 贷合计、到手现金 Balance Due TO Seller；买方借 / 贷合计、Balance Due FROM Buyer）。支持 ALTA Settlement Statement 和 Closing Disclosure 的卖方部分。
 - 不读：成交价那一行（成交价仍在交易信息里，只用来和交易里的合同成交价比对提醒）、定金、小计 / 合计行、Balance Due 行。
-- 去向（卖出费用 / 地税分摊 / 还款…）**不让 AI 判断**，由 `closing-lib.js` 的 `guessBucket()` 按描述猜，页面上可以再改；买方栏的行去向恒为 `ref`（历史参考），默认不记（折叠，勾上才记），不进任何计算。
+- 去向（卖出费用 / 地税分摊 / 还款…）**不让 AI 判断**，由 `closing-lib.js` 的 `guessBucket()` 按描述猜，页面上可以再改；买方栏的行去向恒为 `ref`（历史参考），**没有勾选、直接一并记下**（同栏同描述同金额已经录过的自动跳过；金额仍可改），不进任何合计和税务计算；卖方行仍有勾选。
 - 已经录过的行（同栏、描述和金额都相同）默认不勾；金额相同描述不同的标「可能重复」。
 - 隐私：提示词要求删掉个人姓名、地址、parcel / PIN、贷款号、账号，只留公司名；图片发给用户选的 AI 服务商、不保存；先核对再写入。
 

@@ -25,11 +25,14 @@ export function closingAiBlock(deal) {
     <div class="af-status" role="status" aria-live="polite"></div></div>`;
 }
 
+/** 一行：卖方行有勾选（会进 ⑥ 和对账，要你确认）；买方行没有勾选，直接记下作为历史参考（同栏同描述同金额已经录过的自动跳过） */
 function lineRow(r, i, kind, dup) {
-  const d = dup ? dupOf(r, dup) : null, on = kind === "seller" && !d;
-  const note = d ? `<small class="tax-dup ${d.strong ? "is-strong" : ""}">${t(d.strong ? "已经录过「{x}」；默认不添加" : "金额相同：已有「{x}」；默认不添加，不是同一笔就勾上", { x: `${esc(d.row.label)} ${money(d.row.amount)}` })}</small>` : "";
-  return `<li class="tax-cd-row"><label class="check-inline"><input type="checkbox" data-cs="${kind}" data-i="${i}" ${on ? "checked" : ""}><span>${esc(r.desc)}${r.direction === "credit" ? ` <small class="badge b-ok">${t("贷方")}</small>` : ""}<small class="muted"> · ${esc(t(SEC_NAME[r.section] || ""))}</small>${note}</span></label>
-    <input ${numAttrs("money")} value="${r.amount}" data-cs-amt="${kind}:${i}" aria-label="${esc(t("金额"))}"></li>`;
+  const d = dup ? dupOf(r, dup) : null, buyer = kind === "buyer", skip = buyer && d?.strong, on = !d;
+  const note = !d ? "" : buyer ? (d.strong ? `<small class="tax-dup">${t("已经录过，不重复添加")}</small>` : "")
+    : `<small class="tax-dup ${d.strong ? "is-strong" : ""}">${t(d.strong ? "已经录过「{x}」；默认不添加" : "金额相同：已有「{x}」；默认不添加，不是同一笔就勾上", { x: `${esc(d.row.label)} ${money(d.row.amount)}` })}</small>`;
+  const label = `${esc(r.desc)}${r.direction === "credit" ? ` <small class="badge b-ok">${t("贷方")}</small>` : ""}<small class="muted"> · ${esc(t(SEC_NAME[r.section] || ""))}</small>${note}`;
+  return `<li class="tax-cd-row" ${buyer ? `data-cs-buyer data-i="${i}" ${skip ? "data-cs-skip" : ""}` : ""}>${buyer ? `<span>${label}</span>` : `<label class="check-inline"><input type="checkbox" data-cs="${kind}" data-i="${i}" ${on ? "checked" : ""}><span>${label}</span></label>`}
+    <input ${numAttrs("money")} value="${r.amount}" data-cs-amt="${kind}:${i}" aria-label="${esc(t("金额"))}" ${skip ? "disabled" : ""}></li>`;
 }
 function reviewPanel(deal) {
   const d = closingUi.ai.data, { items, head } = closingOf(deal), tot = d.totals, hasTot = Object.values(tot).some((v) => v != null);
@@ -37,10 +40,10 @@ function reviewPanel(deal) {
   return `<section class="tax-step tax-cd-review" data-cs-panel="${esc(deal.id)}"><h4>📋 ${t("AI 读到的（请核对）")}</h4>
     <p class="muted tax-wrap">${d.closing_date ? t("成交日 {d}", { d: d.closing_date }) : t("没读到成交日")}${d.sale_price != null ? ` · ${t("成交价 {a}", { a: money(d.sale_price) })}` : ""}${diff ? ` <span class="form-error">${t("和交易里的合同成交价 {a} 不一样，请核对", { a: money(deal.price) })}</span>` : ""}</p>
     <h5>${t("卖方这一栏")}</h5>${d.seller.length ? `<ul class="tax-cd-list">${d.seller.map((r, i) => lineRow(r, i, "seller", items)).join("")}</ul>` : `<p class="muted">${t("没有读到卖方的行。")}</p>`}
-    ${hasTot ? `<label class="check-inline"><input type="checkbox" data-cs-head ${Object.keys(head).length > 1 ? "" : "checked"}><span>${t("同时填入单据上的合计（借方 {a} · 贷方 {b} · 到手现金 {c}）", { a: tot.seller_debits != null ? money(tot.seller_debits) : "—", b: tot.seller_credits != null ? money(tot.seller_credits) : "—", c: tot.cash_to_seller != null ? money(tot.cash_to_seller) : "—" })}</span></label>` : ""}
-    ${d.buyer.length ? `<details class="closing-buyer"><summary class="muted">${t("对方（买方）那一栏 · {n} 行（历史参考，默认不记）", { n: d.buyer.length })}</summary><ul class="tax-cd-list">${d.buyer.map((r, i) => lineRow(r, i, "buyer", null)).join("")}</ul><p class="hint">${t("勾上的会记为历史参考，不进任何计算。")}</p></details>` : ""}
+    ${d.buyer.length ? `<h5>${t("对方（买方）这一栏 · {n} 行（历史参考，不进任何计算）", { n: d.buyer.length })}</h5><ul class="tax-cd-list">${d.buyer.map((r, i) => lineRow(r, i, "buyer", items)).join("")}</ul><p class="hint">${t("对方栏的行会一并记下，作为历史参考，不进任何合计和税务计算；已经录过的会跳过。")}</p>` : `<p class="muted">${t("没有读到对方（买方）那一栏的行（单据上没有这一栏，或看不清）。")}</p>`}
+    ${hasTot ? `<label class="check-inline"><input type="checkbox" data-cs-head ${Object.keys(head).length > 1 ? "" : "checked"}><span>${t("同时填入单据上的合计（卖方：借方 {a} · 贷方 {b} · 到手现金 {c}）", { a: tot.seller_debits != null ? money(tot.seller_debits) : "—", b: tot.seller_credits != null ? money(tot.seller_credits) : "—", c: tot.cash_to_seller != null ? money(tot.cash_to_seller) : "—" })}${tot.buyer_debits != null || tot.buyer_credits != null || tot.buyer_cash != null ? ` ${t("；买方：借方 {a} · 贷方 {b} · 应付 {c}", { a: tot.buyer_debits != null ? money(tot.buyer_debits) : "—", b: tot.buyer_credits != null ? money(tot.buyer_credits) : "—", c: tot.buyer_cash != null ? money(tot.buyer_cash) : "—" })}` : ""}</span></label>` : ""}
     <div class="ui-acts tax-item-actions"><button type="button" class="ui-btn" data-size="sm" data-tone="ghost" data-cs-discard>${t("放弃")}</button><button type="button" class="ui-btn" data-size="sm" data-tone="primary" data-cs-apply="${esc(deal.id)}">${t("加进去")}</button></div>
-    <p class="hint">${t("AI 只是建议：金额和去向请对着结算单核对（去向加进去后还能改）。取消勾选的不会加。")}</p></section>`;
+    <p class="hint">${t("AI 只是建议：金额和去向请对着结算单核对（去向加进去后还能改）。卖方行取消勾选的不会加。")}</p></section>`;
 }
 
 async function run(input) {
@@ -60,7 +63,9 @@ async function run(input) {
 async function apply(btn) {
   const deal_id = btn.dataset.csApply, d = closingUi.ai?.data, panel = btn.closest("[data-cs-panel]"); if (!d || !panel) return;
   const picked = (kind) => [...panel.querySelectorAll(`input[data-cs="${kind}"]:checked`)].map((c) => { const r = d[kind][+c.dataset.i], amt = Math.round((Number(panel.querySelector(`[data-cs-amt="${kind}:${c.dataset.i}"]`)?.value) || 0) * 100) / 100; return amt > 0 ? { ...r, amount: amt } : null; }).filter(Boolean);
-  const rows = [...picked("seller"), ...picked("buyer")], withHead = panel.querySelector("[data-cs-head]")?.checked, { head, items } = closingOf({ id: deal_id });
+  const amtOf = (kind, i) => Math.round((Number(panel.querySelector(`[data-cs-amt="${kind}:${i}"]`)?.value) || 0) * 100) / 100;
+  const buyerRows = [...panel.querySelectorAll("[data-cs-buyer]:not([data-cs-skip])")].map((li) => { const r = d.buyer[+li.dataset.i], amt = amtOf("buyer", li.dataset.i); return amt > 0 ? { ...r, amount: amt } : null; }).filter(Boolean);
+  const rows = [...picked("seller"), ...buyerRows], withHead = panel.querySelector("[data-cs-head]")?.checked, { head, items } = closingOf({ id: deal_id });
   closingUi.ai = null;
   try {
     let sort = Math.max(0, ...items.map((x) => +x.sort || 0));

@@ -5022,4 +5022,11 @@ export const EN = {
   "① Sale Price of Property（合同成交价，最大的一笔贷方）；② 卖方借方里的各项费用：佣金、产权 / 托管费、转让税、地税分摊、还款（payoff）等；③ 卖方到手现金（Balance Due TO Seller / Cash to Seller）。借方 = 卖方要付的，贷方 = 卖方收到的。": "① Sale Price of Property (the contract price, the biggest credit); ② the costs in the seller's debits: commissions, title / escrow fees, transfer tax, tax prorations, payoffs, etc.; ③ the cash to the seller (Balance Due TO Seller / Cash to Seller). Debit = what the seller owes, credit = what the seller receives.",
   "到手现金（Due to Seller）能当卖出价吗？": "Can the cash to seller (Due to Seller) be used as the sale price?",
   "不能。它已经扣掉了还贷、地税分摊和各项费用，那些费用要在税务里单独算，否则会重复扣。税务用的卖出价是合同成交价；到手现金在这里只是用来对账。": "No. It already has payoffs, tax prorations and costs taken out, and those costs are counted separately in the tax page, so they would be deducted twice. The tax sale price is the contract price; the cash to seller is only used here to reconcile.",
+  "已经录过，不重复添加": "Already recorded; not added again",
+  "对方（买方）这一栏 · {n} 行（历史参考，不进任何计算）": "Other side (buyer) column · {n} lines (history only, not counted)",
+  "对方栏的行会一并记下，作为历史参考，不进任何合计和税务计算；已经录过的会跳过。": "The other side's lines are recorded too, as history only and never counted in any total or tax calculation; lines already recorded are skipped.",
+  "没有读到对方（买方）那一栏的行（单据上没有这一栏，或看不清）。": "No lines were read from the other side (buyer) column (it isn't on the statement, or it was unclear).",
+  "同时填入单据上的合计（卖方：借方 {a} · 贷方 {b} · 到手现金 {c}）": "Also fill in the statement totals (seller: debits {a} · credits {b} · cash to seller {c})",
+  "；买方：借方 {a} · 贷方 {b} · 应付 {c}": "; buyer: debits {a} · credits {b} · cash due {c}",
+  "AI 只是建议：金额和去向请对着结算单核对（去向加进去后还能改）。卖方行取消勾选的不会加。": "The AI is only a suggestion: check amounts and destinations against the statement (destinations can still be changed after adding). Unticked seller lines are not added.",
 };
