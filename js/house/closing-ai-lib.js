@@ -14,7 +14,7 @@ export const PROMPT = [
   "Photos / screenshots of a US real-estate SETTLEMENT STATEMENT for a home SALE: either an ALTA Settlement Statement (Seller and Buyer columns, each with Debit and Credit) or a Closing Disclosure (seller transaction summary / seller-paid columns).",
   "seller_lines = every itemised line that has an amount in the SELLER Debit or SELLER Credit column (or the seller side of a Closing Disclosure). direction = debit if the seller pays it, credit if the seller receives it. Skip: the Sale Price of Property / contract price line, the deposit / earnest money line, subtotal / total rows, Balance Due rows.",
   "buyer_lines = the same for the BUYER column: ALWAYS extract every itemised line in the Buyer Debit and Buyer Credit columns whenever that column is visible (an ALTA statement shows both sides on the same page); use an empty array only if the buyer column is really not on the page. Skip the same kinds of rows (the sale price, deposit, subtotals, balance rows).",
-  "sale_price = Sale Price of Property (a number). totals = the printed column totals (seller_debits, seller_credits including the sale price, buyer_debits, buyer_credits) and cash_to_seller = Balance Due TO Seller / Cash to Seller, buyer_cash = Balance Due FROM Buyer / Cash from Borrower; null when not visible.",
+  "sale_price = Sale Price of Property (a number). totals: seller_debits / seller_credits / buyer_debits / buyer_credits = the SUBTOTALS row (the row labelled Subtotals, printed BEFORE the Balance Due rows), including the sale price in the credit column. Do NOT use the final TOTALS row printed after the Balance Due rows: it already includes the Balance Due and shows the same number on both sides. cash_to_seller = Balance Due TO Seller / Cash to Seller, buyer_cash = Balance Due FROM Buyer / Cash from Borrower; null when not visible.",
   "desc = the original label shortened; keep company names, but REMOVE person names, street addresses, parcel / PIN numbers, loan numbers and account numbers. amount = positive number. section = the closest of the listed values.",
   "Fill only what is clearly visible. Return exactly: " + JSON.stringify(SHAPE),
 ].join("\n");
@@ -35,4 +35,13 @@ export function tidy(d) {
 export function dupOf(r, existing) {
   const key = (s) => String(s || "").toLowerCase().replace(/\s+/g, " ").trim(), same = (existing || []).filter((x) => x.side === r.side && Math.abs((+x.amount || 0) - r.amount) < 0.005);
   const hit = same.find((x) => key(x.label) === key(r.desc)); return hit ? { strong: true, row: hit } : same[0] ? { strong: false, row: same[0] } : null;
+}
+/** 读到的合计和读到的各行自检（不一致 = 常见是把最下面的 TOTALS 行当成了小计）：借方合计 = 卖方借方各行相加；贷方合计 = 成交价 + 卖方贷方各行；到手现金 = 成交价 + 贷方行 − 借方行。返回要提示的项 */
+export function checkTotals(d) {
+  const sum = (dir) => r2(d.seller.filter((x) => x.direction === dir).reduce((a, x) => a + x.amount, 0)), debits = sum("debit"), credits = sum("credit"), P = d.sale_price, T = d.totals, out = [];
+  const off = (a, b) => a != null && b != null && Math.abs(a - b) > 0.01;
+  if (off(T.seller_debits, debits)) out.push({ k: "debits", printed: T.seller_debits, lines: debits });
+  if (P != null && off(T.seller_credits, r2(P + credits))) out.push({ k: "credits", printed: T.seller_credits, lines: r2(P + credits) });
+  if (P != null && off(T.cash_to_seller, r2(P + credits - debits))) out.push({ k: "cash", printed: T.cash_to_seller, lines: r2(P + credits - debits) });
+  return out;
 }

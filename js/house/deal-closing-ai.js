@@ -10,7 +10,7 @@ import { SYSTEM, compressImage, parseJson } from "../core/autofill-common.js";
 import { Store } from "../core/store.js";
 import { render } from "../app/render.js";
 import { closingOf, closingUi, reloadClosing } from "./closing-data.js";
-import { PROMPT, dupOf, tidy } from "./closing-ai-lib.js";
+import { PROMPT, checkTotals, dupOf, tidy } from "./closing-ai-lib.js";
 import { SECTIONS, guessBucket } from "./closing-lib.js";
 
 const money = (n) => Units.money(n);
@@ -36,12 +36,14 @@ function lineRow(r, i, kind, dup) {
 }
 function reviewPanel(deal) {
   const d = closingUi.ai.data, { items, head } = closingOf(deal), tot = d.totals, hasTot = Object.values(tot).some((v) => v != null);
-  const diff = d.sale_price != null && deal.price != null && Math.abs(d.sale_price - deal.price) > 0.005;
+  const diff = d.sale_price != null && deal.price != null && Math.abs(d.sale_price - deal.price) > 0.005, warn = checkTotals(d);
+  const WARN = { debits: "读到的卖方借方合计 {a} 和读到的各行相加 {b} 不一样：可能读成了最下面的 TOTALS 行（已加上 Balance Due），请对照 Subtotals 那一行。", credits: "读到的卖方贷方合计 {a} 和「成交价 + 贷方各行」{b} 不一样，请对照单据。", cash: "读到的到手现金 {a} 和按各行算出的 {b} 不一样，可能少读了几行，请对照单据。" };
+  const warns = warn.length ? `<div class="form-error" role="alert">${warn.map((w) => `<p>⚠ ${t(WARN[w.k], { a: money(w.printed), b: money(w.lines) })}</p>`).join("")}<p>${t("下面「同时填入单据上的合计」默认没勾；确认合计没读错再勾上。")}</p></div>` : "";
   return `<section class="tax-step tax-cd-review" data-cs-panel="${esc(deal.id)}"><h4>📋 ${t("AI 读到的（请核对）")}</h4>
     <p class="muted tax-wrap">${d.closing_date ? t("成交日 {d}", { d: d.closing_date }) : t("没读到成交日")}${d.sale_price != null ? ` · ${t("成交价 {a}", { a: money(d.sale_price) })}` : ""}${diff ? ` <span class="form-error">${t("和交易里的合同成交价 {a} 不一样，请核对", { a: money(deal.price) })}</span>` : ""}</p>
     <h5>${t("卖方这一栏")}</h5>${d.seller.length ? `<ul class="tax-cd-list">${d.seller.map((r, i) => lineRow(r, i, "seller", items)).join("")}</ul>` : `<p class="muted">${t("没有读到卖方的行。")}</p>`}
     ${d.buyer.length ? `<h5>${t("对方（买方）这一栏 · {n} 行（历史参考，不进任何计算）", { n: d.buyer.length })}</h5><ul class="tax-cd-list">${d.buyer.map((r, i) => lineRow(r, i, "buyer", items)).join("")}</ul><p class="hint">${t("对方栏的行会一并记下，作为历史参考，不进任何合计和税务计算；已经录过的会跳过。")}</p>` : `<p class="muted">${t("没有读到对方（买方）那一栏的行（单据上没有这一栏，或看不清）。")}</p>`}
-    ${hasTot ? `<label class="check-inline"><input type="checkbox" data-cs-head ${Object.keys(head).length > 1 ? "" : "checked"}><span>${t("同时填入单据上的合计（卖方：借方 {a} · 贷方 {b} · 到手现金 {c}）", { a: tot.seller_debits != null ? money(tot.seller_debits) : "—", b: tot.seller_credits != null ? money(tot.seller_credits) : "—", c: tot.cash_to_seller != null ? money(tot.cash_to_seller) : "—" })}${tot.buyer_debits != null || tot.buyer_credits != null || tot.buyer_cash != null ? ` ${t("；买方：借方 {a} · 贷方 {b} · 应付 {c}", { a: tot.buyer_debits != null ? money(tot.buyer_debits) : "—", b: tot.buyer_credits != null ? money(tot.buyer_credits) : "—", c: tot.buyer_cash != null ? money(tot.buyer_cash) : "—" })}` : ""}</span></label>` : ""}
+    ${warns}${hasTot ? `<label class="check-inline"><input type="checkbox" data-cs-head ${Object.keys(head).length > 1 || warn.length ? "" : "checked"}><span>${t("同时填入单据上的合计（卖方：借方 {a} · 贷方 {b} · 到手现金 {c}）", { a: tot.seller_debits != null ? money(tot.seller_debits) : "—", b: tot.seller_credits != null ? money(tot.seller_credits) : "—", c: tot.cash_to_seller != null ? money(tot.cash_to_seller) : "—" })}${tot.buyer_debits != null || tot.buyer_credits != null || tot.buyer_cash != null ? ` ${t("；买方：借方 {a} · 贷方 {b} · 应付 {c}", { a: tot.buyer_debits != null ? money(tot.buyer_debits) : "—", b: tot.buyer_credits != null ? money(tot.buyer_credits) : "—", c: tot.buyer_cash != null ? money(tot.buyer_cash) : "—" })}` : ""}</span></label>` : ""}
     <div class="ui-acts tax-item-actions"><button type="button" class="ui-btn" data-size="sm" data-tone="ghost" data-cs-discard>${t("放弃")}</button><button type="button" class="ui-btn" data-size="sm" data-tone="primary" data-cs-apply="${esc(deal.id)}">${t("加进去")}</button></div>
     <p class="hint">${t("AI 只是建议：金额和去向请对着结算单核对（去向加进去后还能改）。卖方行取消勾选的不会加。")}</p></section>`;
 }

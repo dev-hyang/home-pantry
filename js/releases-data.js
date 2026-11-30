@@ -2,6 +2,12 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-11-30.29", title: { zh: "Closing statement：对账说清楚哪一项不一致、合计改成先看后改、右上角 ⋯ 菜单", en: "Closing statement: reconciliation says which item differs, totals are view-then-edit, and a ⋯ menu" }, items: [
+    { k: "fix", zh: "对账提示现在说清楚是哪一项不一致（借方合计 / 贷方合计 / 到手现金），汇总里三项各有「对上 / 差多少」。如果只有借方合计不一致，会直接提示：多半是填成了单据最下面的 TOTALS 行，应该填 Subtotals 那一行。", en: "Reconciliation now says which item differs (debits total / credits total / cash to seller), and each of the three shows Matches / Off by in the summary. If only the debits total differs it points out the likely cause: the final TOTALS row was entered instead of the Subtotals row." },
+    { k: "better", zh: "用照片自动填时，要求读单据的 Subtotals 行；读到的合计和读到的各行对不上（常见是读成了最下面的 TOTALS）会在核对面板里警告，「同时填入单据上的合计」默认不勾。", en: "Photo filling now asks for the Subtotals row; if the totals read don't agree with the lines read (usually the final TOTALS row), the review panel warns and leaves “Also fill in the statement totals” unticked." },
+    { k: "better", zh: "「单据类型和单据上印的合计」默认只读显示，右上角「编辑」进入编辑模式后才有取消 / 保存。", en: "“Statement type and printed totals” is shown read-only by default; tap Edit at the top right to get Cancel / Save." },
+    { k: "new", zh: "汇总卡右上角新增「⋯」菜单：跳到税务买卖与成本基础、把到手现金记到收入账本（预填卖房所得）、资产概览、借贷（有房贷 payoff 时）、退出向导。", en: "The summary card has a new “⋯” menu: jump to Tax cost basis, record the cash received in the income ledger (prefilled as home sale proceeds), Assets overview, Debts (when there is a mortgage payoff) and the closeout wizard." },
+  ] },
   { v: "2026-11-30.28", title: { zh: "贷款详情拆成「概览 + 目录」，修好标记初始 Escrow 报错", en: "Loan detail split into an overview plus a contents list; initial escrow marking fixed" }, items: [
     { k: "fix", zh: "点「标记为初始 Escrow」报「uid is not defined」的问题修好了：标记后期数重新对齐，缺的拆分记录会自动补上。", en: "Marking Initial Escrow no longer fails with \"uid is not defined\"; periods realign and missing split records are filled in." },
     { k: "better", zh: "贷款详情页变短了：上面是关键数字、贷款概览和基本信息，下面是「目录」——每期还款拆分、条款与下一期构成、摊还表、对账单校准、额外还本金、关联账单和资产，点进去是各自的页面。", en: "The loan page is shorter: key numbers, overview and basics on top, then a contents list \u2014 per-period payments, terms, amortization, statement check, extra principal, links \u2014 each opening its own page." },

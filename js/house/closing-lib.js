@@ -69,6 +69,8 @@ export function reconcile(head, sum, price) {
     credits: has(h.seller_credits) && has(price) ? r2(Number(h.seller_credits) - (Number(price) + sum.credits)) : null,
   };
 }
+/** 哪几项不一致：返回 rc 里差额不是 0 的键（due 到手现金 / debits 借方合计 / credits 贷方合计） */
+export const diffKeys = (rc) => Object.entries(rc).filter(([, v]) => v != null && v !== 0).map(([k]) => k);
 /** 全部对上（填了的都是 0）；一项都没填返回 null */
 export function reconcileState(rc) { const v = Object.values(rc).filter((x) => x != null); return v.length ? v.every((x) => x === 0) : null; }
 /** 明细行 → 税务 ⑥ 要带入的行（卖出费用 + 卖方 credit，只取自己那一栏；credit 方向的金额记负数） */

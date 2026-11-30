@@ -9,9 +9,9 @@ import { state } from "../core/state.js";
 import { pricesOk } from "../core/finance-access.js";
 import { closingOf, closingUi, ensureClosing } from "./closing-data.js";
 import { closingAiBlock } from "./deal-closing-ai.js";
-import { faqPanel, typeField } from "./deal-closing-help.js";
-import { dealHref } from "./deal-tasks.js";
-import { BUCKETS, BUCKET_NAME, CALC_BUCKETS, SECTIONS, reconcile, reconcileState, summarize } from "./closing-lib.js";
+import { faqPanel } from "./deal-closing-help.js";
+import { headPanel, moneyField, summary } from "./deal-closing-summary.js";
+import { BUCKETS, BUCKET_NAME, SECTIONS, reconcile, reconcileState, summarize } from "./closing-lib.js";
 
 export { closingOf, closingUi, ensureClosing, reloadClosing } from "./closing-data.js";
 const NA = `<span class="muted">—</span>`;
@@ -29,30 +29,6 @@ export function closingDesc(deal) {
   return [t("{n} 条", { n: own.length }), ok === true ? t("✓ 和单据对上了") : ok === false ? t("和单据有差额，去看看") : t("填单据上的合计可以对账")].join(" · ");
 }
 
-const diffBadge = (d) => (d == null ? "" : d === 0 ? ` <span class="badge b-ok">${t("对上")}</span>` : ` <span class="badge b-soon">${t("差 {a}", { a: money(Math.abs(d)) })}</span>`);
-function summary(deal, head, sum, rc) {
-  const ok = reconcileState(rc), P = deal.price != null && deal.price !== "" ? num(deal.price) : null;
-  const buckets = BUCKETS.filter(([k]) => sum.byBucket[k]).map(([k, n]) => row(`${t(n)}${CALC_BUCKETS.has(k) ? " → ⑥" : ""}`, m(sum.byBucket[k]))).join("");
-  return `<section class="panel closing-sum"><dl class="dt-list">
-    ${row(t("合同成交价"), `${P != null ? m(P) : NA} <a class="muted" href="${dealHref(deal, "info")}">${t("在交易信息里改")}</a>`)}
-    ${row(t("录入的卖方借方合计"), `${m(sum.debits)}${head.seller_debits != null ? ` <span class="muted">${t("单据 {a}", { a: money(head.seller_debits) })}</span>${diffBadge(rc.debits)}` : ""}`)}
-    ${sum.credits ? row(t("录入的卖方贷方（不含成交价）"), m(sum.credits)) : ""}
-    ${row(t("按明细算出的到手现金"), sum.computedDue != null ? m(sum.computedDue) : NA)}
-    ${head.cash_to_seller != null ? row(t("单据上的到手现金"), `${m(head.cash_to_seller)}${diffBadge(rc.due)}`) : ""}</dl>
-    ${buckets ? `<h4 class="closing-h">${t("按去向")}</h4><dl class="dt-list">${buckets}</dl>` : ""}
-    <p class="${ok === false ? "form-error" : "muted"}" role="status">${ok === true ? t("✓ 填了的单据合计都对上了。") : ok === false ? t("和单据上的数有差额：多半是少录了一行、金额录错，或借 / 贷方向选反。") : t("在下面填单据上印的合计（可选），就能核对有没有录漏。")}</p></section>`;
-}
-const moneyField = (head, k, label) => `<label>${t(label)}<input name="${k}" ${numAttrs("money")} value="${esc(head[k] ?? "")}" placeholder="0.00"></label>`;
-/** 单据上印的合计（卖方这一栏 + 单据类型）：用来对账；对方栏的合计放在对方那一栏的区块里 */
-function headForm(deal, head) {
-  const f = (k, label) => moneyField(head, k, label);
-  return `<details class="panel closing-head" data-closing-open="head" ${closingUi.open.head ? "open" : ""}><summary><b>${t("单据类型和单据上印的合计（用来对账）")}</b></summary>
-    <form data-closing-head="${esc(deal.id)}" novalidate><div class="form-grid">
-      ${typeField(head.form_type || "alta")}
-      ${f("seller_debits", "卖方借方合计 Seller Debits")}${f("seller_credits", "卖方贷方合计（含成交价）Seller Credits")}${f("cash_to_seller", "到手现金 Balance Due TO Seller")}
-    </div>
-    <div class="ui-acts"><button class="ui-btn" data-tone="primary" type="submit">${t("保存")}</button></div></form></details>`;
-}
 function itemRow(x, own) {
   const credit = x.direction === "credit";
   const bk = own ? sel("bucket", BUCKETS.map(([k, n]) => [k, n]), x.bucket || "other", `data-closing-bucket="${esc(x.id)}" aria-label="${esc(t("去向"))}"`) : `<small class="muted">${t(BUCKET_NAME.ref)}</small>`;
@@ -105,6 +81,6 @@ export function closingPage(deal) {
   const { items, head } = closingOf(deal), mine = items.filter((x) => x.side === "seller"), theirs = items.filter((x) => x.side === "buyer");
   const sum = summarize(items, { price: deal.price }), rc = reconcile(head, sum, deal.price);
   return wrap(`<p class="muted tax-wrap">${t("把成交结算单（Settlement Statement / Closing Disclosure）上卖方那一栏的费用一行一行录进来。合同成交价不用在这里填。录完对一下单据上的合计；「卖出费用」会自动带进 税务 → 买卖与成本基础 的 ⑥。参考用，税务处理以 CPA 和官方说明为准。")}</p>
-    ${closingAiBlock(deal)}${summary(deal, head, sum, rc)}${headForm(deal, head)}
+    ${closingAiBlock(deal)}${summary(deal, head, sum, rc, items)}${headPanel(deal, head)}
     ${sellerSection(deal, mine, sum)}${buyerSection(deal, theirs, head)}${faqPanel()}`);
 }

@@ -4906,3 +4906,7 @@ body.scan-mask-open { overflow: hidden; }
 .dd-pay-row .dr-name small { display: block; font-weight: 400; font-size: 12px; }
 .dd-pay-row .dr-amt small.dd-ok { color: var(--ok); font-weight: 600; }
 .dd-pay-row .dr-amt small.dd-warn { color: var(--out); font-weight: 600; }
+
+.closing-sum-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; margin-bottom: 4px; }
+.closing-sum-head .act-more { position: relative; }
+.closing-head.is-editing .hint { margin: 6px 0; }
