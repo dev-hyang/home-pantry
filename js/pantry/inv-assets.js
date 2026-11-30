@@ -1,0 +1,45 @@
+/* 库存 · 家居耐用品里的「设备档案」（2026-11-29.15）：设备表里的设备和工具只读映射一份，和耐用品放在一起看。
+ *   · 不复制数据：设备仍只存在设备表里，点一行去设备页；这里不能改数量、不进补货和采购提醒。
+ *   · 固定装置（门、马桶、屋顶、配电箱…）按类记一条，没有「几件」的意义，不显示；车辆有自己的页面，也不显示。
+ *   · 只在没有大类 / 状态 / 位置筛选时显示（设备没有这些字段）；搜索框照常：名称、品牌、位置。 */
+import { esc } from "../core/util.js";
+import { t } from "../core/i18n.js";
+import { state } from "../core/state.js";
+import { href } from "../core/router.js";
+import { pageLimit, pageMoreBtn } from "../core/pager.js";
+import { normName } from "../core/item-match.js";
+import { assetName } from "../house/assets-logic.js";
+import { SERVICE_BADGE, isFixture } from "../house/asset-common.js";
+
+/** 能映射进库存的设备：在用的设备和工具（不含车辆、固定装置、已退役的） */
+export const mirrorAssets = () => (state.assetsEnriched || []).filter((a) => a.kind !== "vehicle" && !a.retired && !isFixture(a));
+const filtered = (f) => (f.cat === "all" && f.status === "all" && (f.loc || "all") === "all");
+const searchText = (a) => `${assetName(a)}${a.brand || ""}${a.model || ""}${a.location || ""}${t(a.location || "")}`.toLowerCase();
+
+/** 名称和某台设备一样或互相包含（台面微波炉 ↔ 微波炉）：手动加耐用品时提醒「设备档案里已经有了」，不重复记（只提醒，不拦着） */
+export function similarAssets(name, limit = 1) {
+  const k = normName(name); if (k.length < 2) return [];
+  return mirrorAssets().filter((a) => { const o = normName(assetName(a)); return o.length >= 2 && (o === k || o.includes(k) || k.includes(o)); }).slice(0, limit);
+}
+
+function assetRow(a) {
+  const url = href("asset", a.id), sv = SERVICE_BADGE[a.service] || SERVICE_BADGE.none, nm = esc(assetName(a));
+  const meta = [`⚙️ ${t(a.kind === "tool" ? "工具" : "设备")}`, a.brand && esc(a.brand), a.location && `📍${esc(t(a.location))}`].filter(Boolean).join(" · ");
+  return `<li class="ui-row inv-row" data-row-open="${esc(url)}">
+    <span class="inv-bar" aria-hidden="true"></span>
+    <div class="inv-main"><div class="inv-name"><a href="${esc(url)}" class="inv-link">${nm}</a>${sv.label ? `<span class="badge ${sv.cls}">${t(sv.label)}</span>` : ""}</div><div class="inv-meta">${meta}</div></div>
+    <span class="ui-chev" aria-hidden="true">›</span>
+  </li>`;
+}
+
+/** 家居耐用品容器里、物品列表下面的「设备档案」一块；没有可显示的返回空串 */
+export function assetMirrorHtml(f = state.filter) {
+  if (!filtered(f)) return "";
+  const q = (f.q || "").trim().toLowerCase(), all = mirrorAssets(), list = q ? all.filter((a) => searchText(a).includes(q)) : all;
+  if (!list.length) return "";
+  const lim = pageLimit("inv-assets", q), part = list.slice(0, lim);
+  return `<div class="inv-assets">
+    <div class="inv-sec-bar"><b>⚙️ ${t("设备档案")}</b><span class="muted">${t("{n} 台 · 在「设备保养」里管理", { n: list.length })}</span></div>
+    <ul class="inv-list">${part.map(assetRow).join("")}</ul>${pageMoreBtn("inv-assets", list.length, lim)}
+  </div>`;
+}

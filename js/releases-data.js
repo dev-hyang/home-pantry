@@ -2,6 +2,11 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-11-30.1", title: { zh: "库存里能看到设备了：设备档案映射进「家居耐用品」", en: "Equipment now shows up in Stock: mirrored into Home durables" }, items: [
+    { k: "new", zh: "库存 → 家居耐用品 的下面多了一组「设备档案」：冰箱、洗衣机、路由器等设备和工具，带品牌、位置和保养状态，点一行去设备页。只是看，不用重复录入；固定装置（门、马桶、屋顶）和车辆不显示。", en: "Stock → Home durables now has an Equipment group: fridge, washer, router and other equipment and tools, with brand, location and service status; tap a row to open it. View only, nothing to enter twice; fixtures and vehicles are not shown." },
+    { k: "better", zh: "概览的「家居耐用品」卡片上多了「＋几台设备」。", en: "The Home durables card on the overview shows how many pieces of equipment are included." },
+    { k: "better", zh: "手动添加耐用品时，名字和某台设备一样或相近（例如「台面微波炉」），会提醒「设备档案里已有」，不拦着你。", en: "When adding a durable whose name matches a piece of equipment (e.g. “countertop microwave”), a hint says it is already in Equipment; it never blocks you." },
+  ] },
   { v: "2026-11-29.14", title: { zh: "家居耐用品新增「安全应急」「户外庭院」两个大类", en: "Two new durable categories: Safety & emergency and Outdoor & patio" }, items: [
     { k: "new", zh: "安全应急：报警器（烟雾、一氧化碳、漏水）、灭火器、保险箱、应急包、手电应急灯。烟雾报警器不再算「智能家居」。", en: "Safety & emergency: alarms (smoke, CO, leak), fire extinguishers, safes, emergency kits, flashlights & lanterns. Smoke alarms are no longer under Smart home." },
     { k: "new", zh: "户外庭院：庭院家具、烧烤炉、遮阳伞、户外取暖（火盆）、户外灯具（太阳能灯）。", en: "Outdoor & patio: patio furniture, grills, shade & umbrellas, outdoor heating (fire pits), outdoor lighting (solar lights)." },

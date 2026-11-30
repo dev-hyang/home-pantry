@@ -3,6 +3,8 @@ import { numAttrs } from "../core/ui-num.js";
 import { state } from "../core/state.js";
 import { ownerField } from "./owner.js";
 import { aliasesOf, findItem, similarItems } from "../core/item-match.js";
+import { similarAssets } from "./inv-assets.js";
+import { assetName } from "../house/assets-logic.js";
 import { copyOf } from "../core/more-menu.js";
 import { viewItemDetail } from "./item-detail.js";
 import { Store } from "../core/store.js";
@@ -216,7 +218,8 @@ document.addEventListener("input", (e) => {
     u.value = u.tagName === "SELECT" ? g : t(g);
   }
   const id = f.elements.item_id.value || null, same = findItem(e.target.value, { exceptId: id }), near = same ? [] : similarItems(e.target.value, { exceptId: id });
-  hint.hidden = !same && !near.length;
+  const eq = !same && !near.length ? similarAssets(e.target.value)[0] : null;   // 设备档案里已有同名 / 相近的设备：只提醒，不拦着
+  hint.hidden = !same && !near.length && !eq;
   const link = (i) => `<a href="${href("item", i.id)}">${esc(i.name)}</a>`;
-  hint.innerHTML = same ? t("已有同名物品：{link}", { link: link(same) }) : near.length ? t("相近的已有物品：{list}", { list: near.map(link).join("、") }) : "";
+  hint.innerHTML = same ? t("已有同名物品：{link}", { link: link(same) }) : near.length ? t("相近的已有物品：{list}", { list: near.map(link).join("、") }) : eq ? t("设备档案里已有「{link}」，不用再记一件（只想记数量也可以继续）", { link: `<a href="${href("asset", eq.id)}">${esc(assetName(eq))}</a>` }) : "";
 });

@@ -12,6 +12,7 @@ import { INV_SUBS } from "./restock-sync.js";
 import { recentCards } from "./overview-recent.js";
 import { buysCards } from "./overview-buys.js";
 import { catCheckSection, discardBtn, restockPanel, rsHint } from "./restock.js";
+import { mirrorAssets } from "./inv-assets.js";
 
 /* 问题的展开状态记在内存里：点「问咩咩」会重画页面，不能把刚展开的问题收回去 */
 document.addEventListener("toggle", (e) => { const d = e.target; if (d?.matches?.("details[data-ask-q]")) (state.ovAskOpen ||= {})[d.dataset.askQ] = d.open; }, true);
@@ -20,7 +21,8 @@ const badge = (tone, text) => `<span class="ui-badge" data-tone="${tone}" data-s
 function groupCard(id, icon, title, url) {
   const list = state.enriched.filter(inSpace(id)), n = (s) => list.filter((x) => x.status === s).length;
   const out = n("out"), low = n("low") + n("soon"), exp = id === "pantry" ? list.filter((x) => x.exp).length : 0;
-  const tags = id === "gear" ? (list.length ? "" : badge("neutral", t("空")))
+  const eq = id === "gear" ? mirrorAssets().length : 0;   // 设备档案映射进来的台数（只读，不算在「件」里）
+  const tags = id === "gear" ? (eq ? badge("neutral", t("＋{n} 台设备", { n: eq })) : list.length ? "" : badge("neutral", t("空")))
     : !list.length ? badge("neutral", t("空"))
     : out || low || exp ? [out && badge("danger", t("缺货 {n}", { n: out })), low && badge("warn", t("少货 {n}", { n: low })), exp && badge("caution", t("临期 {n}", { n: exp }))].filter(Boolean).join("")
     : badge("ok", t("充足"));

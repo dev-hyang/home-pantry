@@ -1381,6 +1381,8 @@ export const EN = {
   "安全应急": "Safety & emergency", "户外庭院": "Outdoor & patio",
   "报警器": "Alarms", "保险箱": "Safes", "应急包": "Emergency kits", "手电应急灯": "Flashlights & lanterns",
   "庭院家具": "Patio furniture", "烧烤炉": "Grills", "遮阳伞": "Shade & umbrellas", "户外取暖": "Outdoor heating", "户外灯具": "Outdoor lighting",
+  "{n} 台 · 在「设备保养」里管理": "{n} · managed under Home → Equipment care", "＋{n} 台设备": "+{n} equipment",
+  "设备档案里已有「{link}」，不用再记一件（只想记数量也可以继续）": "“{link}” is already in Equipment — no need to add it again (you can still continue to just track the count)",
   "清洁工具": "Cleaning tools", "防护用品": "Protective gear", "铲雪除冰": "Snow & ice removal", "垃圾桶回收桶": "Trash & recycling bins",
   "马桶水箱配件": "Toilet tank parts", "水管配件": "Plumbing fittings", "烧烤燃料": "Grill fuel", "庭院耗材": "Yard supplies", "滤芯电瓶": "Filters & batteries", "应急备用": "Emergency backup",
   "相机": "Cameras",
