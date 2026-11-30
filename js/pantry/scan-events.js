@@ -5,7 +5,7 @@ import { Store } from "../core/store.js";
 import { aiReady, aiSettings, askText, providerOf } from "../core/ai.js";
 import { droppedTotal, redactOrderText } from "./scan-redact.js";
 import { blankRow, dupCands, markDups, startManual, updateSum } from "./scan-page.js";
-import { findItem, normName, similarItems } from "../core/item-match.js";
+import { findItem, normName, scanSpaces, similarItems } from "../core/item-match.js";
 import { href } from "../core/router.js";
 import { loadNear, matchOpenShopping, pairRows } from "../stats/dup-check.js";
 import { spendChanged } from "../core/spend-data.js";
@@ -108,12 +108,12 @@ document.addEventListener("input", (e) => {
 /** 行名称和已有物品对一下：写法一样（忽略大小写、空格、全角半角、英文复数）→ 「放进库存」自动选那件（用户手动选过的不动）；相近的 → 提示一下 */
 function nameMatch(row, name) {
   if (!row) return;
-  const sel = row.querySelector('[name="target"]'), hint = row.querySelector(".name-hint"), same = findItem(name, { spaces: ["pantry", "house"] });
+  const sel = row.querySelector('[name="target"]'), hint = row.querySelector(".name-hint"), same = findItem(name, { spaces: scanSpaces() });
   if (same && sel && sel.dataset.touched !== "1" && sel.value !== "__skip" && [...sel.options].some((o) => o.value === same.id)) { sel.value = same.id; row.classList.remove("is-new"); }
   else if (!same && sel && sel.dataset.touched !== "1" && sel.value !== "__skip" && !sel.value.startsWith("__")) { sel.value = "__new"; row.classList.add("is-new"); }
   unitNote(row);
   if (!hint) return;
-  const near = same ? [] : similarItems(name, { spaces: ["pantry", "house"] });
+  const near = same ? [] : similarItems(name, { spaces: scanSpaces() });
   hint.hidden = !same && !near.length;
   hint.textContent = same ? t("已有「{name}」，会补到它的库存", { name: same.name }) : near.length ? t("相近的已有物品：{list}。是同一样东西就在「放进库存」里选它", { list: near.map((i) => i.name).join("、") }) : "";
 }
@@ -160,7 +160,7 @@ async function confirm(ctx) {
     const pay = purchasePayFields(box.querySelector('[name="pay"]')?.value || "");   // 这张小票怎么付的：卡 → card_id，现金 / 支票 / 礼品卡 → method
     return [...box.querySelectorAll(".scan-row")].filter((r) => r.querySelector('[name="inc"]').checked).map((r) => {
       const g = (n) => r.querySelector(`[name="${n}"]`).value;
-      const nm = g("name").trim(), same = g("target") === "__new" ? findItem(nm, { spaces: ["pantry", "house"] }) : null;   // 「新建」但库存里已有写法一样的：补到那件，不建第二件
+      const nm = g("name").trim(), same = g("target") === "__new" ? findItem(nm, { spaces: scanSpaces() }) : null;   // 「新建」但库存里已有写法一样的：补到那件，不建第二件
       return { bi, store, now, pay, spendCat: r.querySelector('[name="scat"]')?.value || sc.result.receipts[+box.dataset.r]?.spendCat || "", name: nm, qty: num(g("qty"), 0), unit: Units.normalize(g("unit")) || "个", amount: g("amount") === "" ? null : Math.round(num(g("amount")) * 100) / 100,   /* 负数 = 退货 / 整单优惠（11-14：以前被截成 0） */ target: same ? same.id : g("target"), cat: g("cat"), sub: r.querySelector('[name="sub"]')?.value || "", fee: r.classList.contains("scan-fee-row") };
     });
   });

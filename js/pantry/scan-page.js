@@ -8,7 +8,7 @@ import { aiSettings, providerOf } from "../core/ai-common.js";
 import { dupNote, loadNear, matchOpenShopping, poolReady, sameLumps, sameReceipt, similarPurchases } from "../stats/dup-check.js";
 import { purchasePayFields } from "../bills/card-picker.js";
 import { href } from "../core/router.js";
-import { itemNameOptions } from "../core/item-match.js";
+import { itemNameOptions, scanSpaces } from "../core/item-match.js";
 import { t } from "../core/i18n.js";
 import { MAX_IMAGES, sc } from "./scan-common.js";
 import { categoryOptions } from "./meals-sync.js";
@@ -87,11 +87,11 @@ function inputHtml() {
 function targetOptions(row) {
   const man = !!sc.result?.manual, lockSpend = man && sc.record === "spend", lockStock = man && sc.record === "stock", skipSel = row.match === "skip" || lockSpend;   // 手动添加：只记花费 → 一律「只记花费，不入库」；只入库 → 不能选「只记花费」
   // 直接读库存：sc.pool 只在跑 AI / 手动添加时才建，JSON 导入不会建，下拉就只剩两项
-  const items = state.items.filter((i) => spaceOf(i.category) !== "gear"), name = (i) => `${esc(i.name)}（${esc(t(i.unit || ""))}）`;
+  const items = state.items.filter((i) => scanSpaces().includes(spaceOf(i.category))), name = (i) => `${esc(i.name)}（${esc(t(i.unit || ""))}）`;
   const grp = (space, label) => { const l = items.filter((i) => spaceOf(i.category) === space); return l.length ? `<optgroup label="${t(label)}">${l.map((i) => `<option value="${i.id}" ${row.match === i.id ? "selected" : ""}>${name(i)}</option>`).join("")}</optgroup>` : ""; };
   return `<option value="__skip" ${skipSel ? "selected" : ""} ${lockStock ? "disabled" : ""}>${t("只记花费，不入库")}</option>
     <option value="__new" ${!row.match && !skipSel ? "selected" : ""}>＋ ${t("新建物品")}</option>
-    ${grp("pantry", "日常消耗品")}${grp("house", "汽车房屋消耗品")}`;
+    ${grp("pantry", "日常消耗品")}${grp("house", "汽车房屋消耗品")}${grp("gear", "家居耐用品")}`;
 }
 function feeRowHtml(x, ri, i, cur) {
   return `<li data-variant="card" class="ui-row scan-row scan-fee-row" data-r="${ri}" data-i="${i}">
@@ -151,7 +151,7 @@ function reviewHtml() {
         ${R.manual ? `<a class="ui-btn" data-tone="ghost" href="${href("pantry", "inventory")}">${t("取消")}</a>` : `<button type="button" class="ui-btn" data-tone="ghost" data-action="scan-back">${t("返回重来")}</button>`}
         <button type="button" class="ui-btn" data-tone="primary" data-action="scan-confirm" ${sc.busy ? "disabled" : ""}>${sc.busy ? t("正在入库…") : many ? t("确认入库（{n} 张小票）", { n: R.receipts.filter((x) => x.include).length }) : t("确认入库")}</button>
         </div>
-      <datalist id="scanItemNames">${itemNameOptions(["pantry", "house"]).map((n) => `<option value="${esc(n)}">`).join("")}</datalist>
+      <datalist id="scanItemNames">${itemNameOptions(scanSpaces()).map((n) => `<option value="${esc(n)}">`).join("")}</datalist>
     </form>`;
 }
 /** 这张小票每一行的 日期 + 金额（向数据库查重用） */

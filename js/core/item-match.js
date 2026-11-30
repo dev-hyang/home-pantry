@@ -14,6 +14,9 @@ export function normName(n) {
 }
 const pool = (spaces) => (state.items || []).filter((i) => !spaces || spaces.includes(spaceOf(i.category)));
 
+/** 录入购物时拿来对照名称 / 匹配已有物品的组别：日常、汽车房屋，家居耐用品模块开着的话再加耐用品（买了床品、电器也能对上已有那一条） */
+export const scanSpaces = () => ["pantry", "house", ...(state.gearEnabled ? ["gear"] : [])];
+
 /** 同一件：规范化后名字一样；exceptId = 正在编辑的那件自己 */
 export function findItem(name, { spaces = null, exceptId = null } = {}) {
   const k = normName(name); if (!k) return null;

@@ -1,5 +1,5 @@
 /* 录入购物：提示词与结果整理（AI 读小票 / 文字 → 物品行）。 */
-import { findItem, normName } from "../core/item-match.js";
+import { findItem, normName, scanSpaces } from "../core/item-match.js";
 import { fmt, num, spaceOf, todayISO } from "../core/util.js";
 import { lang, t } from "../core/i18n.js";
 import { state } from "../core/state.js";
@@ -89,7 +89,7 @@ function buildReceipt(j) {
       const a = l.amount == null || l.amount === "" ? null : num(l.amount, NaN);
       return { include: true, fee: l.fee, raw: String(l.raw || ""), name: String(l.name || "").trim().slice(0, 60) || t(FEE_KINDS[l.fee]), qty: "", unit: "", amount: Number.isFinite(a) ? Math.round(a * 100) / 100 : null, def: "", match: "skip", category: FEES_CAT, order: false };
     }
-    const m = (Number.isInteger(l.match) ? sc.pool[l.match] : null) || findItem(l.name, { spaces: ["pantry", "house"] });   // AI 没对上：写法一样的已有物品
+    const m = (Number.isInteger(l.match) ? sc.pool[l.match] : null) || findItem(l.name, { spaces: scanSpaces() });   // AI 没对上：写法一样的已有物品
     const valid = window.CATEGORIES.some((c) => c.id === l.category && (c.space !== "gear" || l.json));   // 订单 JSON（/pantry-orders）的行可以是耐用品（鞋架、电器）
     const amount = l.amount == null || l.amount === "" ? null : num(l.amount, NaN);
     const q0 = num(l.qty, 1), refund = q0 < 0 || REFUND.test(`${l.raw || ""} ${l.name || ""}`);   // 退货：数量为负（见 finishRefunds）

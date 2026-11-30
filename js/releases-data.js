@@ -2,6 +2,10 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-11-29.11", title: { zh: "录入购物时，名称和「放进库存」也认家居耐用品", en: "Log shopping now recognises home durables too" }, items: [
+    { k: "better", zh: "录入购物时，「名称」的联想里多了家居耐用品（床品、电器、收纳箱等）；已有的耐用品写法一样会自动对上。", en: "In Log shopping, name suggestions now include home durables (bedding, appliances, storage bins…); an existing durable with the same name is matched automatically." },
+    { k: "better", zh: "「放进库存」下拉里多了「家居耐用品」一组，买到已有的耐用品可以直接加到那一条，不会再重复新建。", en: "The “Add to stock” dropdown has a Home durables group, so buying more of an existing durable adds to it instead of creating a duplicate." },
+  ] },
   { v: "2026-11-29.10", title: { zh: "医疗 / 一次性账单选人带性别头像", en: "Gendered avatars in the person pickers of bills" }, items: [
     { k: "better", zh: "医疗账单、一次性账单里选人的下拉，现在按家庭成员的性别显示头像（男 / 女 / 孩子），和家庭成员页一致。", en: "The person dropdowns in medical and one-time bills now show gender-aware avatars, matching the family page." }
   ] },
