@@ -4916,3 +4916,9 @@ body.scan-mask-open { overflow: hidden; }
 @media (max-width: 640px) { .ls-grid { grid-template-columns: 1fr; } }
 
 .dd-wide { margin: 6px 0 0; }
+/* 每期还款拆分（记录行）：展开的表单接在这一行下面 */
+.dd-pay-list .dd-inline-li { list-style: none; padding: 0 10px 12px; background: var(--surface-2); border-radius: 0 0 var(--r-md) var(--r-md); margin-bottom: 8px; }
+.dd-pay-row.dd-open { background: var(--surface-2); border-radius: var(--r-md) var(--r-md) 0 0; border-bottom: 0; }
+.dd-pay-row .dr-name small { display: block; font-weight: 400; font-size: 12px; }
+.dd-pay-row .dr-amt small.dd-ok { color: var(--ok); font-weight: 600; }
+.dd-pay-row .dr-amt small.dd-warn { color: var(--out); font-weight: 600; }

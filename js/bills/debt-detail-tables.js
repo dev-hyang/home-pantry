@@ -3,10 +3,7 @@ import * as A from "../core/amortization.js";
 import { ROLES } from "../core/debt-rules.js";
 import { debtHref, splitMissing } from "./debt-logic.js";
 import { esc, fmtDate, todayISO } from "../core/util.js";
-import { href } from "../core/router.js";
 import { linkCandidates, seenLine, takenGroup } from "./debt-records.js";
-import { loadPayTable, overrideForm, savedListHtml } from "./debt-detail.js";
-import { pageLimit, pageMoreBtn } from "../core/pager.js";
 import { state } from "../core/state.js";
 import { t } from "../core/i18n.js";
 import { hooks, mny, pct, ui } from "./debt-common.js";
@@ -65,60 +62,8 @@ export function termsHtml(e) {
     e.financing_role ? [t("融资关系"), esc(t(ROLES[e.financing_role])) + (e.secured ? ` · ${t("抵押")}` : "")] : null])}
     ${missing.length ? `<p class="notice dd-hint" role="status">${t("按摊还表拆分还缺：{x}", { x: missing.join("、") })} <a href="${esc(debtHref(e.id, "&edit=1"))}">${t("去填")}</a></p>` : ""}`;
 }
-/** 每期还款拆分表：按摊还表算出来的（重新拆分会写成这样），已存的不一样标「未保存」；手机上一行变一张卡片 */
-export function payTableHtml(e) {
-  if (!e.bill) return `<p class="muted">${t("没挂账单：在下面关联一条账单，月供提醒和缴费记录就用那条账单。")}</p>`;
-  if (!e.split) return `<p class="muted">${t("填了利率和本金（或某天的余额）后，账单的每笔缴费会自动拆成本金 / 利息。")}</p>${savedListHtml(e)}`;
-  const pt = ui().pt;
-  if (!pt || pt.id !== e.id) { loadPayTable(e.id); return `<p class="muted" role="status">${t("正在读取缴费记录…")}</p>`; }
-  if (pt.err) return `<p class="form-error" role="alert">${esc(pt.err)}</p>`;
-  const rows = pt.data?.rows || [];
-  if (!rows.length) return `<p class="muted">${t("这条账单还没有缴费记录。")}</p>`;
-  const lim = pageLimit(`debt-pay-${e.id}`), shown = rows.slice(0, lim), anyExtra = rows.some((r) => r.extra > 0), stale = rows.filter((r) => r.stale).length, c = e.currency;
-  const edit = ui().editPay ? rows.find((r) => r.id === ui().editPay) : null, linking = ui().linkPay ? rows.find((r) => r.id === ui().linkPay) : null;
-  const pay = (r) => state.billPayments.find((p) => p.id === r.id);
-  // 「按对账单改」「关联一笔花费」的表单就在这一期下面展开（占满一行），不跑到表格最下面
-  const cols = 9 + (anyExtra ? 1 : 0);
-  const inline = (r) => (edit?.id === r.id || linking?.id === r.id ? `<tr class="dd-inline"><td colspan="${cols}">${edit?.id === r.id ? overrideForm(e, edit) : payLinkForm(e, linking)}</td></tr>` : "");
-  // 每行的「⋯」：手动编辑（账单的缴费记录表单：日期、金额、卡）、关联一笔花费、删除这笔缴费
-  const more = (r) => `<details class="act-more"><summary class="ui-btn" data-size="sm" data-tone="ghost" aria-label="${esc(t("更多操作：{d}", { d: fmtDate(r.paid_on) }))}" title="${esc(t("更多操作"))}"><span class="dots3" aria-hidden="true"></span></summary><div class="act-menu">
-      <a class="act-item" href="${esc(`${href("bill", e.bill.id)}?sec=pay&edit=${encodeURIComponent(r.id)}`)}">${t("手动编辑这笔缴费")}</a>
-      <button type="button" class="act-item" data-debt="pay-link" data-pay="${esc(r.id)}" aria-controls="dd-link">${t("关联一笔花费")}</button>
-      ${r.init ? `<button type="button" class="act-item" data-debt="init-escrow-clear" data-id="${esc(e.id)}" data-pay="${esc(r.id)}">${t("取消初始 Escrow 标记")}</button>` : `<button type="button" class="act-item" data-debt="init-escrow" data-id="${esc(e.id)}" data-pay="${esc(r.id)}">${t("标记为初始 Escrow（不是月供）")}</button>`}
-      <button type="button" class="act-item" data-debt="pay-del" data-id="${esc(e.id)}" data-pay="${esc(r.id)}">${t("删除这笔缴费")}</button></div></details>`;
-  const cell = (label, v, cls = "num") => `<td class="${cls}" data-label="${esc(label)}">${v}</td>`;
-  const tr = (r) => {
-    const open = edit?.id === r.id || linking?.id === r.id;
-    const tip = r.ok ? t("实付 = 本金 + 利息 + Escrow{f}", { f: r.fee ? t(" + 滞纳金") : "" }) : t("实付不够本息：先付利息，再付本金");
-    const diff = r.source === "schedule" && r.escrowDiff != null && r.escrowDiff > 0.005 ? r.escrowDiff : 0;
-    return `<tr class="${[r.stale ? "dd-stale" : "", open ? "dd-open" : ""].filter(Boolean).join(" ")}">
-      ${cell(t("日期"), `<b>${esc(fmtDate(r.paid_on))}</b>${r.due && r.paid_on !== r.due ? ` <small class="muted">${t("应还 {d}", { d: fmtDate(r.due) })}</small>` : ""}`, "")}
-      ${cell(t("期"), r.init ? t("初始") : `#${r.k}`)}
-      ${cell(t("实付"), `${mny(r.total, c)} <span class="${r.ok ? "dd-ok" : "dd-warn"}" title="${esc(tip)}">${r.ok ? "✓" : "⚠"}<span class="sr-only">${esc(tip)}</span></span>`)}
-      ${cell(t("本金"), mny(r.principal - r.extra, c))}
-      ${cell(t("利息"), mny(r.interest, c))}
-      ${cell(t("Escrow"), `${mny(r.escrow, c)}${r.expEscrow != null && Math.abs(r.escrowDiff) >= 0.005 ? `<small class="dd-diff">${r.escrowDiff > 0 ? "+" : "−"}${mny(Math.abs(r.escrowDiff), c)} ${t("对比计划")}</small>` : ""}`)}
-      ${anyExtra ? cell(t("额外本金"), r.extra ? mny(r.extra, c) : "—") : ""}
-      ${cell(t("还款后余额"), r.balance == null ? "—" : mny(r.balance, c))}
-      ${cell(t("来源"), `${r.init ? `<span class="badge b-soon">${t("初始 Escrow")}</span>` : r.source === "manual" ? `<span class="badge b-soon">${t("手动")}</span>` : `<span class="badge">${t("摊还表")}</span>`}${r.stale ? ` <span class="badge b-out">${t("未保存")}</span>` : ""}${r.fee ? ` <small class="muted">${t("滞纳金 {a}", { a: mny(r.fee, c) })}</small>` : ""}`, "dd-src")}
-      <td class="dd-act">${r.init ? "" : diff ? `<button type="button" class="ui-btn" data-size="sm" data-tone="ghost" data-debt="mark-extra" data-id="${esc(e.id)}" data-pay="${esc(r.id)}" data-amt="${diff}">${t("多 {a} 记为额外本金", { a: mny(diff, c) })}</button>` : ""}
-        ${r.extra > 0 && r.source === "schedule" ? `<button type="button" class="ui-btn" data-size="sm" data-tone="ghost" data-debt="mark-extra" data-id="${esc(e.id)}" data-pay="${esc(r.id)}" data-amt="0">${t("取消额外本金")}</button>` : ""}
-        <button type="button" class="ui-btn" data-size="sm" data-tone="ghost" data-debt="pay-edit" data-pay="${esc(r.id)}" aria-expanded="${edit?.id === r.id}" aria-controls="dd-edit">${t("按对账单改")}<span class="sr-only"> ${esc(fmtDate(r.paid_on))}</span></button>
-        ${r.source === "manual" ? `<button type="button" class="ui-btn" data-size="sm" data-tone="ghost" data-debt="override-clear" data-id="${esc(e.id)}" data-pay="${esc(r.id)}">${t("按摊还表")}<span class="sr-only"> ${esc(fmtDate(r.paid_on))}</span></button>` : ""}
-        ${pay(r) ? more(r) : ""}</td></tr>`;
-  };
-  const cand = pt.data?.initCandidate && rows.find((r) => r.id === pt.data.initCandidate);
-  const candHint = cand ? `<p class="notice" role="status">${t("{d} 那笔 {a} 像是开户时存进 Escrow 的钱，不是月供：它占了一期，后面的期数会差一个月。", { d: fmtDate(cand.paid_on), a: mny(cand.total, c) })}
-    <button type="button" class="ui-btn" data-size="sm" data-tone="primary" data-debt="init-escrow" data-id="${esc(e.id)}" data-pay="${esc(cand.id)}">${t("标记为初始 Escrow")}</button></p>` : "";
-  return `${candHint}${stale ? `<p class="notice" role="status">${t("{n} 期已存的拆分和摊还表不一样（表里是按摊还表算的）：点「按摊还表重新拆分」写入。", { n: stale })}</p>` : ""}
-    <div class="table-scroll dd-pay-wrap" tabindex="0" role="region" aria-label="${esc(t("每期还款拆分"))}"><table class="dd-tbl dd-pay"><caption class="sr-only">${t("每期还款拆分")}</caption>
-    <thead><tr><th scope="col">${t("日期")}</th><th scope="col" class="num">${t("期")}</th><th scope="col" class="num">${t("实付")}</th><th scope="col" class="num">${t("本金")}</th><th scope="col" class="num">${t("利息")}</th><th scope="col" class="num">Escrow</th>${anyExtra ? `<th scope="col" class="num">${t("额外本金")}</th>` : ""}<th scope="col" class="num">${t("还款后余额")}</th><th scope="col">${t("来源")}</th><th scope="col"><span class="sr-only">${t("操作")}</span></th></tr></thead>
-    <tbody>${shown.map((r) => tr(r) + inline(r)).join("")}</tbody></table></div>
-    ${rows.length > lim ? `<p class="muted dd-note">${t("显示最近 {a} 期，共 {n} 期", { a: lim, n: rows.length })}</p>` : ""}${pageMoreBtn(`debt-pay-${e.id}`, rows.length, shown.length)}
-`;
-}
 /** 一期还款「关联一笔花费」：缴费日前后 7 天、金额相近的花费（对账单导入的那笔多半就在里面）；选了以后缴费改指向它，原来自动记的那笔删掉 */
-function payLinkForm(e, r) {
+export function payLinkForm(e, r) {
   const cand = ui().payCand?.id === r.id ? ui().payCand : null;
   const cur0 = state.billPayments.find((p) => p.id === r.id)?.purchase_id;
   if (!cand && ui().payCandLoading !== r.id) {

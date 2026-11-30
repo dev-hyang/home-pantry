@@ -2,7 +2,8 @@
 import { numAttrs } from "../core/ui-num.js";
 import * as A from "../core/amortization.js";
 import { DIRECTIONS, debtCat, isClosedStatus, isLoanBillCat, isPersonalDebt } from "../core/debt-rules.js";
-import { amortHtml, breakdownHtml, daysText, kpi, payTableHtml, termsHtml } from "./debt-detail-tables.js";
+import { amortHtml, breakdownHtml, daysText, kpi, termsHtml } from "./debt-detail-tables.js";
+import { payTableHtml } from "./debt-pay-rows.js";
 import { assetName } from "../house/assets.js";
 import { debt060, debtHref, paymentTable } from "./debt-logic.js";
 import { loanSummaryHtml } from "./loan-summary.js";
