@@ -1,6 +1,6 @@
-# Closing Disclosure 的两套 AI 录制规则（别混）
+# Closing Disclosure / 成交结算单 的三套 AI 录制规则（别混）
 
-同一份 Closing Disclosure（CD）在 home-pantry 里有**两个互不相干的 AI 读取入口**，读的东西、写到的地方、规则都不同。
+同一份成交文件在 home-pantry 里有**互不相干的 AI 读取入口**（①② 读买房 CD，③ 读卖房结算单），读的东西、写到的地方、规则都不同。
 
 | | ① 房屋交易录制 | ② 税务成本基础录制 |
 |---|---|---|
@@ -37,3 +37,12 @@
 ## 提示词里的对应处理（2026-11-24.54 已改）
 1. credits 只收卖家 credit（`seller`）和贷款方 credit（`lender`）；地税分摊、Aggregate Adjustment 归 `prepaid_escrow`（提示词里要求，`tidy()` 里还按名字兜底改回）。
 2. lender credit 在核对面板里默认不勾，并标注原因；要加要自己勾。
+
+## ③ 卖房结算单录制（房屋 → 交易 → Closing statement →「用结算单照片自动填」）
+- 代码：`js/house/deal-closing-ai.js`（界面）、`closing-ai-lib.js`（提示词 + `tidy()` + `dupOf()`）。
+- 读什么：**卖方那一栏**每一行（借方 = 卖方付，贷方 = 卖方收到）+ 单据合计（卖方借 / 贷合计、到手现金 Balance Due TO Seller）；可选读买方栏。支持 ALTA Settlement Statement 和 Closing Disclosure 的卖方部分。
+- 不读：成交价那一行（成交价仍在交易信息里，只用来和交易里的合同成交价比对提醒）、定金、小计 / 合计行、Balance Due 行。
+- 去向（卖出费用 / 地税分摊 / 还款…）**不让 AI 判断**，由 `closing-lib.js` 的 `guessBucket()` 按描述猜，页面上可以再改；买方栏的行去向恒为 `ref`（历史参考），默认不记（折叠，勾上才记），不进任何计算。
+- 已经录过的行（同栏、描述和金额都相同）默认不勾；金额相同描述不同的标「可能重复」。
+- 隐私：提示词要求删掉个人姓名、地址、parcel / PIN、贷款号、账号，只留公司名；图片发给用户选的 AI 服务商、不保存；先核对再写入。
+

@@ -2,6 +2,10 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-11-30.19", title: { zh: "Closing statement 可以用照片自动填", en: "Closing statement can be filled from photos" }, items: [
+    { k: "new", zh: "交易 → Closing statement 页多了「用结算单照片自动填」：拍 / 截图结算单，AI 读出卖方那一栏的每一行和单据上的合计，先给你核对（金额可改、可取消勾选），再加进去。已经录过的行默认不重复添加。", en: "The Closing statement page has “Fill from statement photos”: photograph or screenshot the statement and the AI reads each seller-column line and the printed totals; you review (amounts editable, lines can be unticked) before anything is added, and lines already recorded aren't added twice." },
+    { k: "better", zh: "对方（买方）那一栏也能读，默认不记；勾上的会作为历史参考保存，不进任何计算。图片不保存，姓名、地址、parcel 号等不会记下。", en: "The buyer column can be read too but isn't recorded by default; ticked lines are kept as history only and never counted. Images aren't saved, and names, addresses and parcel numbers aren't recorded." },
+  ] },
   { v: "2026-11-30.18", title: { zh: "卖房税务：卖出费用自动来自 Closing statement", en: "Home-sale tax: selling costs now come from the Closing statement" }, items: [
     { k: "new", zh: "税务 → 买卖与成本基础 的「⑥ 卖出时的费用」会自动带入交易里 Closing statement 记下的卖出费用和卖方 credit（带 🧾，只读，要改去交易页）；其余费用照旧手填。", en: "Step ⑥ Selling costs in Tax → Buy / sell & cost basis now pulls in the selling costs and seller credits from the deal's Closing statement (marked 🧾, read-only; edit them on the deal page); other costs are still entered by hand." },
     { k: "new", zh: "结果里多一行「到手现金（按 Closing statement）」，方便和银行入账对一下；它只是参考，不参与收益计算。", en: "The result has a new line “Cash to seller (from the Closing statement)” to check against the bank deposit; it's a reference and isn't used in the gain calculation." },

@@ -7,13 +7,12 @@ import { esc, fmtDate, money, num } from "../core/util.js";
 import { t } from "../core/i18n.js";
 import { state } from "../core/state.js";
 import { pricesOk } from "../core/finance-access.js";
-import { closingOf, ensureClosing } from "./closing-data.js";
+import { closingOf, closingUi, ensureClosing } from "./closing-data.js";
+import { closingAiBlock } from "./deal-closing-ai.js";
 import { dealHref } from "./deal-tasks.js";
 import { BUCKETS, BUCKET_NAME, CALC_BUCKETS, FORM_TYPES, SECTIONS, reconcile, reconcileState, summarize } from "./closing-lib.js";
 
-export { closingOf, ensureClosing, reloadClosing } from "./closing-data.js";
-/** 界面状态（不入库）：add = 正在加一项；other = 也录对方那一栏 */
-export const closingUi = { add: false, other: false };
+export { closingOf, closingUi, ensureClosing, reloadClosing } from "./closing-data.js";
 const NA = `<span class="muted">—</span>`;
 const SEC_NAME = Object.fromEntries(SECTIONS);
 const sel = (name, opts, v, extra = "") => `<select name="${name}" data-nosearch ${extra}>${opts.map(([k, l]) => `<option value="${esc(k)}"${k === v ? " selected" : ""}>${esc(t(l))}</option>`).join("")}</select>`;
@@ -88,7 +87,7 @@ export function closingPage(deal) {
   const { items, head } = closingOf(deal), mine = items.filter((x) => x.side === "seller"), theirs = items.filter((x) => x.side === "buyer");
   const sum = summarize(items, { price: deal.price }), rc = reconcile(head, sum, deal.price);
   return wrap(`<p class="muted tax-wrap">${t("把成交结算单（Settlement Statement / Closing Disclosure）上卖方那一栏的费用一行一行录进来。合同成交价不用在这里填。录完对一下单据上的合计；「卖出费用」会自动带进 税务 → 买卖与成本基础 的 ⑥。参考用，税务处理以 CPA 和官方说明为准。")}</p>
-    ${summary(deal, head, sum, rc)}${headForm(deal, head)}
+    ${closingAiBlock(deal)}${summary(deal, head, sum, rc)}${headForm(deal, head)}
     <section class="panel closing-items"><h3 class="closing-h">${t("我方（卖方）这一栏")}</h3>
       ${mine.length ? groups(mine, true) : `<p class="muted">${t("还没有。点下面「添加一项」开始。")}</p>`}${addForm(deal)}
       <label class="check-inline"><input type="checkbox" data-closing-other ${closingUi.other || theirs.length ? "checked" : ""}><span>${t("也录对方（买方）那一栏（只作历史参考，不进计算）")}</span></label></section>

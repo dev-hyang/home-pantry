@@ -30,6 +30,18 @@ export function guessBucket(desc) {
   return "other";
 }
 
+/** 按描述猜分组（AI 没给或给了不认识的分组时用） */
+export function sectionGuess(desc) {
+  const s = String(desc || "").toLowerCase();
+  if (/payoff|pay off|结清|还款/.test(s)) return "payoffs";
+  if (/commission|佣金|brokerage|realty/.test(s)) return "commission";
+  if (/tax|地税|prorat|分摊/.test(s)) return "prorations";
+  if (/hoa|condo association|assessment|association/.test(s)) return "hoa";
+  if (/recording|transfer|stamp|政府|转让/.test(s)) return "government";
+  if (/title|escrow|cpl|policy|settlement|closing fee|attorney|产权/.test(s)) return "title";
+  if (/credit|concession|补贴/.test(s)) return "credits";
+  return "misc";
+}
 /** 自己那一栏的合计与分类小计。items = 这笔交易的明细行；own = 自己是哪一栏（卖出交易 seller）；price = 合同成交价 */
 export function summarize(items, { own = "seller", price = null } = {}) {
   const mine = (items || []).filter((x) => x.side === own);
