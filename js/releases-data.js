@@ -2,6 +2,9 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-11-30.14", title: { zh: "房间构成的排版：楼层数、主卧在和每层的数字都和输入框同行、居中对齐", en: "Rooms layout form tidied: floors, primary bedroom floor and per-floor numbers sit on one line, centered" }, items: [
+    { k: "better", zh: "房屋资料 → 房间与存放位置：「楼层数」「主卧在」的名称和输入框放在同一行、垂直居中；每层的卧室 / 全卫 / 半卫改成一张小表，表头只写一次，「1 楼」「2 楼」和三个输入框居中对齐。", en: "Home profile → Rooms & storage spots: “Floors” and “Primary bedroom on” now sit on one line with their inputs, vertically centered; the per-floor bedrooms / full baths / half baths became a small table with one header row, and “Floor 1/2” is centered with its inputs." },
+  ] },
   { v: "2026-11-30.13", title: { zh: "冷藏 / 冷冻 / 常温改成「存放条件」标签，不再当位置", en: "Refrigerated / frozen / room temperature are now a Storage tag, not a place" }, items: [
     { k: "better", zh: "食品物品上多了「存放条件」标签（❄️ 冷藏、🧊 冷冻、🌡️ 常温），由大类自动带出，不用再录入；物品详情里也有这一行。", en: "Food items now show a Storage tag (refrigerated, frozen, room temperature) derived from the category; no need to enter it, and it is on the item page too." },
     { k: "better", zh: "新建物品不再默认把位置选成「冷藏」「冷冻」「常温」——那不是位置。真正的位置选房间和点位，例如 厨房 · 冰箱冷藏、地下室 · 冷冻柜。旧数据里写着「冷藏」的，列表里不再重复当位置显示。", en: "New items no longer default the place to Refrigerated, Frozen or Room temperature, which are not places; pick a room and spot such as Kitchen · Fridge or Basement · Chest freezer. Old items whose place says Refrigerated no longer repeat it as a place." },

@@ -23,14 +23,17 @@ export function roomsFieldset(d) {
   let L = layoutOf(d.layout, d.region, d.house_type);
   const multi = L.floors >= 2, fp = multi ? (L.floor_plan || splitFloors(L)) : null;
   if (multi) L = layoutOf({ ...(d.layout || {}), floors: L.floors, floor_plan: fp }, d.region, d.house_type);   // 没填过每层分布：按建议分配预填，用户再改
-  const nums = multi ? NUMS.filter(([k]) => k === "floors") : NUMS;
+  const [fk, flabel, flo, fhi] = NUMS.find(([k]) => k === "floors"), others = NUMS.filter(([k]) => k !== "floors");
+  const floorsRow = `<div class="inline-field"><label for="layFloors">${t(flabel)}</label><input id="layFloors" name="lay_floors" type="number" inputmode="numeric" min="${flo}" max="${fhi}" value="${L[fk]}"></div>`;   // 楼层数：名称和输入框同一行、垂直居中
   const perFloor = multi ? `<h4 class="sub-legend">${t("每层的房间")}</h4><p class="hint" style="margin-top:0">${t("每层几间卧室、几个卫生间；主卧和主卫放在主卧那一层，房间会自动带上楼层。")}</p>
-    ${fp.map((f, i) => `<div class="floor-row"><b>${t("{n} 楼", { n: i + 1 })}</b>${FP_NUMS.map(([k, label, hi]) => `<label>${t(label)}<input name="lay_fp_${i + 1}_${k}" type="number" inputmode="numeric" min="0" max="${hi}" value="${L.floor_plan[i][k]}"></label>`).join("")}</div>`).join("")}
-    <label class="primary-floor">${t("主卧在")}<select name="lay_primary_floor">${fp.map((_, i) => `<option value="${i + 1}" ${L.primary_floor === i + 1 ? "selected" : ""}>${t("{n} 楼", { n: i + 1 })}</option>`).join("")}</select></label>` : "";
+    <div class="floor-row floor-head" aria-hidden="true"><span></span>${FP_NUMS.map(([, label]) => `<span>${t(label)}</span>`).join("")}</div>
+    ${fp.map((f, i) => `<div class="floor-row"><b>${t("{n} 楼", { n: i + 1 })}</b>${FP_NUMS.map(([k, label, hi]) => `<input name="lay_fp_${i + 1}_${k}" type="number" inputmode="numeric" min="0" max="${hi}" value="${L.floor_plan[i][k]}" aria-label="${esc(`${t("{n} 楼", { n: i + 1 })} ${t(label)}`)}">`).join("")}</div>`).join("")}
+    <div class="inline-field"><label for="layPrimary">${t("主卧在")}</label><select id="layPrimary" name="lay_primary_floor">${fp.map((_, i) => `<option value="${i + 1}" ${L.primary_floor === i + 1 ? "selected" : ""}>${t("{n} 楼", { n: i + 1 })}</option>`).join("")}</select></div>` : "";
   return `<fieldset>
     <legend>${t("房间构成")}</legend>
     <p class="hint" style="margin-top:0">${t("填几房几卫、几层，再勾一下有哪些独立房间，下面会自动生成这套房子的房间清单；不填也有一份按房型给的默认值。地下室、车库、草坪、露台来自「家里有这些设施」。")}</p>
-    <div class="form-grid">${nums.map(([k, label, lo, hi]) => `<label>${t(label)}<input name="lay_${k}" type="number" inputmode="numeric" min="${lo}" max="${hi}" value="${L[k]}"></label>`).join("")}</div>
+    ${floorsRow}
+    ${multi ? "" : `<div class="form-grid">${others.map(([k, label, lo, hi]) => `<label>${t(label)}<input name="lay_${k}" type="number" inputmode="numeric" min="${lo}" max="${hi}" value="${L[k]}"></label>`).join("")}</div>`}
     ${perFloor}
     <div class="check-grid" style="margin-top:10px">${TOGGLES.filter(([, , on]) => on(d.region, d.house_type)).map(([k, label]) => `<label class="check"><input type="checkbox" name="lay_${k}" ${L[k] ? "checked" : ""}><span>${t(label)}</span></label>`).join("")}</div>
   </fieldset>`;
