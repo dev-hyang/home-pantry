@@ -84,6 +84,7 @@ export function payTableHtml(e) {
   const more = (r) => `<details class="act-more"><summary class="ui-btn" data-size="sm" data-tone="ghost" aria-label="${esc(t("更多操作：{d}", { d: fmtDate(r.paid_on) }))}" title="${esc(t("更多操作"))}"><span class="dots3" aria-hidden="true"></span></summary><div class="act-menu">
       <a class="act-item" href="${esc(`${href("bill", e.bill.id)}?sec=pay&edit=${encodeURIComponent(r.id)}`)}">${t("手动编辑这笔缴费")}</a>
       <button type="button" class="act-item" data-debt="pay-link" data-pay="${esc(r.id)}" aria-controls="dd-link">${t("关联一笔花费")}</button>
+      ${r.init ? `<button type="button" class="act-item" data-debt="init-escrow-clear" data-id="${esc(e.id)}" data-pay="${esc(r.id)}">${t("取消初始 Escrow 标记")}</button>` : `<button type="button" class="act-item" data-debt="init-escrow" data-id="${esc(e.id)}" data-pay="${esc(r.id)}">${t("标记为初始 Escrow（不是月供）")}</button>`}
       <button type="button" class="act-item" data-debt="pay-del" data-id="${esc(e.id)}" data-pay="${esc(r.id)}">${t("删除这笔缴费")}</button></div></details>`;
   const cell = (label, v, cls = "num") => `<td class="${cls}" data-label="${esc(label)}">${v}</td>`;
   const tr = (r) => {
@@ -91,22 +92,25 @@ export function payTableHtml(e) {
     const tip = r.ok ? t("实付 = 本金 + 利息 + Escrow{f}", { f: r.fee ? t(" + 滞纳金") : "" }) : t("实付不够本息：先付利息，再付本金");
     const diff = r.source === "schedule" && r.escrowDiff != null && r.escrowDiff > 0.005 ? r.escrowDiff : 0;
     return `<tr class="${[r.stale ? "dd-stale" : "", open ? "dd-open" : ""].filter(Boolean).join(" ")}">
-      ${cell(t("日期"), `<b>${esc(fmtDate(r.paid_on))}</b>${r.paid_on !== r.due ? ` <small class="muted">${t("应还 {d}", { d: fmtDate(r.due) })}</small>` : ""}`, "")}
-      ${cell(t("期"), `#${r.k}`)}
+      ${cell(t("日期"), `<b>${esc(fmtDate(r.paid_on))}</b>${r.due && r.paid_on !== r.due ? ` <small class="muted">${t("应还 {d}", { d: fmtDate(r.due) })}</small>` : ""}`, "")}
+      ${cell(t("期"), r.init ? t("初始") : `#${r.k}`)}
       ${cell(t("实付"), `${mny(r.total, c)} <span class="${r.ok ? "dd-ok" : "dd-warn"}" title="${esc(tip)}">${r.ok ? "✓" : "⚠"}<span class="sr-only">${esc(tip)}</span></span>`)}
       ${cell(t("本金"), mny(r.principal - r.extra, c))}
       ${cell(t("利息"), mny(r.interest, c))}
       ${cell(t("Escrow"), `${mny(r.escrow, c)}${r.expEscrow != null && Math.abs(r.escrowDiff) >= 0.005 ? `<small class="dd-diff">${r.escrowDiff > 0 ? "+" : "−"}${mny(Math.abs(r.escrowDiff), c)} ${t("对比计划")}</small>` : ""}`)}
       ${anyExtra ? cell(t("额外本金"), r.extra ? mny(r.extra, c) : "—") : ""}
-      ${cell(t("还款后余额"), mny(r.balance, c))}
-      ${cell(t("来源"), `${r.source === "manual" ? `<span class="badge b-soon">${t("手动")}</span>` : `<span class="badge">${t("摊还表")}</span>`}${r.stale ? ` <span class="badge b-out">${t("未保存")}</span>` : ""}${r.fee ? ` <small class="muted">${t("滞纳金 {a}", { a: mny(r.fee, c) })}</small>` : ""}`, "dd-src")}
-      <td class="dd-act">${diff ? `<button type="button" class="ui-btn" data-size="sm" data-tone="ghost" data-debt="mark-extra" data-id="${esc(e.id)}" data-pay="${esc(r.id)}" data-amt="${diff}">${t("多 {a} 记为额外本金", { a: mny(diff, c) })}</button>` : ""}
+      ${cell(t("还款后余额"), r.balance == null ? "—" : mny(r.balance, c))}
+      ${cell(t("来源"), `${r.init ? `<span class="badge b-soon">${t("初始 Escrow")}</span>` : r.source === "manual" ? `<span class="badge b-soon">${t("手动")}</span>` : `<span class="badge">${t("摊还表")}</span>`}${r.stale ? ` <span class="badge b-out">${t("未保存")}</span>` : ""}${r.fee ? ` <small class="muted">${t("滞纳金 {a}", { a: mny(r.fee, c) })}</small>` : ""}`, "dd-src")}
+      <td class="dd-act">${r.init ? "" : diff ? `<button type="button" class="ui-btn" data-size="sm" data-tone="ghost" data-debt="mark-extra" data-id="${esc(e.id)}" data-pay="${esc(r.id)}" data-amt="${diff}">${t("多 {a} 记为额外本金", { a: mny(diff, c) })}</button>` : ""}
         ${r.extra > 0 && r.source === "schedule" ? `<button type="button" class="ui-btn" data-size="sm" data-tone="ghost" data-debt="mark-extra" data-id="${esc(e.id)}" data-pay="${esc(r.id)}" data-amt="0">${t("取消额外本金")}</button>` : ""}
         <button type="button" class="ui-btn" data-size="sm" data-tone="ghost" data-debt="pay-edit" data-pay="${esc(r.id)}" aria-expanded="${edit?.id === r.id}" aria-controls="dd-edit">${t("按对账单改")}<span class="sr-only"> ${esc(fmtDate(r.paid_on))}</span></button>
         ${r.source === "manual" ? `<button type="button" class="ui-btn" data-size="sm" data-tone="ghost" data-debt="override-clear" data-id="${esc(e.id)}" data-pay="${esc(r.id)}">${t("按摊还表")}<span class="sr-only"> ${esc(fmtDate(r.paid_on))}</span></button>` : ""}
         ${pay(r) ? more(r) : ""}</td></tr>`;
   };
-  return `${stale ? `<p class="notice" role="status">${t("{n} 期已存的拆分和摊还表不一样（表里是按摊还表算的）：点「按摊还表重新拆分」写入。", { n: stale })}</p>` : ""}
+  const cand = pt.data?.initCandidate && rows.find((r) => r.id === pt.data.initCandidate);
+  const candHint = cand ? `<p class="notice" role="status">${t("{d} 那笔 {a} 像是开户时存进 Escrow 的钱，不是月供：它占了一期，后面的期数会差一个月。", { d: fmtDate(cand.paid_on), a: mny(cand.total, c) })}
+    <button type="button" class="ui-btn" data-size="sm" data-tone="primary" data-debt="init-escrow" data-id="${esc(e.id)}" data-pay="${esc(cand.id)}">${t("标记为初始 Escrow")}</button></p>` : "";
+  return `${candHint}${stale ? `<p class="notice" role="status">${t("{n} 期已存的拆分和摊还表不一样（表里是按摊还表算的）：点「按摊还表重新拆分」写入。", { n: stale })}</p>` : ""}
     <div class="table-scroll dd-pay-wrap" tabindex="0" role="region" aria-label="${esc(t("每期还款拆分"))}"><table class="dd-tbl dd-pay"><caption class="sr-only">${t("每期还款拆分")}</caption>
     <thead><tr><th scope="col">${t("日期")}</th><th scope="col" class="num">${t("期")}</th><th scope="col" class="num">${t("实付")}</th><th scope="col" class="num">${t("本金")}</th><th scope="col" class="num">${t("利息")}</th><th scope="col" class="num">Escrow</th>${anyExtra ? `<th scope="col" class="num">${t("额外本金")}</th>` : ""}<th scope="col" class="num">${t("还款后余额")}</th><th scope="col">${t("来源")}</th><th scope="col"><span class="sr-only">${t("操作")}</span></th></tr></thead>
     <tbody>${shown.map((r) => tr(r) + inline(r)).join("")}</tbody></table></div>

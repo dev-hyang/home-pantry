@@ -2,7 +2,8 @@
 import * as A from "../core/amortization.js";
 import { Store } from "../core/store.js";
 import { escrowMonthlyFor } from "./logic.js";
-import { isClosedStatus, isPersonalDebt } from "../core/debt-rules.js";
+import { initEscrowCandidate, isClosedStatus, isInitEscrow, isPersonalDebt } from "../core/debt-rules.js";
+export { initEscrowCandidate, isInitEscrow };
 import { num, todayISO } from "../core/util.js";
 import { state } from "../core/state.js";
 
@@ -56,7 +57,7 @@ export function piOf(d, bill = billOfDebt(d)) {
 export const canSplit = (d) => !!d && !isPersonalDebt(d) && d.interest_rate != null && !!A.balanceAnchor(d, txnsOf(d.id)) && piOf(d) != null && !!(A.firstDue(d) || d.opening_balance_on);
 /** 已有拆分流水 → 摊还引擎的输入（缴费 = 流水本身）：算余额用，不用读缴费表 */
 const engineFromTxns = (d, txns) => {
-  const split = txns.filter((x) => x.bill_payment_id);
+  const split = txns.filter((x) => x.bill_payment_id && !isInitEscrow(x));
   return A.splitBySchedule({ debt: d, pi: piOf(d),
     payments: split.map((x) => ({ id: x.bill_payment_id, paid_on: x.txn_date, amount: r2(x.total - x.fee_amount), late_fee: x.fee_amount })),
     others: txns.filter((x) => !x.bill_payment_id),

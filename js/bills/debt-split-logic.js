@@ -7,7 +7,7 @@ import { spendChanged } from "../core/spend-data.js";
 import { state } from "../core/state.js";
 import { syncDebtStatus } from "./debt-personal-logic.js";
 import { t } from "../core/i18n.js";
-import { bankEscrowAt, billOfDebt, canSplit, debtById, debtOfBill, debtTxns, normTxn, piOf, r2, txnsOf } from "./debt-logic-common.js";
+import { bankEscrowAt, billOfDebt, canSplit, debtById, debtOfBill, debtTxns, initEscrowCandidate, isInitEscrow, normTxn, piOf, r2, txnsOf } from "./debt-logic-common.js";
 
 /* ───────────── 账单缴费 ↔ 本金 / 利息拆分 ─────────────
  * 一笔缴费 = 两行花费：主行（bill_payments.purchase_id）= 利息 + Escrow + 滞纳金（分类见 interestLeafOf），本金行 = bill_<分类> + 性质「融资」。
@@ -57,12 +57,14 @@ export async function unsplitDebt(d, bill = billOfDebt(d)) {
 }
 /** 摊还引擎的输入：这条账单的全部缴费（按账单 id 读一次，最多几百行）+ 这笔贷款流水里的手动拆分 / 额外本金 */
 export async function engineInput(d, bill, { overwrite = false, extraPatch = null } = {}) {
-  const pays = (await Store.listPaymentsOfBill(bill.id)).filter((p) => p.status !== "skipped" && num(p.amount) > 0 && p.purchase_id);
-  const txns = txnsOf(d.id), split = txns.filter((x) => x.bill_payment_id);
+  const all = (await Store.listPaymentsOfBill(bill.id)).filter((p) => p.status !== "skipped" && num(p.amount) > 0 && p.purchase_id);
+  const txns = txnsOf(d.id), initIds = new Set(txns.filter(isInitEscrow).map((x) => x.bill_payment_id));
+  const pays = all.filter((p) => !initIds.has(p.id)), initPays = all.filter((p) => initIds.has(p.id));   // 初始 Escrow 不进摊还引擎（不占一期）
+  const split = txns.filter((x) => x.bill_payment_id && !initIds.has(x.bill_payment_id));
   const manual = overwrite ? new Map() : new Map(split.filter((x) => x.split_source === "manual").map((x) => [x.bill_payment_id, { principal: x.principal_amount, interest: x.interest_amount, escrow: x.escrow_amount, fee: x.fee_amount, extra: x.extra_principal }]));
   const extras = new Map(split.filter((x) => x.extra_principal > 0).map((x) => [x.bill_payment_id, x.extra_principal]));
   if (extraPatch) for (const [k, v] of extraPatch) { if (v > 0) extras.set(k, v); else extras.delete(k); }
-  return { pays, txns, manual, extras };
+  return { pays, txns, manual, extras, initPays };
 }
 export const runEngine = (d, bill, { pays, txns, manual, extras }) => A.splitBySchedule({ debt: d, payments: pays, others: txns.filter((x) => !x.bill_payment_id), manual, extras, pi: piOf(d, bill) });
 /** 已存的拆分流水和算出来的一样（金额、日期、来源、额外本金、本金行都在）：onlyChanged 时跳过 */
@@ -94,7 +96,14 @@ export async function paymentTable(d) {
     return { id: p.id, paid_on: p.paid_on, total, ...s, saved: x, stale: !x || !sameSplit(p, s),
       ok: !s.short && Math.abs(r2(s.principal + s.interest + s.escrow + s.fee) - total) < 0.005, expEscrow: exp, escrowDiff: exp != null ? r2(s.escrow - exp) : null };
   }).sort((a, b) => b.paid_on.localeCompare(a.paid_on));
-  return { rows, pi: res.pi, first: res.first, balance: res.balance };
+  // 初始 Escrow 的缴费单独成行：不占期数，金额全部算 Escrow，不动余额
+  for (const p of input.initPays || []) {
+    const total = r2(num(p.amount) + num(p.late_fee));
+    rows.push({ id: p.id, paid_on: p.paid_on, total, k: null, due: null, principal: 0, interest: 0, escrow: total, fee: 0, extra: 0, balance: null, source: "escrow", init: true,
+      saved: input.txns.find((y) => y.bill_payment_id === p.id) || null, stale: false, ok: true, expEscrow: null, escrowDiff: null });
+  }
+  rows.sort((a, b) => b.paid_on.localeCompare(a.paid_on));
+  return { rows, pi: res.pi, first: res.first, balance: res.balance, initCandidate: initEscrowCandidate(rows, { first: res.first, pi: res.pi }) };
 }
 /** 把一期里多出来的标成额外本金（0 = 取消）：额外本金让余额变少，后面每期的利息都变，所以整段重算 */
 export async function setExtraPrincipal(d, paymentId, amount) {

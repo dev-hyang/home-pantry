@@ -130,3 +130,12 @@ export function migrateLegacyDebts(db, { uid, today, vehicleName = (a) => a.name
   }
   return n;
 }
+
+/** 初始 Escrow：账单里第一笔缴费不是月供（只是开户时存进 Escrow 的钱）。标记存在借贷流水上：type = escrow 且挂着缴费；摊还引擎不把它算成一期 */
+export const isInitEscrow = (x) => !!x && x.type === "escrow" && !!x.bill_payment_id;
+/** 看起来像初始 Escrow 的缴费（还没标记时提示用户确认）：最早一笔，比第一期还款日早 20 天以上，或不到每期本息的 60%；只有一笔缴费不提示。rows 按日期新→旧 */
+export function initEscrowCandidate(rows, { first, pi }) {
+  if (!rows || rows.length < 2 || rows.some((r) => r.init)) return null;
+  const p = rows[rows.length - 1], gap = first ? (new Date(`${first}T12:00:00`) - new Date(`${p.paid_on}T12:00:00`)) / 86400000 : 0;
+  return gap > 20 || (pi > 0 && p.total < pi * 0.6) ? p.id : null;
+}

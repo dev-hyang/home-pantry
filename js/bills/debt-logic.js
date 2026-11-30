@@ -10,6 +10,7 @@ import { canSplit, debtOfBill, enrichDebt, piOf, r2, txnsOf } from "./debt-logic
 export const debt060 = () => Store.mode !== "cloud" || schemaFlags.debt060;
 export const debt104 = () => Store.mode !== "cloud" || schemaFlags.debt104;
 export { bankEscrowAt, billOfDebt, canSplit, debtById, debtOfBill, debtOfIncome, debtTxns, debts, debtsEnriched, enrichDebt, escrowFor, loadDebts, piOf, txnsOf } from "./debt-logic-common.js";
+export { markInitEscrow, unmarkInitEscrow } from "./debt-init-escrow.js";
 export { beforeDeletePayment, calibrateDebt, clearOverride, overrideSplit, paymentTable, resplitDebt, setExtraPrincipal, splitBillPayment, unsplitDebt } from "./debt-split-logic.js";
 export { debtAlertItems, debtHref, deleteDebtTxn, ensureBorrowDebt, payOffForAsset, recordDebtTxn, relinkPaymentPurchase, syncDebtStatus, syncVehicle, updateDebtTxn } from "./debt-personal-logic.js";
 /** 拆分缺什么（给详情页提示）：rate / principal / pi / first */

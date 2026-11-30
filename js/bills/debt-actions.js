@@ -1,7 +1,7 @@
 /* 借贷的操作：initDebts 在页面加载后注册点击和表单处理（保存、还款、关联、结清…）。 */
 import { Store } from "../core/store.js";
 import { af, pf } from "./debts-tabs.js";
-import { calibrateDebt, clearOverride, debt060, debtHref, deleteDebtTxn, overrideSplit, recordDebtTxn, relinkPaymentPurchase, resplitDebt, setExtraPrincipal, syncDebtStatus, syncVehicle, unsplitDebt, updateDebtTxn } from "./debt-logic.js";
+import { markInitEscrow, unmarkInitEscrow, calibrateDebt, clearOverride, debt060, debtHref, deleteDebtTxn, overrideSplit, recordDebtTxn, relinkPaymentPurchase, resplitDebt, setExtraPrincipal, syncDebtStatus, syncVehicle, unsplitDebt, updateDebtTxn } from "./debt-logic.js";
 import { confirmDelete, fmtDate, num, toast, todayISO } from "../core/util.js";
 import { debtCat } from "../core/debt-rules.js";
 import { deleteBillPay } from "./views.js";
@@ -104,6 +104,8 @@ export function initDebts({ render, refresh }) {
     if (act === "resplit" && d) return guard(async () => { b.disabled = true; const n = await resplitDebt(d, { overwrite: !!ui().overwrite }); toast(t("已按摊还表拆分 {n} 笔还款", { n })); await after(); });
     if (act === "pay-edit") { ui().linkPay = null; ui().editPay = b.dataset.pay && ui().editPay !== b.dataset.pay ? b.dataset.pay : null; render(false); if (ui().editPay) requestAnimationFrame(() => document.querySelector("#dd-edit input")?.focus()); return; }
     if (act === "mark-extra" && d) return guard(async () => { b.disabled = true; await setExtraPrincipal(d, b.dataset.pay, num(b.dataset.amt)); toast(num(b.dataset.amt) > 0 ? t("已记为额外本金，后面各期重新计算") : t("已取消额外本金")); await after(); });
+    if (act === "init-escrow" && d) return guard(async () => { b.disabled = true; await markInitEscrow(d, b.dataset.pay); toast(t("已标记为初始 Escrow：不占一期，后面各期的期数重新对齐")); await after(); });
+    if (act === "init-escrow-clear" && d) return guard(async () => { b.disabled = true; await unmarkInitEscrow(d, b.dataset.pay); toast(t("已取消初始 Escrow 标记，按摊还表重新拆分")); await after(); });
     if (act === "calib-clear" && d) return guard(async () => { await Store.saveDebt({ ...d, statement_check: null }); ui().calib = null; await loadDebts(); await resplitDebt(debtById(id), { onlyChanged: true }); toast(t("已取消校准")); await after(); });
     if ((act === "calib-save" || act === "calib-anchor") && d && ui().calib?.id === id) return guard(async () => {
       const { input: v, res } = ui().calib, sc = { date: v.date, principal: num(v.principal), interest: num(v.interest), balance: v.balance === "" ? null : num(v.balance) };
