@@ -4914,3 +4914,5 @@ body.scan-mask-open { overflow: hidden; }
 .ls-group h4 { margin: 10px 0 2px; font-size: .78rem; letter-spacing: .04em; color: var(--muted); font-weight: 600; }
 .ls-group .fact dd { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 @media (max-width: 640px) { .ls-grid { grid-template-columns: 1fr; } }
+
+.dd-wide { margin: 6px 0 0; }

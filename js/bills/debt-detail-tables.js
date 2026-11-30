@@ -120,11 +120,11 @@ export function payTableHtml(e) {
 /** 一期还款「关联一笔花费」：缴费日前后 7 天、金额相近的花费（对账单导入的那笔多半就在里面）；选了以后缴费改指向它，原来自动记的那笔删掉 */
 function payLinkForm(e, r) {
   const cand = ui().payCand?.id === r.id ? ui().payCand : null;
+  const cur0 = state.billPayments.find((p) => p.id === r.id)?.purchase_id;
   if (!cand && ui().payCandLoading !== r.id) {
     const fresh = ui().payFresh === r.id; ui().payFresh = null;
     ui().payCandLoading = r.id;
-    const cur0 = state.billPayments.find((p) => p.id === r.id)?.purchase_id;
-    linkCandidates({ date: r.paid_on, amount: r.total, flow: "out", exclude: new Set(cur0 ? [cur0] : []), fresh })
+    linkCandidates({ date: r.paid_on, amount: r.total, flow: "out", exclude: new Set(cur0 ? [cur0] : []), fresh, wide: ui().payWide === r.id })
       .then((x) => { ui().payCand = { id: r.id, ...x, list: x.list.filter((o) => o.v.startsWith("p:")), seen: x.seen }; ui().payCand.best = ui().payCand.list.find((o) => o.near)?.v || ""; },
         (err) => { ui().payCand = { id: r.id, list: [], best: "", err: err.message }; })
       .finally(() => { ui().payCandLoading = null; hooks.render(false); });
@@ -132,9 +132,11 @@ function payLinkForm(e, r) {
   const opts = cand ? cand.list.map((o) => `<option value="${esc(o.v.slice(2))}" ${o.v === cand.best ? "selected" : ""}>${o.near ? "★ " : ""}${esc(o.label)}</option>`).join("") : "";
   return `<form id="dd-link" data-debt-form="pay-link" data-id="${esc(e.id)}" data-pay="${esc(r.id)}" class="dd-edit" aria-label="${esc(t("把 {d} 这一期关联到一笔花费", { d: fmtDate(r.paid_on) }))}">
     <p class="dd-edit-title"><b>${t("把 {d} 这一期关联到一笔花费", { d: fmtDate(r.paid_on) })}</b> <small class="muted">${t("实付 {a}", { a: mny(r.total, e.currency) })}</small></p>
+    ${cur0 ? `<p class="muted dd-note">${t("这一期现在记在这一天的一笔花费上：已拆成「利息 + Escrow {m}」和「本金 {p}」两行，加起来就是实付 {a}，所以下拉框里它显示的金额比实付少、并且灰着不能选。只有要换成别的一笔时才需要重新关联。", { m: mny(r.total - r.principal, e.currency), p: mny(r.principal, e.currency), a: mny(r.total, e.currency) })}</p>` : ""}
     <div class="dr-link-row"><label>${t("花费")}${!cand ? `<select disabled><option>${t("正在找前后几天的花费…")}</option></select>` : cand.err ? `<span class="form-error">${esc(cand.err)}</span>`
       : cand.list.length || cand.taken?.some((o) => o.v.startsWith("p:")) ? `<select name="purchase" required><option value="">${t("选一笔")}</option>${opts}${takenGroup(cand, "p:")}</select>` : `<span class="muted">${t("前后 7 天没有可关联的花费。")}</span>`}</label>
       <button type="button" class="ui-btn dr-refresh" data-size="sm" data-tone="ghost" data-debt="pay-cand-refresh" data-pay="${esc(r.id)}" ${cand ? "" : "disabled"} aria-label="${esc(t("重新查找相近的花费和收入"))}" title="${esc(t("重新查找相近的花费和收入（刚导入或刚记了一笔时用）"))}"><span aria-hidden="true">↻</span></button></div>${cand ? seenLine(cand, "p:") : ""}
+    <p class="dd-wide"><button type="button" class="ui-btn" data-size="sm" data-tone="ghost" data-debt="pay-wide" data-pay="${esc(r.id)}" aria-pressed="${ui().payWide === r.id}" ${cand ? "" : "disabled"}>${ui().payWide === r.id ? t("只看前后 7 天") : t("找不到？扩大到前后 45 天")}</button></p>
     <p class="muted dd-note">${t("★ = 日期和金额相近。关联后这笔缴费就记在那笔花费上（原来自动记的那笔删掉），花费会改成利息 + Escrow 部分，本金另记一行——同一笔钱不重复计算。")}</p>
     <div class="ui-acts"><button class="ui-btn" data-size="sm" data-tone="primary" ${cand?.list.length ? "" : "disabled"}>${t("关联")}</button><button type="button" class="ui-btn" data-size="sm" data-tone="ghost" data-debt="pay-link" data-pay="">${t("取消")}</button></div>
   </form>`;

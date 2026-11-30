@@ -13,22 +13,23 @@ import { t } from "../core/i18n.js";
 import { mny, r2, ui } from "./debt-rec-common.js";
 
 /** 读到了多少：前后 7 天 N 笔花费、M 笔收入（刷新后能看出确实重新读了） */
-export const seenLine = (cand, side = null) => (cand?.seen ? `<small class="muted dr-seen">${side === "p:" ? t("前后 7 天读到 {p} 笔花费", { p: cand.seen.p }) : t("前后 7 天读到 {p} 笔花费、{i} 笔收入", cand.seen)}${cand.taken?.length ? ` · ${t("{n} 笔金额相近的已关联到别处", { n: cand.taken.filter((o) => !side || o.v.startsWith(side)).length })}` : ""}</small>` : "");
+export const seenLine = (cand, side = null) => (cand?.seen ? `<small class="muted dr-seen">${side === "p:" ? t("前后 {w} 天读到 {p} 笔花费", { p: cand.seen.p, w: cand.seen.win || 7 }) : t("前后 7 天读到 {p} 笔花费、{i} 笔收入", cand.seen)}${cand.taken?.length ? ` · ${t("{n} 笔金额相近的已关联到别处", { n: cand.taken.filter((o) => !side || o.v.startsWith(side)).length })}` : ""}</small>` : "");
 /* ───────────── 关联候选：前后 7 天的花费 + 收入，金额相近的排前面 ───────────── */
-const WIN = 7;
+const WIN = 7, WIDE = 45;   // 默认前后 7 天；找不到时「扩大范围」到 45 天、不限金额
 const shift = (iso, n) => localDay(new Date(new Date(`${iso}T12:00:00`).getTime() + n * DAY));
 const purchaseCache = new Map();
    // "from|to" → 这段的花费（花费变了清空）
 if (typeof window !== "undefined") window.addEventListener("spend-rows-changed", () => purchaseCache.clear());
-async function purchasesNear(iso) {
-  const from = shift(iso, -WIN), to = shift(iso, WIN + 1), k = `${from}|${to}`;
+async function purchasesNear(iso, win = WIN) {
+  const from = shift(iso, -win), to = shift(iso, win + 1), k = `${from}|${to}`;
   if (!purchaseCache.has(k)) purchaseCache.set(k, await Store.listPurchasesRange(new Date(`${from}T00:00:00`).toISOString(), new Date(`${to}T00:00:00`).toISOString()));
   return purchaseCache.get(k);
 }
 /** 候选列表：[{ v: "p:<id>" | "i:<id>", label, near, score }]；best = 自动选中的（金额相近里分最低的，偏向资金方向对的那一边） */
 /** 候选里的花费 / 收入重新读一遍（下拉框旁边的 ↻：刚导入了对账单、刚记了一笔时用） */
 export async function refreshCandidateData() { purchaseCache.clear(); await loadIncome(); }
-export async function linkCandidates({ date, amount, flow, selfId = null, exclude = new Set(), fresh = false }) {
+export async function linkCandidates({ date, amount, flow, selfId = null, exclude = new Set(), fresh = false, wide = false }) {
+  const win = wide ? WIDE : WIN;
   if (fresh) await refreshCandidateData();
   const I = inc(); if (!I.loaded) await loadIncome();
   // 已经挂在别处的花费 / 收入：不能再关联（同一笔钱不能算两次），但不再悄悄丢掉——列成灰色的一组，写清楚挂在哪（以前用户刷新后看到 API 里有那笔、下拉框里却没有）
@@ -41,14 +42,14 @@ export async function linkCandidates({ date, amount, flow, selfId = null, exclud
   const dayGap = (iso) => Math.abs(Math.round((new Date(`${String(iso).slice(0, 10)}T12:00:00`) - new Date(`${date}T12:00:00`)) / DAY));
   const out = [];
   const taken = [], seen = { p: 0, i: 0 };
-  const keepTaken = (o, id) => { if (o.amt >= target * 0.5 && o.amt <= target * 2) taken.push({ ...o, why: used.get(id) }); };
-  for (const p of await purchasesNear(date)) {
+  const keepTaken = (o, id) => { if (wide || (o.amt >= target * 0.5 && o.amt <= target * 2)) taken.push({ ...o, why: used.get(id) }); };
+  for (const p of await purchasesNear(date, win)) {
     seen.p++;
     const a = Math.abs(num(p.amount)), day = localDay(new Date(p.purchased_at)), diff = Math.abs(a - target), xfer = isTransfer(p.category, p.nature);
     (used.has(p.id) ? { push: (o) => keepTaken(o, p.id) } : out).push({ v: `p:${p.id}`, side: "out", amt: a, near: diff <= tol, score: diff / Math.max(1, target) + dayGap(day) * 0.02,
       label: `${xfer ? t("转账") : t("花费")} · ${fmtDate(day)} · ${p.name || p.store || ""}${p.store && p.name !== p.store ? ` · ${p.store}` : ""} · ${mny(p.amount, p.currency)}` });
   }
-  const lo = shift(date, -WIN), hi = shift(date, WIN);
+  const lo = shift(date, -win), hi = shift(date, win);
   for (const r of I.rec) {
     if (!r.received_on || r.received_on < lo || r.received_on > hi) continue;
     seen.i++;
@@ -59,9 +60,9 @@ export async function linkCandidates({ date, amount, flow, selfId = null, exclud
   out.sort((a, b) => (b.near - a.near) || ((flow && b.side === flow) - (flow && a.side === flow)) || a.score - b.score);
   const near = out.filter((o) => o.near), best = (near.find((o) => !flow || o.side === flow) || null)?.v || "";
   // 「其他」只留金额在一半到两倍之间的（拆成几笔付、带手续费的那种），不把同期的零碎小额花费都列出来
-  const other = out.filter((o) => !o.near && o.amt >= target * 0.5 && o.amt <= target * 2).slice(0, 10);
+  const other = wide ? out.filter((o) => !o.near).slice(0, 80) : out.filter((o) => !o.near && o.amt >= target * 0.5 && o.amt <= target * 2).slice(0, 10);
   taken.sort((a, b) => (b.near - a.near) || a.score - b.score);
-  return { list: [...near, ...other], best, taken: taken.slice(0, 10), seen };
+  return { list: [...near, ...other], best, taken: taken.slice(0, wide ? 30 : 10), seen: { ...seen, win } };
 }
 export function loadCands(x) {
   if (ui().recCandLoading === x.id) return;

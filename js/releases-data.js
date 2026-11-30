@@ -2,6 +2,11 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-11-30.24", title: { zh: "关联花费找不到那一笔？可以扩大范围了", en: "Can't find the expense to link? You can now widen the search" }, items: [
+    { k: "better", zh: "每期还款「关联一笔花费」里多了「找不到？扩大到前后 45 天」：不再只看前后 7 天、金额相近的，前后 45 天的花费都能选。", en: "\"Link an expense\" on each payment now has a \"widen to 45 days\" button, so expenses outside the 7-day, similar-amount window can be picked." },
+    { k: "better", zh: "已经挂在别处的花费仍然灰显，旁边写清楚挂在哪，方便你判断要不要先去解除。", en: "Expenses already linked elsewhere stay greyed out, with where they are linked shown next to them." },
+    { k: "better", zh: "如果这一期已经关联了一笔花费，表单里会说明：它已拆成「利息 + Escrow」和「本金」两行，加起来就是实付，所以显示的金额比实付少、灰着不能选。", en: "If a payment is already linked, the form explains that the expense was split into interest + escrow and principal rows that add up to the payment, which is why it looks smaller and greyed out." },
+  ] },
   { v: "2026-11-30.23", title: { zh: "第一笔开户 Escrow 不再占一期：期数对齐了", en: "The opening escrow deposit no longer counts as a payment period" }, items: [
     { k: "fix", zh: "贷款的每期还款拆分里，开户时存进 Escrow 的那笔（比如第一笔 $199）不是月供，以前会被当成第 1 期，让后面每期差一个月。现在可以把它标成「初始 Escrow」：不占期数，金额全部算 Escrow，后面的期数和余额自动重算。", en: "The opening escrow deposit (e.g. the first $199) is not a loan payment but used to be counted as period 1, shifting every later period by one month. You can now mark it as Initial Escrow: it takes no period, counts fully as escrow, and later periods and balance are recalculated." },
     { k: "better", zh: "看起来像开户 Escrow 的那笔会自动提示，你点一下确认；每期右边的「⋯」菜单里也可以随时标记或取消。", en: "A payment that looks like an opening escrow deposit is suggested for you to confirm; the row menu can also mark or unmark it at any time." },
