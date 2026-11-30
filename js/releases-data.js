@@ -2,6 +2,11 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-11-30.18", title: { zh: "卖房税务：卖出费用自动来自 Closing statement", en: "Home-sale tax: selling costs now come from the Closing statement" }, items: [
+    { k: "new", zh: "税务 → 买卖与成本基础 的「⑥ 卖出时的费用」会自动带入交易里 Closing statement 记下的卖出费用和卖方 credit（带 🧾，只读，要改去交易页）；其余费用照旧手填。", en: "Step ⑥ Selling costs in Tax → Buy / sell & cost basis now pulls in the selling costs and seller credits from the deal's Closing statement (marked 🧾, read-only; edit them on the deal page); other costs are still entered by hand." },
+    { k: "new", zh: "结果里多一行「到手现金（按 Closing statement）」，方便和银行入账对一下；它只是参考，不参与收益计算。", en: "The result has a new line “Cash to seller (from the Closing statement)” to check against the bank deposit; it's a reference and isn't used in the gain calculation." },
+    { k: "better", zh: "卖出交易还没点「完成交割」时，也先用交易里填的合同成交价算收益，不用等交割完才看到。", en: "Before a sale deal is completed, the gain is already worked out from the contract price on the deal, so you don't have to wait until closing is finished." },
+  ] },
   { v: "2026-11-30.17", title: { zh: "卖房：成交结算单（Closing statement）一行一行记下来", en: "Selling a home: record the closing statement line by line" }, items: [
     { k: "new", zh: "房屋 → 交易 → 卖出交易里多了「Closing statement」：把成交结算单上卖方那一栏的每笔费用（佣金、产权 / 托管费、转让税、地税分摊、还款…）一行一行记下来，自动判断是不是卖出费用，判断错了可以改。", en: "Sale deals now have a “Closing statement” page: enter each seller-column line of the closing statement (commission, title / escrow, transfer tax, tax prorations, payoffs…) and it sorts which ones are selling costs; change any it guesses wrong." },
     { k: "new", zh: "填上单据上印的合计和到手现金，会自动对账，少录一行或金额录错能马上看出差多少；对方（买方）那一栏可以选择也录，只作历史参考。", en: "Enter the totals and cash-to-seller printed on the statement and it reconciles automatically, showing how much is off if a line is missing or wrong; the buyer column can be recorded too, for history only." },

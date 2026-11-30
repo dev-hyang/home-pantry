@@ -11,6 +11,7 @@ import { lang, t } from "../core/i18n.js";
 import { state } from "../core/state.js";
 import { href } from "../core/router.js";
 import { propOf } from "./tax-calendar.js";
+import { closingCash, closingSellRows } from "../house/closing-data.js";
 import { ui } from "./tax-ui.js";
 import { closingBlock } from "./tax-closing-ai.js";
 import { linkedRefs, pickerHtml, resolveLink, rowAttrs } from "./tax-links.js";
@@ -28,18 +29,19 @@ export const SECS = [
   { key: "buyItems", legacy: "buyCosts", sign: 1, n: "②", title: "买入时付的费用", hint: "只填买房价之外的费用：过户费、律师费、评估费、贷款费用…。不要填首付、wire 总额或 closing 的 Cash to Close（买入价已含房价，会重复计算）；预存的 escrow、预付利息、地税分摊也不算。", ph: "例如：律师费", date: true, link: "spend" },
   { key: "creditItems", legacy: "buyCredits", sign: -1, n: "③", title: "买入时收到的退款 / credit", hint: "买家中介退回的佣金、title 退回的 closing 多收款、贷款方的 credit（包括 Zelle 转来的）。会降低成本基础，不是收入；每笔单独记一项。", ph: "例如：贷款方 credit", date: true, link: "income" },
   { key: "improvements", legacy: null, sign: 1, n: "④", title: "装修翻新（加到成本基础）", hint: "屋顶、厨房、窗户、地板…大的翻新才算，日常维修不算。", ph: "例如：换屋顶", date: true, link: "spend" },
-  { key: "sellItems", legacy: "sellCosts", sign: 1, n: "⑥", title: "卖出时的费用", hint: "中介佣金、过户费…", ph: "例如：中介佣金", date: true, link: "spend" },
+  { key: "sellItems", legacy: "sellCosts", sign: 1, n: "⑥", title: "卖出时的费用", hint: "中介佣金、过户费…。卖出交易里记了 Closing statement 的话，卖出费用会自动出现在这里（带 🧾，只读）；其余的在这里手填。", ph: "例如：中介佣金", date: true, link: "spend" },
 ];
 /** 一块清单里的行（含以前填的合计）和合计 */
 export function itemsOf(x, s, pid) {
   const rows = (x[s.key] || []).map((it, i) => ({ ...(it.link ? resolveLink(it, pid) : it), i })), old = s.legacy ? num(x[s.legacy]) : null;
   if (old) rows.unshift({ desc: t("以前填的合计"), amount: old, legacy: s.legacy });
+  if (s.key === "sellItems") rows.unshift(...closingSellRows(pid));   // 卖出交易的 Closing statement 里的卖出费用 / 卖方 credit（只读，要改去交易页）
   return { rows, total: r2(rows.reduce((a, r) => a + (+r.amount || 0), 0)) };
 }
 
 /** 一套房的收益参考；缺买入价或卖价时 ready = false */
 export function homeGain(p) {
-  const x = propOf(p.id), T = Object.fromEntries(SECS.map((s) => [s.key, itemsOf(x, s, p.id).total])), buy = buyPriceOf(p).price, sale = num(p.sale_price);
+  const x = propOf(p.id), T = Object.fromEntries(SECS.map((s) => [s.key, itemsOf(x, s, p.id).total])), buy = buyPriceOf(p).price, sale = salePriceOf(p).price;
   const basis = buy == null ? null : r2(buy + T.buyItems - T.creditItems + T.improvements), realized = sale == null ? null : r2(sale - T.sellItems);
   const gain = basis != null && realized != null ? r2(realized - basis) : null, excl = x.lived === "yes" ? HOME_EXCLUSION_MFJ : 0;
   return { x, T, imps: T.improvements, basis, realized, gain, excl, taxable: gain == null ? null : Math.max(0, r2(gain - excl)), ready: gain != null };
@@ -48,6 +50,12 @@ export function homeGain(p) {
 export function buyPriceOf(p) {
   if (num(p.purchase_price) != null) return { price: num(p.purchase_price), fromDeal: false };
   const d = (state.deals || []).filter((x) => x.property_id === p.id && x.kind === "buy" && x.outcome !== "cancelled" && num(x.price) != null).sort((a, b) => String(b.created_at || b.closing_on || "").localeCompare(String(a.created_at || a.closing_on || "")))[0];
+  return d ? { price: num(d.price), fromDeal: true } : { price: null, fromDeal: false };
+}
+/** 卖出价：房屋记录里的（完成交割时才写入）；还没写入就先用这套房最近一笔没取消的卖出交易里填的合同成交价（fromDeal = true，页面上标明来源） */
+export function salePriceOf(p) {
+  if (num(p.sale_price) != null) return { price: num(p.sale_price), fromDeal: false };
+  const d = (state.deals || []).filter((x) => x.property_id === p.id && x.kind === "sell" && x.outcome !== "cancelled" && num(x.price) != null).sort((a, b) => String(b.created_at || b.closing_on || "").localeCompare(String(a.created_at || a.closing_on || "")))[0];
   return d ? { price: num(d.price), fromDeal: true } : { price: null, fromDeal: false };
 }
 export const carGain = (a) => { const buy = num(a.purchase_price), sale = num(a.vehicle?.sale_price); return { buy, sale, gain: buy != null && sale != null ? r2(sale - buy) : null }; };
@@ -62,7 +70,7 @@ const step = (n, title, body, hint = "") => `<section class="tax-step"><h4><span
 /** 一块清单：行 + 合计 + 「＋ 添加一项」（点了才展开小表单） */
 function listBlock(p, s) {
   const x = propOf(p.id), { rows, total } = itemsOf(x, s, p.id), key = `${p.id}|${s.key}`, adding = ui.add === key;
-  const li = rows.map((r) => `<li class="tax-imp ${r.missing ? "is-missing" : ""}" ${rowAttrs(r.on, r.desc, r.amount)}><span class="tax-imp-d">${r.on ? `<small class="muted">${esc(r.on)}</small>` : ""}${r.link ? `<span title="${esc(r.link === "income" ? t("链接到收入记录，金额跟着记录走") : t("链接到花费记录，金额跟着记录走"))}">🔗 </span>` : ""}${esc(r.desc || "")}${r.missing ? ` <small class="form-error">${t("记录已删除，不计入")}</small>` : ""}</span><b class="tax-imp-a">${money(+r.amount || 0)}</b><button type="button" class="ui-btn" data-size="sm" data-tone="ghost" data-tax-item-del="${esc(r.legacy ? `${p.id}|legacy|${r.legacy}` : `${key}|${r.i}`)}" aria-label="${esc(r.link ? t("解除链接") : t("删除这一条"))}">×</button></li>`).join("");
+  const li = rows.map((r) => `<li class="tax-imp ${r.missing ? "is-missing" : ""}" ${rowAttrs(r.on, r.desc, r.amount)}><span class="tax-imp-d">${r.on ? `<small class="muted">${esc(r.on)}</small>` : ""}${r.closing ? `<span title="${esc(t("来自 房屋 → 交易 → Closing statement，要改去那里改"))}">🧾 </span>` : ""}${r.link ? `<span title="${esc(r.link === "income" ? t("链接到收入记录，金额跟着记录走") : t("链接到花费记录，金额跟着记录走"))}">🔗 </span>` : ""}${esc(r.desc || "")}${r.missing ? ` <small class="form-error">${t("记录已删除，不计入")}</small>` : ""}</span><b class="tax-imp-a">${money(+r.amount || 0)}</b>${r.closing ? "<span></span>" : `<button type="button" class="ui-btn" data-size="sm" data-tone="ghost" data-tax-item-del="${esc(r.legacy ? `${p.id}|legacy|${r.legacy}` : `${key}|${r.i}`)}" aria-label="${esc(r.link ? t("解除链接") : t("删除这一条"))}">×</button>`}</li>`).join("");
   const picking = s.link && ui.pick === key, linkedSet = linkedRefs(x, SECS.filter((z) => z.link === s.link).map((z) => z.key), s.link);
   const linkBtn = s.link && !adding && !picking ? ` <button type="button" class="ui-btn tax-add-btn" data-size="sm" data-tone="ghost" data-tax-pick="${esc(key)}">🔗 ${s.link === "income" ? t("从收入记录里选") : t("从花费记录里选")}</button>` : "";
   const form = picking ? pickerHtml(p, key, s.link, leafLabel, isTransfer, linkedSet, money) : adding ? `<form class="tax-item-form" data-tax-item="${esc(key)}" novalidate>
@@ -75,6 +83,8 @@ function listBlock(p, s) {
   return step(s.n, t(s.title), `${rows.length ? `<ul class="tax-imps">${li}</ul><p class="tax-sub-total">${t("小计")} <b>${money(total)}</b></p>` : `<p class="muted">${t("还没有。没有就不用填，直接往下。")}</p>`}${form}`, s.hint ? t(s.hint) : "");
 }
 
+/** 按 Closing statement 算出的到手现金（只是参考，不参与收益计算；没有明细就不画） */
+const cashRow = (p) => { const c = closingCash(p.id); return c == null ? "" : row(t("到手现金（按 Closing statement）"), money(c)); };
 export function homeCard(p) {
   const g = homeGain(p), x = g.x, rental = p.role === "landlord";
   const verdict = !g.ready ? `<p class="muted">${t("缺买入价或卖出价：在 房屋 → 交易 里把成交价记上，这里才能算。")}</p>`
@@ -86,10 +96,10 @@ export function homeCard(p) {
     ${closingBlock(p)}
     ${step("①", t("买入价"), (() => { const b = buyPriceOf(p); return `<p><b>${b.price != null ? money(b.price) : NA}</b> <span class="muted">${b.fromDeal ? t("来自 房屋 → 交易 里填的价格；交易点「完成交割」后会写进房屋记录") : b.price != null ? t("来自 房屋 的记录，这里只读") : t("房屋记录里还没有买入价；在 房屋 → 交易 的买入交易里填价格")}</span></p>`; })())}
     ${listBlock(p, SECS[0])}${listBlock(p, SECS[1])}${listBlock(p, SECS[2])}
-    ${step("⑤", t("卖出价（合同成交价）"), `<p><b>${p.sale_price != null ? money(p.sale_price) : NA}</b> <span class="muted">${t("来自 房屋 → 交易 的记录，这里只读")}</span></p>`, t("填合同成交价（Sale Price of Property）。不要用 closing statement 最后的 Due to Seller：它已扣掉还贷、地税分摊和各项费用，费用要在 ⑥ 里单独算，否则会重复扣。"))}
+    ${step("⑤", t("卖出价（合同成交价）"), (() => { const b = salePriceOf(p); return `<p><b>${b.price != null ? money(b.price) : NA}</b> <span class="muted">${b.fromDeal ? t("来自 房屋 → 交易 里填的合同成交价；交易点「完成交割」后会写进房屋记录") : t("来自 房屋 → 交易 的记录，这里只读")}</span></p>`; })(), t("填合同成交价（Sale Price of Property）。不要用 closing statement 最后的 Due to Seller：它已扣掉还贷、地税分摊和各项费用，费用要在 ⑥ 里单独算，否则会重复扣。"))}
     ${listBlock(p, SECS[3])}
     ${step("⑦", t("自住满 2 年？"), lived, t("卖出前 5 年里自己住满 2 年（夫妻都要满足使用条件），才有 50 万美元的排除额度。"))}
-    <section class="tax-step tax-result"><h4>${t("结果（参考）")}</h4><dl class="dt-list">${row(t("成本基础"), g.basis == null ? NA : money(g.basis))}${row(t("扣掉卖出费用后的卖价"), g.realized == null ? NA : money(g.realized))}</dl>${g.T.creditItems ? `<p class="hint">${t("closing 退款已调整成本基础：已按买入时的退款 / credit {a} 调低（不算收入）。", { a: money(g.T.creditItems) })}</p>` : ""}${verdict}</section>
+    <section class="tax-step tax-result"><h4>${t("结果（参考）")}</h4><dl class="dt-list">${row(t("成本基础"), g.basis == null ? NA : money(g.basis))}${row(t("扣掉卖出费用后的卖价"), g.realized == null ? NA : money(g.realized))}${cashRow(p)}</dl>${g.T.creditItems ? `<p class="hint">${t("closing 退款已调整成本基础：已按买入时的退款 / credit {a} 调低（不算收入）。", { a: money(g.T.creditItems) })}</p>` : ""}${verdict}</section>
     ${rental ? `<label>${t("土地占比 %（折旧要去掉土地，不确定先填 20）")}<input ${numAttrs("int", { max: 95 })} data-tax-prop="${esc(p.id)}" data-key="landPct" value="${x.landPct ?? ""}" placeholder="20"></label>
       <p class="hint">${t("出租房：每年折旧参考约 {a}（买入价 + 费用 − 退款 + 改善，去掉 {p}% 土地后 ÷ 27.5 年；第一年和最后一年要按月折算）。卖出时折旧会被「回收」征税，别漏。", { a: money(rentalDepreciation(p)), p: x.landPct ?? 20 })}</p>` : ""}
     <p class="hint">${t("政策待核对：自住满 2 年合并报税最多排除 50 万美元收益（单身 25 万）；出租过的部分有折旧回收。")} <a href="https://www.irs.gov/taxtopics/tc701" target="_blank" rel="noopener">${t("官方说明")} ↗</a></p></section>`;

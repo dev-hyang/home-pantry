@@ -4974,4 +4974,8 @@ export const EN = {
   "买方贷方合计": "Buyer credits total",
   "买方应付 Balance Due FROM Buyer": "Buyer cash due (Balance Due FROM Buyer)",
   "Closing statement": "Closing statement",
+  "中介佣金、过户费…。卖出交易里记了 Closing statement 的话，卖出费用会自动出现在这里（带 🧾，只读）；其余的在这里手填。": "Agent commission, transfer fees… If the sale deal has a Closing statement, the selling costs show up here automatically (marked 🧾, read-only); add anything else by hand.",
+  "来自 房屋 → 交易 → Closing statement，要改去那里改": "From Home → Deal → Closing statement; edit it there",
+  "来自 房屋 → 交易 里填的合同成交价；交易点「完成交割」后会写进房屋记录": "From the contract price entered under Home → Deal; it is written to the property record when you complete the closing",
+  "到手现金（按 Closing statement）": "Cash to seller (from the Closing statement)",
 };

@@ -6,12 +6,12 @@ import { numAttrs } from "../core/ui-num.js";
 import { esc, fmtDate, money, num } from "../core/util.js";
 import { t } from "../core/i18n.js";
 import { state } from "../core/state.js";
-import { Store } from "../core/store.js";
 import { pricesOk } from "../core/finance-access.js";
-import { render } from "../app/render.js";
+import { closingOf, ensureClosing } from "./closing-data.js";
 import { dealHref } from "./deal-tasks.js";
 import { BUCKETS, BUCKET_NAME, CALC_BUCKETS, FORM_TYPES, SECTIONS, reconcile, reconcileState, summarize } from "./closing-lib.js";
 
+export { closingOf, ensureClosing, reloadClosing } from "./closing-data.js";
 /** 界面状态（不入库）：add = 正在加一项；other = 也录对方那一栏 */
 export const closingUi = { add: false, other: false };
 const NA = `<span class="muted">—</span>`;
@@ -20,14 +20,6 @@ const sel = (name, opts, v, extra = "") => `<select name="${name}" data-nosearch
 const row = (k, v) => `<div data-variant="detail" class="ui-row dt-row"><dt>${esc(k)}</dt><dd>${v}</dd></div>`;
 const m = (n) => `<span data-money>${money(n)}</span>`;
 
-/** 这笔交易的明细 / 表头；还没读过就读一次（打开这一页才读），读完重画 */
-export function ensureClosing() {
-  const c = state.dealClosing; if (c.loaded || c.loading) return;
-  c.loading = true;
-  Store.listDealClosing().then((r) => Object.assign(c, r, { loaded: true, loading: false })).catch((e) => { console.warn("[closing]", e.message); Object.assign(c, { loaded: true, loading: false, off: false }); }).then(() => render(false));
-}
-export async function reloadClosing() { Object.assign(state.dealClosing, await Store.listDealClosing(), { loaded: true, loading: false }); render(false); }
-export const closingOf = (deal) => ({ items: state.dealClosing.items.filter((x) => x.deal_id === deal.id), head: state.dealClosing.heads.find((h) => h.deal_id === deal.id) || {} });
 /** 交易主页那一行的说明：几条、对账结果 */
 export function closingDesc(deal) {
   const c = state.dealClosing; if (!c.loaded) return t("成交结算单的每一行费用，自动分类、对账；卖出费用带进税务");

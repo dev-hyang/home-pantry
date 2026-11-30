@@ -7,7 +7,8 @@ import { lang, t } from "../core/i18n.js";
 import { state } from "../core/state.js";
 import { href } from "../core/router.js";
 import { ensureSpend } from "./tax-links.js";
-import { buyPriceOf, carCard, carGain, homeCard, homeGain } from "./tax-sales.js";
+import { buyPriceOf, carCard, carGain, homeCard, homeGain, salePriceOf } from "./tax-sales.js";
+import { ensureClosing } from "../house/closing-data.js";
 import { render } from "../app/render.js";
 
 const money = (n) => `<span data-money>${Units.money(n)}</span>`;
@@ -29,7 +30,7 @@ const card = (id, icon, name, tag, buy, sale, v) => `<a class="panel dt-block ta
     <p class="muted">${t("买入价")} ${buy != null ? money(buy) : NA} · ${t("卖出价")} ${sale != null ? money(sale) : NA}</p><p>${v}</p></div><span class="ui-chev" aria-hidden="true">›</span></a>`;
 
 function homeSummary(p) {
-  const g = homeGain(p), buy = buyPriceOf(p).price, sale = p.sale_price != null ? Number(p.sale_price) : null;
+  const g = homeGain(p), buy = buyPriceOf(p).price, sale = salePriceOf(p).price;
   return card(p.id, "🏡", p.name, tx(p.role === "landlord" ? "出租" : "自住", p.role === "landlord" ? "rental" : "owner-occupied"), buy, sale, verdict(g.gain, g.ready));
 }
 function carSummary(a) {
@@ -39,6 +40,7 @@ function carSummary(a) {
 
 export function salesTab() {
   const homes = salesHomes(), cars = salesCars(), id = state.route?.q?.get("a") || "";
+  ensureClosing();   // Closing statement 里的卖出费用（⑥ 自动带入）：读一次
   ensureSpend(homes.map((p) => p.id), () => render(false));   // 这几套房关联的花费：读一次，读完重画
   const home = homes.find((p) => p.id === id), car = cars.find((a) => a.id === id);
   if (home) return homeCard(home);
