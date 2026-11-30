@@ -32,6 +32,7 @@ export const GEAR_RULES = [
   [null, "手机壳|手机膜|手机支架|钢化膜|phone case|phone stand|phone holder|screen protector", "gear_digital", "手机配件"],
   [null, "手机|iphone|smartphone|cell ?phone|mobile phone|android phone", "gear_digital", "手机"],
   // 家具、家纺、装饰收纳
+  [null, "(solar|outdoor|patio|户外|庭院|太阳能).*(string light|灯串|串灯|fairy light)|(string light|灯串|串灯).*(outdoor|patio|solar|户外|庭院|太阳能)", "gear_outdoor", "户外灯具"],   // 2026-11-30.5：户外 / 太阳能灯串归户外庭院（室内灯串仍是家具 · 灯具）
   [null, "string light|灯串|串灯|fairy light|led strip|灯带", "gear_furniture", "灯具"],
   [null, "电视柜|梳妆台|tv stand|vanity|console table", "gear_furniture", "柜子床头柜"],
   [null, "隔尿垫|mattress protector|mattress pad|waterproof mattress|床笠|床上用品", "gear_home", "床品被褥"],

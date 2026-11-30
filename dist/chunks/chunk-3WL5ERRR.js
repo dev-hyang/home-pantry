@@ -1,1 +1,0 @@
-import{b as e}from"./chunk-NHX2JVXT.js";import{M as r,f as o}from"./chunk-7U7P2H4C.js";import{k as t}from"./chunk-M74F742D.js";function i(){return e()?(r(t("用卡是只读的：家主开放财务权限后才能修改")),!0):!1}var c=()=>window.CARDS,u=n=>o(n??""),f=()=>Units.region.currency,m=()=>Math.round((Date.now()-new Date(`${c().AS_OF}T12:00:00`))/864e5);export{i as a,c as b,u as c,f as d,m as e};
