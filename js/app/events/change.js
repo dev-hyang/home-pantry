@@ -25,7 +25,7 @@ import { setTodayPref } from "../../today.js";
 import { state } from "../../core/state.js";
 import { t } from "../../core/i18n.js";
 import { setOverviewRange } from "../../bills/overview-state.js";
-import { onKindPick, onPersonPick } from "../lazy-modules.js";
+import { onKindPick, onPersonPick, roomsChange } from "../lazy-modules.js";
 import { renderInvList } from "../lazy-modules.js";
 import { resolvePayAccount } from "../../bills/card-picker.js";
 import { cardHintHtml, pickResultHtml } from "../../bills/cards-review.js";
@@ -36,6 +36,7 @@ import { hydrateModelSelect, onModelPick, setDevicePerson } from "../lazy-module
 import { renderSpendList, renderSpendRecords, spendRowsLoaded } from "../lazy-modules.js";
 
 export async function onMainChange(e) {
+  if (e.target.dataset?.roomEdit) return roomsChange(e);   // 房间 / 点位的改名、楼层、启用（js/house/rooms-actions.js）
   if (e.target.dataset?.dealSel) {   // 交易时间线：完成情况 / 阶段 / 显示 / 排序（下拉框）
     const v = e.target.value, k = e.target.dataset.dealSel;
     if (k === "filter") state.dealFilter = v; else if (k === "stage") state.dealStage = v; else if (k === "act") state.dealActFilter = v;

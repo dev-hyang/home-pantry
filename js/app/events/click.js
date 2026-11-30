@@ -5,13 +5,14 @@ import { MONEY_ACTIONS, clickMoney } from "./click-money.js";
 import { PANTRY_ACTIONS, clickPantry } from "./click-pantry.js";
 import { TODAY_ACTIONS, clickToday } from "./click-today.js";
 import { budgetAction } from "../../bills/budget.js";
-import { fixAction, recallAction, scanAction } from "../lazy-modules.js";
+import { fixAction, recallAction, roomsAction, scanAction } from "../lazy-modules.js";
 import { friendlyErr } from "../errors.js";
 import { go } from "../../core/router.js";
 import { payeeAction } from "../../stats/payees.js";
 import { refresh } from "../data.js";
 import { render } from "../render.js";
 import { shopScanAction } from "../../pantry/shop-scan.js";
+import { saveHouseForm } from "../actions/house-form.js";
 import { t } from "../../core/i18n.js";
 import { toast } from "../../core/util.js";
 import { shopsAction } from "../lazy-modules.js";
@@ -27,6 +28,7 @@ export async function onMainClick(e) {
     if (action?.startsWith("scan-")) return scanAction(action, el, { go, refresh });
     if (action?.startsWith("shops-")) return shopsAction(action, el, { render, go, refresh });
     if (action?.startsWith("shopscan-")) return shopScanAction(action, el, { render: () => render(false) });   // 拍照加入购物车（js/pantry/shop-scan.js）   // 常去的商店与特价（js/shops/views.js）
+    if (action?.startsWith("room-")) return roomsAction(action, el, { saveForm: saveHouseForm });   // 房间与存放位置（js/house/rooms-actions.js）
     if (action?.startsWith("fix-")) return fixAction(action, el, { refresh, render, go });   // 出了问题？诊断与配件
     if (action?.startsWith("recall-")) return recallAction(action, el, { refresh, render });   // 设备召回：清除标记 / 重新打开
     if (action?.startsWith("budget-") || action === "shop-advice-close") return budgetAction(action, { refresh, render }, el);

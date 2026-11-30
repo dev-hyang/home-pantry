@@ -122,6 +122,7 @@ export const cloudHouse = {
     const row = { property_id: pid, household_id: this.hid, region: p.region, house_type: p.house_type, year_built: p.year_built ?? null,
       features: p.features || [], exterior: p.exterior || [], roof: p.roof || null, flooring: p.flooring || [], updated_by: state.user.id };
     for (const k of INSURANCE_FIELDS) row[k] = p[k] ?? (k === "insured" ? false : null);
+    row.layout = p.layout ?? null;   // 房间构成（迁移 120）：几房几卫、几层、有无洗衣房 / 书房……
     row.emergency = p.emergency ?? null; row.hoa = p.hoa ?? null; row.ownership = p.ownership ?? null;   // jsonb：HOA（含费用拆分、出租规则、诉讼）、产权税务车位（迁移 038）
     let r = await this.sb.from("house_profiles").upsert(row, { onConflict: "property_id" });
     if (r.error && /ownership/i.test(r.error.message) && !row.ownership) { delete row.ownership; r = await this.sb.from("house_profiles").upsert(row, { onConflict: "property_id" }); }   // 还没执行迁移 038 且没填产权那块：照旧保存

@@ -19,6 +19,7 @@ export function customTerms() {
   const out = new Map();   // term → 来源说明
   const add = (term, src) => { if (term && !out.has(term)) out.set(term, src); };
   for (const l of customLocations()) add(l.name, t("存放位置"));
+  for (const p of state.places || []) if (!p.name_en) add(p.name, p.kind === "room" ? t("房间") : t("点位"));   // 自己加 / 改过名的房间和点位（模板自带的有中英文，不用翻）
   for (const c of CATEGORIES) {
     if (c.custom) { add(c.name, t("分类")); for (const s of c.subs || []) add(s, t("小类")); }
     else if (c.overridden) { if (c.name !== c.base.name) add(c.name, t("分类")); for (const s of c.subs || []) if (!(c.base.subs || []).includes(s)) add(s, t("小类")); }

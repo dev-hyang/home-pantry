@@ -4859,3 +4859,19 @@ body.scan-mask-open { overflow: hidden; }
 /* 相近分类的一行说明（core/cat-hints.js）：灰色小字，没有说明就不占位 */
 .cat-hint { display: block; font-weight: 400; line-height: 1.4; text-wrap: balance; }   /* 两行时平均断开，不留一两个字孤零零在第二行 */
 .cat-hint:empty { display: none; }
+
+/* ── 房屋资料 → 房间与存放位置（js/house/rooms-ui.js） ── */
+.rooms-panel .sub-legend { margin: 16px 0 6px; }
+.room-card { border: 1px solid var(--line-soft); border-radius: 12px; margin: 8px 0; background: var(--surface); }
+.room-card > summary { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 12px; cursor: pointer; list-style: none; }
+.room-card > summary::-webkit-details-marker { display: none; }
+.room-card > summary .muted { margin-left: auto; font-size: 12.5px; }
+.room-card[open] > summary .ui-chev { transform: rotate(180deg); }
+.room-body { padding: 4px 12px 12px; border-top: 1px solid var(--line-soft); }
+.room-card.is-off > summary b, .spot-row.is-off input { opacity: .55; }
+.spot-list { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
+.spot-row { display: grid; grid-template-columns: minmax(0, 1fr) 80px 96px; align-items: center; gap: 8px 12px; }   /* 固定列宽：各行的「启用」对齐 */
+.spot-row input[data-room-edit="name"] { width: 100%; box-sizing: border-box; }
+.spot-add { display: flex; gap: 8px; align-items: center; margin-top: 10px; }
+.spot-add input { flex: 1; min-width: 0; box-sizing: border-box; }
+@media (max-width: 560px) { .spot-row { grid-template-columns: minmax(0, 1fr) 80px; } .spot-row > .muted, .spot-row > .ui-btn { grid-column: 1 / -1; justify-self: end; } .spot-add { flex-wrap: wrap; } .spot-add .ui-btn { width: 100%; } }

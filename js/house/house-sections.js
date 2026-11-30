@@ -8,11 +8,14 @@ import { href } from "../core/router.js";
 import { lang, t } from "../core/i18n.js";
 import { state } from "../core/state.js";
 import { H } from "./asset-common.js";
+import { roomsSummary } from "./rooms-ui.js";
+import { layoutOf } from "../core/rooms-logic.js";
 
 /* ── 资料分区：列表页显示完成度，点进去只改一块 ── */
 /** 房屋资料各块的「问咩咩」问题 */
 export const PROFILE_ASK = { type: "我这种房型通常要自己负责哪些维护？", address: "建成年份从哪查？老房子要特别注意什么？", insurance: "我这种房子买哪种保险、保额怎么定？保单上这些项是什么意思？",
   hoa: "HOA 月费一般包含什么？特殊评估、出租限制、储备金这些怎么看？", emergency: "总水阀、燃气阀、配电箱一般在哪？怎么关？", features: "家里这些设施各自要做什么日常保养？", materials: "这几种外墙 / 屋面 / 地面材料各要注意什么？",
+  rooms: "我这种房子一般有哪些房间和储物位置？怎么给柜子起名好找东西？",
   ownership: "缴税号（PIN）在哪查？车位是否 deeded、税务减免怎么申请？" };
 export const PROFILE_SECTIONS = [
   { id: "type", icon: "🏡", name: "地区、房型与用途" },
@@ -22,6 +25,7 @@ export const PROFILE_SECTIONS = [
   { id: "ownership", icon: "📜", name: "产权、税务与车位" },
   { id: "emergency", icon: "🚨", name: "应急信息与关键位置" },
   { id: "features", icon: "🔧", name: "家里有这些设施" },
+  { id: "rooms", icon: "🚪", name: "房间与存放位置" },
   { id: "materials", icon: "🧱", name: "外墙、屋面与地面材料" },
 ];
 const filled = (vals) => vals.filter((v) => v != null && v !== "" && v !== false).length;
@@ -47,6 +51,7 @@ export function sectionStatus(d, id) {
     }
     case "emergency": { const n = emergencyFilled(d); return { text: n ? t("{n} / {m}", { n, m: EMERGENCY_FIELDS.length }) : t("未填"), pct: Math.round((n / EMERGENCY_FIELDS.length) * 100) }; }
     case "features": return { text: t("{n} 项", { n: (d.features || []).length }), pct: null };
+    case "rooms": { const L = layoutOf(d.layout, d.region, d.house_type), s = roomsSummary(d); return { text: [t("{b} 房 {a} 卫", { b: L.beds, a: L.baths }), s.rooms ? t("{n} 个房间 · {m} 个点位", { n: s.rooms, m: s.spots }) : t("未生成房间清单")].join(" · "), pct: null }; }
     case "materials": {
       const e = (d.exterior || []).length, f = (d.flooring || []).length, r = d.roof ? 1 : 0;
       if (!e && !f && !r) return { text: t("未填"), pct: 0 };

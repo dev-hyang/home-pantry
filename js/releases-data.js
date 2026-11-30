@@ -2,6 +2,12 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-11-30.9", title: { zh: "房屋资料新增「房间与存放位置」：按几房几卫自动生成房间和柜子", en: "Home profile gets “Rooms & storage spots”: rooms and cabinets generated from your layout" }, items: [
+    { k: "new", zh: "房屋资料里多了「房间与存放位置」：填几房几卫、几层，再勾一下有无洗衣房、书房、阁楼、玄关等，就能生成这套房子的房间清单；公寓和独栋、北美和中国的房间不一样。", en: "The home profile has a new “Rooms & storage spots” section: enter bedrooms, bathrooms and floors, tick laundry, study, attic, entry… and a room list is generated; condos, houses, North America and China differ." },
+    { k: "new", zh: "每个房间自带常用的存放位置，例如厨房有冰箱冷藏 / 冷冻、墙面橱柜、下橱柜、水槽下柜、台面橱柜；卧室有衣柜、床头柜；书房没有衣柜。房间和位置都能改名、停用、设楼层，也可以自己加。", en: "Each room comes with common storage spots (kitchen: fridge, freezer, wall cabinets, under-sink…; bedrooms: closet, nightstand). Rooms and spots can be renamed, disabled, put on a floor, or added." },
+    { k: "better", zh: "次卧、客卫有多个时自动编号；同类房间在不同楼层时显示成「1 楼客卫」「2 楼客卫」。接下来物品和设备的位置会选这些房间。", en: "Several bedrooms or guest baths are numbered automatically; the same room type on different floors shows as “Floor 1 Guest bath”. Items and equipment will pick these rooms next." },
+    { k: "better", zh: "内置的房间和位置名中英文都有，切换语言自动跟着变；自己加或改过名的，会出现在 设置 → 语言、地区与单位 →「自定义名称的翻译」里，填上 English / 繁體 就会按语言显示，不填就原样显示。", en: "Built-in room and spot names are available in both languages and follow the language setting; ones you add or rename appear under Settings → Language, region & units → “Translations of custom names”, where you can add English / Traditional Chinese (otherwise they show as typed)." },
+  ] },
   { v: "2026-11-30.8", title: { zh: "「适用人群」标签扩展到个人护理和母婴耗材，详情页没标的会显示「未标」", en: "“Who it is for” tags now also work for personal care and baby items" }, items: [
     { k: "better", zh: "个人护理（洗发沐浴、护肤、防晒…）和母婴耗材（纸尿裤、湿巾、婴儿洗护…）也能标适用人群：婴幼儿、儿童、成人、老人、孕妇，可多选；以前只有药品能标。", en: "Personal care and baby supplies can now be tagged too: infants, children, adults, seniors, pregnant — pick several if needed. It used to be medicines only." },
     { k: "better", zh: "物品详情页的「适用人群」一行：能标的大类（药品、个人护理、母婴）里还没标的显示「未标」，提醒你去标；库存的人群筛选里多了「还没标人群的」。", en: "On the item page, the “Who it is for” row now shows “Not tagged” for medicine, personal care and baby items without a tag, and the Stock filter has “Not tagged yet”." },

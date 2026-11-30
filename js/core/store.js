@@ -8,6 +8,8 @@ import { guessFor } from "./sub-guess.js";
 import { cloudBills } from "./store/cloud-bills.js";
 import { cloudFinance } from "./store/cloud-finance.js";
 import { cloudHouse } from "./store/cloud-house.js";
+import { cloudPlaces } from "./store/cloud-places.js";
+import { demoPlaces } from "./store/demo-places.js";
 import { cloudPantry } from "./store/cloud-pantry.js";
 import { cloudPeople } from "./store/cloud-people.js";
 import { cloudShops } from "./store/cloud-shops.js";
@@ -63,7 +65,7 @@ export const DemoStore = {
   reset() { this.db = Object.assign(seedDemo(), { _cat063: true, _cat064: true }); this.load(); },
 
 };
-Object.assign(DemoStore, demoPantry, demoShops, demoSpend, demoSuperseded, demoHouse, demoBills, demoFinance, demoPeople);
+Object.assign(DemoStore, demoPantry, demoShops, demoSpend, demoSuperseded, demoHouse, demoPlaces, demoBills, demoFinance, demoPeople);
 /* ───────────── 数据层：Supabase 云端 ───────────── */
 export const ITEM_FIELDS = ["name", "category", "subcategory", "unit", "quantity", "min_quantity", "location", "expiry_date", "lead_days", "avg_daily_use", "notes", "asset_ids", "property_id", "owner_asset_id"];
 export const ASSET_FIELDS = ["property_id", "kind", "type", "name", "location", "brand", "model", "serial", "installed_on", "manufacture_year", "warranty_until", "labor_warranty_until",
@@ -246,13 +248,13 @@ export const CloudStore = {
     if (this.channel) this.sb.removeChannel(this.channel);
     const f = { schema: "public", filter: `household_id=eq.${this.hid}` };
     let ch = this.sb.channel(`hh-${this.hid}`);
-    for (const table of ["items", "shopping_list", "purchases", "house_profiles", "assets", "maintenance_logs", "seasonal_tasks", "properties", "bills_recurring", "bills_recurring_payments", "bills_recurring_assessments", "bills_recurring_assessment_items", "bills_one_time", "bills_one_time_payments", "income_records", "income_repayments", "income_access", "debt_accounts", "debt_transactions", "account_balances", "asset_valuations", "net_worth_snapshots", "property_deals", "deal_task_done", "deal_task_overrides", "deal_custom_tasks", "deal_events", "deal_plans", "plan_candidates", "plan_offers", "custom_seasonal_tasks", "custom_categories", "custom_locations", "custom_terms", "shops", "shop_deals", "shop_deal_runs"]) {
+    for (const table of ["items", "shopping_list", "purchases", "house_profiles", "places", "assets", "maintenance_logs", "seasonal_tasks", "properties", "bills_recurring", "bills_recurring_payments", "bills_recurring_assessments", "bills_recurring_assessment_items", "bills_one_time", "bills_one_time_payments", "income_records", "income_repayments", "income_access", "debt_accounts", "debt_transactions", "account_balances", "asset_valuations", "net_worth_snapshots", "property_deals", "deal_task_done", "deal_task_overrides", "deal_custom_tasks", "deal_events", "deal_plans", "plan_candidates", "plan_offers", "custom_seasonal_tasks", "custom_categories", "custom_locations", "custom_terms", "shops", "shop_deals", "shop_deal_runs"]) {
       ch = ch.on("postgres_changes", { event: "*", table, ...f }, onChange);
     }
     this.channel = ch.subscribe();
   },
 };
-Object.assign(CloudStore, cloudPantry, cloudShops, cloudSpend, cloudSuperseded, cloudHouse, cloudBills, cloudFinance, cloudPeople);
+Object.assign(CloudStore, cloudPantry, cloudShops, cloudSpend, cloudSuperseded, cloudHouse, cloudPlaces, cloudBills, cloudFinance, cloudPeople);
    // 方法按领域分在 core/store/ 下，this 仍然是 CloudStore
 
 export let Store = DemoStore;
