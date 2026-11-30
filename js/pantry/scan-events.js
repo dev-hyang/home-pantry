@@ -6,6 +6,7 @@ import { aiReady, aiSettings, askText, providerOf } from "../core/ai.js";
 import { droppedTotal, redactOrderText } from "./scan-redact.js";
 import { blankRow, dupCands, markDups, startManual, updateSum } from "./scan-page.js";
 import { findItem, normName, scanSpaces, similarItems } from "../core/item-match.js";
+import { defaultLocation } from "../core/storage-cond.js";
 import { href } from "../core/router.js";
 import { loadNear, matchOpenShopping, pairRows } from "../stats/dup-check.js";
 import { spendChanged } from "../core/spend-data.js";
@@ -197,7 +198,7 @@ async function confirm(ctx) {
       const at = pastAt(x.now);   // 补录以前的购物：新物品算购买那天建的（几张小票合并时取最早的一天）
       if (ex) { ex.quantity = Math.round((ex.quantity + x.qty) * 100) / 100; if (at && (!ex.created_at || at < ex.created_at)) ex.created_at = at; }
       else newItems.set(key, { name: x.name.slice(0, 60), category: x.cat, subcategory: x.sub || subGuess(x.name, x.cat), unit: x.unit, quantity: Math.round(x.qty * 100) / 100, min_quantity: 0,
-        location: catOf(x.cat).loc || null, expiry_date: null, lead_days: 0, avg_daily_use: null, notes: null, ...(at ? { created_at: at } : {}) });   // 新物品默认不提醒：少货线、提前天数都是 0（和手动新建一致，要提醒再到物品页打开）
+        location: defaultLocation(x.cat) || null, expiry_date: null, lead_days: 0, avg_daily_use: null, notes: null, ...(at ? { created_at: at } : {}) });   // 新物品默认不提醒：少货线、提前天数都是 0（和手动新建一致，要提醒再到物品页打开）
     }
     if (newItems.size) { await Store.addItems([...newItems.values()]); created = newItems.size; }
     for (const x of rows) {

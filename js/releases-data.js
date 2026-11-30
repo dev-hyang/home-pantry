@@ -2,6 +2,10 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-11-30.13", title: { zh: "冷藏 / 冷冻 / 常温改成「存放条件」标签，不再当位置", en: "Refrigerated / frozen / room temperature are now a Storage tag, not a place" }, items: [
+    { k: "better", zh: "食品物品上多了「存放条件」标签（❄️ 冷藏、🧊 冷冻、🌡️ 常温），由大类自动带出，不用再录入；物品详情里也有这一行。", en: "Food items now show a Storage tag (refrigerated, frozen, room temperature) derived from the category; no need to enter it, and it is on the item page too." },
+    { k: "better", zh: "新建物品不再默认把位置选成「冷藏」「冷冻」「常温」——那不是位置。真正的位置选房间和点位，例如 厨房 · 冰箱冷藏、地下室 · 冷冻柜。旧数据里写着「冷藏」的，列表里不再重复当位置显示。", en: "New items no longer default the place to Refrigerated, Frozen or Room temperature, which are not places; pick a room and spot such as Kitchen · Fridge or Basement · Chest freezer. Old items whose place says Refrigerated no longer repeat it as a place." },
+  ] },
   { v: "2026-11-30.12", title: { zh: "物品和设备的位置改成：房产（或车辆）→ 房间 → 点位", en: "Item and equipment places are now: property (or vehicle) → room → spot" }, items: [
     { k: "new", zh: "添加 / 编辑物品时，「放在哪里」先选房产或车辆（或全家共用），再选房间和点位（例如 厨房 · 水槽下柜、2 楼客卫 · 浴室柜）；选项来自 房屋资料 → 房间与存放位置，选了哪套房产就只列那套的房间。所有物品都能选归属，不再只有汽车房屋消耗品。", en: "When adding or editing an item, “Kept at” now picks a property or vehicle (or the whole family), then a room and spot, e.g. Kitchen · Under-sink cabinet. Options come from Home profile → Rooms & storage spots, and every item can have an owner now." },
     { k: "new", zh: "设备也选房间和点位；选车辆时自动有「车内」和后备箱、手套箱、座椅下、车门储物格、中控储物。", en: "Equipment can pick a room and spot too; a vehicle automatically gets Inside the car with trunk, glove box, under the seats, door pockets and console." },

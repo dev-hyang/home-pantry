@@ -1510,6 +1510,7 @@ export const EN = {
   "整个房间": "Whole room",
   "现在的位置：{loc}（旧写法）。选一个房间 / 点位会替换它。": "Current place: {loc} (old style). Pick a room / spot to replace it.",
   "这一处还没有房间清单：在 房屋资料 → 房间与存放位置 里生成后，这里就能选房间和点位。": "No room list here yet: generate it under Home profile → Rooms & storage spots, then you can pick a room and spot.",
+  "存放条件": "Storage",
   "清洁工具": "Cleaning tools", "防护用品": "Protective gear", "铲雪除冰": "Snow & ice removal", "垃圾桶回收桶": "Trash & recycling bins",
   "马桶水箱配件": "Toilet tank parts", "水管配件": "Plumbing fittings", "烧烤燃料": "Grill fuel", "庭院耗材": "Yard supplies", "滤芯电瓶": "Filters & batteries", "应急备用": "Emergency backup",
   "相机": "Cameras",
