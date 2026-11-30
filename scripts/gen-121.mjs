@@ -1,6 +1,6 @@
 // 生成 supabase/migrations/121_places_backfill.sql + 121_preview.sql：把已有物品 / 设备的旧「位置文字」对应到房间 / 点位，并默认挂到主房产（车内 → 车辆）。
 // 用法（在 home-pantry 目录）：node scripts/gen-121.mjs <快照目录>   快照 = snap_places.json / snap_props.json / snap_assets.json / snap_veh.json（从线上库只读导出）
-// 对照表 MAP 里 decision = true 的是需要用户拍板的去向（冷冻、常温、卫生间、衣柜、卧室、儿童房）；这里写的是「建议默认值」，用户改了就改这里再生成。
+// 对照表 MAP：第 4 项 = 是否还需要用户拍板；2026-11-30 用户已定：冷冻 → 地下室冷冻柜、常温 → 食品储藏柜、卧室 → 主卧、衣柜 → 主卧衣柜、卫生间 → 主卫、儿童房 → 2 楼次卧 1。
 // 只给还没有 place_id 的物品写；已有归属（property_id / owner_asset_id）的不改；location 文字同时改成「房间 · 点位」（旧页面、筛选照样读得到）。不删任何数据。
 import { readFileSync, writeFileSync } from "node:fs";
 import { placePath } from "../js/core/rooms-logic.js";
@@ -18,15 +18,15 @@ const text = (p) => placePath(p, mine, false, (s) => s);
 /** [旧位置文字, 房间 key, 点位 key | null, 是否需要用户拍板, 说明] */
 const MAP = [
   ["冷藏", "kitchen", "fridge", false, "食品冷藏 → 厨房 · 冰箱冷藏"],
-  ["冷冻", "kitchen", "freezer", true, "冷冻食品：厨房冰箱冷冻 还是 地下室冷冻柜（basement/freezer）"],
-  ["常温", "kitchen", "pantry_cab", true, "常温食品：厨房食品储藏柜 / 下橱柜 / 只到厨房"],
+  ["冷冻", "basement", "freezer", false, "冷冻食品 → 地下室 · 冷冻柜（你的决定：先全放地下室冷柜）"],
+  ["常温", "kitchen", "pantry_cab", false, "常温 → 厨房 · 食品储藏柜（你的决定）"],
   ["厨房柜", "kitchen", "base_cab", false, "厨房柜 → 厨房 · 下橱柜（要细分上柜 / 水槽下再改）"],
   ["厨房", "kitchen", null, false, "厨房"],
   ["储物间", "storage", null, false, "储物间"],
-  ["衣柜", "bed_primary", "closet", true, "衣柜：主卧 · 衣柜，还是按孩子 / 大人分到次卧"],
-  ["卧室", "bed_primary", null, true, "卧室：主卧，还是次卧"],
-  ["儿童房", "bed_f2_1", null, true, "儿童房：2 楼哪间次卧"],
-  ["卫生间", "bath_primary", null, true, "卫生间：主卫，还是 2 楼 / 1 楼客卫"],
+  ["衣柜", "bed_primary", "closet", false, "衣柜 → 主卧 · 衣柜（你的决定）"],
+  ["卧室", "bed_primary", null, false, "卧室 → 主卧（你的决定）"],
+  ["儿童房", "bed_f2_1", null, false, "儿童房 → 2 楼次卧 1（你的决定）"],
+  ["卫生间", "bath_primary", null, false, "卫生间 → 主卫（你的决定）"],
   ["车库", "garage", null, false, "车库"],
   ["地下室", "basement", null, false, "地下室"],
   ["工具间", "garage", "tool_wall", false, "工具间 → 车库 · 工具墙（你家没有独立工具间）"],
