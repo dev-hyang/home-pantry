@@ -2,6 +2,11 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-11-29.14", title: { zh: "家居耐用品新增「安全应急」「户外庭院」两个大类", en: "Two new durable categories: Safety & emergency and Outdoor & patio" }, items: [
+    { k: "new", zh: "安全应急：报警器（烟雾、一氧化碳、漏水）、灭火器、保险箱、应急包、手电应急灯。烟雾报警器不再算「智能家居」。", en: "Safety & emergency: alarms (smoke, CO, leak), fire extinguishers, safes, emergency kits, flashlights & lanterns. Smoke alarms are no longer under Smart home." },
+    { k: "new", zh: "户外庭院：庭院家具、烧烤炉、遮阳伞、户外取暖（火盆）、户外灯具（太阳能灯）。", en: "Outdoor & patio: patio furniture, grills, shade & umbrellas, outdoor heating (fire pits), outdoor lighting (solar lights)." },
+    { k: "better", zh: "输入名称时会自动选好；丙烷罐、木炭仍是消耗品（季节与庭院 · 烧烤燃料），不会被当成烧烤炉。", en: "Typing a name picks them automatically; propane and charcoal stay in supplies (Seasonal & yard · Grill fuel), not grills." },
+  ] },
   { v: "2026-11-29.13", title: { zh: "补了十个常用小类：垃圾桶、清洁工具、铲雪、烧烤燃料等", en: "Ten new everyday subcategories: trash bins, cleaning tools, snow removal, grill fuel…" }, items: [
     { k: "new", zh: "家居耐用品里多了：工具 · 清洁工具（扫把、拖把）、防护用品（手套、护目镜）；园艺工具 · 铲雪除冰（雪铲、吹雪机）；装饰收纳 · 垃圾桶回收桶。", en: "Home durables gain Tools · Cleaning tools and Protective gear, Garden · Snow & ice removal, and Decor · Trash & recycling bins." },
     { k: "new", zh: "汽车房屋消耗品里多了：水与管道 · 马桶水箱配件、水管配件；季节与庭院 · 烧烤燃料、庭院耗材；汽车养护 · 滤芯电瓶；电池灯泡 · 应急备用（蜡烛、火柴、应急饮水）。", en: "Home & car supplies gain toilet tank parts, plumbing fittings, grill fuel, yard supplies, filters & batteries, and emergency backup." },

@@ -95,7 +95,7 @@ export const RULES = [
 
 /** from = null 的规则作用在哪些分类上：只在家居耐用品里互相调整，不去动食品 */
 export const DURABLE_FROM = ["gear_home", "gear_kitchen", "gear_baby", "gear_clothes", "gear_tools", "gear_garden", "gear_digital", "gear_travel", "gear_study", "gear_car",
-  "gear_furniture", "gear_appliance", "gear_toys", "gear_decor"];
+  "gear_furniture", "gear_appliance", "gear_toys", "gear_decor", "gear_safety", "gear_outdoor"];
 const COMPILED = RULES.map(([from, re, cat, sub]) => [from, new RegExp(re, "i"), cat, sub]);
 const applies = (from, cat) => (from ? from.includes(cat) : DURABLE_FROM.includes(cat));
 

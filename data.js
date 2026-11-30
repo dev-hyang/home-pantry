@@ -37,6 +37,8 @@ window.GEAR_CATEGORIES = [
   { id: "gear_study",  name: "图书乐器", icon: "📚", color: "#4a5fb0", loc: "卧室",   subs: ["图书绘本", "教材教辅", "乐器", "学习用品"] },   // 学习用品 = 书包、计算器这类耐用的
   { id: "gear_car",    name: "车载用品", icon: "🚗", color: "#7a5c8e", loc: "车内",   subs: ["应急工具", "备胎", "车载电器", "车内收纳"] },
   { id: "gear_decor",  name: "装饰收纳", icon: "🎁", color: "#9a7fb0", loc: "储物间", subs: ["节日装饰", "收纳箱", "垃圾桶回收桶", "摆件", "晾晒·浴室收纳", "鞋架门厅"] },   // 2026-11-14 新增
+  { id: "gear_safety", name: "安全应急", icon: "🧯", color: "#c2554a", loc: "储物间", subs: ["报警器", "灭火器", "保险箱", "应急包", "手电应急灯"] },   // 2026-11-29.14 新增：报警器是整机（电池、蜡烛、应急饮水是耗材 → 汽车房屋消耗品 · 电池灯泡）；已装好要保养的烟雾报警器用设备档案
+  { id: "gear_outdoor", name: "户外庭院", icon: "⛱️", color: "#8a9a3f", loc: "车库", subs: ["庭院家具", "烧烤炉", "遮阳伞", "户外取暖", "户外灯具"] },   // 2026-11-29.14 新增：丙烷罐、木炭是耗材 → 季节与庭院 · 烧烤燃料；割草机、铲雪工具 → 园艺工具
 ].map((c) => ({ ...c, space: "gear" }));
 window.CATEGORIES.push(...window.GEAR_CATEGORIES);
 window.MEDICAL_GROUP = { id: "medical", name: "医疗", icon: "🏥", color: "#c2475f" };   // 医疗账单的付款（js/bills/medical.js 变成虚拟花费并进统计）；叶子分类 medical

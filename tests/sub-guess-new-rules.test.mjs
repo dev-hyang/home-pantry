@@ -38,3 +38,24 @@ test("房屋消耗品新小类：水管、马桶水箱、烧烤燃料、庭院�
   assert.deepEqual(guessFor("应急蜡烛", "house_safety", null), ["house_safety", "应急备用"]);
   assert.notDeepEqual(guessFor("炉子空气滤网 Furnace Air Filter", "house_hvac", null)?.[1], "滤芯电瓶");
 });
+
+// 2026-11-29.14 新大类：安全应急、户外庭院
+test("烟雾 / CO 报警器、灭火器、保险箱、手电筒归安全应急", () => {
+  assert.deepEqual(guessFor("烟雾报警器", "gear_digital", "智能家居"), ["gear_safety", "报警器"]);
+  assert.deepEqual(guessFor("Kidde Smoke & Carbon Monoxide Detector", "gear_digital", null), ["gear_safety", "报警器"]);
+  assert.deepEqual(guessFor("Fire Extinguisher 2.5 lb", "gear_tools", null), ["gear_safety", "灭火器"]);
+  assert.deepEqual(guessFor("防火保险箱", "gear_decor", null), ["gear_safety", "保险箱"]);
+  assert.deepEqual(guessFor("LED Flashlight", "gear_tools", null), ["gear_safety", "手电应急灯"]);
+  assert.deepEqual(guessFor("应急包", "gear_travel", null), ["gear_safety", "应急包"]);
+});
+test("摄像头、门铃仍是智能家居，不被安全应急抢走", () => {
+  for (const n of ["Ring Doorbell", "安全摄像头"]) assert.deepEqual(guessFor(n, "gear_digital", null), ["gear_digital", "智能家居"], n);
+});
+test("烧烤炉、遮阳伞、火盆、太阳能灯、庭院家具归户外庭院；木炭是燃料不是烧烤炉", () => {
+  assert.deepEqual(guessFor("Weber Gas Grill", "gear_travel", null), ["gear_outdoor", "烧烤炉"]);
+  assert.deepEqual(guessFor("Patio Umbrella 9ft", "gear_decor", null), ["gear_outdoor", "遮阳伞"]);
+  assert.deepEqual(guessFor("Fire Pit", "gear_garden", null), ["gear_outdoor", "户外取暖"]);
+  assert.deepEqual(guessFor("Solar Path Lights 12 pack", "gear_garden", null), ["gear_outdoor", "户外灯具"]);
+  assert.deepEqual(guessFor("Outdoor Dining Table", "gear_furniture", null), ["gear_outdoor", "庭院家具"]);
+  assert.deepEqual(guessFor("Kingsford Charcoal Briquettes", "house_season", null), ["house_season", "烧烤燃料"]);
+});

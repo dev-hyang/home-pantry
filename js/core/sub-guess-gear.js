@@ -14,8 +14,20 @@ export const GEAR_RULES = [
   [["gear_appliance"], "加湿器|humidifier|净化器|air purifier", "gear_appliance", "空调取暖"],
   [null, "smart ?watch|手表|手环|fitbit|apple watch|garmin|穿戴", "gear_digital", "智能穿戴"],
   [null, "headphone|耳机|earbuds|airpods", "gear_digital", "耳机音响"],
-  // 安防摄像头、门铃、烟雾 / 一氧化碳报警器：能搬走的买来先记数量放哪（已装好要保养的用设备档案）；放在「相机」前面，免得 security camera 被当成相机
-  [null, "摄像头|监控|门铃|doorbell|security cam|surveillance|烟雾报警|烟感|一氧化碳|smoke (alarm|detector)|carbon monoxide|co alarm|co detector", "gear_digital", "智能家居"],
+  // 安全应急（2026-11-29.14 新大类）：报警器、灭火器、保险箱、应急包、手电应急灯。放在智能家居、相机前面：烟雾报警器不是智能家居，手电筒不是电子产品
+  [null, "烟雾报警|烟感|一氧化碳|漏水传感|水浸|报警器|smoke (alarm|detector)|carbon monoxide|co alarm|co detector|leak sensor|leak detector", "gear_safety", "报警器"],
+  [null, "灭火器|灭火毯|fire extinguisher|fire blanket", "gear_safety", "灭火器"],
+  [null, "保险箱|保险柜|防火箱|防火袋|fireproof (safe|box|bag|chest)|home safe|document safe|lock ?box", "gear_safety", "保险箱"],
+  [null, "应急包|应急箱|避难包|逃生|救生毯|emergency kit|go bag|escape ladder|emergency blanket|survival kit", "gear_safety", "应急包"],
+  [null, "手电筒|应急灯|头灯|手摇收音机|flashlight|headlamp|lantern|emergency light|hand crank radio|weather radio", "gear_safety", "手电应急灯"],
+  // 户外庭院（新大类）：庭院家具、烧烤炉、遮阳伞、火盆、太阳能灯。「charcoal / bbq」单独出现是燃料（季节与庭院），所以烧烤炉要求带 grill / 烤架
+  [null, "烧烤炉|烤肉架|烧烤架|bbq grill|barbecue grill|gas grill|charcoal grill|pellet grill|smoker grill|blackstone|griddle|grill cover", "gear_outdoor", "烧烤炉"],
+  [null, "遮阳伞|庭院伞|遮阳帆|凉亭|patio umbrella|market umbrella|gazebo|shade sail", "gear_outdoor", "遮阳伞"],
+  [null, "火盆|庭院取暖|fire pit|patio heater|chiminea", "gear_outdoor", "户外取暖"],
+  [null, "太阳能灯|庭院灯|地灯|景观灯|solar light|landscape light|path light|flood light|motion light", "gear_outdoor", "户外灯具"],
+  [null, "庭院桌|庭院椅|庭院家具|庭院沙发|露台家具|户外桌椅|吊床|patio (set|table|chair|furniture|sofa)|outdoor (chair|table|sofa|furniture|dining)|adirondack|hammock", "gear_outdoor", "庭院家具"],
+  // 安防摄像头、门铃：能搬走的买来先记数量放哪（已装好要保养的用设备档案）；放在「相机」前面，免得 security camera 被当成相机
+  [null, "摄像头|监控|门铃|doorbell|security cam|surveillance", "gear_digital", "智能家居"],
   [null, "摄影机|摄像机|照相机|相机|camcorder|dslr|mirrorless|gopro|camera", "gear_digital", "相机"],
   [null, "手机壳|手机膜|手机支架|钢化膜|phone case|phone stand|phone holder|screen protector", "gear_digital", "手机配件"],
   [null, "手机|iphone|smartphone|cell ?phone|mobile phone|android phone", "gear_digital", "手机"],
