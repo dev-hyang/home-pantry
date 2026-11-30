@@ -46,7 +46,7 @@ const moneyField = (head, k, label) => `<label>${t(label)}<input name="${k}" ${n
 /** 单据上印的合计（卖方这一栏 + 单据类型）：用来对账；对方栏的合计放在对方那一栏的区块里 */
 function headForm(deal, head) {
   const f = (k, label) => moneyField(head, k, label);
-  return `<details class="panel closing-head" ${head.form_type || head.cash_to_seller != null ? "" : "open"}><summary><b>${t("单据类型和单据上印的合计（用来对账）")}</b></summary>
+  return `<details class="panel closing-head" data-closing-open="head" ${closingUi.open.head ? "open" : ""}><summary><b>${t("单据类型和单据上印的合计（用来对账）")}</b></summary>
     <form data-closing-head="${esc(deal.id)}" novalidate><div class="form-grid">
       ${typeField(head.form_type || "alta")}
       ${f("seller_debits", "卖方借方合计 Seller Debits")}${f("seller_credits", "卖方贷方合计（含成交价）Seller Credits")}${f("cash_to_seller", "到手现金 Balance Due TO Seller")}

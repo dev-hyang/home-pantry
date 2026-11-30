@@ -5,7 +5,7 @@ import { render } from "../app/render.js";
 import { sellCostRows, summarize } from "./closing-lib.js";
 
 /** 界面状态（不入库）：add = 正在加一项的那一栏（"seller" / "buyer"）；open = 各个折叠区展开了没有（重画不会收起）；ai = AI 读到的、等核对的结果 { id, data } */
-export const closingUi = { add: false, open: { seller: false, buyer: false, faq: false }, ai: null };
+export const closingUi = { add: false, open: { head: false, seller: false, buyer: false, faq: false }, ai: null };
 /** 这笔交易的明细 / 表头 */
 export const closingOf = (deal) => ({ items: state.dealClosing.items.filter((x) => x.deal_id === deal.id), head: state.dealClosing.heads.find((h) => h.deal_id === deal.id) || {} });
 /** 还没读过就读一次，读完重画（没有财务权限时行级安全返回空，不报错） */
