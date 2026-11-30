@@ -88,7 +88,7 @@ function renderBody(r) {
   const pre = r.section === "pantry" ? pantryNav(pantryCur(r)) : r.section === "me" ? meHead(r) : r.section === "house" && HOUSE_TOP.includes(r.sub) && !houseDeep(r) ? houseHead(r) : crumb(r);
   if (!mountView(pre, view())) return;   // 储藏的每个页面顶上都有页面导航卡片
   if ((r.section === "pantry" && (r.sub === "inventory" || r.sub === "gear"))) renderInvList();
-  const hs = r.section === "pantry" && r.sub === "inventory" && r.q.get("space") === "house" ? $("#invSec-house") : r.section === "pantry" && r.sub === "gear" ? $("#invSec-gear") : null;   // 从概览「汽车房屋消耗品」或旧的家居耐用品链接进来：展开并滚到那一块
-  if (hs && !state.scrolledHouse) { hs.open = true; state.scrolledHouse = true; requestAnimationFrame(() => hs.scrollIntoView({ block: "start" })); }
+  const hs = r.section === "pantry" && r.sub === "inventory" && r.q.get("space") === "house" ? $("#invSec-house") : r.section === "pantry" && r.sub === "gear" ? $("#invSec-gear") : null;   // 从概览「汽车房屋消耗品」或旧的家居耐用品链接进来：展开那一块
+  if (hs && !state.scrolledHouse) { hs.open = true; state.scrolledHouse = true; requestAnimationFrame(() => window.scrollTo(0, 0)); }   // 只展开，停在页面顶部：这个范围只显示这一块，不用滚（2026-11-30.3：以前滚到这一块，搜索框和筛选条被滚出屏幕）
   if (!hs) state.scrolledHouse = false;
 }

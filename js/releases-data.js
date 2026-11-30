@@ -2,6 +2,9 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-11-30.3", title: { zh: "从概览点进库存，页面停在最上面", en: "Opening Stock from the overview now lands at the top" }, items: [
+    { k: "fix", zh: "在概览点「家居耐用品」「汽车房屋消耗品」卡片进入库存时，页面会停在最上面，搜索框和筛选条一开始就能看到，不会再被滚到下面。", en: "Opening Stock from the Home durables or Home & car supplies cards now starts at the top, so the search box and filters are visible right away." },
+  ] },
   { v: "2026-11-30.2", title: { zh: "推荐耗材多了 18 样：水管、庭院、车用、应急、维修小件", en: "18 more suggested supplies: plumbing, yard, car, emergency, repair basics" }, items: [
     { k: "new", zh: "房屋资料推荐的耗材里新增：马桶水箱配件、生料带、进水软管；覆盖物、除草剂、割草机汽油、丙烷罐；防冻液、车内空调滤芯；应急饮用水、应急蜡烛；螺丝墙塞、挂钩、胶带、砂纸、补墙油漆、门窗密封条；智能锁用的纽扣电池。", en: "Suggested supplies now include toilet tank parts, thread tape, supply hoses; mulch, weed killer, mower gas, propane; antifreeze, cabin air filter; emergency water and candles; screws and anchors, hooks, tape, sandpaper, touch-up paint, weatherstripping; and coin batteries for smart locks." },
     { k: "better", zh: "按你家的资料推荐：草坪才推荐草坪的，下雪才推荐密封条，有汽车才推荐车用的；壁炉、泳池、井水相关的没有加。", en: "Suggestions follow your home profile: yard items only with a lawn, weatherstripping only with snow, car items only with a car." },
