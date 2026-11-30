@@ -27,8 +27,8 @@ window.GEAR_CATEGORIES = [
   { id: "gear_home",   name: "家纺床品", icon: "🛏️", color: "#6b8e7a", loc: "衣柜", subs: ["床品被褥", "毛巾浴巾", "窗帘地毯", "电热毯"] },   // 原「家居用品」：只留布艺；家具、电器、装饰收纳各自一类
   { id: "gear_appliance", name: "家用电器", icon: "🔌", color: "#5f7f8f", loc: "厨房", subs: ["厨房电器", "清洁电器", "空调取暖", "影音", "个护电器"] },   // 只记有几台、放哪；要记保修 / 保养的用「升级为设备档案」
   { id: "gear_kitchen", name: "厨具餐具", icon: "🍽️", color: "#c0773a", loc: "厨房柜", subs: ["餐具碗盘", "锅具炊具", "烘焙工具", "烤盘托盘", "刀具砧板", "厨房小工具", "保鲜盒", "水杯保温"] },   // 电饭锅、微波炉这类厨房电器 → 家用电器
-  { id: "gear_tools",  name: "工具",     icon: "🔧", color: "#8a6d3b", loc: "工具间", subs: ["手动工具", "电动工具", "测量工具", "梯子登高"] },   // 螺丝钉子、胶带是耗材 → 汽车房屋消耗品 · 维修耗材
-  { id: "gear_garden", name: "园艺工具", icon: "🌱", color: "#5a8f3f", loc: "车库",   subs: ["割草修剪", "浇水用品", "花盆", "园艺手工具", "围栏防护"] },   // 土壤、肥料、草籽是耗材 → 汽车房屋消耗品 · 季节与庭院
+  { id: "gear_tools",  name: "工具",     icon: "🔧", color: "#8a6d3b", loc: "工具间", subs: ["手动工具", "电动工具", "测量工具", "梯子登高", "清洁工具", "防护用品"] },   // 螺丝钉子、胶带是耗材 → 汽车房屋消耗品 · 维修耗材
+  { id: "gear_garden", name: "园艺工具", icon: "🌱", color: "#5a8f3f", loc: "车库",   subs: ["割草修剪", "浇水用品", "花盆", "园艺手工具", "围栏防护", "铲雪除冰"] },   // 土壤、肥料、草籽是耗材 → 汽车房屋消耗品 · 季节与庭院
   { id: "gear_clothes", name: "衣物鞋帽", icon: "🧥", color: "#b8576f", loc: "衣柜",   subs: ["上衣", "裤裙", "外套", "内衣袜子", "鞋靴", "配饰"] },
   { id: "gear_digital", name: "数码电子", icon: "💻", color: "#4f7f9f", loc: "书房",   subs: ["电脑平板", "手机", "手机配件", "相机", "耳机音响", "游戏机", "智能家居", "学习机", "充电线材", "智能穿戴"] },   // 买一次用很久的电子产品（银行流水里的 Apple / Best Buy 归这里）
   { id: "gear_travel", name: "运动户外与行李", icon: "🚲", color: "#4f7f9f", loc: "车库", subs: ["自行车", "运动器材", "露营野餐", "行李箱包"] },
@@ -36,7 +36,7 @@ window.GEAR_CATEGORIES = [
   { id: "gear_toys",   name: "玩具游戏", icon: "🧸", color: "#e0913a", loc: "储物间", subs: ["桌游", "玩具", "户外玩具", "手工绘画"] },   // 2026-11-14 新增
   { id: "gear_study",  name: "图书乐器", icon: "📚", color: "#4a5fb0", loc: "卧室",   subs: ["图书绘本", "教材教辅", "乐器", "学习用品"] },   // 学习用品 = 书包、计算器这类耐用的
   { id: "gear_car",    name: "车载用品", icon: "🚗", color: "#7a5c8e", loc: "车内",   subs: ["应急工具", "备胎", "车载电器", "车内收纳"] },
-  { id: "gear_decor",  name: "装饰收纳", icon: "🎁", color: "#9a7fb0", loc: "储物间", subs: ["节日装饰", "收纳箱", "摆件", "晾晒·浴室收纳", "鞋架门厅"] },   // 2026-11-14 新增
+  { id: "gear_decor",  name: "装饰收纳", icon: "🎁", color: "#9a7fb0", loc: "储物间", subs: ["节日装饰", "收纳箱", "垃圾桶回收桶", "摆件", "晾晒·浴室收纳", "鞋架门厅"] },   // 2026-11-14 新增
 ].map((c) => ({ ...c, space: "gear" }));
 window.CATEGORIES.push(...window.GEAR_CATEGORIES);
 window.MEDICAL_GROUP = { id: "medical", name: "医疗", icon: "🏥", color: "#c2475f" };   // 医疗账单的付款（js/bills/medical.js 变成虚拟花费并进统计）；叶子分类 medical

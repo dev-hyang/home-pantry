@@ -15,3 +15,26 @@ test("浴帘归窗帘地毯；英文 shower curtain 也行", () => {
 test("晾衣杆、毛巾架、浴室置物架归装饰收纳 · 晾晒·浴室收纳", () => {
   for (const n of ["晾衣杆", "不锈钢毛巾架", "浴室置物架", "Clothes Drying Rack"]) assert.deepEqual(guessFor(n, "gear_decor", null), ["gear_decor", "晾晒·浴室收纳"], n);
 });
+
+// 2026-11-29.13 新增的小类
+test("垃圾桶归装饰收纳 · 垃圾桶回收桶（浴室垃圾桶原来在收纳箱）", () => {
+  for (const n of ["浴室垃圾桶", "Trash Can 13 gal", "废纸篓"]) assert.deepEqual(guessFor(n, "gear_decor", "收纳箱"), ["gear_decor", "垃圾桶回收桶"], n);
+});
+test("手动拖把、扫把归工具 · 清洁工具；电动拖地机仍是清洁电器", () => {
+  for (const n of ["拖把", "Flat Mop", "扫把簸箕套装"]) assert.deepEqual(guessFor(n, "gear_tools", null), ["gear_tools", "清洁工具"], n);
+  assert.deepEqual(guessFor("扫地机器人", "gear_appliance", null), ["gear_appliance", "清洁电器"]);
+});
+test("手套、护目镜归防护用品；雪铲、吹雪机归铲雪除冰", () => {
+  assert.deepEqual(guessFor("耐脏手套", "gear_tools", "手动工具"), ["gear_tools", "防护用品"]);
+  for (const n of ["Snow Shovel", "吹雪机", "冰铲"]) assert.deepEqual(guessFor(n, "gear_garden", null), ["gear_garden", "铲雪除冰"], n);
+});
+test("房屋消耗品新小类：水管、马桶水箱、烧烤燃料、庭院、车用、应急；炉子滤网不被抢走", () => {
+  assert.deepEqual(guessFor("马桶水箱翻板", "house_repair", null), ["house_water", "马桶水箱配件"]);
+  assert.deepEqual(guessFor("生料带", "house_repair", null), ["house_water", "水管配件"]);
+  assert.deepEqual(guessFor("丙烷罐", "house_season", null), ["house_season", "烧烤燃料"]);
+  assert.deepEqual(guessFor("覆盖物 Mulch", "house_season", null), ["house_season", "庭院耗材"]);
+  assert.deepEqual(guessFor("车内空调滤芯", "house_car", null), ["house_car", "滤芯电瓶"]);
+  assert.deepEqual(guessFor("防冻液", "house_car", null), ["house_car", "油液"]);
+  assert.deepEqual(guessFor("应急蜡烛", "house_safety", null), ["house_safety", "应急备用"]);
+  assert.notDeepEqual(guessFor("炉子空气滤网 Furnace Air Filter", "house_hvac", null)?.[1], "滤芯电瓶");
+});

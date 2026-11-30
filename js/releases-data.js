@@ -2,6 +2,11 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-11-29.13", title: { zh: "补了十个常用小类：垃圾桶、清洁工具、铲雪、烧烤燃料等", en: "Ten new everyday subcategories: trash bins, cleaning tools, snow removal, grill fuel…" }, items: [
+    { k: "new", zh: "家居耐用品里多了：工具 · 清洁工具（扫把、拖把）、防护用品（手套、护目镜）；园艺工具 · 铲雪除冰（雪铲、吹雪机）；装饰收纳 · 垃圾桶回收桶。", en: "Home durables gain Tools · Cleaning tools and Protective gear, Garden · Snow & ice removal, and Decor · Trash & recycling bins." },
+    { k: "new", zh: "汽车房屋消耗品里多了：水与管道 · 马桶水箱配件、水管配件；季节与庭院 · 烧烤燃料、庭院耗材；汽车养护 · 滤芯电瓶；电池灯泡 · 应急备用（蜡烛、火柴、应急饮水）。", en: "Home & car supplies gain toilet tank parts, plumbing fittings, grill fuel, yard supplies, filters & batteries, and emergency backup." },
+    { k: "better", zh: "输入名称时自动选好这些小类；手动拖把不再被当成电器，防冻液归到油液。", en: "Typing a name picks these subcategories automatically; a manual mop is no longer treated as an appliance, and antifreeze goes to Fluids." },
+  ] },
   { v: "2026-11-29.12", title: { zh: "数码电子新增「手机」；摄像头、门铃、门把手等自动归类", en: "New “Phones” subcategory; cameras, doorbells and door hardware sort themselves" }, items: [
     { k: "new", zh: "家居耐用品 → 数码电子 里多了「手机」小类，手机壳、支架、贴膜仍在「手机配件」。", en: "Home durables → Digital has a new Phones subcategory; cases, stands and screen protectors stay in Phone accessories." },
     { k: "better", zh: "输入名称时自动选好分类：安防摄像头 / 门铃 / 烟雾报警器 → 智能家居；摄影机、照相机 → 相机；垃圾桶 → 收纳箱。", en: "Typing a name now picks the category: security cameras, doorbells and smoke alarms → Smart home; camcorders and cameras → Cameras; trash cans → Storage bins." },

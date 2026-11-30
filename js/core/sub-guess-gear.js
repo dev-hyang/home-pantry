@@ -25,7 +25,7 @@ export const GEAR_RULES = [
   [null, "隔尿垫|mattress protector|mattress pad|waterproof mattress|床笠|床上用品", "gear_home", "床品被褥"],
   [null, "鞋架|鞋柜|shoe rack|shoe organizer|shoe bench|门垫|door mat|玄关|entryway", "gear_decor", "鞋架门厅"],
   [null, "衣夹|衣服夹|clothes ?pin", "gear_decor", "晾晒·浴室收纳"],
-  [null, "垃圾桶|废纸篓|trash ?can|garbage ?can|waste ?basket|waste ?bin", "gear_decor", "收纳箱"],   // 桶本身是耐用品；垃圾袋是纸品清洁 · 厨房耗材
+  [null, "垃圾桶|废纸篓|trash ?can|garbage ?can|waste ?basket|waste ?bin", "gear_decor", "垃圾桶回收桶"],   // 桶本身是耐用品；垃圾袋是纸品清洁 · 厨房耗材
   // 婴童、玩具、学习
   [["gear_baby"], "指甲剪|nail clipper|nail care|婴儿(剪|梳)|baby (brush|comb)", "gear_baby", "护理工具"],
   [["gear_toys", "gear_study"], "water gun|水枪|泡泡机|frisbee|飞盘|trampoline|滑板车", "gear_toys", "户外玩具"],
@@ -36,11 +36,23 @@ export const GEAR_RULES = [
   [["gear_tools"], "双面胶|胶带|胶水|tape|glue|adhesive", "house_repair", "修补材料"],
   [["gear_tools"], "grabber|reacher|垃圾抓|猴钩|hook|plier|wrench|螺丝刀|screwdriver|hammer|锤|扳手|钳", "gear_tools", "手动工具"],
   [["gear_garden"], "fence|围栏|netting|拦网|trellis|栅栏", "gear_garden", "围栏防护"],
+  // 2026-11-29.13：北美独栋常见的缺口（清洁工具、防护用品、铲雪）。手动拖把归清洁工具；电动 / 蒸汽的拖地机仍在 清洁电器（sub-guess.js）
+  [["gear_tools", "gear_appliance", "gear_home"], "扫把|扫帚|簸箕|拖把|拖布|马桶刷|清洁刷|水桶|broom|dustpan|squeegee|plunger|toilet brush|scrub brush|mop bucket|flat mop|spin mop|string mop|dust mop", "gear_tools", "清洁工具"],
+  [["gear_tools"], "手套|护目镜|口罩|耳塞|安全帽|护膝|gloves|goggles|respirator|ear ?plugs|hard hat|safety glasses|knee pads?", "gear_tools", "防护用品"],
+  [["gear_tools", "gear_garden"], "铲雪|雪铲|吹雪机|冰铲|snow shovel|snow blower|snow thrower|ice chopper|roof rake", "gear_garden", "铲雪除冰"],
   [["gear_travel"], "bike rack|自行车(停放|架)|bicycle|helmet|头盔", "gear_travel", "自行车"],
   [["gear_travel"], "篮网|basketball|篮球|soccer|足球|badminton|羽毛球|racket|yoga|瑜伽|dumbbell|哑铃|跳绳", "gear_travel", "运动器材"],
   // 房屋耗材
   [["house_repair", "gear_tools", "study"], "扎带|束线|zip ?ties?|cable ?ties?", "house_repair", "螺丝五金"],
   [["house_water"], "花洒|shower head|showerhead|水龙头|faucet|起泡器", "house_water", "花洒水龙头"],
+  // 2026-11-29.13：水管配件、马桶水箱配件、烧烤燃料、庭院耗材、车用滤芯电瓶、应急备用（正则只写具体的词，免得炉子空滤、花园软管被误判）
+  [["house_water", "house_repair"], "马桶水箱|水箱配件|翻板|进水阀|flapper|fill valve|toilet tank|toilet repair", "house_water", "马桶水箱配件"],
+  [["house_water", "house_repair"], "进水管|生料带|堵头|排水塞|水管配件|teflon tape|plumber|supply line|washer hose|p-trap|pipe fitting", "house_water", "水管配件"],
+  [["house_season", "house_repair", "house_safety"], "烧烤燃料|烧烤木炭|丙烷|煤球|引火|propane|charcoal|briquette|lighter fluid|wood pellet", "house_season", "烧烤燃料"],
+  [["house_season", "house_repair"], "覆盖物|除草剂|庭院垃圾袋|混合油|割草机汽油|汽油罐|mulch|weed killer|herbicide|yard waste|2-cycle|gas can", "house_season", "庭院耗材"],
+  [["house_car"], "防冻液|刹车油|antifreeze|coolant|brake fluid", "house_car", "油液"],
+  [["house_car"], "车内空调滤芯|汽车空调滤芯|发动机空滤|电瓶|蓄电池|汽车电池|cabin air filter|cabin filter|engine air filter|car battery", "house_car", "滤芯电瓶"],
+  [["house_safety", "house_repair"], "蜡烛|火柴|应急饮水|荧光棒|candle|glow stick|emergency water|emergency food|waterproof match", "house_safety", "应急备用"],
   // 门：门本身、已装好的把手 / 锁是固定装置（设备档案）；买来换的零件才是房屋耗材
   [["house_repair", "house_water", "house_safety"], "门把手|门锁|门框|door ?knob|doorknob|door ?handle|deadbolt|lockset|door frame", "house_repair", "替换零件"],
   [["house_repair", "house_water", "house_safety"], "合页|铰链|hinge", "house_repair", "螺丝五金"],
