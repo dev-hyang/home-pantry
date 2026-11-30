@@ -37,7 +37,7 @@ export const L1S = [
 /* ── 二级分类：leaves = 内置叶子分类（顺序 = 下拉里的顺序）。每个内置叶子只能出现一次（校验脚本会查） ── */
 export const L2S = [
   // 生活消费
-  { id: "grocery",      p: "living", name: "食品杂货",     icon: "🛒", color: "#3f8f5a", leaves: ["fresh", "meat_dairy", "frozen", "dry", "snacks", "drink", "grocery_misc"] },
+  { id: "grocery",      p: "living", name: "食品杂货",     icon: "🛒", color: "#3f8f5a", leaves: ["fresh", "meat_dairy", "frozen", "dry", "condiment", "canned", "soup_dry", "snacks", "drink", "grocery_misc"] },
   { id: "dining",       p: "living", name: "餐饮",         icon: "🍜", color: "#c0603a", leaves: ["life_dining"] },   // 只算下馆子：外出就餐、外卖、咖啡奶茶
   { id: "essentials",   p: "living", name: "日用个护",     icon: "🧴", color: "#7563c0", leaves: ["daily", "personal_care", "life_care"] },
   { id: "home_goods",   p: "living", name: "家居家电",     icon: "🛋️", color: "#6b8e7a", leaves: ["gear_furniture", "gear_home", "gear_appliance", "gear_kitchen", "gear_decor", "gear_safety", "gear_outdoor", "gear_tools", "gear_garden"] },

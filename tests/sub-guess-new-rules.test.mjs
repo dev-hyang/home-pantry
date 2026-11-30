@@ -59,3 +59,35 @@ test("烧烤炉、遮阳伞、火盆、太阳能灯、庭院家具归户外庭�
   assert.deepEqual(guessFor("Outdoor Dining Table", "gear_furniture", null), ["gear_outdoor", "庭院家具"]);
   assert.deepEqual(guessFor("Kingsford Charcoal Briquettes", "house_season", null), ["house_season", "烧烤燃料"]);
 });
+
+// 2026-11-30.7 日常消耗品重整：蔬菜细分、粮油干货拆成四个大类、煲汤干货
+const FRESH = ["fresh", "meat_dairy", "dry", "condiment", "canned", "soup_dry", "snacks", "drink"];
+test("蔬菜细分：叶菜 / 瓜茄果菜 / 根茎薯芋 / 葱姜蒜香草；没小类的新鲜蔬果默认其他蔬菜", () => {
+  for (const [n, sub] of [["上海青", "叶菜"], ["西兰花", "叶菜"], ["罗马生菜", "叶菜"], ["冬瓜", "瓜茄果菜"], ["藤蔓番茄", "瓜茄果菜"], ["彩椒", "瓜茄果菜"], ["红椒", "瓜茄果菜"], ["黄椒", "瓜茄果菜"], ["土豆 5磅装", "根茎薯芋"], ["紫薯", "根茎薯芋"], ["芋头", "根茎薯芋"], ["有机胡萝卜", "根茎薯芋"], ["生姜", "葱姜蒜香草"], ["香菜", "葱姜蒜香草"], ["红洋葱", "葱姜蒜香草"]])
+    assert.deepEqual(guessFor(n, "fresh", null), ["fresh", sub], n);
+  assert.deepEqual(guessFor("白蘑菇", "fresh", "菌菇"), ["fresh", "新鲜菌菇"]);
+});
+test("豆腐归肉蛋奶豆，面包归米面主食，泡菜归罐头腌渍，罐头归罐头腌渍", () => {
+  assert.deepEqual(guessFor("嫩豆腐", "fresh", "豆制品"), ["meat_dairy", "豆制品"]);
+  assert.deepEqual(guessFor("帕玛森贝果", "fresh", "面包烘焙"), ["dry", "面包饼皮"]);
+  assert.deepEqual(guessFor("韩式泡菜", "fresh", null), ["canned", "泡菜腌渍"]);
+  assert.deepEqual(guessFor("玉米罐头", "dry", "罐头"), ["canned", "罐头"]);
+});
+test("粮油干货拆开：调味 / 油 / 蜂蜜 → 调味油酱；面粉 → 面粉烘焙", () => {
+  assert.deepEqual(guessFor("蒸鱼豉油", "dry", "调味品"), ["condiment", "调味品"]);
+  assert.deepEqual(guessFor("Olive Oil橄榄油", "dry", "食用油"), ["condiment", "食用油"]);
+  assert.deepEqual(guessFor("洋槐蜂蜜", "dry", "调味品"), ["condiment", "果酱蜂蜜"]);
+  assert.deepEqual(guessFor("全麦面粉", "dry", "烘焙原料"), ["dry", "面粉烘焙"]);
+  assert.deepEqual(guessFor("辣椒酱", "fresh", null), ["condiment", "调味品"]);
+});
+test("煲汤干货：党参淮山玉竹五指毛桃、干红枣桂圆、干香菇、瑶柱；西梅干仍是零食", () => {
+  for (const [n, sub] of [["党参", "汤料药材"], ["淮山", "汤料药材"], ["五指毛桃", "汤料药材"], ["开边莲", "汤料药材"], ["去核灰枣", "滋补干果"], ["桂圆干", "滋补干果"], ["枸杞", "滋补干果"], ["干香菇", "菌菇木耳"], ["干木耳", "菌菇木耳"], ["瑶柱", "海味干货"], ["虾米", "海味干货"]])
+    assert.deepEqual(guessFor(n, "dry", null), ["soup_dry", sub], n);
+  assert.deepEqual(guessFor("Pitted Prunes西梅干", "snacks", null), ["snacks", "坚果果干"]);
+});
+test("零食：糖果巧克力 / 饼干糕点", () => {
+  assert.deepEqual(guessFor("比利时黑巧克力", "snacks", "巧克力"), ["snacks", "糖果巧克力"]);
+  assert.deepEqual(guessFor("Welch Fruit Snacks", "snacks", "饼干糖果"), ["snacks", "糖果巧克力"]);
+  assert.deepEqual(guessFor("威化饼干", "snacks", "饼干糖果"), ["snacks", "饼干糕点"]);
+});
+void FRESH;

@@ -2,6 +2,12 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-11-30.7", title: { zh: "分类整理：粮油干货拆开、蔬菜细分、新增「煲汤干货」，大类名统一 4 个字", en: "Categories tidied: pantry staples split, vegetables subdivided, new Soup dry goods, all group names 4 characters" }, items: [
+    { k: "new", zh: "新增大类「煲汤干货」：菌菇木耳、汤料药材（党参、淮山、玉竹、五指毛桃）、滋补干果（红枣、桂圆、枸杞）、海味干货（瑶柱、虾米、紫菜）。", en: "New group “Soup dry goods” for Cantonese soup ingredients: dried mushrooms, herbs, tonic dried fruit and dried seafood." },
+    { k: "better", zh: "「粮油干货」拆成 米面主食、调味油酱、罐头腌渍、煲汤干货；蔬菜细分成 叶菜、瓜茄果菜、根茎薯芋、葱姜蒜香草；豆制品归肉蛋奶豆，面包归米面主食，泡菜归罐头腌渍。输入名称时会自动选好。", en: "“Pantry staples” is split into four groups; vegetables are subdivided; tofu moves to Meat, eggs, dairy & soy, bread to Rice & bread staples, kimchi to Canned & pickled. Typing a name picks them automatically." },
+    { k: "better", zh: "大类改名（都是 4 个字）：新鲜蔬果、肉蛋奶豆、冷冻食品、休闲零食、饮料酒水、家庭日用、家具灯具、五金工具、运动出行、暖通空气、水暖管道、季节庭院、地面外墙。药品里「常备药」改叫「退烧止痛」，维生素和保健品合并成「维生素保健」。", en: "Group names are now four characters each, e.g. Fresh produce, Frozen food, Snacks, Drinks. In Health, “Medicine cabinet” is now “Fever & pain relief” and vitamins and supplements are merged." },
+    { k: "better", zh: "已有物品的分类会在稍后一次整理好（换了大类的会出现在首页「请确认分类」里，可以改回去）。", en: "Existing items are moved in one later tidy-up; any moved to another group will show under “Check categories” so you can undo it." },
+  ] },
   { v: "2026-11-30.6", title: { zh: "库存里的设备档案标出属于哪套房产", en: "Equipment in Stock shows which property it belongs to" }, items: [
     { k: "better", zh: "库存里「设备档案」每一行的描述里，多套房产时会标出 🏠 房产名，和汽车房屋消耗品的标签一致；搜索框里输入房产名也能找到这套房产的设备。只有一套房产时不显示。", en: "With more than one property, each Equipment row in Stock now shows 🏠 the property name, like the supplies rows, and the search box also finds equipment by property name. Hidden with a single property." },
   ] },

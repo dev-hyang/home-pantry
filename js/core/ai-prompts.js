@@ -6,7 +6,7 @@ import { aiSettings } from "./ai-common.js";
 
 /* ── 库存上下文：只传食材名、数量、单位、入库天数、临期天数 ──
  * 很多食材不知道保质期，只能按“先进先出”：入库越早的越先做掉。入库时间 = 最近一次补货（stock_logs restock）或录入时间，取晚者。 */
-const FOOD_CATS = new Set(["fresh", "meat_dairy", "frozen", "dry", "snacks", "drink"]);
+const FOOD_CATS = new Set(["fresh", "meat_dairy", "frozen", "dry", "condiment", "canned", "soup_dry", "snacks", "drink"]);
 const OLDEST_N = 8;
 export function pantryContext() {
   const now = Date.now();
@@ -24,7 +24,7 @@ export function pantryContext() {
   };
   const byCat = {};
   for (const x of items) (byCat[x.category] ||= []).push(line(x));
-  const names = { fresh: t("生鲜"), frozen: t("冷冻"), dry: t("干货粮油"), drink: t("饮品") };
+  const names = { fresh: t("生鲜"), frozen: t("冷冻"), dry: t("米面主食"), condiment: t("调味油酱"), canned: t("罐头腌渍"), soup_dry: t("煲汤干货"), drink: t("饮品") };
   const expiring = items.filter((x) => x.exp).map((x) => x.name);
   // 入库最早的几样（临期的已单独列，这里跳过；至少放了 1 天才算“久”）
   const oldest = items.filter((x) => !x.exp && x.age >= 1).slice(0, OLDEST_N).map((x) => x.name);

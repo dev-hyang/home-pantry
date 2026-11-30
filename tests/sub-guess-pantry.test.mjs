@@ -8,12 +8,12 @@ const spaceOf = (c) => (pantry.has(c) ? "pantry" : String(c).startsWith("house")
 const cases = [
   ["NeilMed Sinus Rinse洗鼻器套装", "health", ["health", "护理器具"]],
   ["Braun Forehead Non-Contact Infrared Thermometer", "gear_baby", ["health", "护理器具"]],
-  ["NM鱼油 300CT", "health", ["health", "保健品"]],
-  ["Puregen Labs Vitamin C 250 mg", "health", ["health", "维生素营养"]],
+  ["NM鱼油 300CT", "health", ["health", "维生素保健"]],
+  ["Puregen Labs Vitamin C 250 mg", "health", ["health", "维生素保健"]],
   ["PREPARATION H Hemorrhoid Suppositories痔疮膏", "health", ["health", "外用药"]],
   ["Fleet Glycerin Suppositories开塞露", "health", ["health", "肠胃"]],
   ["撒隆巴斯贴布", "health", ["health", "外用药"]],
-  ["泰诺", "health", ["health", "常备药"]],
+  ["泰诺", "health", ["health", "退烧止痛"]],
   ["CeraVe Vitamin C Serum for Face", "personal_care", ["personal_care", "护肤"]],
   ["Moisturizer SPF 50 Facial Sunscreen", "personal_care", ["personal_care", "防晒"]],
   ["Dawn Dish Soap", "personal_care", ["daily", "洗碗用品"]],
@@ -23,7 +23,7 @@ const cases = [
   ["Hot Tub Filter Cleaner清洁剂", "daily", ["house_water", "浴缸水疗"]],
   ["椰子水", "drink", ["drink", "果汁汽水"]],
   ["Honey Nut Cheerios", "dry", ["dry", "早餐谷物"]],
-  ["peanut butter", "dry", ["dry", "果酱蜂蜜"]],
+  ["peanut butter", "dry", ["condiment", "果酱蜂蜜"]],
   ["Beef Jerky", "dry", ["snacks", "肉干海苔"]],
 ];
 for (const [name, cat, want] of cases) test(`${name} → ${want.join(" / ")}`, () => assert.deepEqual(guessFor(name, cat, null), want));

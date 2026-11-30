@@ -20,14 +20,14 @@ export const PERSONAL_RULES = [
 /** 药品健康：器具 → 保健品 → 维生素 → 处方药 → 外用药 → 肠胃 → 感冒过敏 → 急救 → 常备药（其余常见退烧止痛） */
 export const HEALTH_RULES = [
   [HLP, "洗鼻|鼻腔冲洗|sinus rinse|neti pot|nasal wash|nasal rinse|nasal irrigat|体温计|额温|耳温|forehead|infrared thermom|non-contact thermom|口罩|n95|kn95|surgical mask|血压计|血糖仪|血氧|oximeter|blood pressure|雾化|nebulizer|吸鼻器|nasal aspirator|检测试纸|test strips|covid test", "health", "护理器具"],
-  [HL, "鱼油|fish oil|omega|益生菌|probiotic|褪黑素|melatonin|蛋白粉|protein powder|胶原蛋白|collagen|辅酶|coq10|叶黄素|lutein|葡萄糖胺|glucosamine|灵芝|人参|蜂胶|螺旋藻|spirulina|elderberry|接骨木", "health", "保健品"],
-  [HL, "维生素|vitamin|钙片|钙镁|calcium (pill|tablet|chew|supplement)|zinc|锌片|叶酸|folic|magnesium|multivitamin|d3|b12|supplement", "health", "维生素营养"],
+  [HL, "鱼油|fish oil|omega|益生菌|probiotic|褪黑素|melatonin|蛋白粉|protein powder|胶原蛋白|collagen|辅酶|coq10|叶黄素|lutein|葡萄糖胺|glucosamine|灵芝|人参|蜂胶|螺旋藻|spirulina|elderberry|接骨木", "health", "维生素保健"],
+  [HL, "维生素|vitamin|钙片|钙镁|calcium (pill|tablet|chew|supplement)|zinc|锌片|叶酸|folic|magnesium|multivitamin|d3|b12|supplement", "health", "维生素保健"],
   [HL, "处方|prescription|(^|[^a-z])rx([^a-z]|$)", "health", "处方药"],
   [HL, "药膏|软膏|痔疮|hemorrhoid|ointment|hydrocortisone|贴布|膏药|撒隆巴斯|salonpas|眼药水|eye drops|ear drops|滴耳|止痒|antifungal|lidocaine|icy hot|tiger balm|红花油|消炎", "health", "外用药"],
   [HL, "开塞露|glycerin|suppositor|止泻|泻药|胃药|健胃|消化|antacid|tums|pepto|imodium|laxative|miralax|simethicone|gas-x|mylanta|omeprazole|pepcid|famotidine|oral rehydration|pedialyte|电解质", "health", "肠胃"],
   [HL, "感冒|咳嗽|止咳|喉糖|润喉|鼻塞|鼻喷|抗过敏|过敏药|cold medicine|cold & flu|cough|lozenge|decongest|antihistamin|allergy relief|zyrtec|claritin|benadryl|cetirizine|loratadine|mucinex|nasal spray|sudafed|dayquil|nyquil|theraflu", "health", "感冒过敏"],
   [HL, "创可贴|纱布|碘伏|酒精棉|棉签|绷带|冰袋|热敷|医用胶带|bandage|band-aid|gauze|first aid|antiseptic|cotton swab|ice pack|heating pad|neosporin|bacitracin", "health", "急救护理"],
-  [HL, "退烧|止痛|布洛芬|对乙酰氨基酚|泰诺|tylenol|advil|motrin|ibuprofen|acetaminophen|aspirin|naproxen|aleve|fever|pain relie", "health", "常备药"],
+  [HL, "退烧|止痛|布洛芬|对乙酰氨基酚|泰诺|tylenol|advil|motrin|ibuprofen|acetaminophen|aspirin|naproxen|aleve|fever|pain relie", "health", "退烧止痛"],
 ];
 
 /** 纸品清洁里新拆的：洗碗、一次性餐具、洗衣机清洁；母婴、宠物 */
@@ -52,12 +52,17 @@ export const STUDY_RULES = [
 
 /** 食品里新拆的小类：要放在调味品 / 饮用水 / 奶酪黄油 / 饼干糖果 / 肉禽 / 米面杂粮 之前 */
 export const FOOD_EXTRA = (FOOD) => [
+  // 煲汤干货（2026-11-30.7，广府煲汤）：先海味，再药材，再干果，最后菌菇木耳；放在最前面，免得「五指毛桃」被水果、「虾米」被水产抢走
+  [FOOD, "瑶柱|干贝|虾米|海米|虾皮|鱿鱼干|墨鱼干|海带|紫菜|花胶|鱼胶|海参|蚝豉|dried scallop|dried shrimp|dried squid|kelp|laver|fish maw", "soup_dry", "海味干货"],
+  [FOOD, "党参|淮山|怀山|玉竹|五指毛桃|北芪|黄芪|沙参|茯苓|陈皮|芡实|莲子|开边莲|百合|川贝|当归|川芎|熟地|杜仲|石斛|天麻|粉葛|葛根|扁豆|白术|罗汉果|无花果干|lotus seed|dried lily|astragalus|ginseng|poria|goji", "soup_dry", "汤料药材"],
+  [FOOD, "红枣|干枣|灰枣|蜜枣|黑枣|桂圆|龙眼|枸杞|杞子|jujube|longan|red date", "soup_dry", "滋补干果"],
+  [FOOD, "干香菇|香菇干|木耳|银耳|雪耳|竹荪|羊肚菌|干货|dried mushroom|dried shiitake|wood ear", "soup_dry", "菌菇木耳"],
   [FOOD, "椰子水|椰汁|coconut water", "drink", "果汁汽水"],
   [FOOD, "肉干|牛肉干|猪肉脯|海苔|jerky|seaweed snack|nori", "snacks", "肉干海苔"],
-  [FOOD, "枣|蜜饯|西梅|prune|dried fruit|dates", "snacks", "坚果果干"],
+  [FOOD, "蜜饯|西梅|椰枣|prune|dried fruit|dates|medjool", "snacks", "坚果果干"],
   [FOOD, "麦片|谷物圈|玉米片|燕麦片|cereal|granola|cheerios|oatmeal", "dry", "早餐谷物"],
-  [FOOD, "果酱|苹果酱|花生酱|榛子酱|蜂蜜|糖浆|枫糖|jam|jelly|peanut butter|nutella|honey|syrup|applesauce", "dry", "果酱蜂蜜"],
-  [FOOD, "泡菜|腌菜|榨菜|kimchi|pickle|sauerkraut", "fresh", "泡菜腌渍"],
+  [FOOD, "果酱|苹果酱|花生酱|榛子酱|蜂蜜|糖浆|枫糖|jam|jelly|peanut butter|nutella|honey|syrup|applesauce", "condiment", "果酱蜂蜜"],
+  [FOOD, "泡菜|腌菜|榨菜|酸菜|酱菜|腐乳|kimchi|pickle|sauerkraut", "canned", "泡菜腌渍"],
   [FOOD, `培根|火腿|香肠|肉肠|热狗|腊肠|腊肉|午餐肉|bacon|sausage|hot ?dog|salami|pepperoni|deli meat|${w("ham")}`, "meat_dairy", "加工肉品"],
   [FOOD, "薯片|爆米花|膨化|虾片|chips|pretzel|popcorn|puffs|cheetos|doritos", "snacks", "膨化薯片"],
 ];

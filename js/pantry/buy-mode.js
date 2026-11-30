@@ -1,5 +1,5 @@
 /* 采购方式（购物车按它分组，一页看完所有要买的）：线上订阅（省钱）/ 批量采购（省时）/ 生鲜即买（保鲜）/ 其他。
- * 现在按物品的分类推（不用存数据）：生鲜、肉蛋奶、冷冻 → 生鲜即买（每周一次超市行程）；粮油干货、零食、饮品 → 批量（Costco 一次买够）；
+ * 现在按物品的分类推（不用存数据）：生鲜、肉蛋奶、冷冻 → 生鲜即买（每周一次超市行程）；米面主食、调味油酱、罐头腌渍、煲汤干货、零食、饮品 → 批量（Costco 一次买够）；
  * 纸品清洁、个人护理、药品健康、母婴、文具、宠物、汽车房屋消耗品 → 线上订阅 / 网购（定期配送，凑折扣）；其余归「其他」。
  * 纯函数、不依赖界面（Node 测试直接引用）。 */
 export const BUY_MODES = [
@@ -9,7 +9,7 @@ export const BUY_MODES = [
   { id: "other", icon: "📝", name: "其他", hint: "" },
 ];
 const FRESH = new Set(["fresh", "meat_dairy", "frozen"]);
-const BULK = new Set(["dry", "snacks", "drink"]);
+const BULK = new Set(["dry", "condiment", "canned", "soup_dry", "snacks", "drink"]);
 const ONLINE = new Set(["daily", "personal_care", "health", "baby", "study", "pet"]);
 
 /** 分类 id（和它所在的空间：pantry / house / gear）→ 采购方式 id */
