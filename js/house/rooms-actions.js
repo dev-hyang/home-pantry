@@ -30,7 +30,7 @@ async function generate(saveForm) {
   const base = { property_id: state.propertyId };
   for (const r of d.addRooms) {
     const id = uid();
-    rows.push({ ...base, id, kind: "room", type: r.type, key: r.key, name: r.name, name_en: r.en, sort: sort++, enabled: true });
+    rows.push({ ...base, id, kind: "room", type: r.type, key: r.key, name: r.name, name_en: r.en, floor: r.floor ?? null, sort: sort++, enabled: true });
     r.spots.forEach((s, i) => rows.push({ ...base, id: uid(), parent_id: id, kind: "spot", type: null, key: s.key, name: s.name, name_en: s.en, built_in: s.builtIn, sort: i, enabled: true }));
   }
   for (const a of d.addSpots) rows.push({ ...base, id: uid(), parent_id: a.roomId, kind: "spot", key: a.spot.key, name: a.spot.name, name_en: a.spot.en, built_in: a.spot.builtIn, sort: nextSort(mine.filter((p) => p.parent_id === a.roomId)), enabled: true });

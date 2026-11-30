@@ -2,6 +2,9 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-11-30.10", title: { zh: "房间构成可以按楼层填：每层几间卧室、几个卫生间，房间自动带楼层", en: "Rooms layout by floor: bedrooms and baths per floor, rooms get their floor automatically" }, items: [
+    { k: "new", zh: "房屋资料 → 房间与存放位置：楼层数 ≥ 2 时，可以填每层几间卧室、几个全卫、几个半卫，再选主卧在几楼。生成的房间自动带上楼层，显示成「2 楼次卧 1」「1 楼次卧」「2 楼客卫」「1 楼客卫」；主卧和主卫放在主卧那一层。", en: "With two or more floors you can enter bedrooms, full and half baths per floor and the primary bedroom's floor. Generated rooms carry their floor and read like “Floor 2 Bedroom 1” or “Floor 1 Guest bath”." },
+  ] },
   { v: "2026-11-30.9", title: { zh: "房屋资料新增「房间与存放位置」：按几房几卫自动生成房间和柜子", en: "Home profile gets “Rooms & storage spots”: rooms and cabinets generated from your layout" }, items: [
     { k: "new", zh: "房屋资料里多了「房间与存放位置」：填几房几卫、几层，再勾一下有无洗衣房、书房、阁楼、玄关等，就能生成这套房子的房间清单；公寓和独栋、北美和中国的房间不一样。", en: "The home profile has a new “Rooms & storage spots” section: enter bedrooms, bathrooms and floors, tick laundry, study, attic, entry… and a room list is generated; condos, houses, North America and China differ." },
     { k: "new", zh: "每个房间自带常用的存放位置，例如厨房有冰箱冷藏 / 冷冻、墙面橱柜、下橱柜、水槽下柜、台面橱柜；卧室有衣柜、床头柜；书房没有衣柜。房间和位置都能改名、停用、设楼层，也可以自己加。", en: "Each room comes with common storage spots (kitchen: fridge, freezer, wall cabinets, under-sink…; bedrooms: closet, nightstand). Rooms and spots can be renamed, disabled, put on a floor, or added." },

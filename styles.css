@@ -4875,3 +4875,6 @@ body.scan-mask-open { overflow: hidden; }
 .spot-add { display: flex; gap: 8px; align-items: center; margin-top: 10px; }
 .spot-add input { flex: 1; min-width: 0; box-sizing: border-box; }
 @media (max-width: 560px) { .spot-row { grid-template-columns: minmax(0, 1fr) 80px; } .spot-row > .muted, .spot-row > .ui-btn { grid-column: 1 / -1; justify-self: end; } .spot-add { flex-wrap: wrap; } .spot-add .ui-btn { width: 100%; } }
+.floor-row { display: grid; grid-template-columns: 52px repeat(3, minmax(0, 1fr)); gap: 8px; align-items: end; margin: 8px 0; }   /* 房间构成：每层的卧室 / 全卫 / 半卫 */
+.floor-row input { width: 100%; box-sizing: border-box; }
+.primary-floor { display: block; margin-top: 8px; max-width: 220px; }

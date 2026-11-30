@@ -19,8 +19,23 @@ export const layoutOf = (layout, region, houseType) => {
   const d = defaultLayout(region, houseType), l = layout || {}, out = { ...d };
   for (const k of Object.keys(d)) if (l[k] !== undefined && l[k] !== null && l[k] !== "") out[k] = l[k];
   out.beds = num(out.beds, d.beds, 0, 12); out.baths = num(out.baths, d.baths, 0, 12); out.half_baths = num(out.half_baths, d.half_baths, 0, 6); out.floors = num(out.floors, d.floors, 1, 6);
+  // 每层分布（每层几间卧室 / 几个全卫 / 几个半卫 + 主卧在几楼）：楼层数 ≥ 2 且填过才有；有了就以它为准，总数 = 各层之和
+  const fp = Array.isArray(l.floor_plan) && out.floors >= 2 ? Array.from({ length: out.floors }, (_, i) => ({ beds: num(l.floor_plan[i]?.beds, 0, 0, 12), baths: num(l.floor_plan[i]?.baths, 0, 0, 12), half_baths: num(l.floor_plan[i]?.half_baths, 0, 0, 6) })) : null;
+  if (fp) {
+    out.floor_plan = fp; out.beds = fp.reduce((n, f) => n + f.beds, 0); out.baths = fp.reduce((n, f) => n + f.baths, 0); out.half_baths = fp.reduce((n, f) => n + f.half_baths, 0);
+    const pf = num(l.primary_floor, 0, 0, out.floors), best = fp.reduce((b, f, i) => (f.beds >= (fp[b]?.beds ?? -1) ? i : b), 0) + 1;   // 没指定主卧楼层：卧室最多的那层（一样多取高的）
+    out.primary_floor = pf >= 1 && fp[pf - 1].beds > 0 ? pf : best;
+  } else { delete out.floor_plan; delete out.primary_floor; }
   return out;
 };
+
+/** 没有每层分布时的建议：一楼放 1 间卧室（4 间以上）/ 1 个全卫（3 个以上）/ 所有半卫，其余放二楼；界面里预填，用户再改 */
+export function splitFloors(L) {
+  const F = Math.max(2, L.floors || 2), fp = Array.from({ length: F }, () => ({ beds: 0, baths: 0, half_baths: 0 }));
+  const gBeds = L.beds >= 4 ? 1 : 0, gBaths = L.baths >= 3 ? 1 : 0;
+  fp[0] = { beds: gBeds, baths: gBaths, half_baths: L.half_baths || 0 }; fp[1] = { beds: L.beds - gBeds, baths: L.baths - gBaths, half_baths: 0 };
+  return fp;
+}
 
 const spotsOf = (type, region, extra = {}) => (ROOM_TYPES[type]?.spots || [])
   .filter((s) => (s.region === "both" || s.region === region) && (s.id !== "walk_in" || extra.walkIn))
@@ -32,19 +47,21 @@ const numbered = (zh, en, i, n) => (n > 1 ? { name: `${zh} ${i}`, en: `${en} ${i
 /** 房间清单：[{ key, type, name, en, group, sort, spots: [{ key, name, en, builtIn }] }]。features = 房屋资料里勾的设施 id（basement / garage / lawn / deck） */
 export function planRooms({ region = "na", houseType = "sfh", features = [], layout = null } = {}) {
   const L = layoutOf(layout, region, houseType), has = (f) => features.includes(f), rooms = [];
-  const add = (key, type, nm, extra) => rooms.push({ key, type, name: nm.name, en: nm.en, group: ROOM_TYPES[type].group, sort: rooms.length, spots: spotsOf(type, region, extra) });
+  const add = (key, type, nm, extra) => rooms.push({ key, type, name: nm.name, en: nm.en, group: ROOM_TYPES[type].group, floor: extra?.floor ?? null, sort: rooms.length, spots: spotsOf(type, region, extra) });
   const T = (type) => ({ name: ROOM_TYPES[type].zh, en: ROOM_TYPES[type].en });
   add("kitchen", "kitchen", T("kitchen")); add("living", "living", T("living"));
   if (L.dining) add("dining", "dining", T("dining"));
   if (L.nook) add("nook", "nook", T("nook"));
   if (L.family) add("family", "family", T("family"));
   if (L.study) add("study", "study", T("study"));
-  if (L.beds >= 1) {   // 卧室：1 间叫「卧室」，多间 = 主卧 + 次卧（次卧多于 1 间时编号）
+  if (L.floor_plan) planByFloor(L, region, add, T);   // 每层分布：房间自带楼层
+  else if (L.beds >= 1) {   // 卧室：1 间叫「卧室」，多间 = 主卧 + 次卧（次卧多于 1 间时编号）
     add("bed_primary", "bedroom", L.beds === 1 ? T("bedroom") : { name: "主卧", en: "Primary bedroom" }, { walkIn: L.walk_in });
     for (let i = 1; i < L.beds; i++) add(`bed${i + 1}`, "bedroom", L.beds - 1 > 1 ? { name: `次卧 ${i}`, en: `Bedroom ${i + 1}` } : { name: "次卧", en: "Bedroom 2" });
   }
   const fullBaths = L.baths, halves = L.half_baths;
-  if (fullBaths === 1 && halves === 0) add("bath_primary", "bath", region === "cn" ? { name: "卫生间", en: "Bathroom" } : T("bath"));
+  if (L.floor_plan) { /* 卫生间已在 planByFloor 里生成 */ }
+  else if (fullBaths === 1 && halves === 0) add("bath_primary", "bath", region === "cn" ? { name: "卫生间", en: "Bathroom" } : T("bath"));
   else {
     if (fullBaths >= 1) add("bath_primary", "bath", { name: "主卫", en: "Primary bath" });
     for (let i = 1; i < fullBaths; i++) add(`bath_guest${i}`, "bath", numbered("客卫", "Guest bath", i, fullBaths - 1));
@@ -62,6 +79,26 @@ export function planRooms({ region = "na", houseType = "sfh", features = [], lay
   if (has("lawn")) add("yard", "yard", T("yard"));
   if (has("deck")) add("patio", "patio", T("patio"));
   return rooms;
+}
+
+/** 每层分布：主卧在 primary_floor；各层的次卧 / 客卫 / 半卫在本层内编号（一层只有一间就不编号），房间带 floor，显示名由 placeLabel 加「1 楼」前缀 */
+function planByFloor(L, region, add, T) {
+  const fp = L.floor_plan, pf = L.primary_floor;
+  if (L.beds >= 1) add("bed_primary", "bedroom", L.beds === 1 ? T("bedroom") : { name: "主卧", en: "Primary bedroom" }, { walkIn: L.walk_in, floor: pf });
+  fp.forEach((f, i) => {
+    const floor = i + 1, others = f.beds - (floor === pf && L.beds >= 1 ? 1 : 0);
+    for (let k = 1; k <= others; k++) add(`bed_f${floor}_${k}`, "bedroom", numbered("次卧", "Bedroom", k, others), { floor });
+  });
+  const single = L.baths === 1 && L.half_baths === 0;
+  let primaryDone = false;
+  const order = [...fp.keys()].sort((a, b) => (b + 1 === pf) - (a + 1 === pf) || a - b);   // 主卫放在主卧那层，没有就放第一个有卫生间的楼层
+  for (const i of order) {
+    const floor = i + 1; let full = fp[i].baths;
+    if (full > 0 && !primaryDone && !single) { add("bath_primary", "bath", { name: "主卫", en: "Primary bath" }, { floor }); primaryDone = true; full -= 1; }
+    if (single && full > 0) { add("bath_primary", "bath", region === "cn" ? { name: "卫生间", en: "Bathroom" } : T("bath"), { floor }); full = 0; }
+    for (let k = 1; k <= full; k++) add(`bath_f${floor}_${k}`, "bath", numbered("客卫", "Guest bath", k, full), { floor });
+  }
+  fp.forEach((f, i) => { for (let k = 1; k <= f.half_baths; k++) add(`bath_half_f${i + 1}_${k}`, "bath", numbered("半卫", "Half bath", k, f.half_baths), { floor: i + 1 }); });
 }
 
 /** 对照已存的 places 行（kind / key / parent_id / id）和清单：返回要新增的房间（带它的点位）、要补的点位、清单里没有了的模板房间（只提醒，不删） */

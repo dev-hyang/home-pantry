@@ -1,0 +1,1 @@
+import{b as t}from"./chunk-5S5KY63I.js";import{g as o}from"./chunk-PG77ZVM7.js";var i={fn:()=>{}},m=t("inc",{host:"#incList",map:n=>({...n,amount:o(n.amount),income_amount:n.income_amount==null?null:o(n.income_amount)}),draw:()=>i.fn()});window.addEventListener("income-rows-changed",()=>m.reload());export{i as a,m as b};

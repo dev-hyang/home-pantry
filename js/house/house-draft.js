@@ -37,7 +37,7 @@ export function readHouseForm(form) {
   if (form.querySelector('input[name="exterior"]')) d.exterior = checked("exterior");
   if (form.querySelector('input[name="flooring"]')) d.flooring = checked("flooring");
   if (has("roof")) d.roof = fe.roof.value || null;
-  if (has("lay_beds")) d.layout = readLayout(form, d);   // 房间构成（房屋资料 →「房间与存放位置」）
+  if (has("lay_floors")) d.layout = readLayout(form, d);   // 房间构成（房屋资料 →「房间与存放位置」）
   if (has("address")) d.address = (fe.address.value || "").trim();
   if (has("insured")) {
     d.insured = fe.insured.checked;

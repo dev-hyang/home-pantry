@@ -1,7 +1,7 @@
 // 房间清单的生成与对照（2026-11-30.9）：独栋 4 房 3 卫带地下室车库、公寓 2 房 2 卫、中国地区、楼层前缀
 import test from "node:test";
 import assert from "node:assert/strict";
-import { defaultLayout, diffPlaces, layoutOf, placeLabel, planRooms } from "../js/core/rooms-logic.js";
+import { defaultLayout, diffPlaces, layoutOf, placeLabel, planRooms, splitFloors } from "../js/core/rooms-logic.js";
 
 const names = (rooms) => rooms.map((r) => r.name);
 const room = (rooms, key) => rooms.find((r) => r.key === key);
@@ -74,4 +74,32 @@ test("楼层前缀：同类房间在不同楼层才加，每层只有一间时�
   const same = [{ kind: "room", type: "bath", name: "客卫 1", floor: 1 }, { kind: "room", type: "bath", name: "客卫 2", floor: 1 }];
   assert.equal(placeLabel(same[0], same), "客卫 1");
   assert.equal(placeLabel({ kind: "room", type: "bedroom", name: "次卧" }, []), "次卧");
+});
+
+// 2026-11-30.10 每层分布：Gardenia家 = 2 楼 主卧 + 3 次卧 + 主卫 + 客卫；1 楼 1 间卧室 + 1 个公卫（客卫）；地下室
+test("每层分布：2 楼主卧 + 3 次卧 + 主卫 + 客卫，1 楼 1 间卧室 + 1 个客卫，带地下室；房间自带楼层，显示名自动加楼层前缀", () => {
+  const layout = { floors: 2, floor_plan: [{ beds: 1, baths: 1, half_baths: 0 }, { beds: 4, baths: 2, half_baths: 0 }], primary_floor: 2 };
+  const rooms = planRooms({ region: "na", houseType: "sfh", features: ["basement", "garage"], layout });
+  const by = (k) => rooms.find((r) => r.key === k);
+  assert.equal(by("bed_primary").floor, 2);
+  assert.deepEqual([by("bed_f1_1").name, by("bed_f1_1").floor, by("bed_f2_1").name, by("bed_f2_3").name, by("bed_f2_3").floor], ["次卧", 1, "次卧 1", "次卧 3", 2]);
+  assert.ok(!by("bed_f2_4"), "2 楼 4 间 = 主卧 + 3 次卧");
+  assert.deepEqual([by("bath_primary").name, by("bath_primary").floor, by("bath_f2_1").name, by("bath_f2_1").floor, by("bath_f1_1").name, by("bath_f1_1").floor], ["主卫", 2, "客卫", 2, "客卫", 1]);
+  assert.equal(rooms.filter((r) => r.type === "bath").length, 3);
+  assert.equal(rooms.filter((r) => r.type === "bedroom").length, 5);
+  assert.ok(rooms.some((r) => r.key === "basement") && rooms.some((r) => r.key === "garage"));
+  const rows = rooms.map((r) => ({ kind: "room", type: r.type, name: r.name, floor: r.floor }));
+  const label = (k) => { const r = by(k); return placeLabel({ kind: "room", type: r.type, name: r.name, floor: r.floor }, rows); };
+  assert.deepEqual([label("bed_f1_1"), label("bed_f2_1"), label("bath_f1_1"), label("bath_f2_1"), label("bath_primary")], ["1 楼次卧", "2 楼次卧 1", "1 楼客卫", "2 楼客卫", "主卫"]);
+});
+test("每层分布：总数 = 各层之和；没指定主卧楼层取卧室最多的那层；楼层数 1 时不用每层分布；建议的分配", () => {
+  const L = layoutOf({ floors: 2, floor_plan: [{ beds: 1, baths: 1 }, { beds: 4, baths: 2, half_baths: 1 }] }, "na", "sfh");
+  assert.deepEqual([L.beds, L.baths, L.half_baths, L.primary_floor], [5, 3, 1, 2]);
+  assert.equal(layoutOf({ floors: 1, floor_plan: [{ beds: 3 }] }, "na", "sfh").floor_plan, undefined);
+  assert.deepEqual(splitFloors({ beds: 5, baths: 3, half_baths: 0, floors: 2 }), [{ beds: 1, baths: 1, half_baths: 0 }, { beds: 4, baths: 2, half_baths: 0 }]);
+});
+test("单卫生间在每层分布下只有一个「浴室」", () => {
+  const rooms = planRooms({ region: "na", houseType: "condo", layout: { floors: 2, floor_plan: [{ beds: 0, baths: 0 }, { beds: 2, baths: 1 }] } });
+  const baths = rooms.filter((r) => r.type === "bath");
+  assert.deepEqual(baths.map((r) => [r.name, r.floor]), [["浴室", 2]]);
 });

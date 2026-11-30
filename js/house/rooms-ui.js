@@ -5,7 +5,7 @@ import { esc } from "../core/util.js";
 import { lang, t } from "../core/i18n.js";
 import { state } from "../core/state.js";
 import { ROOM_GROUPS, ROOM_TYPES } from "../core/rooms-data.js";
-import { diffPlaces, layoutOf, placeLabel, planRooms } from "../core/rooms-logic.js";
+import { diffPlaces, layoutOf, placeLabel, planRooms, splitFloors } from "../core/rooms-logic.js";
 
 /** 哪些开关在这个地区 / 房型下有意义（不相关的不显示，免得公寓看到阁楼） */
 const TOGGLES = [
@@ -15,15 +15,23 @@ const TOGGLES = [
   ["walk_in", "主卧带步入式衣帽间", () => true],
 ];
 const NUMS = [["beds", "卧室数", 0, 12], ["baths", "卫生间（全卫）", 0, 12], ["half_baths", "半卫（只有马桶和洗手台）", 0, 6], ["floors", "楼层数", 1, 6]];
+const FP_NUMS = [["beds", "卧室", 12], ["baths", "全卫", 12], ["half_baths", "半卫", 6]];   // 每层分布里每层的三个数
 const FLOORS = [1, 2, 3, 4, 5];
 
 /** 房间构成表单（放在房屋资料表单里；字段名 lay_*，读回见 readLayout） */
 export function roomsFieldset(d) {
-  const L = layoutOf(d.layout, d.region, d.house_type);
+  let L = layoutOf(d.layout, d.region, d.house_type);
+  const multi = L.floors >= 2, fp = multi ? (L.floor_plan || splitFloors(L)) : null;
+  if (multi) L = layoutOf({ ...(d.layout || {}), floors: L.floors, floor_plan: fp }, d.region, d.house_type);   // 没填过每层分布：按建议分配预填，用户再改
+  const nums = multi ? NUMS.filter(([k]) => k === "floors") : NUMS;
+  const perFloor = multi ? `<h4 class="sub-legend">${t("每层的房间")}</h4><p class="hint" style="margin-top:0">${t("每层几间卧室、几个卫生间；主卧和主卫放在主卧那一层，房间会自动带上楼层。")}</p>
+    ${fp.map((f, i) => `<div class="floor-row"><b>${t("{n} 楼", { n: i + 1 })}</b>${FP_NUMS.map(([k, label, hi]) => `<label>${t(label)}<input name="lay_fp_${i + 1}_${k}" type="number" inputmode="numeric" min="0" max="${hi}" value="${L.floor_plan[i][k]}"></label>`).join("")}</div>`).join("")}
+    <label class="primary-floor">${t("主卧在")}<select name="lay_primary_floor">${fp.map((_, i) => `<option value="${i + 1}" ${L.primary_floor === i + 1 ? "selected" : ""}>${t("{n} 楼", { n: i + 1 })}</option>`).join("")}</select></label>` : "";
   return `<fieldset>
     <legend>${t("房间构成")}</legend>
     <p class="hint" style="margin-top:0">${t("填几房几卫、几层，再勾一下有哪些独立房间，下面会自动生成这套房子的房间清单；不填也有一份按房型给的默认值。地下室、车库、草坪、露台来自「家里有这些设施」。")}</p>
-    <div class="form-grid">${NUMS.map(([k, label, lo, hi]) => `<label>${t(label)}<input name="lay_${k}" type="number" inputmode="numeric" min="${lo}" max="${hi}" value="${L[k]}"></label>`).join("")}</div>
+    <div class="form-grid">${nums.map(([k, label, lo, hi]) => `<label>${t(label)}<input name="lay_${k}" type="number" inputmode="numeric" min="${lo}" max="${hi}" value="${L[k]}"></label>`).join("")}</div>
+    ${perFloor}
     <div class="check-grid" style="margin-top:10px">${TOGGLES.filter(([, , on]) => on(d.region, d.house_type)).map(([k, label]) => `<label class="check"><input type="checkbox" name="lay_${k}" ${L[k] ? "checked" : ""}><span>${t(label)}</span></label>`).join("")}</div>
   </fieldset>`;
 }
@@ -31,6 +39,11 @@ export function roomsFieldset(d) {
 export function readLayout(form, d) {
   const fe = form.elements, out = { ...(d.layout || {}) };
   for (const [k, , lo, hi] of NUMS) if (fe[`lay_${k}`]) { const n = Math.round(Number(fe[`lay_${k}`].value)); out[k] = Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : lo; }
+  if (fe.lay_floors && out.floors >= 2 && fe.lay_fp_1_beds) {   // 每层分布（表单上有这几个格子）：总数 = 各层之和
+    out.floor_plan = Array.from({ length: out.floors }, (_, i) => Object.fromEntries(FP_NUMS.map(([k, , hi]) => { const el = fe[`lay_fp_${i + 1}_${k}`], n = Math.round(Number(el?.value)); return [k, Number.isFinite(n) ? Math.min(hi, Math.max(0, n)) : 0]; })));
+    out.primary_floor = Number(fe.lay_primary_floor?.value) || null;
+    for (const [k] of FP_NUMS) out[k] = out.floor_plan.reduce((n, f) => n + f[k], 0);
+  } else if (out.floors < 2) { delete out.floor_plan; delete out.primary_floor; }
   for (const [k] of TOGGLES) if (fe[`lay_${k}`]) out[k] = !!fe[`lay_${k}`].checked;
   return out;
 }
