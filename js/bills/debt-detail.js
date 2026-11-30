@@ -5,6 +5,7 @@ import { DIRECTIONS, debtCat, isClosedStatus, isLoanBillCat, isPersonalDebt } fr
 import { amortHtml, breakdownHtml, daysText, kpi, payTableHtml, termsHtml } from "./debt-detail-tables.js";
 import { assetName } from "../house/assets.js";
 import { debt060, debtHref, paymentTable } from "./debt-logic.js";
+import { loanSummaryHtml } from "./loan-summary.js";
 import { debtForm } from "./debt-form.js";
 import { debtBlocks } from "./debt-sections.js";
 import { esc, fmtDate, todayISO } from "../core/util.js";
@@ -150,6 +151,7 @@ export function detail(id) {
       ${kpi(t("下次还款"), e.nextDue ? esc(fmtDate(e.nextDue)) : "—", e.nextDue ? `<span class="${e.overdue ? "dd-warn" : ""}">${esc(daysText(e.nextDue))}</span>` : e.bill ? t("账单没填到期日") : t("没挂账单"))}
     </div>
     ${proposalHtml(e)}
+    ${loanSummaryHtml(e)}
     <div class="dd-grid">
       <div class="panel dd-card"><h3>${t("下一期构成")}</h3>${breakdownHtml(e)}</div>
       <div class="panel dd-card"><h3>${t("贷款条款")}</h3>${termsHtml(e)}</div>

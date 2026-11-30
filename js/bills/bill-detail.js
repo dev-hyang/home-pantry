@@ -8,6 +8,7 @@ import { billCat } from "./logic.js";
 import { B, billCrumb, mny } from "./bill-common.js";
 import { acctById, billPayLabel } from "./card-picker.js";
 import { assetName } from "../house/assets.js";
+import { loanSummaryForBill } from "./loan-summary.js";
 import { adultPeople } from "../settings/family-lite.js";
 
 const fact = (k, v) => (v ? `<div class="fact"><dt>${esc(k)}</dt><dd>${v}</dd></div>` : "");
@@ -55,6 +56,6 @@ export function billDetailPage(b, root, hubHref) {
   return `<section class="section">
     ${billCrumb(b, root, hubHref, t("详情"))}
     <div class="section-head"><h2>${billCat(b.category).icon} ${esc(b.name)}</h2></div>
-    <div class="prof-grid bill-detail-grid one-col">${cards}</div>
+    <div class="prof-grid bill-detail-grid one-col">${loanSummaryForBill(b)}${cards}</div>
   </section>`;
 }

@@ -2,6 +2,10 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-11-30.22", title: { zh: "贷款详情新增「贷款概览」：一眼看到借了多少、还剩多少、每月付多少", en: "New loan overview card: borrowed, remaining and monthly payment at a glance" }, items: [
+    { k: "new", zh: "贷款详情和挂了贷款的账单详情里多了「贷款概览」：借款总额、利率、剩余本金和期数、每月本金 / 利息 / 本息小计 / Escrow / 每月合计、下次还款日。", en: "Loan and loan-bill details now show an overview: amount borrowed, rate, remaining principal and periods, monthly principal / interest / P&I / escrow / total, and next due date." },
+    { k: "new", zh: "还能看到累计已付利息、剩余总利息，以及每月多还一点能省多少利息、早几期还清。", en: "Also shows interest paid so far, remaining interest, and how much each extra monthly payment would save." },
+  ] },
   { v: "2026-11-30.21", title: { zh: "Closing statement：单据类型和合计也默认折叠", en: "Closing statement: statement type and totals are collapsed by default too" }, items: [
     { k: "better", zh: "「单据类型和单据上印的合计」这一块也默认收起，页面一进来只看到汇总和三个折叠区；点开才填，展开状态在你操作时不会自己收起。", en: "The “Statement type and printed totals” block is collapsed by default too, so the page opens with just the summary and the collapsed sections; open it to fill it in, and it stays open while you work." },
   ] },

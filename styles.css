@@ -4908,3 +4908,9 @@ body.scan-mask-open { overflow: hidden; }
 .closing-q > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 600; }
 .closing-q > p { margin: 0 0 10px; line-height: 1.55; }
 .closing-buyer-fields { margin-top: 8px; }
+/* 贷款概览：四组数字，笔记本两列、手机一列 */
+.loan-summary { margin-bottom: 14px; }
+.ls-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 28px; }
+.ls-group h4 { margin: 10px 0 2px; font-size: .78rem; letter-spacing: .04em; color: var(--muted); font-weight: 600; }
+.ls-group .fact dd { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+@media (max-width: 640px) { .ls-grid { grid-template-columns: 1fr; } }
