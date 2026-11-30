@@ -2,6 +2,9 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-11-30.11", title: { zh: "修复：生成房间清单时保存失败", en: "Fix: generating the room list failed to save" }, items: [
+    { k: "fix", zh: "房屋资料 → 房间与存放位置：点「生成房间清单」会因为数据库报错而没有生成，现在可以正常生成了。", en: "Home profile → Rooms & storage spots: “Generate the room list” hit a database error and created nothing; it now works." },
+  ] },
   { v: "2026-11-30.10", title: { zh: "房间构成可以按楼层填：每层几间卧室、几个卫生间，房间自动带楼层", en: "Rooms layout by floor: bedrooms and baths per floor, rooms get their floor automatically" }, items: [
     { k: "new", zh: "房屋资料 → 房间与存放位置：楼层数 ≥ 2 时，可以填每层几间卧室、几个全卫、几个半卫，再选主卧在几楼。生成的房间自动带上楼层，显示成「2 楼次卧 1」「1 楼次卧」「2 楼客卫」「1 楼客卫」；主卧和主卫放在主卧那一层。", en: "With two or more floors you can enter bedrooms, full and half baths per floor and the primary bedroom's floor. Generated rooms carry their floor and read like “Floor 2 Bedroom 1” or “Floor 1 Guest bath”." },
   ] },
