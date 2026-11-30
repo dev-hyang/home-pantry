@@ -32,6 +32,8 @@ export const demoHouse = {
     db.deal_overrides = (db.deal_overrides || []).filter((x) => !dealIds.has(x.deal_id));
     db.deal_custom = (db.deal_custom || []).filter((x) => !dealIds.has(x.deal_id));
     db.deal_events = (db.deal_events || []).filter((x) => !dealIds.has(x.deal_id));
+    db.deal_closing_items = (db.deal_closing_items || []).filter((x) => !dealIds.has(x.deal_id));
+    db.deal_closings = (db.deal_closings || []).filter((x) => !dealIds.has(x.deal_id));
     db.properties = db.properties.filter((p) => p.id !== id);
     this.persist();
   },
@@ -94,11 +96,23 @@ export const demoHouse = {
   },
   async deletePlanCand(id) { this.db.plan_offers = (this.db.plan_offers || []).filter((x) => x.candidate_id !== id); this.db.plan_candidates = (this.db.plan_candidates || []).filter((x) => x.id !== id); this.persist(); },
   async deletePlanOffer(id) { this.db.plan_offers = (this.db.plan_offers || []).filter((x) => x.id !== id); this.persist(); },
+  /* 交易的 Closing statement（迁移 122） */
+  async listDealClosing() { return { heads: (this.db.deal_closings || []).map((x) => ({ ...x })), items: (this.db.deal_closing_items || []).map((x) => ({ ...x })), off: false }; },
+  async saveClosingItem(it) {
+    const now = new Date().toISOString(); this.db.deal_closing_items ||= [];
+    if (it.id) { const i = this.db.deal_closing_items.findIndex((x) => x.id === it.id); if (i < 0) throw new Error("记录不存在"); this.db.deal_closing_items[i] = { ...this.db.deal_closing_items[i], ...it, updated_at: now }; }
+    else this.db.deal_closing_items.push({ ...it, id: uid(), created_at: now, updated_at: now });
+    this.persist();
+  },
+  async deleteClosingItem(id) { this.db.deal_closing_items = (this.db.deal_closing_items || []).filter((x) => x.id !== id); this.persist(); },
+  async saveClosingHead(deal_id, h) {
+    this.db.deal_closings = (this.db.deal_closings || []).filter((x) => x.deal_id !== deal_id); this.db.deal_closings.push({ ...h, deal_id, updated_at: new Date().toISOString() }); this.persist();
+  },
   async deleteDealEvent(id) { this.db.deal_events = (this.db.deal_events || []).filter((x) => x.id !== id); this.persist(); },
   /** 删除一条交易记录（历史交易行的删除）：连同它的清单、时间线、自定义项；不动房产 / 车辆现在的状态，也不动已记入花费的款项 */
   async deleteDeal(id) {
     this.db.deals = (this.db.deals || []).filter((x) => x.id !== id);
-    for (const k of ["deal_done", "deal_overrides", "deal_custom", "deal_events"]) this.db[k] = (this.db[k] || []).filter((x) => x.deal_id !== id);
+    for (const k of ["deal_done", "deal_overrides", "deal_custom", "deal_events", "deal_closing_items", "deal_closings"]) this.db[k] = (this.db[k] || []).filter((x) => x.deal_id !== id);
     this.persist();
   },
   async saveDealOverride(deal_id, task_key, due_on, note) {

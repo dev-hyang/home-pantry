@@ -26,7 +26,7 @@ export const TABLES = ["properties", "house_profiles", "custom_categories", "cus
   "property_deals", "deal_task_done", "deal_task_overrides", "deal_custom_tasks", "deal_events", "household_people", "cards", "purchases", "purchases_superseded", "maintenance_logs", "bills_recurring", "bills_recurring_payments", "bills_recurring_assessments", "bills_recurring_assessment_items", "bills_one_time", "bills_one_time_payments", "income_records", "income_repayments",
   "member_incomes", "household_budgets",
   // 迁移 058：价格旁表（只有财务权限能读；备份本来就只给有财务权限的人）、借贷。bills.debt_id 引用 debt_accounts：bills 先不带 debt_id 写，借贷写完再补
-  "property_financials", "deal_financials", "asset_financials", "debt_accounts", "debt_transactions",
+  "property_financials", "deal_financials", "asset_financials", "debt_accounts", "debt_transactions", "deal_closings", "deal_closing_items",
   // 迁移 059：净资产（余额历史引用 cards，估值引用 properties / assets，都在前面）
   "account_balances", "asset_valuations", "net_worth_snapshots",
   // 迁移 067：常去的商店 → 特价（特价引用商店）
@@ -59,7 +59,7 @@ const stamp = () => { const d = new Date(), p = (n) => String(n).padStart(2, "0"
 export const fileName = () => `${APP}-${stamp()}.json`;
 export const FILE_RE = /^home-pantry-(\d{4}-\d{2}-\d{2})-\d{4}\.json$/;   // 清理旧备份时只认我们自己起的名字
 /** 分页必须有确定的排序，否则 Postgres 每页的顺序可能不同，跨页会漏行 / 重复；这几张表没有 id 列（每套房产 / 每人一行，不会超过一页） */
-const NO_ID = new Set(["house_profiles", "member_incomes", "household_budgets", "income_access", "property_financials", "deal_financials", "asset_financials"]);
+const NO_ID = new Set(["house_profiles", "member_incomes", "household_budgets", "income_access", "property_financials", "deal_financials", "asset_financials", "deal_closings"]);
 async function readAll(sb, table) {
   const out = [];
   for (let from = 0; ; from += PAGE) {

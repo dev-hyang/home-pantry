@@ -2,6 +2,11 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-11-30.17", title: { zh: "卖房：成交结算单（Closing statement）一行一行记下来", en: "Selling a home: record the closing statement line by line" }, items: [
+    { k: "new", zh: "房屋 → 交易 → 卖出交易里多了「Closing statement」：把成交结算单上卖方那一栏的每笔费用（佣金、产权 / 托管费、转让税、地税分摊、还款…）一行一行记下来，自动判断是不是卖出费用，判断错了可以改。", en: "Sale deals now have a “Closing statement” page: enter each seller-column line of the closing statement (commission, title / escrow, transfer tax, tax prorations, payoffs…) and it sorts which ones are selling costs; change any it guesses wrong." },
+    { k: "new", zh: "填上单据上印的合计和到手现金，会自动对账，少录一行或金额录错能马上看出差多少；对方（买方）那一栏可以选择也录，只作历史参考。", en: "Enter the totals and cash-to-seller printed on the statement and it reconciles automatically, showing how much is off if a line is missing or wrong; the buyer column can be recorded too, for history only." },
+    { k: "better", zh: "同时支持 ALTA 结算单和 Closing Disclosure 的卖方部分；只有有财务权限的家人看得到。需要先在 Supabase 执行迁移 122。", en: "Works for both ALTA settlement statements and the seller side of a Closing Disclosure; only members with finance access can see it. Migration 122 must be run in Supabase first." },
+  ] },
   { v: "2026-11-30.16", title: { zh: "卖房：卖出价填合同成交价，不是到手的钱", en: "Selling a home: enter the contract price, not the cash you receive" }, items: [
     { k: "better", zh: "卖出交易里的「成交价」改名「合同成交价」，并写明填 closing statement 里的 Sale Price of Property，不要填最后的 Due to Seller（它已经扣掉还贷、地税分摊和各项费用）。", en: "“Price” on a sale deal is now “Contract sale price”, with a note to use Sale Price of Property from the closing statement, not Due to Seller (which already has payoffs, tax prorations and costs taken out)." },
     { k: "better", zh: "税务 → 买卖与成本基础的「卖出价」步骤加了同样的说明：费用在 ⑥ 里单独算，避免重复扣。", en: "The Sale price step in Tax → Buy / sell & cost basis has the same note: costs are counted separately in ⑥ so they are not deducted twice." },

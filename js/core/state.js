@@ -31,6 +31,7 @@ export const state = {
   deals: [], dealDone: [],                     // 房产交易（买入 / 卖出 / 退租）与清单完成记录
   assess: [], assessItems: [],   // 周期性账单的特别摊派 + 付款计划（迁移 080）
   plans: [], planCands: [], planOffers: [], planEdit: null,   // 买卖计划（迁移 078）
+  dealClosing: { heads: [], items: [], off: false, loaded: false, loading: false },   // 交易的 Closing statement 明细（迁移 122；打开那一页才读）
   dealOverrides: [], dealCustom: [], dealEvents: [],   // 交易清单：模板任务的应完成日期调整、自定义事项、实际发生的事（进展记录）
   pendingMembers: [],                          // 家主看到的加入申请（等批准）
   dealEventEdit: null, dealAi: {}, dealAiBusy: false,   // 进展记录：正在编辑的 { deal, id, key }；AI 对照分析的结果

@@ -1,5 +1,5 @@
 /* 云端模式（Supabase）的数据读写：房产、设备、保养、季节任务、交易、买卖计划、房屋资料。 */
-import { ASSET_FIELDS, CUSTOM_SEASONAL_FIELDS, DEAL_CUSTOM_FIELDS, DEAL_EVENT_FIELDS, DEAL_FIELDS, INSURANCE_FIELDS, PLAN_CAND_FIELDS, PLAN_FIELDS, PLAN_OFFER_FIELDS, PROPERTY_FIELDS, pick } from "../store.js";
+import { ASSET_FIELDS, CUSTOM_SEASONAL_FIELDS, DEAL_CUSTOM_FIELDS, CLOSING_HEAD_FIELDS, CLOSING_ITEM_FIELDS, DEAL_EVENT_FIELDS, DEAL_FIELDS, INSURANCE_FIELDS, PLAN_CAND_FIELDS, PLAN_FIELDS, PLAN_OFFER_FIELDS, PROPERTY_FIELDS, pick } from "../store.js";
 import { state } from "../state.js";
 import { uid } from "../util.js";
 
@@ -111,6 +111,23 @@ export const cloudHouse = {
   async deletePlan(id) { this.must(await this.sb.from("deal_plans").delete().eq("id", id)); },
   async deletePlanCand(id) { this.must(await this.sb.from("plan_candidates").delete().eq("id", id)); },
   async deletePlanOffer(id) { this.must(await this.sb.from("plan_offers").delete().eq("id", id)); },
+  /* 交易的 Closing statement（迁移 122）：表头（每笔交易一行）+ 明细行。没执行迁移时读不到：off = true，页面提示先执行 */
+  async listDealClosing() {
+    const q = (tb) => this.sb.from(tb).select("*").eq("household_id", this.hid);
+    const [h, i] = await Promise.all([q("deal_closings"), q("deal_closing_items").order("sort").order("created_at")]);
+    const err = h.error || i.error;
+    if (err) { const off = /does not exist|schema cache|relation/i.test(err.message || ""); if (!off) console.warn("[closing]", err.message); return { heads: [], items: [], off }; }
+    return { heads: h.data || [], items: i.data || [], off: false };
+  },
+  async saveClosingItem(it) {
+    const row = pick(it, CLOSING_ITEM_FIELDS, { household_id: this.hid });
+    if (it.id) this.must(await this.sb.from("deal_closing_items").update(row).eq("id", it.id));
+    else this.must(await this.sb.from("deal_closing_items").insert({ ...row, created_by: state.user.id }));
+  },
+  async deleteClosingItem(id) { this.must(await this.sb.from("deal_closing_items").delete().eq("id", id)); },
+  async saveClosingHead(deal_id, h) {
+    this.must(await this.sb.from("deal_closings").upsert({ ...pick(h, CLOSING_HEAD_FIELDS), deal_id, household_id: this.hid }, { onConflict: "deal_id" }));
+  },
   async deleteDealEvent(id) { this.must(await this.sb.from("deal_events").delete().eq("id", id)); },
   async deleteDeal(id) { this.must(await this.sb.from("property_deals").delete().eq("id", id)); },   // 子表（清单 / 覆盖 / 自定义 / 时间线 / 成交价旁表）都是 on delete cascade
   /* 房屋资料 / 设备 / 季节任务（按房产） */

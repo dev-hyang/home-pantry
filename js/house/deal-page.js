@@ -3,6 +3,8 @@ import { moreMenu } from "../core/more-menu.js";
 import { viewSwitch } from "../core/view-switch.js";
 /* 交易页：任务行、编辑表单、交易详情、新建 / 编辑交易的表单、交割面板。 */
 import { dealLanding } from "./deal-home.js";
+import { closingDesc, closingPage } from "./deal-closing.js";
+import "./deal-closing-actions.js";
 import "./deal-search.js";
 import { isCash } from "./deal-fin.js";
 import { lastRead } from "../core/closing-ai.js";
@@ -90,6 +92,7 @@ export function viewDeal() {
   const wizard = !veh && ["sell", "move_out"].includes(deal.kind), s0 = q?.get("sec") || "";
   const sec = ((closed && ["closeout", "complete", "cancel"].includes(s0)) || (s0 === "closeout" && !wizard) || (s0 === "complete" && wizard) ? "" : s0);   // 历史交易没有完成 / 取消页；卖房 / 退租是 closeout（退出向导），买入 / 车辆是 complete
   // ── 子页：交易信息 / 某个阶段的清单 / 交割（面包屑由 menu.js 统一画：‹ 房产 / 交易 / 子页名）──
+  if (sec === "closing" && wizard && deal.kind === "sell") return closingPage(deal);   // 成交结算单（Closing statement）明细：卖出交易、有财务权限
   if (sec === "info-ai") return infoAiPage(deal);   // 用文件自动填：核对页
   if (sec === "info") return q?.get("edit") ? `<section class="section">${dealForm(deal, dealHref(deal, "info"))}</section>` : infoPage(deal);   // 详情页（只读 + 编辑按钮）/ 编辑表单页
   if (sec.startsWith("task:") || sec === "task-new") return taskPage(deal, sec, q);
@@ -158,6 +161,7 @@ export function viewDeal() {
     row(link("actual"), "✅", t("实际"), esc([t("{n} 项已完成", { n: doneN }), t("{n} 条进展记录", { n: evN })].join(" · ")), null),
     row(link("compare"), "⚖️", t("对比"), esc(t("计划和实际对照：哪些提前、哪些拖后")), null),
   ].join("");
+  const closingRow = wizard && deal.kind === "sell" && pricesOk() ? row(link("closing"), "🧾", t("Closing statement"), esc(closingDesc(deal)), null) : "";
   return `${bar}${headCard}
     <section class="section">
       <div class="section-head"><h2>${closed ? (deal.outcome === "cancelled" ? t("{kind}已取消", { kind: t(K[deal.kind]) }) : t("{kind}已完成", { kind: t(K[deal.kind]) })) : t("{kind}进行中", { kind: t(K[deal.kind]) })}</h2><p>${deal.closing_on ? `${t(dateLabels(deal)[1])} ${fmtDate(deal.closing_on)}` : t("还没填{d}", { d: t(dateLabels(deal)[1]) })}</p></div>
@@ -169,7 +173,7 @@ export function viewDeal() {
         ${financingSwitch(deal)}
       </div>
     </section>
-    <section class="section"><div class="panel mlist">${viewRows}</div></section>${dealFab(deal, "hub")}`;
+    <section class="section"><div class="panel mlist">${viewRows}${closingRow}</div></section>${dealFab(deal, "hub")}`;
 }
 /** 交易页顶部：房产状态卡 */
 function propertyCard(p) {
