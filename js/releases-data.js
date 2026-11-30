@@ -2,6 +2,10 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-11-30.8", title: { zh: "「适用人群」标签扩展到个人护理和母婴耗材，详情页没标的会显示「未标」", en: "“Who it is for” tags now also work for personal care and baby items" }, items: [
+    { k: "better", zh: "个人护理（洗发沐浴、护肤、防晒…）和母婴耗材（纸尿裤、湿巾、婴儿洗护…）也能标适用人群：婴幼儿、儿童、成人、老人、孕妇，可多选；以前只有药品能标。", en: "Personal care and baby supplies can now be tagged too: infants, children, adults, seniors, pregnant — pick several if needed. It used to be medicines only." },
+    { k: "better", zh: "物品详情页的「适用人群」一行：能标的大类（药品、个人护理、母婴）里还没标的显示「未标」，提醒你去标；库存的人群筛选里多了「还没标人群的」。", en: "On the item page, the “Who it is for” row now shows “Not tagged” for medicine, personal care and baby items without a tag, and the Stock filter has “Not tagged yet”." },
+  ] },
   { v: "2026-11-30.7", title: { zh: "分类整理：粮油干货拆开、蔬菜细分、新增「煲汤干货」，大类名统一 4 个字", en: "Categories tidied: pantry staples split, vegetables subdivided, new Soup dry goods, all group names 4 characters" }, items: [
     { k: "new", zh: "新增大类「煲汤干货」：菌菇木耳、汤料药材（党参、淮山、玉竹、五指毛桃）、滋补干果（红枣、桂圆、枸杞）、海味干货（瑶柱、虾米、紫菜）。", en: "New group “Soup dry goods” for Cantonese soup ingredients: dried mushrooms, herbs, tonic dried fruit and dried seafood." },
     { k: "better", zh: "「粮油干货」拆成 米面主食、调味油酱、罐头腌渍、煲汤干货；蔬菜细分成 叶菜、瓜茄果菜、根茎薯芋、葱姜蒜香草；豆制品归肉蛋奶豆，面包归米面主食，泡菜归罐头腌渍。输入名称时会自动选好。", en: "“Pantry staples” is split into four groups; vegetables are subdivided; tofu moves to Meat, eggs, dairy & soy, bread to Rice & bread staples, kimchi to Canned & pickled. Typing a name picks them automatically." },
