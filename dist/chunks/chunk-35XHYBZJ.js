@@ -1,0 +1,8 @@
+import{X as u,da as m}from"./chunk-WGP7CCP2.js";import{d,h as v}from"./chunk-45Z3JTVG.js";import{f as o}from"./chunk-3O6M5VY2.js";import{B as c}from"./chunk-NF2OH5DL.js";import{d as p}from"./chunk-LM6XNZSS.js";import{a}from"./chunk-U5HZKQ5I.js";import{f as l}from"./chunk-IKEHQ4JI.js";import{k as r}from"./chunk-B6PGOTJG.js";var f=()=>(a.assetsEnriched||[]).filter(s=>s.kind!=="vehicle"&&!s.retired&&!u(s)),b=s=>s.cat==="all"&&s.status==="all"&&(s.loc||"all")==="all",g=s=>`${o(s)}${s.brand||""}${s.model||""}${s.location||""}${r(s.location||"")}`.toLowerCase();function q(s,e=1){let i=c(s);return i.length<2?[]:f().filter(n=>{let t=c(o(n));return t.length>=2&&(t===i||t.includes(i)||i.includes(t))}).slice(0,e)}function w(s){let e=p("asset",s.id),i=m[s.service]||m.none,n=l(o(s)),t=[`⚙️ ${r(s.kind==="tool"?"工具":"设备")}`,s.brand&&l(s.brand),s.location&&`📍${l(r(s.location))}`].filter(Boolean).join(" · ");return`<li class="ui-row inv-row" data-row-open="${l(e)}">
+    <span class="inv-bar" aria-hidden="true"></span>
+    <div class="inv-main"><div class="inv-name"><a href="${l(e)}" class="inv-link">${n}</a>${i.label?`<span class="badge ${i.cls}">${r(i.label)}</span>`:""}</div><div class="inv-meta">${t}</div></div>
+    <span class="ui-chev" aria-hidden="true">›</span>
+  </li>`}function M(s=a.filter){if(!b(s))return"";let e=(s.q||"").trim().toLowerCase(),i=f(),n=e?i.filter(h=>g(h).includes(e)):i;if(!n.length)return"";let t=d("inv-assets",e),$=n.slice(0,t);return`<div class="inv-assets">
+    <div class="inv-sec-bar"><b>⚙️ ${r("设备档案")}</b><span class="muted">${r("{n} 台 · 在「设备保养」里管理",{n:n.length})}</span></div>
+    <ul class="inv-list">${$.map(w).join("")}</ul>${v("inv-assets",n.length,t)}
+  </div>`}export{f as a,q as b,M as c};

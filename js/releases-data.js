@@ -2,6 +2,10 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-11-30.2", title: { zh: "推荐耗材多了 18 样：水管、庭院、车用、应急、维修小件", en: "18 more suggested supplies: plumbing, yard, car, emergency, repair basics" }, items: [
+    { k: "new", zh: "房屋资料推荐的耗材里新增：马桶水箱配件、生料带、进水软管；覆盖物、除草剂、割草机汽油、丙烷罐；防冻液、车内空调滤芯；应急饮用水、应急蜡烛；螺丝墙塞、挂钩、胶带、砂纸、补墙油漆、门窗密封条；智能锁用的纽扣电池。", en: "Suggested supplies now include toilet tank parts, thread tape, supply hoses; mulch, weed killer, mower gas, propane; antifreeze, cabin air filter; emergency water and candles; screws and anchors, hooks, tape, sandpaper, touch-up paint, weatherstripping; and coin batteries for smart locks." },
+    { k: "better", zh: "按你家的资料推荐：草坪才推荐草坪的，下雪才推荐密封条，有汽车才推荐车用的；壁炉、泳池、井水相关的没有加。", en: "Suggestions follow your home profile: yard items only with a lawn, weatherstripping only with snow, car items only with a car." },
+  ] },
   { v: "2026-11-30.1", title: { zh: "库存里能看到设备了：设备档案映射进「家居耐用品」", en: "Equipment now shows up in Stock: mirrored into Home durables" }, items: [
     { k: "new", zh: "库存 → 家居耐用品 的下面多了一组「设备档案」：冰箱、洗衣机、路由器等设备和工具，带品牌、位置和保养状态，点一行去设备页。只是看，不用重复录入；固定装置（门、马桶、屋顶）和车辆不显示。", en: "Stock → Home durables now has an Equipment group: fridge, washer, router and other equipment and tools, with brand, location and service status; tap a row to open it. View only, nothing to enter twice; fixtures and vehicles are not shown." },
     { k: "better", zh: "概览的「家居耐用品」卡片上多了「＋几台设备」。", en: "The Home durables card on the overview shows how many pieces of equipment are included." },
