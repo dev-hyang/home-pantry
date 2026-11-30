@@ -14,12 +14,18 @@ export const GEAR_RULES = [
   [["gear_appliance"], "加湿器|humidifier|净化器|air purifier", "gear_appliance", "空调取暖"],
   [null, "smart ?watch|手表|手环|fitbit|apple watch|garmin|穿戴", "gear_digital", "智能穿戴"],
   [null, "headphone|耳机|earbuds|airpods", "gear_digital", "耳机音响"],
+  // 安防摄像头、门铃、烟雾 / 一氧化碳报警器：能搬走的买来先记数量放哪（已装好要保养的用设备档案）；放在「相机」前面，免得 security camera 被当成相机
+  [null, "摄像头|监控|门铃|doorbell|security cam|surveillance|烟雾报警|烟感|一氧化碳|smoke (alarm|detector)|carbon monoxide|co alarm|co detector", "gear_digital", "智能家居"],
+  [null, "摄影机|摄像机|照相机|相机|camcorder|dslr|mirrorless|gopro|camera", "gear_digital", "相机"],
+  [null, "手机壳|手机膜|手机支架|钢化膜|phone case|phone stand|phone holder|screen protector", "gear_digital", "手机配件"],
+  [null, "手机|iphone|smartphone|cell ?phone|mobile phone|android phone", "gear_digital", "手机"],
   // 家具、家纺、装饰收纳
   [null, "string light|灯串|串灯|fairy light|led strip|灯带", "gear_furniture", "灯具"],
   [null, "电视柜|梳妆台|tv stand|vanity|console table", "gear_furniture", "柜子床头柜"],
   [null, "隔尿垫|mattress protector|mattress pad|waterproof mattress|床笠|床上用品", "gear_home", "床品被褥"],
   [null, "鞋架|鞋柜|shoe rack|shoe organizer|shoe bench|门垫|door mat|玄关|entryway", "gear_decor", "鞋架门厅"],
   [null, "衣夹|衣服夹|clothes ?pin", "gear_decor", "晾晒·浴室收纳"],
+  [null, "垃圾桶|废纸篓|trash ?can|garbage ?can|waste ?basket|waste ?bin", "gear_decor", "收纳箱"],   // 桶本身是耐用品；垃圾袋是纸品清洁 · 厨房耗材
   // 婴童、玩具、学习
   [["gear_baby"], "指甲剪|nail clipper|nail care|婴儿(剪|梳)|baby (brush|comb)", "gear_baby", "护理工具"],
   [["gear_toys", "gear_study"], "water gun|水枪|泡泡机|frisbee|飞盘|trampoline|滑板车", "gear_toys", "户外玩具"],
@@ -35,5 +41,8 @@ export const GEAR_RULES = [
   // 房屋耗材
   [["house_repair", "gear_tools", "study"], "扎带|束线|zip ?ties?|cable ?ties?", "house_repair", "螺丝五金"],
   [["house_water"], "花洒|shower head|showerhead|水龙头|faucet|起泡器", "house_water", "花洒水龙头"],
+  // 门：门本身、已装好的把手 / 锁是固定装置（设备档案）；买来换的零件才是房屋耗材
+  [["house_repair", "house_water", "house_safety"], "门把手|门锁|门框|door ?knob|doorknob|door ?handle|deadbolt|lockset|door frame", "house_repair", "替换零件"],
+  [["house_repair", "house_water", "house_safety"], "合页|铰链|hinge", "house_repair", "螺丝五金"],
   [["house_pest"], "ant killer|杀蚁|杀虫|roach|蟑螂|insect killer|wasp|hornet", "house_pest", "防虫诱饵"],
 ];

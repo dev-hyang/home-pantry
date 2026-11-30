@@ -2,6 +2,11 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-11-29.12", title: { zh: "数码电子新增「手机」；摄像头、门铃、门把手等自动归类", en: "New “Phones” subcategory; cameras, doorbells and door hardware sort themselves" }, items: [
+    { k: "new", zh: "家居耐用品 → 数码电子 里多了「手机」小类，手机壳、支架、贴膜仍在「手机配件」。", en: "Home durables → Digital has a new Phones subcategory; cases, stands and screen protectors stay in Phone accessories." },
+    { k: "better", zh: "输入名称时自动选好分类：安防摄像头 / 门铃 / 烟雾报警器 → 智能家居；摄影机、照相机 → 相机；垃圾桶 → 收纳箱。", en: "Typing a name now picks the category: security cameras, doorbells and smoke alarms → Smart home; camcorders and cameras → Cameras; trash cans → Storage bins." },
+    { k: "better", zh: "门把手、门锁、门框、合页等买来换的零件，自动归到 汽车房屋消耗品 → 维修耗材。", en: "Replacement door knobs, locks, frames and hinges go to Home & car supplies → Repair supplies." },
+  ] },
   { v: "2026-11-29.11", title: { zh: "录入购物时，名称和「放进库存」也认家居耐用品", en: "Log shopping now recognises home durables too" }, items: [
     { k: "better", zh: "录入购物时，「名称」的联想里多了家居耐用品（床品、电器、收纳箱等）；已有的耐用品写法一样会自动对上。", en: "In Log shopping, name suggestions now include home durables (bedding, appliances, storage bins…); an existing durable with the same name is matched automatically." },
     { k: "better", zh: "「放进库存」下拉里多了「家居耐用品」一组，买到已有的耐用品可以直接加到那一条，不会再重复新建。", en: "The “Add to stock” dropdown has a Home durables group, so buying more of an existing durable adds to it instead of creating a duplicate." },
