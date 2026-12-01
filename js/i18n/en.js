@@ -5035,6 +5035,7 @@ export const EN = {
   "资产概览（这套房的卖出价）": "Assets overview (this home's sale price)",
   "借贷（结清这笔房贷）": "Debts (pay off this mortgage)",
   "退出向导（完成交割）": "Closeout wizard (complete the closing)",
+  "完成交割（退出向导）": "Complete closing (exit wizard)",
   "卖房到手现金（Closing statement）": "Home sale cash received (Closing statement)",
   "卖方贷方合计（含成交价）": "Seller credits total (incl. sale price)",
   "到手现金和贷方都对上了，只有借方合计不一致：多半是「卖方借方合计」填成了最下面的 TOTALS 行（已经加上 Balance Due）或填错了，请改成 Subtotals 那一行（Balance Due 之前）。": "Cash to seller and credits match; only the debits total differs. Most likely “Seller debits” was filled with the final TOTALS row (which already includes the Balance Due) or entered wrongly; change it to the Subtotals row (before Balance Due).",

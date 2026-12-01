@@ -2,6 +2,9 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-11-30.31", title: { zh: "卖房：「退出向导」改名「完成交割（退出向导）」", en: "Selling a home: \"Exit wizard\" renamed \"Complete closing (exit wizard)\"" }, items: [
+    { k: "better", zh: "卖房交易里，菜单、右下角 ＋ 和页面标题里的「退出向导」都改叫「完成交割（退出向导）」，和买房的「完成交割」对应，一眼就知道这是完成交易的入口。退租仍叫「退出向导」。", en: "On a sale, the menu, the round + button and the page title now say \"Complete closing (exit wizard)\", matching \"Complete closing\" on a purchase. Move-outs still say \"Exit wizard\"." }
+  ] },
   { v: "2026-11-30.30", title: { zh: "每期还款：一眼看出关联了哪笔花费", en: "Per-period loan payments: see which expense each one is linked to" }, items: [
     { k: "better", zh: "每期还款卡片上多了一行「已关联花费 · 日期 · 名称」，详情页的「关联的花费」也写出具体是哪一笔，不再只写「记在一笔花费上」。", en: "Each period card now shows \"Linked expense \u00b7 date \u00b7 name\", and the detail page names the expense instead of just saying it is linked." },
     { k: "fix", zh: "「关联一笔花费」页面里，已经关联过的一期不再显示「选一笔」：下拉框默认选中「当前关联：…」，换成别的一笔后才能点「关联」。", en: "In \"Link an expense\", an already linked period no longer shows \"Pick one\": the dropdown pre-selects the current link, and Link is enabled only after you choose a different one." },

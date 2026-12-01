@@ -9,7 +9,7 @@ import "./deal-search.js";
 import { isCash } from "./deal-fin.js";
 import { lastRead } from "../core/closing-ai.js";
 import { cancelPage, completeInfo, completePage, dealFab, eventPage, financingField, financingSwitch, infoAiPage, infoPage, taskPage } from "./deal-task-pages.js";
-import { D, END_LAG, V, addTaskCard, currentProp, dateLabels, dealHref, dealTasks, editBtn, isEditing, isVehDeal, newTaskPanel, kindHref, openDeal, openDeals, openVehicleDeal, propertyLive, subjectDeals, skipBtn, statusText, taskCard, taskEditForm, taskRow } from "./deal-tasks.js";
+import { D, END_LAG, V, addTaskCard, currentProp, dateLabels, dealHref, dealTasks, editBtn, isEditing, isVehDeal, newTaskPanel, kindHref, openDeal, openDeals, openVehicleDeal, propertyLive, subjectDeals, skipBtn, statusText, taskCard, taskEditForm, taskRow, wizardLabel } from "./deal-tasks.js";
 import { addDays } from "../bills/logic.js";
 import { debtHref } from "../bills/debt-logic.js";
 import { analyze, briefHtml, freezeBaseline, lanesHtml, needsFreeze } from "./deal-progress.js";
@@ -49,7 +49,7 @@ function dealToolbar(view, deal = null) {
 }
 const dealFilterBar = () => dealToolbar("list");
 /** 完成这笔交易的入口：卖房 / 退租走退出向导，其余走完成页（⋯ 菜单和清单全部做完后的提示共用） */
-const finishStep = (deal) => { const wizard = !deal.asset_id && ["sell", "move_out"].includes(deal.kind); return { label: wizard ? t("退出向导") : completeInfo(deal).label, href: dealHref(deal, wizard ? "closeout" : "complete") }; };
+const finishStep = (deal) => { const wizard = !deal.asset_id && ["sell", "move_out"].includes(deal.kind); return { label: wizard ? wizardLabel(deal) : completeInfo(deal).label, href: dealHref(deal, wizard ? "closeout" : "complete") }; };
 /** 总进度卡片右上角 ⋯：已取消 = 恢复 / 删除；进行中 = 完成交易 / 取消这笔交易；已完成 = 取消这笔交易（取消后才能删除）；都有「回到交易首页」 */
 function dealMenu(deal, veh, p) {
   const home = { label: t("回到交易首页"), href: kindHref(deal.kind, veh?.id) };

@@ -67,13 +67,15 @@ export function dealTail(q) {
 }
 /** 交易主页下的四个视图子页（?sec=list|plan|actual|compare） */
 export const VIEW_LABEL = { list: "清单", plan: "计划", actual: "实际", compare: "对比" };
+/** 卖房 / 退租「退出向导」入口的名字：卖房叫「完成交割（退出向导）」（和买房的「完成交割」对应），退租仍叫「退出向导」 */
+export const wizardLabel = (deal) => (deal?.kind === "sell" ? t("完成交割（退出向导）") : t("退出向导"));
 /** 交易子页在面包屑里的名字（?sec=info / stage:xxx / closeout） */
 export function dealSubLabel(sec, deal = routeDeal()) {
   if (!sec) return null;
   if (sec === "info") return t("交易信息");
   if (VIEW_LABEL[sec]) return t(VIEW_LABEL[sec]);
   if (sec.startsWith("stage:")) return t(D().stagesOf(deal?.kind)[sec.slice(6)] || "");
-  if (sec === "closeout") return deal?.kind === "buy" ? t("完成交割") : t("退出向导");
+  if (sec === "closeout") return deal?.kind === "buy" ? t("完成交割") : wizardLabel(deal);
   if (sec === "cancel") return t("取消这笔交易");
   if (sec === "complete") return deal?.kind === "buy" ? t("完成交割") : deal?.kind === "veh_buy" ? t("已提车，标为持有") : deal?.kind === "veh_sell" ? t("已交车，标为已卖出") : t("已归还，标为已归还");
   return null;

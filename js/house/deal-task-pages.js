@@ -6,7 +6,7 @@
 import { isCash, hasFinancing } from "./deal-fin.js";
 import { dealAiBar, infoAiPage } from "./deal-ai.js";
 export { infoAiPage };
-import { D, PRIO_CLS, customBadge, dateLine, dealAsk, dealHref, dealTasks, dateLabels, isVehDeal, skipBtn, taskEditForm } from "./deal-tasks.js";
+import { D, PRIO_CLS, customBadge, dateLine, dealAsk, dealHref, dealTasks, dateLabels, isVehDeal, skipBtn, taskEditForm, wizardLabel } from "./deal-tasks.js";
 import { askButton, askPanel } from "../core/ask.js";
 import { eventFormPage } from "./deal-progress.js";
 import { fabMenu } from "../core/fab-menu.js";
@@ -118,6 +118,6 @@ function dealFabMenu(deal, where, { stage = "special", from = "actual" } = {}) {
   if (where === "view") return fabMenu([addEvent], { label: t("记一笔进展") });
   const wizard = !deal.asset_id && ["sell", "move_out"].includes(deal.kind);   // 卖房 / 退租：退出向导页；其余：完成页
   return fabMenu([addTask, addEvent,
-    closed ? null : { icon: "🔑", label: wizard ? t("退出向导") : completeInfo(deal).label, href: dealHref(deal, wizard ? "closeout" : "complete") },
+    closed ? null : { icon: "🔑", label: wizard ? wizardLabel(deal) : completeInfo(deal).label, href: dealHref(deal, wizard ? "closeout" : "complete") },
     closed ? null : { icon: "⛔", label: t("取消这笔交易"), href: dealHref(deal, "cancel") }], { label: t("添加") });
 }
