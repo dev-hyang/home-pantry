@@ -33,7 +33,15 @@ export const ROOM_TYPES = {
   cabin: { zh: "车内", en: "Inside the car", group: "outdoor", spots: [] },   // 车辆的房间：点位用 VEHICLE_SPOTS（见文件末尾）
   yard: { zh: "院子", en: "Yard", group: "outdoor", spots: [S("shed", "棚屋", "Shed"), S("outdoor_cab", "户外储物柜", "Outdoor storage")] },
   patio: { zh: "露台", en: "Patio / deck", group: "outdoor", spots: [S("deck_box", "户外储物箱", "Deck box"), S("grill_spot", "烧烤位", "Grill spot")] },
+  // 自建房间用的通用类型：只负责决定它归在哪一组（没有预设点位）；「储物」组用 type = null
+  other_living: { zh: "其他起居", en: "Other living space", group: "living", spots: [] },
+  other_sleep: { zh: "其他卧室", en: "Other bedroom", group: "sleep", spots: [] },
+  other_bath: { zh: "其他卫浴", en: "Other bath / laundry", group: "bath", spots: [] },
+  other_outdoor: { zh: "其他室外", en: "Other outdoor space", group: "outdoor", spots: [] },
 };
+
+/** 自建房间选的分组 → 存进 places.type（储物 = null） */
+export const CUSTOM_TYPE_OF = { living: "other_living", sleep: "other_sleep", bath: "other_bath", storage: null, outdoor: "other_outdoor" };
 
 /** 车辆的点位（place.asset_id = 车辆）：每辆车一个固定的「车内」房间，下面是这些点位 */
 export const VEHICLE_SPOTS = [S("trunk", "后备箱", "Trunk"), S("glovebox", "手套箱", "Glove box"), S("under_seat", "座椅下", "Under the seats"), S("door_pocket", "车门储物格", "Door pockets"), S("console", "中控储物", "Center console")];

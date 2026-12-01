@@ -4,7 +4,7 @@
 import { esc } from "../core/util.js";
 import { lang, t } from "../core/i18n.js";
 import { state } from "../core/state.js";
-import { ROOM_GROUPS, ROOM_TYPES } from "../core/rooms-data.js";
+import { CUSTOM_TYPE_OF, ROOM_GROUPS, ROOM_TYPES } from "../core/rooms-data.js";
 import { diffPlaces, layoutOf, placeLabel, planRooms, splitFloors } from "../core/rooms-logic.js";
 import { floorName, floorOptions, levelCount, livingLevels, suggestPlan } from "../core/rooms-levels.js";
 import { finishRow, levelsTable, readLevels } from "./rooms-levels-ui.js";
@@ -71,6 +71,7 @@ function roomCard(r, all, spots, L, LV) {
       <div class="form-grid">
         <label>${t("房间名称")}<input data-room-edit="name" data-place-id="${r.id}" maxlength="30" value="${esc(lang === "en" ? r.name_en || r.name : r.name)}"></label>
         <label>${t("楼层")}<select data-room-edit="floor" data-place-id="${r.id}"><option value="">${t("未设")}</option>${floorOptions(L, r.floor, LV).map((n) => `<option value="${n}" ${r.floor === n ? "selected" : ""}>${esc(floorName(n, t))}</option>`).join("")}</select></label>
+        ${r.key ? "" : `<label>${t("所属分组")}${groupSelect(`data-room-edit="group" data-place-id="${r.id}"`, ROOM_GROUP_OF(r))}</label>`}
         <label class="check-inline"><input type="checkbox" data-room-edit="on" data-place-id="${r.id}" ${!off ? "checked" : ""}><span>${t("启用这个房间")}</span></label>
       </div>
       <ul class="spot-list">${kids.map(spotRow).join("")}</ul>
@@ -94,10 +95,12 @@ export function roomsPanel(d) {
     <p class="muted" style="margin-top:0" role="status">${note}</p>${retired}
     <p><button type="button" class="ui-btn" data-tone="primary" data-action="room-generate">${rooms.length ? t("按房间构成更新房间清单") : t("生成房间清单")}</button></p>
     ${groups.map(({ g, list }) => `<h4 class="sub-legend">${esc(t(g.zh))}</h4><div class="room-grid">${list.map((r) => roomCard(r, rooms, spots, L, LV)).join("")}</div>`).join("")}
-    <div class="spot-add" style="margin-top:12px"><input data-room-new maxlength="30" placeholder="${esc(t("新增房间，例如：游戏室"))}"><button type="button" class="ui-btn" data-size="sm" data-action="room-add">${t("＋ 添加房间")}</button></div>
+    <div class="spot-add" style="margin-top:12px"><input data-room-new maxlength="30" placeholder="${esc(t("新增房间，例如：游戏室"))}">${groupSelect("data-room-new-group aria-label=\"" + esc(t("所属分组")) + "\"", "living")}<button type="button" class="ui-btn" data-size="sm" data-action="room-add">${t("＋ 添加房间")}</button></div>
   </fieldset>`;
 }
 /** 房间属于哪个分组：模板房间按类型；自建的放「储物」旁边的「其他」→ 归到 storage 组 */
+/** 分组下拉（自建房间用）：cur = 当前分组 id */
+const groupSelect = (attrs, cur) => `<select ${attrs}>${ROOM_GROUPS.map((g) => `<option value="${g.id}" ${g.id === cur ? "selected" : ""}>${esc(t(g.zh))}</option>`).join("")}</select>`;
 const ROOM_GROUP_OF = (r) => ROOM_TYPES[r.type]?.group || "storage";
 
 /** 房屋资料「房间与存放位置」分区的编辑页内容 */

@@ -4870,7 +4870,8 @@ body.scan-mask-open { overflow: hidden; }
 .spot-row input[data-room-edit="name"] { width: 100%; box-sizing: border-box; }
 .spot-add { display: flex; gap: 8px; align-items: center; margin-top: 10px; }
 .spot-add input { flex: 1; min-width: 0; box-sizing: border-box; }
-@media (max-width: 560px) { .spot-row { grid-template-columns: minmax(0, 1fr) 80px; } .spot-row > .muted, .spot-row > .ui-btn { grid-column: 1 / -1; justify-self: end; } .spot-add { flex-wrap: wrap; } .spot-add .ui-btn { width: 100%; } }
+.spot-add select { flex: 0 0 auto; width: auto; max-width: 180px; min-height: 44px; box-sizing: border-box; }
+@media (max-width: 560px) { .spot-row { grid-template-columns: minmax(0, 1fr) 80px; } .spot-row > .muted, .spot-row > .ui-btn { grid-column: 1 / -1; justify-self: end; } .spot-add { flex-wrap: wrap; } .spot-add select { flex: 1 1 100%; max-width: none; } .spot-add .ui-btn { width: 100%; } }
 
 .inline-field { display: flex; align-items: center; gap: 12px; margin: 8px 0; }   /* 房间构成：名称和输入框同一行、垂直居中（楼层数、主卧在） */
 .inline-field > label { margin: 0; white-space: nowrap; }

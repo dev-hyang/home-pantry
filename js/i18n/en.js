@@ -1477,6 +1477,7 @@ export const EN = {
   "{n} 个点位": "{n} spots",
   "房间名称": "Room name",
   "楼层": "Floor",
+  "所属分组": "Group",
   "未设": "Not set",
   "{n} 楼": "Floor {n}",
   "启用这个房间": "Room is in use",

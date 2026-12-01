@@ -4,6 +4,7 @@ import { $, confirmDelete, toast, uid } from "../core/util.js";
 import { Store } from "../core/store.js";
 import { state } from "../core/state.js";
 import { t } from "../core/i18n.js";
+import { CUSTOM_TYPE_OF } from "../core/rooms-data.js";
 import { diffPlaces, planRooms } from "../core/rooms-logic.js";
 import { propPlaces, roomsPanel } from "./rooms-ui.js";
 import { houseDraft } from "./house-draft.js";
@@ -44,7 +45,8 @@ export async function roomsAction(action, el, { saveForm }) {
   if (action === "room-generate") { if (await generate(saveForm)) repaint(); return; }
   if (action === "room-add") {
     const box = el.closest(".spot-add")?.querySelector("[data-room-new]"), name = (box?.value || "").trim(); if (!name) return;
-    await Store.addPlaces([{ id: uid(), property_id: state.propertyId, kind: "room", type: null, key: null, name, sort: nextSort(propPlaces().filter((p) => p.kind === "room")), enabled: true }]);
+    const grp = el.closest(".spot-add")?.querySelector("[data-room-new-group]")?.value;
+    await Store.addPlaces([{ id: uid(), property_id: state.propertyId, kind: "room", type: CUSTOM_TYPE_OF[grp] ?? null, key: null, name, sort: nextSort(propPlaces().filter((p) => p.kind === "room")), enabled: true }]);
     await reload(); return repaint();
   }
   if (action === "room-spot-add") {
@@ -65,6 +67,7 @@ export async function roomsChange(e) {
   const patch = { id };
   if (kind === "name") { const v = el.value.trim(); if (!v) { el.value = p.name; return; } patch.name = v; patch.name_en = null; }   // 自己改的名字原样显示，不再套模板的英文名
   else if (kind === "floor") patch.floor = el.value === "" ? null : Number(el.value);
+  else if (kind === "group" && !p.key) patch.type = CUSTOM_TYPE_OF[el.value] ?? null;   // 只有自建房间能换分组；模板房间的类型由模板定
   else if (kind === "on") patch.enabled = el.checked;
   await Store.savePlace(patch);
   Object.assign(p, patch);
