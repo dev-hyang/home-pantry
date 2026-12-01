@@ -8,6 +8,7 @@ import { CUSTOM_TYPE_OF, ROOM_GROUPS, ROOM_TYPES } from "../core/rooms-data.js";
 import { diffPlaces, layoutOf, placeLabel, planRooms, splitFloors } from "../core/rooms-logic.js";
 import { floorName, floorOptions, levelCount, livingLevels, suggestPlan } from "../core/rooms-levels.js";
 import { finishRow, levelsTable, readLevels } from "./rooms-levels-ui.js";
+import { spotRow } from "./spot-row.js";
 
 /** 哪些开关在这个地区 / 房型下有意义（不相关的不显示，免得公寓看到阁楼） */
 const TOGGLES = [
@@ -61,11 +62,6 @@ const shown = (p, all) => placeLabel({ ...p, name: p.name_en ? p.name : t(p.name
 /** 自建的房间 / 点位（没有模板 key）：名字固定存中文名 name，另有「英文名」name_en 单独存；模板的仍是英文模式显示 name_en */
 const nameVal = (p) => (p.key && lang === "en" ? p.name_en || p.name : p.name);
 const enField = (p) => (p.key ? "" : `<input class="name-en" data-room-edit="name_en" data-place-id="${p.id}" maxlength="40" aria-label="${esc(t("英文名"))}" placeholder="${esc(t("英文名（选填）"))}" value="${esc(p.name_en || "")}">`);
-function spotRow(s) {
-  return `<li class="spot-row ${s.enabled === false ? "is-off" : ""}"><input data-room-edit="name" data-place-id="${s.id}" maxlength="30" aria-label="${esc(t("点位名称"))}" value="${esc(nameVal(s))}">
-    <label class="check-inline"><input type="checkbox" data-room-edit="on" data-place-id="${s.id}" ${s.enabled !== false ? "checked" : ""}><span>${t("启用")}</span></label>
-    ${s.key ? `<span class="muted">${t(s.built_in ? "房屋自带" : "家具 / 家电")}</span>` : `<button type="button" class="ui-btn" data-size="sm" data-tone="danger" data-action="room-del" data-id="${s.id}" aria-label="${esc(t("删除点位"))}">${t("删除")}</button>`}${enField(s)}</li>`;
-}
 function roomCard(r, all, spots, L, LV) {
   const kids = spots.filter((s) => s.parent_id === r.id).sort((a, b) => a.sort - b.sort), off = r.enabled === false;
   return `<details class="room-card ${off ? "is-off" : ""}" data-room="${r.id}"><summary><b>${esc(shown(r, all))}</b>
@@ -78,7 +74,7 @@ function roomCard(r, all, spots, L, LV) {
         ${r.key ? "" : `<label>${t("所属分组")}${groupSelect(`data-room-edit="group" data-place-id="${r.id}"`, ROOM_GROUP_OF(r))}</label>`}
         <label class="check-inline"><input type="checkbox" data-room-edit="on" data-place-id="${r.id}" ${!off ? "checked" : ""}><span>${t("启用这个房间")}</span></label>
       </div>
-      <ul class="spot-list">${kids.map(spotRow).join("")}</ul>
+      <ul class="spot-list">${kids.map((s) => spotRow(s)).join("")}</ul>
       <div class="spot-add"><input data-spot-new="${r.id}" maxlength="30" placeholder="${esc(t("新增点位，例如：墙角置物架"))}"><button type="button" class="ui-btn" data-size="sm" data-action="room-spot-add" data-id="${r.id}">${t("＋ 添加点位")}</button></div>
       ${r.key ? "" : `<p style="margin:10px 0 0"><button type="button" class="ui-btn" data-size="sm" data-tone="danger" data-action="room-del" data-id="${r.id}">${t("删除这个房间")}</button></p>`}
     </div></details>`;

@@ -1478,6 +1478,8 @@ export const EN = {
   "房间名称": "Room name",
   "楼层": "Floor",
   "所属分组": "Group",
+  "中文名": "Chinese name",
+  "中文名不能空": "The Chinese name can't be empty",
   "英文名": "English name", "英文名（选填）": "English name (optional)",
   "未设": "Not set",
   "{n} 楼": "Floor {n}",
