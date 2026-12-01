@@ -2,6 +2,10 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-01.6", title: { zh: "新增「浴缸」设备卡，热水浴缸改叫「户外 SPA」", en: "New Bathtub device card; Hot tub is now labelled as an outdoor spa" }, items: [
+    { k: "new", zh: "生成设备时多了「浴缸」：浴室里的泡澡缸和带喷嘴的按摩浴缸都记在这里，不用换水加药，只要每年补边缘填缝胶、清地漏。", en: "Generate devices now offers Bathtubs: the bathroom soaking tub and jetted tubs go here — no water changes or chemicals, just yearly caulk and drain care." },
+    { k: "better", zh: "「热水浴缸」改名「热水浴缸（户外 SPA）」，图标换成 ♨️，说明里写清它有加热器、水泵、滤芯，和浴室的普通浴缸不是一回事。", en: "Hot tub is now \"Hot tub (spa)\" with a ♨️ icon, and its note explains it has a heater, pump and filter — not the same as a bathroom tub." }
+  ] },
   { v: "2026-12-01.5", title: { zh: "阁楼装修成能住人的，也算一层", en: "A finished attic you can live in now counts as a floor" }, items: [
     { k: "new", zh: "勾了「阁楼」后多一个选择：放东西（不算一层），或装修过、能住人（算一层）。能住人的阁楼会在「每层的房间」表里多一行，卧室、卫生间可以填在阁楼。", en: "Ticking Attic now offers a choice: storage (not a floor) or finished and livable (counts as a floor). A livable attic gets its own row in \"Rooms on each floor\" for bedrooms and bathrooms." },
     { k: "better", zh: "能住人的阁楼会出现在房间的「楼层」下拉里；阁楼里的房间显示成「阁楼次卧」这样。放东西的阁楼还是一个储物房间，和以前一样。", en: "A livable attic appears in a room's Floor dropdown, and its rooms read like \"Attic bedroom\". A storage attic is still a storage room, as before." }

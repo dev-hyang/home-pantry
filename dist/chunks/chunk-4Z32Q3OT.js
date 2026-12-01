@@ -1,1 +1,0 @@
-import{r,t as c}from"./chunk-6YHJXRZD.js";var n={冷藏:"❄️",冷冻:"🧊",常温:"🌡️"},e=o=>Object.prototype.hasOwnProperty.call(n,o),a=o=>{let t=r(o)?.loc||"";return e(t)?"":t};function p(o){if(!o||c(o.category)!=="pantry")return null;let t=r(o.category)?.loc;return e(t)?{icon:n[t],label:t}:null}export{e as a,a as b,p as c};
