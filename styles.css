@@ -4853,6 +4853,12 @@ body.scan-mask-open { overflow: hidden; }
 /* ── 房屋资料 → 房间与存放位置（js/house/rooms-ui.js） ── */
 .rooms-panel .sub-legend { margin: 16px 0 6px; }
 .room-card { border: 1px solid var(--line-soft); border-radius: 12px; margin: 8px 0; background: var(--surface); }
+/* 电脑：房间卡片两列（展开的那张占整行，里面的表单和点位列表有足够宽度）；每层分布表限宽，三个输入框不再拉到 250px 宽 */
+@media (min-width: 900px) {
+  .room-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; align-items: start; }
+  .room-grid > .room-card[open] { grid-column: 1 / -1; }
+  .floor-row { max-width: 520px; }
+}
 .room-card > summary { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 12px; cursor: pointer; list-style: none; }
 .room-card > summary::-webkit-details-marker { display: none; }
 .room-card > summary .muted { margin-left: auto; font-size: 12.5px; }

@@ -91,7 +91,7 @@ export function roomsPanel(d) {
     <legend>${t("房间清单")}</legend>
     <p class="muted" style="margin-top:0" role="status">${note}</p>${retired}
     <p><button type="button" class="ui-btn" data-tone="primary" data-action="room-generate">${rooms.length ? t("按房间构成更新房间清单") : t("生成房间清单")}</button></p>
-    ${groups.map(({ g, list }) => `<h4 class="sub-legend">${esc(t(g.zh))}</h4>${list.map((r) => roomCard(r, rooms, spots, L)).join("")}`).join("")}
+    ${groups.map(({ g, list }) => `<h4 class="sub-legend">${esc(t(g.zh))}</h4><div class="room-grid">${list.map((r) => roomCard(r, rooms, spots, L)).join("")}</div>`).join("")}
     <div class="spot-add" style="margin-top:12px"><input data-room-new maxlength="30" placeholder="${esc(t("新增房间，例如：游戏室"))}"><button type="button" class="ui-btn" data-size="sm" data-action="room-add">${t("＋ 添加房间")}</button></div>
   </fieldset>`;
 }

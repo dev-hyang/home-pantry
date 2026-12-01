@@ -2,6 +2,10 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-01.3", title: { zh: "房间与存放位置：电脑上房间卡片分两列", en: "Rooms & storage spots: room cards in two columns on a laptop" }, items: [
+    { k: "better", zh: "电脑上，房间清单里的房间卡片分两列排，一屏能看到更多房间；点开的那一张占满整行，里面的名称、楼层和点位更好填。", en: "On a laptop the room cards are in two columns so you see more rooms at once; the one you open takes the full row so its name, floor and spots are easier to edit." },
+    { k: "better", zh: "「每层的房间」表格不再拉得过宽，卧室、全卫、半卫三个输入框大小合适。", en: "The \"Rooms per floor\" table is no longer stretched too wide; the bedroom and bathroom boxes are a sensible size." }
+  ] },
   { v: "2026-12-01.2", title: { zh: "房屋资料页：电脑上不再挤成两条窄栏", en: "House profile: no longer squeezed into two narrow columns on a laptop" }, items: [
     { k: "better", zh: "电脑上，房屋资料页左边多了「分区目录」，点一下就跳到对应的卡片；右边每个分区的卡片占满整行，内容分两列排，地址、须知这些长内容不再被挤得折行。", en: "On a laptop the house profile now has a section list on the left that jumps to each card; the cards on the right use the full width with details in two columns, so long text like addresses and rules no longer wraps awkwardly." },
     { k: "better", zh: "这一页在电脑上放宽了一些，顶栏跟着一起放宽，保持对齐。手机上没有变化。", en: "This page is a little wider on a laptop, with the top bar widening together so they stay aligned. Nothing changes on a phone." }
