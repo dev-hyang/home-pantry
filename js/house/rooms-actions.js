@@ -65,7 +65,8 @@ export async function roomsAction(action, el, { saveForm }) {
 export async function roomsChange(e) {
   const el = e.target, id = el.dataset.placeId, kind = el.dataset.roomEdit, p = state.places.find((x) => x.id === id); if (!p) return;
   const patch = { id };
-  if (kind === "name") { const v = el.value.trim(); if (!v) { el.value = p.name; return; } patch.name = v; patch.name_en = null; }   // 自己改的名字原样显示，不再套模板的英文名
+  if (kind === "name") { const v = el.value.trim(); if (!v) { el.value = p.name; return; } patch.name = v; if (p.key) patch.name_en = null; }   // 自己改的名字原样显示，不再套模板的英文名
+  else if (kind === "name_en" && !p.key) patch.name_en = el.value.trim() || null;
   else if (kind === "floor") patch.floor = el.value === "" ? null : Number(el.value);
   else if (kind === "group" && !p.key) patch.type = CUSTOM_TYPE_OF[el.value] ?? null;   // 只有自建房间能换分组；模板房间的类型由模板定
   else if (kind === "on") patch.enabled = el.checked;

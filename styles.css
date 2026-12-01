@@ -4867,6 +4867,7 @@ body.scan-mask-open { overflow: hidden; }
 .room-card.is-off > summary b, .spot-row.is-off input { opacity: .55; }
 .spot-list { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
 .spot-row { display: grid; grid-template-columns: minmax(0, 1fr) 80px 96px; align-items: center; gap: 8px 12px; }   /* 固定列宽：各行的「启用」对齐 */
+.spot-row input.name-en { grid-column: 1 / -1; width: 100%; box-sizing: border-box; }
 .spot-row input[data-room-edit="name"] { width: 100%; box-sizing: border-box; }
 .spot-add { display: flex; gap: 8px; align-items: center; margin-top: 10px; }
 .spot-add input { flex: 1; min-width: 0; box-sizing: border-box; }

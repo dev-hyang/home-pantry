@@ -58,10 +58,13 @@ export const propPlaces = () => (state.places || []).filter((p) => p.property_id
 /** 显示名：模板自带的有中英文（name_en）；自己起 / 改过的名字走「自定义名称的翻译」（设置 → 存放位置 → 翻译），没填翻译就原样显示 */
 const shown = (p, all) => placeLabel({ ...p, name: p.name_en ? p.name : t(p.name) }, all, lang === "en");
 
+/** 自建的房间 / 点位（没有模板 key）：名字固定存中文名 name，另有「英文名」name_en 单独存；模板的仍是英文模式显示 name_en */
+const nameVal = (p) => (p.key && lang === "en" ? p.name_en || p.name : p.name);
+const enField = (p) => (p.key ? "" : `<input class="name-en" data-room-edit="name_en" data-place-id="${p.id}" maxlength="40" aria-label="${esc(t("英文名"))}" placeholder="${esc(t("英文名（选填）"))}" value="${esc(p.name_en || "")}">`);
 function spotRow(s) {
-  return `<li class="spot-row ${s.enabled === false ? "is-off" : ""}"><input data-room-edit="name" data-place-id="${s.id}" maxlength="30" aria-label="${esc(t("点位名称"))}" value="${esc(lang === "en" ? s.name_en || s.name : s.name)}">
+  return `<li class="spot-row ${s.enabled === false ? "is-off" : ""}"><input data-room-edit="name" data-place-id="${s.id}" maxlength="30" aria-label="${esc(t("点位名称"))}" value="${esc(nameVal(s))}">
     <label class="check-inline"><input type="checkbox" data-room-edit="on" data-place-id="${s.id}" ${s.enabled !== false ? "checked" : ""}><span>${t("启用")}</span></label>
-    ${s.key ? `<span class="muted">${t(s.built_in ? "房屋自带" : "家具 / 家电")}</span>` : `<button type="button" class="ui-btn" data-size="sm" data-tone="danger" data-action="room-del" data-id="${s.id}" aria-label="${esc(t("删除点位"))}">${t("删除")}</button>`}</li>`;
+    ${s.key ? `<span class="muted">${t(s.built_in ? "房屋自带" : "家具 / 家电")}</span>` : `<button type="button" class="ui-btn" data-size="sm" data-tone="danger" data-action="room-del" data-id="${s.id}" aria-label="${esc(t("删除点位"))}">${t("删除")}</button>`}${enField(s)}</li>`;
 }
 function roomCard(r, all, spots, L, LV) {
   const kids = spots.filter((s) => s.parent_id === r.id).sort((a, b) => a.sort - b.sort), off = r.enabled === false;
@@ -69,7 +72,8 @@ function roomCard(r, all, spots, L, LV) {
       <span class="muted">${t("{n} 个点位", { n: kids.filter((s) => s.enabled !== false).length })}${off ? ` · ${t("已停用")}` : ""}</span><span class="ui-chev" data-dir="down" aria-hidden="true">▾</span></summary>
     <div class="room-body">
       <div class="form-grid">
-        <label>${t("房间名称")}<input data-room-edit="name" data-place-id="${r.id}" maxlength="30" value="${esc(lang === "en" ? r.name_en || r.name : r.name)}"></label>
+        <label>${t("房间名称")}<input data-room-edit="name" data-place-id="${r.id}" maxlength="30" value="${esc(nameVal(r))}"></label>
+        ${r.key ? "" : `<label>${t("英文名")}${enField(r).replace('class="name-en" ', "")}</label>`}
         <label>${t("楼层")}<select data-room-edit="floor" data-place-id="${r.id}"><option value="">${t("未设")}</option>${floorOptions(L, r.floor, LV).map((n) => `<option value="${n}" ${r.floor === n ? "selected" : ""}>${esc(floorName(n, t))}</option>`).join("")}</select></label>
         ${r.key ? "" : `<label>${t("所属分组")}${groupSelect(`data-room-edit="group" data-place-id="${r.id}"`, ROOM_GROUP_OF(r))}</label>`}
         <label class="check-inline"><input type="checkbox" data-room-edit="on" data-place-id="${r.id}" ${!off ? "checked" : ""}><span>${t("启用这个房间")}</span></label>
