@@ -5,6 +5,7 @@
  *  纯展示：点击处理在 app/events/click-house.js（deal-start / deal-history / deal-restore / deal-cancel-closed / deal-delete）。 */
 import { D, V, dealHref, dealTasks, isVehDeal, propertyLive, subjectDeals } from "./deal-tasks.js";
 import { esc, fmtDate, money, num } from "../core/util.js";
+import { followupOpen, inFollowupWindow } from "./deal-followup.js";
 import { state } from "../core/state.js";
 import { lpAttr } from "../core/long-press.js";
 import { priceOrNull } from "../core/finance-access.js";
@@ -103,10 +104,12 @@ function dealRows(list, hasOpen) {
     const url = dealHref(d), cancelled = d.outcome === "cancelled";
     const restore = cancelled && !hasOpen ? { label: t("恢复"), action: "deal-restore", data: { deal: d.id } } : null;
     const items = [{ label: t("详情"), href: url, first: true }, restore, cancelled ? { label: t("删除"), action: "deal-delete", data: { deal: d.id }, danger: true } : { label: t("取消这笔交易"), action: "deal-cancel-closed", data: { deal: d.id }, danger: true }];
+    const left = d.outcome === "closed" && inFollowupWindow(d) ? followupOpen(dealTasks(d)).length : 0;   // 已交割但交割后还有事没做完（最后一期账单、退款…）
+    const sub = [priceOrNull(d.price) ? money(num(d.price)) : "", left ? t("交割后还有 {n} 项待办", { n: left }) : ""].filter(Boolean).join(" · ");
     const act = restore ? `<button type="button" class="ui-btn" data-size="sm" data-tone="ghost" data-action="deal-restore" data-deal="${esc(d.id)}">${t("恢复")}</button>` : "";
     return `<li data-row-open="${esc(url)}" ${lpAttr(items)}>
     <span class="ui-badge" data-tone="${cancelled ? "warn" : "ok"}" data-size="sm">${esc(outcomeText(d))}</span>
-    <div class="grow"><a class="link-name" href="${esc(url)}">${esc(dealDate(d))}</a><small>${priceOrNull(d.price) ? esc(money(num(d.price))) : ""}</small></div>
+    <div class="grow"><a class="link-name" href="${esc(url)}">${esc(dealDate(d))}</a><small>${esc(sub)}</small></div>
     <span class="deal-row-acts">${act}<span class="ui-chev" aria-hidden="true">›</span></span></li>`;
   };
   return `<ul class="deal-rows">${list.map(li).join("")}</ul>`;

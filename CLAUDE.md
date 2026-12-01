@@ -11,6 +11,7 @@
 ## 每次推送前
 1. `node scripts/bump-version.mjs` → 写发布日志 → `npm run build` → `npm run check:dist` → `node --test tests/*.test.mjs`，并对改过的 JS 文件 `node --check`。
 2. 改了或新加了页面：在约 390px（手机）和约 1280px（电脑）下都看一遍——间距、大小、对齐一致，不溢出、不重叠、点按区域 ≥ 44px；表单要量整张（控件一样高、不超出所在列）。
+   **每次发布（推送 / 部署）一律用「已登录标签页 + 本地 CORS 服务」的办法加载本地版本来验证，验证通过再推送**：`npm run build` 后在 `home-pantry/` 里 `python ~/.claude/cors-server.py 8766`（先确认端口空闲）→ 用户已登录的浏览器里打开 `https://dev-hyang.github.io/home-pantry/` → 把本地 `index.html` 加上 `<base href="http://localhost:8766/">` 后 `document.open/write` 进当前页（登录态在 github.io 源，localhost 不用登录）→ 设 `location.hash` 去要看的页面。390px 用同样的办法写进 iframe。**连的是线上真数据库：只看、只量，不保存 / 不删除 / 不新增**。看完停掉服务、关掉标签页。不要为了方便跳过验证，也不要在 localhost 上替用户登录。
 3. 在 homeworks 根目录运行 `node check-shared.mjs`（共享文件的各份副本必须一致；这个脚本在本机根目录，不在仓库里）。
 4. 源码、`dist/`、`index.html` 一起提交推送；推送前确认远端没有新提交，不提交别的会话的半成品。
 

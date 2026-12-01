@@ -2,6 +2,11 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-11-30.32", title: { zh: "交割之后还有事没做完：继续提醒你", en: "Still things to do after closing: we keep reminding you" }, items: [
+    { k: "new", zh: "房子或车交割（标为已交割）后，「交割后」和「补充事项」里没做完的事，比如最后一期账单、等退款、取消自动扣款，在交割后 120 天内继续出现在今日提醒里。", en: "After a deal is closed, unfinished items in \"After closing\" and \"Extras\" (last bill, waiting for a refund, cancelling autopay) keep showing in Today's reminders for 120 days." },
+    { k: "new", zh: "没有日期的事项（比如等退款）不会「到期」，所以每笔交易合成一条「交割后还有 N 项待办」，做完或跳过才消失。", en: "Items without a date (like waiting for a refund) are grouped into one \"N to-dos left after closing\" reminder per deal until done or skipped." },
+    { k: "better", zh: "交易历史里，已交割但还有没做完的事的交易，会在金额旁写上「交割后还有 N 项待办」。", en: "In the deal history, a closed deal with unfinished items shows \"N to-dos left after closing\" next to its amount." }
+  ] },
   { v: "2026-11-30.31", title: { zh: "卖房：「退出向导」改名「完成交割（退出向导）」", en: "Selling a home: \"Exit wizard\" renamed \"Complete closing (exit wizard)\"" }, items: [
     { k: "better", zh: "卖房交易里，菜单、右下角 ＋ 和页面标题里的「退出向导」都改叫「完成交割（退出向导）」，和买房的「完成交割」对应，一眼就知道这是完成交易的入口。退租仍叫「退出向导」。", en: "On a sale, the menu, the round + button and the page title now say \"Complete closing (exit wizard)\", matching \"Complete closing\" on a purchase. Move-outs still say \"Exit wizard\"." }
   ] },

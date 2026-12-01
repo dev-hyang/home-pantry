@@ -4,6 +4,7 @@ import { addDays } from "../bills/logic.js";
 import { askButton, ctx as askCtx, askPanel } from "../core/ask.js";
 import { assetName } from "./assets.js";
 import { finMatches } from "./deal-fin.js";
+import { followupOpen, inFollowupWindow } from "./deal-followup.js";
 import { href } from "../core/router.js";
 import { propertyActive } from "../core/lifecycle.js";
 import { state } from "../core/state.js";
@@ -143,10 +144,12 @@ export function dealTasks(deal) {
       c.done_on ? { done_on: c.done_on, done_by_name: c.done_by_name } : null, c.skipped && !c.done_on ? { by: c.done_by_name || null } : null));
   return [...tpl, ...custom];
 }
-/** 首页：所有进行中交易里 7 天内到期或已逾期的未完成任务，必须项优先 */
+/** 已交割、还在跟进期内的交易里没做完的交割后事项（最后一期账单、退款这类）；每项带上它的交易 */
+const followups = () => state.deals.filter((d) => inFollowupWindow(d)).map((d) => ({ deal: d, open: followupOpen(dealTasks(d)) })).filter((x) => x.open.length);
+/** 首页：所有进行中交易里 7 天内到期或已逾期的未完成任务，必须项优先；已交割交易里没做完的交割后事项有日期的也一样 */
 export function dealAlerts() {
   const rank = { must: 0, should: 1, optional: 2 };
-  return state.deals.filter((d) => !d.outcome).flatMap(dealTasks)
+  return [...state.deals.filter((d) => !d.outcome).flatMap(dealTasks), ...followups().flatMap((x) => x.open)]
     .filter((x) => !x.done && !x.skipped && x.daysLeft != null && x.daysLeft <= 7)
     .sort((a, b) => rank[a.priority] - rank[b.priority] || a.daysLeft - b.daysLeft);
 }
@@ -154,11 +157,18 @@ export const dueText = (x) => (x.due == null ? t("填日期后计算") : x.daysL
 /** 提醒总线：必须项逾期 = 紧急，其余逾期或今天 = 今天级，7 天内 = 尽快 */
 export function dealAlertItems() {
   if (!state.houseEnabled) return [];
-  return dealAlerts().map((x) => ({
+  // 没有日期的交割后事项（比如等退款）不会「到期」，每笔交易汇总成一条，直到做完或跳过
+  const summary = followups().filter((x) => x.open.some((o) => o.due == null)).map(({ deal, open }) => {
+    const undated = open.filter((o) => o.due == null);
+    return { source: "deal", severity: 3, must: undated.some((o) => o.priority === "must"), due: null, daysLeft: null, property_id: deal.property_id,
+      title: `${vehPrefix(deal)}${t("{kind}交割后还有 {n} 项待办", { kind: t(D().KINDS[deal.kind]), n: undated.length })}`,
+      detail: undated.slice(0, 3).map((o) => t(o.name)).join("、"), href: dealHref(deal, "list"), actions: [] };
+  });
+  return [...summary, ...dealAlerts().map((x) => ({
     source: "deal", severity: x.daysLeft < 0 ? (x.priority === "must" ? 0 : 1) : x.daysLeft === 0 ? 1 : 2, must: x.priority === "must",
     due: x.due, daysLeft: x.daysLeft, property_id: x.deal.property_id, title: `${vehPrefix(x.deal)}${t(x.name)}`, detail: `${x.due ? `${fmtDate(x.due)} · ` : ""}${dueText(x)}${x.note ? ` · ${t(x.note)}` : ""}`,
     href: dealHref(x.deal), actions: [{ type: "check", attrs: { "data-deal-task": x.key, "data-deal": x.deal.id } }],
-  }));
+  }))];
 }
 /** 这笔交易详情的页面地址（车辆交易带 ?asset=；一律带 deal=<id>，进行中的也是） */
 export function dealHref(deal, sec = null) {
