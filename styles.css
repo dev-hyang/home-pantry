@@ -4872,7 +4872,15 @@ body.scan-mask-open { overflow: hidden; }
 .room-title { flex: 1; min-width: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 2px 8px; }
 .room-sub { color: var(--muted); font-size: 12.5px; }
 /* 分组：可折叠的标题行 + 统计小字 */
-.room-group > summary.sub-legend { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; list-style: none; }
+/* 层级靠「包含」拉开：分组 = 一整块浅底面板（标题横栏 + 里面的房间卡片），房间、点位退到面板里；字号只小幅分档：分组 17 > 房间 15 > 点位 15 > 小字 12.5 */
+.room-group { margin: 16px 0; border: 1px solid var(--line); border-radius: 14px; background: color-mix(in srgb, var(--surface-2) 45%, var(--surface)); }
+.room-group > summary.sub-legend { display: flex; align-items: center; gap: 10px; min-height: 52px; margin: 0; padding: 8px 14px; border-radius: 13px 13px 0 0; font-size: 17px; cursor: pointer; list-style: none; }
+.room-group:not([open]) > summary.sub-legend { border-radius: 13px; }
+.room-group > .room-grid { padding: 8px 10px 4px; }
+.room-group .room-card { margin: 0 0 8px; }
+.room-title b { font-size: 15px; font-weight: 600; }
+.spot-name b { font-size: 15px; font-weight: 600; }
+@media (max-width: 560px) { .room-group > .room-grid { padding: 6px 6px 0; } .grp-stats { flex-basis: 100%; } }
 .room-group > summary::-webkit-details-marker { display: none; }
 .grp-title { flex: 1; min-width: 0; display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 12px; }
 .grp-stats { font-weight: 400; color: var(--muted); font-size: 12.5px; }
