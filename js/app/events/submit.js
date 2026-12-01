@@ -54,7 +54,7 @@ export async function onMainSubmit(e) {
         if (same) { if (cf.id) await Store.deleteCategory(cf.id); state.catForm = null; toast(t("和默认一样，没有改动")); return refresh(); }
       }
       await Store.saveCategory(row);
-      state.catForm = null; if (state.route.section !== "me") state.filter.cat = row.key;
+      state.catForm = null; if (state.route.section !== "me" && state.route.sub !== "settings") state.filter.cat = row.key;
       toast(editing ? t("分类已保存") : t("已添加分类 {name}", { name }));
       return refresh();
     }

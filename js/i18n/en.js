@@ -1498,6 +1498,7 @@ export const EN = {
   "缺 {n} 个英文名": "Missing {n} English names",
   "翻译 / 英文名": "Translate / English name",
   "没有匹配的分类": "No matching categories",
+  "分类与小类（中英文名）、菜单": "Categories (Chinese and English names) and the menu",
   "英文名": "English name", "英文名（选填）": "English name (optional)",
   "未设": "Not set",
   "{n} 楼": "Floor {n}",

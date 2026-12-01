@@ -44,6 +44,7 @@ export const META = {
     buys:      { icon: "🏆", desc: "近 90 天 / 12 个月买得最多、花得最多、涨价了的物品，点开看每一笔" },
     gear:      { icon: "🧳", desc: "床品、电器、自行车、工具：只记数量和位置" },
     meals:     { icon: "🍳", desc: "按现有食材推荐三餐" },
+    settings:  { icon: "⚙️", desc: "分类与小类（中英文名）、菜单" },
   },
   house: {
     overview:  { icon: "🏠", desc: "房屋卡片、耗材提醒、谁负责维护、本月任务" },

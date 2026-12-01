@@ -174,6 +174,8 @@ LZ.pUndo = lazyModule(() => import("../pantry/undo-restock.js"));
 export const openUndoRestock = lazyFn(LZ.pUndo, "openUndoRestock");
 LZ.pBuys = lazyModule(() => import("../pantry/buys-page.js"));
 export const viewBuys = lazyFn(LZ.pBuys, "viewBuys");
+LZ.pSettings = lazyModule(() => import("../settings/pantry-settings.js"));   // 储藏 → 设置（分类与小类）
+export const viewPantrySettings = lazyFn(LZ.pSettings, "viewPantrySettings");
 LZ.pMeals = lazyModule(() => import("../pantry/meals.js"));
 export const viewMeals = lazyFn(LZ.pMeals, "viewMeals");
 LZ.accountsViews = lazyModule(() => import("../bills/accounts-views.js"));   // 账户概览 / 银行账户 / 投资账户 / 电子钱包与礼品卡

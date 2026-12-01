@@ -2,6 +2,10 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-01.15", title: { zh: "储藏的目录重新整理：采购、库存、设置各管一摊", en: "Storage menu reorganised: Shopping, Inventory and Settings each hold their own pages" }, items: [
+    { k: "better", zh: "「购买排行」放进「采购」里，「录入购物」放进「库存」里（排最后一个），不再和它们并排；原来的链接、快捷操作照样能用。", en: "Top buys now sits inside Shopping and Scan receipt inside Inventory (as its last page) instead of next to them. Old links and shortcuts still work." },
+    { k: "new", zh: "储藏新增「设置」：里面有「分类与小类」（可以搜索、给自建的分类填英文名）和「菜单」。顶上的目录和路径也同步改了。", en: "Storage has a new Settings area with Categories (searchable, with English names for the ones you made) and Menu. The menu button and the path at the top follow the new layout." }
+  ] },
   { v: "2026-12-01.14", title: { zh: "设置 → 分类与小类：一行一个分类，可以搜索，英文名跟着填", en: "Settings → Categories: one row per category, searchable, with English names built in" }, items: [
     { k: "better", zh: "分类按「日常消耗品 / 汽车房屋 / 家居耐用品」分成可折叠的面板，每个分类一行：图标、名字、标签，下面小字是英文名和小类，右边「⋯」菜单。", en: "Categories are grouped into collapsible panels (everyday supplies / car & house / durables), one row each: icon, name, tags, a small line with the English name and subcategories, and a ⋯ menu." },
     { k: "new", zh: "顶上有搜索框（中文、English 都能搜）和「只看缺英文名的」；自己建的分类和小类，点「翻译 / 英文名」就地填英文，不用再去翻译清单里找。", en: "A search box (Chinese or English) and an Only missing an English name filter sit on top. For categories and subcategories you made, tap Translate / English name to fill in the English right there." }
