@@ -65,7 +65,7 @@ export function sectionFacts(d, id) {
         [t("车位"), parking], [t("储物间"), o.storage_type ? `${labelOf(STORAGE_TYPES, o.storage_type)}${o.storage_no ? ` · ${esc(o.storage_no)}` : ""}` : ""], [t("屋顶"), o.roof_access ? t("可以上 / 有使用权") : ""]]);
     }
     case "emergency": { const em = emergencyOf(d); return dl(EMERGENCY_FIELDS.filter((f) => em[f.id]).map((f) => [`${f.icon} ${t(f.name)}`, `<span class="pre">${esc(em[f.id])}</span>`])); }
-    case "rooms": { const L = layoutOf(d.layout, d.region, d.house_type), s = roomsSummary(d); return dl([[t("房间构成"), t("{b} 房 {a} 卫{h}，{f} 层", { b: L.beds, a: L.baths, h: L.half_baths ? t(" + {n} 半卫", { n: L.half_baths }) : "", f: L.floors })], [t("房间"), s.rooms ? tags(s.names, true) : ""]]); }
+    case "rooms": { const L = layoutOf(d.layout, d.region, d.house_type, d.features || []), s = roomsSummary(d); return dl([[t("房间构成"), t("{b} 房 {a} 卫{h}，{f} 层", { b: L.beds, a: L.baths, h: L.half_baths ? t(" + {n} 半卫", { n: L.half_baths }) : "", f: L.floors })], [t("房间"), s.rooms ? tags(s.names, true) : ""]]); }
     case "features": { const n = Hh.FEATURES.filter((f) => (d.features || []).includes(f.id)).map((f) => t(f.name)); return n.length ? `<div class="prof-tags">${tags(n, true)}</div>` : `<p class="muted prof-empty">${t("未填")}</p>`; }
     case "materials": return dl([[t("外墙"), tags(names("exterior", d.exterior || []))], [t("屋面"), tags(d.roof ? names("roof", [d.roof]) : [])], [t("地面"), tags(names("flooring", d.flooring || []))]]);
     default: return none;

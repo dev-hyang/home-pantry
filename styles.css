@@ -4875,7 +4875,10 @@ body.scan-mask-open { overflow: hidden; }
 .inline-field { display: flex; align-items: center; gap: 12px; margin: 8px 0; }   /* 房间构成：名称和输入框同一行、垂直居中（楼层数、主卧在） */
 .inline-field > label { margin: 0; white-space: nowrap; }
 .inline-field input, .inline-field select { width: 96px; flex: none; box-sizing: border-box; }
-.floor-row { display: grid; grid-template-columns: 52px repeat(3, minmax(0, 1fr)); gap: 8px; align-items: center; margin: 8px 0; }   /* 每层的卧室 / 全卫 / 半卫：「1 楼」和三个输入框垂直居中对齐 */
+.inline-field select { min-height: 44px; }   /* 下拉和旁边的数字输入框一样高（原生下拉比输入框矮 1px） */
+.inline-field.wrap { flex-wrap: wrap; }   /* 装修情况下拉：名称在左、下拉占满剩下的宽度（窄屏换行） */
+.inline-field.wrap select { flex: 1 1 220px; width: auto; min-width: 0; max-width: 360px; }
+.floor-row { display: grid; grid-template-columns: 80px repeat(3, minmax(0, 1fr)); gap: 8px; align-items: center; margin: 8px 0; }   /* 每层的卧室 / 全卫 / 半卫：「1 楼」和三个输入框垂直居中对齐 */
 .floor-row > b { text-align: center; white-space: nowrap; }
 .floor-row input { width: 100%; box-sizing: border-box; text-align: center; }
 .floor-head { margin-bottom: 0; font-size: 12.5px; color: var(--muted); }

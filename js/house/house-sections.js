@@ -51,7 +51,7 @@ export function sectionStatus(d, id) {
     }
     case "emergency": { const n = emergencyFilled(d); return { text: n ? t("{n} / {m}", { n, m: EMERGENCY_FIELDS.length }) : t("未填"), pct: Math.round((n / EMERGENCY_FIELDS.length) * 100) }; }
     case "features": return { text: t("{n} 项", { n: (d.features || []).length }), pct: null };
-    case "rooms": { const L = layoutOf(d.layout, d.region, d.house_type), s = roomsSummary(d); return { text: [t("{b} 房 {a} 卫", { b: L.beds, a: L.baths }), s.rooms ? t("{n} 个房间 · {m} 个点位", { n: s.rooms, m: s.spots }) : t("未生成房间清单")].join(" · "), pct: null }; }
+    case "rooms": { const L = layoutOf(d.layout, d.region, d.house_type, d.features || []), s = roomsSummary(d); return { text: [t("{b} 房 {a} 卫", { b: L.beds, a: L.baths }), s.rooms ? t("{n} 个房间 · {m} 个点位", { n: s.rooms, m: s.spots }) : t("未生成房间清单")].join(" · "), pct: null }; }
     case "materials": {
       const e = (d.exterior || []).length, f = (d.flooring || []).length, r = d.roof ? 1 : 0;
       if (!e && !f && !r) return { text: t("未填"), pct: 0 };

@@ -178,7 +178,7 @@ export async function onMainChange(e) {
     const d = readHouseForm(e.target.form);
     if (e.target.name === "region") { d.house_type = HOUSE.HOUSE_TYPES[d.region][0].id; applyTypeDefaults(d); d.exterior = []; d.flooring = []; d.roof = null; render(); }
     else if (e.target.name === "house_type") { applyTypeDefaults(d); toast(t("已按房型预选设施，可以再调整")); render(); }
-    else if (e.target.name === "lay_floors") render();   // 楼层数变了：每层分布的行数跟着变（已填的留在草稿里）
+    else if (["lay_floors", "lay_basement_finish", "lay_attic_finish", "lay_attic"].includes(e.target.name)) render();   // 楼层数 / 地下室、阁楼装修情况变了：每层分布的行数跟着变（已填的留在草稿里）
     return;
   }
   if (e.target.id === "houseToggle") {

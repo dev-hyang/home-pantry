@@ -2,6 +2,11 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-01.4", title: { zh: "地下室可以选「没装修 / 部分装修 / 全装修」，装修的地下室算一层", en: "Basement: unfinished, partly or fully finished — a finished basement counts as a floor" }, items: [
+    { k: "new", zh: "房间构成里，勾了「地下室」设施后多一个「地下室装修情况」：没装修只放东西；部分装修或全装修，地下室就算一层，「每层的房间」表里会多一行，可以填地下室有几间卧室、几个卫生间。", en: "Once the Basement facility is ticked, the room layout has a \"Basement finish\" choice: unfinished is storage only; partly or fully finished makes the basement a floor with its own row in \"Rooms on each floor\" for bedrooms and bathrooms." },
+    { k: "new", zh: "部分装修和全装修的地下室，仍会留一个小的设备储物间，放冷冻柜、工具、杂物。", en: "A partly or fully finished basement still keeps a small utility / storage room for the freezer, tools and clutter." },
+    { k: "better", zh: "房间的「楼层」下拉里，住人的地下室会出现「地下室」；地下室里的房间显示成「地下室客卫」这样，不再是「-1 楼」。只有 1 个地上层加地下室的房子也能填每层的房间。", en: "A finished basement appears as \"Basement\" in a room's Floor dropdown, and its rooms read like \"Basement guest bath\". A one-storey home with a finished basement can also fill in rooms per floor." }
+  ] },
   { v: "2026-12-01.3", title: { zh: "房间与存放位置：电脑上房间卡片分两列", en: "Rooms & storage spots: room cards in two columns on a laptop" }, items: [
     { k: "better", zh: "电脑上，房间清单里的房间卡片分两列排，一屏能看到更多房间；点开的那一张占满整行，里面的名称、楼层和点位更好填。", en: "On a laptop the room cards are in two columns so you see more rooms at once; the one you open takes the full row so its name, floor and spots are easier to edit." },
     { k: "better", zh: "「每层的房间」表格不再拉得过宽，卧室、全卫、半卫三个输入框大小合适。", en: "The \"Rooms per floor\" table is no longer stretched too wide; the bedroom and bathroom boxes are a sensible size." }
