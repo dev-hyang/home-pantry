@@ -6,7 +6,8 @@ import { glossaryOf, t } from "../core/i18n.js";
 import { state } from "../core/state.js";
 import { catFormHtml } from "../pantry/inventory-sync.js";
 
-/* ── 自定义名称的翻译：收集家庭自己起的名字（自定义位置、自建 / 改过的分类名、自加的小类），每条填简体 / English / 繁體 ── */
+/* ── 自定义名称的翻译：收集家庭自己起的名字（自定义存放位置、自建 / 改过的分类名、自加的小类），每条填简体 / English / 繁體。
+ *    房间和点位不在这里：它们每行自带「中文名 + 英文名」（房屋资料 → 房间与存放位置） ── */
 /** 被跳过的模型（对这个 key 已下线 / 这个模型的额度用完了）：列出来，免得以为是本地计数的问题；可一键清除重新试 */
 export function modelMarks() {
   const dead = Object.keys(deadModels()), blk = Object.entries(blockedModels());
@@ -19,7 +20,6 @@ export function customTerms() {
   const out = new Map();   // term → 来源说明
   const add = (term, src) => { if (term && !out.has(term)) out.set(term, src); };
   for (const l of customLocations()) add(l.name, t("存放位置"));
-  for (const p of state.places || []) if (!p.name_en) add(p.name, p.kind === "room" ? t("房间") : t("点位"));   // 自己加 / 改过名的房间和点位（模板自带的有中英文，不用翻）
   for (const c of CATEGORIES) {
     if (c.custom) { add(c.name, t("分类")); for (const s of c.subs || []) add(s, t("小类")); }
     else if (c.overridden) { if (c.name !== c.base.name) add(c.name, t("分类")); for (const s of c.subs || []) if (!(c.base.subs || []).includes(s)) add(s, t("小类")); }

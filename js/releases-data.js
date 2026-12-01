@@ -2,6 +2,9 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-01.13", title: { zh: "设置里的「自定义名称的翻译」不再列房间和点位", en: "Translations of your own names no longer lists rooms and spots" }, items: [
+    { k: "better", zh: "房间和点位现在每行自己有中文名和英文名，所以设置 → 自定义名称的翻译里不再重复列出它们；那里只留自定义存放位置、自建的分类和小类。", en: "Rooms and spots now have their own Chinese and English names, so Settings → Translations of your own names no longer lists them again — it keeps only custom storage locations, categories and subcategories." }
+  ] },
   { v: "2026-12-01.12", title: { zh: "房间清单：每个分组是一整块面板，层次更清楚", en: "Room list: each group is now one panel, so the levels are easier to read" }, items: [
     { k: "better", zh: "每个分组现在是一整块浅底面板，标题在面板顶部，房间卡片和点位都放在面板里面，一眼看得出谁包含谁，手机上更明显。", en: "Each group is now one light panel with its title on top, and its rooms and spots sit inside it — it is clear at a glance what contains what, especially on a phone." },
     { k: "better", zh: "字号分了档：分组标题最大，房间和点位名字次之，小字最小，不再出现下面比标题还大的情况。手机上统计小字放到标题下一行。", en: "Text sizes now step down: group title largest, then room and spot names, then small text — no more rows bigger than their heading. On a phone the summary moves to the line under the title." }

@@ -9,7 +9,7 @@ import { placeLabel } from "../core/rooms-logic.js";
 import { floorName, floorOptions } from "../core/rooms-levels.js";
 import { spotRow } from "./spot-row.js";
 
-/** 显示名：模板自带的有中英文（name_en）；自己起 / 改过的名字走「自定义名称的翻译」（设置 → 存放位置 → 翻译），没填翻译就原样显示 */
+/** 显示名：房间 / 点位的中文名在 name、英文名在 name_en（每行自己填，系统生成的自带）；没有英文名就用 t() 兜底（站内字典），再没有就原样显示 */
 export const shown = (p, all) => placeLabel({ ...p, name: p.name_en ? p.name : t(p.name) }, all, lang === "en");
 /** 房间属于哪个分组：模板房间按类型；自建的按选的分组（通用类型），没有类型的归「储物」 */
 export const ROOM_GROUP_OF = (r) => ROOM_TYPES[r.type]?.group || "storage";

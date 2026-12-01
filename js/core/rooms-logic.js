@@ -138,7 +138,7 @@ export function placeLabel(place, all, en = false) {
 }
 
 /** 房间 / 点位的完整显示名：点位 =「房间 · 点位」（厨房 · 水槽下柜），房间 = 房间名（同类在不同楼层时带「1 楼」前缀）。
- *  all = 全部 places；tr = 翻译函数（自己起的名字走「自定义名称的翻译」，内置的用 name_en）；en = 英文界面 */
+ *  all = 全部 places；tr = 翻译函数（只是兜底：房间 / 点位的英文名存在自己的 name_en 里）；en = 英文界面 */
 export function placePath(place, all, en = false, tr = (s) => s) {
   if (!place) return "";
   const owner = (p) => p.property_id || p.asset_id || null, list = all || [];
