@@ -2,6 +2,10 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-01.1", title: { zh: "房间的「楼层」下拉跟着楼层数走", en: "A room's \"Floor\" dropdown now follows your floor count" }, items: [
+    { k: "fix", zh: "房间里的「楼层」选项原来固定列到 5 楼；现在按房间构成里填的楼层数来列，1 层的房子只有 1 楼，6 层的也能选到 6 楼。", en: "The Floor options used to stop at 5; they now follow the number of floors in the layout, so a 1-floor home lists only floor 1 and a 6-floor home reaches floor 6." },
+    { k: "better", zh: "房间已经设好的楼层，就算后来把楼层数改小了，也会保留在下拉里，不会被悄悄清空。", en: "A room's saved floor stays in the dropdown even if you later lower the floor count, so it is never cleared silently." }
+  ] },
   { v: "2026-11-30.32", title: { zh: "交割之后还有事没做完：继续提醒你", en: "Still things to do after closing: we keep reminding you" }, items: [
     { k: "new", zh: "房子或车交割（标为已交割）后，「交割后」和「补充事项」里没做完的事，比如最后一期账单、等退款、取消自动扣款，在交割后 120 天内继续出现在今日提醒里。", en: "After a deal is closed, unfinished items in \"After closing\" and \"Extras\" (last bill, waiting for a refund, cancelling autopay) keep showing in Today's reminders for 120 days." },
     { k: "new", zh: "没有日期的事项（比如等退款）不会「到期」，所以每笔交易合成一条「交割后还有 N 项待办」，做完或跳过才消失。", en: "Items without a date (like waiting for a refund) are grouped into one \"N to-dos left after closing\" reminder per deal until done or skipped." },

@@ -6,6 +6,7 @@ import { lang, t } from "../core/i18n.js";
 import { state } from "../core/state.js";
 import { ROOM_GROUPS, ROOM_TYPES } from "../core/rooms-data.js";
 import { diffPlaces, layoutOf, placeLabel, planRooms, splitFloors } from "../core/rooms-logic.js";
+import { floorName, floorOptions } from "../core/rooms-levels.js";
 
 /** 哪些开关在这个地区 / 房型下有意义（不相关的不显示，免得公寓看到阁楼） */
 const TOGGLES = [
@@ -16,7 +17,6 @@ const TOGGLES = [
 ];
 const NUMS = [["beds", "卧室数", 0, 12], ["baths", "卫生间（全卫）", 0, 12], ["half_baths", "半卫（只有马桶和洗手台）", 0, 6], ["floors", "楼层数", 1, 6]];
 const FP_NUMS = [["beds", "卧室", 12], ["baths", "全卫", 12], ["half_baths", "半卫", 6]];   // 每层分布里每层的三个数
-const FLOORS = [1, 2, 3, 4, 5];
 
 /** 房间构成表单（放在房屋资料表单里；字段名 lay_*，读回见 readLayout） */
 export function roomsFieldset(d) {
@@ -61,14 +61,14 @@ function spotRow(s) {
     <label class="check-inline"><input type="checkbox" data-room-edit="on" data-place-id="${s.id}" ${s.enabled !== false ? "checked" : ""}><span>${t("启用")}</span></label>
     ${s.key ? `<span class="muted">${t(s.built_in ? "房屋自带" : "家具 / 家电")}</span>` : `<button type="button" class="ui-btn" data-size="sm" data-tone="danger" data-action="room-del" data-id="${s.id}" aria-label="${esc(t("删除点位"))}">${t("删除")}</button>`}</li>`;
 }
-function roomCard(r, all, spots) {
+function roomCard(r, all, spots, L) {
   const kids = spots.filter((s) => s.parent_id === r.id).sort((a, b) => a.sort - b.sort), off = r.enabled === false;
   return `<details class="room-card ${off ? "is-off" : ""}" data-room="${r.id}"><summary><b>${esc(shown(r, all))}</b>
       <span class="muted">${t("{n} 个点位", { n: kids.filter((s) => s.enabled !== false).length })}${off ? ` · ${t("已停用")}` : ""}</span><span class="ui-chev" data-dir="down" aria-hidden="true">▾</span></summary>
     <div class="room-body">
       <div class="form-grid">
         <label>${t("房间名称")}<input data-room-edit="name" data-place-id="${r.id}" maxlength="30" value="${esc(lang === "en" ? r.name_en || r.name : r.name)}"></label>
-        <label>${t("楼层")}<select data-room-edit="floor" data-place-id="${r.id}"><option value="">${t("未设")}</option>${FLOORS.map((n) => `<option value="${n}" ${r.floor === n ? "selected" : ""}>${t("{n} 楼", { n })}</option>`).join("")}</select></label>
+        <label>${t("楼层")}<select data-room-edit="floor" data-place-id="${r.id}"><option value="">${t("未设")}</option>${floorOptions(L, r.floor).map((n) => `<option value="${n}" ${r.floor === n ? "selected" : ""}>${esc(floorName(n, t))}</option>`).join("")}</select></label>
         <label class="check-inline"><input type="checkbox" data-room-edit="on" data-place-id="${r.id}" ${!off ? "checked" : ""}><span>${t("启用这个房间")}</span></label>
       </div>
       <ul class="spot-list">${kids.map(spotRow).join("")}</ul>
@@ -79,6 +79,7 @@ function roomCard(r, all, spots) {
 /** 房间清单：生成按钮（说明会新增几个房间、几个点位）+ 按类型分组的房间卡片 + 自己加房间 */
 export function roomsPanel(d) {
   const mine = propPlaces(), rooms = mine.filter((p) => p.kind === "room").sort((a, b) => a.sort - b.sort), spots = mine.filter((p) => p.kind === "spot");
+  const L = layoutOf(d.layout, d.region, d.house_type);
   const plan = planRooms({ region: d.region, houseType: d.house_type, features: d.features || [], layout: d.layout });
   const diff = diffPlaces(mine, plan), addN = diff.addRooms.length, spotN = diff.addRooms.reduce((n, r) => n + r.spots.length, 0) + diff.addSpots.length;
   const note = !rooms.length ? t("还没有房间：点下面的按钮，按上面的房间构成生成（共 {n} 个房间）。", { n: plan.length })
@@ -90,7 +91,7 @@ export function roomsPanel(d) {
     <legend>${t("房间清单")}</legend>
     <p class="muted" style="margin-top:0" role="status">${note}</p>${retired}
     <p><button type="button" class="ui-btn" data-tone="primary" data-action="room-generate">${rooms.length ? t("按房间构成更新房间清单") : t("生成房间清单")}</button></p>
-    ${groups.map(({ g, list }) => `<h4 class="sub-legend">${esc(t(g.zh))}</h4>${list.map((r) => roomCard(r, rooms, spots)).join("")}`).join("")}
+    ${groups.map(({ g, list }) => `<h4 class="sub-legend">${esc(t(g.zh))}</h4>${list.map((r) => roomCard(r, rooms, spots, L)).join("")}`).join("")}
     <div class="spot-add" style="margin-top:12px"><input data-room-new maxlength="30" placeholder="${esc(t("新增房间，例如：游戏室"))}"><button type="button" class="ui-btn" data-size="sm" data-action="room-add">${t("＋ 添加房间")}</button></div>
   </fieldset>`;
 }
