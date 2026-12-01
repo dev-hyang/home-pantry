@@ -2,6 +2,10 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-01.5", title: { zh: "阁楼装修成能住人的，也算一层", en: "A finished attic you can live in now counts as a floor" }, items: [
+    { k: "new", zh: "勾了「阁楼」后多一个选择：放东西（不算一层），或装修过、能住人（算一层）。能住人的阁楼会在「每层的房间」表里多一行，卧室、卫生间可以填在阁楼。", en: "Ticking Attic now offers a choice: storage (not a floor) or finished and livable (counts as a floor). A livable attic gets its own row in \"Rooms on each floor\" for bedrooms and bathrooms." },
+    { k: "better", zh: "能住人的阁楼会出现在房间的「楼层」下拉里；阁楼里的房间显示成「阁楼次卧」这样。放东西的阁楼还是一个储物房间，和以前一样。", en: "A livable attic appears in a room's Floor dropdown, and its rooms read like \"Attic bedroom\". A storage attic is still a storage room, as before." }
+  ] },
   { v: "2026-12-01.4", title: { zh: "地下室可以选「没装修 / 部分装修 / 全装修」，装修的地下室算一层", en: "Basement: unfinished, partly or fully finished — a finished basement counts as a floor" }, items: [
     { k: "new", zh: "房间构成里，勾了「地下室」设施后多一个「地下室装修情况」：没装修只放东西；部分装修或全装修，地下室就算一层，「每层的房间」表里会多一行，可以填地下室有几间卧室、几个卫生间。", en: "Once the Basement facility is ticked, the room layout has a \"Basement finish\" choice: unfinished is storage only; partly or fully finished makes the basement a floor with its own row in \"Rooms on each floor\" for bedrooms and bathrooms." },
     { k: "new", zh: "部分装修和全装修的地下室，仍会留一个小的设备储物间，放冷冻柜、工具、杂物。", en: "A partly or fully finished basement still keeps a small utility / storage room for the freezer, tools and clutter." },

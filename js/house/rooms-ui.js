@@ -17,6 +17,7 @@ const TOGGLES = [
   ["walk_in", "主卧带步入式衣帽间", () => true],
 ];
 const NUMS = [["beds", "卧室数", 0, 12], ["baths", "卫生间（全卫）", 0, 12], ["half_baths", "半卫（只有马桶和洗手台）", 0, 6], ["floors", "楼层数", 1, 6]];
+const ATTIC_OPTIONS = [["storage", "放东西（不算一层）"], ["finished", "装修过，能住人（算一层）"]];
 const BASEMENT_OPTIONS = [["unfinished", "没装修（只放东西）"], ["partial", "部分装修（一部分住人，还有设备房）"], ["full", "全装修（住人，留一个小设备间）"]];
 
 /** 房间构成表单（放在房屋资料表单里；字段名 lay_*，读回见 readLayout）。地下室装修情况只在勾了「地下室」设施时出现 */
@@ -29,6 +30,8 @@ export function roomsFieldset(d) {
   const floorsRow = `<div class="inline-field"><label for="layFloors">${t(flabel)}</label><input id="layFloors" name="lay_floors" type="number" inputmode="numeric" min="${flo}" max="${fhi}" value="${L[fk]}"></div>`;   // 楼层数：名称和输入框同一行、垂直居中
   const basementRow = hasBasement ? finishRow({ id: "layBasement", name: "lay_basement_finish", label: "地下室装修情况", value: L.basement_finish, options: BASEMENT_OPTIONS,
     hint: "部分 / 全装修：地下室算一层，下面的「每层的房间」会多一行；设备储物间仍会保留。" }) : "";
+  const atticRow = L.attic && TOGGLES.some(([k, , on]) => k === "attic" && on(d.region, d.house_type)) ? finishRow({ id: "layAttic", name: "lay_attic_finish", label: "阁楼", value: L.attic_finish, options: ATTIC_OPTIONS,
+    hint: "装修过、能住人的阁楼算一层：「每层的房间」表里会多一行，房间的楼层下拉里也会有「阁楼」。" }) : "";
   return `<fieldset>
     <legend>${t("房间构成")}</legend>
     <p class="hint" style="margin-top:0">${t("填几房几卫、几层，再勾一下有哪些独立房间，下面会自动生成这套房子的房间清单；不填也有一份按房型给的默认值。地下室、车库、草坪、露台来自「家里有这些设施」。")}</p>
@@ -36,6 +39,7 @@ export function roomsFieldset(d) {
     ${multi ? "" : `<div class="form-grid">${others.map(([k, label, lo, hi]) => `<label>${t(label)}<input name="lay_${k}" type="number" inputmode="numeric" min="${lo}" max="${hi}" value="${L[k]}"></label>`).join("")}</div>`}
     ${multi ? levelsTable(L) : ""}
     <div class="check-grid" style="margin-top:10px">${TOGGLES.filter(([, , on]) => on(d.region, d.house_type)).map(([k, label]) => `<label class="check"><input type="checkbox" name="lay_${k}" ${L[k] ? "checked" : ""}><span>${t(label)}</span></label>`).join("")}</div>
+    ${atticRow}
   </fieldset>`;
 }
 /** 把表单里的房间构成读回 layout（只读页面上有的字段，其余保留原来的值） */
@@ -43,6 +47,7 @@ export function readLayout(form, d) {
   const fe = form.elements, out = { ...(d.layout || {}) };
   for (const [k, , lo, hi] of NUMS) if (fe[`lay_${k}`]) { const n = Math.round(Number(fe[`lay_${k}`].value)); out[k] = Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : lo; }
   if (fe.lay_basement_finish) out.basement_finish = fe.lay_basement_finish.value;
+  if (fe.lay_attic_finish) out.attic_finish = fe.lay_attic_finish.value;
   readLevels(fe, out);   // 每层的房间表（总数 = 各层之和）
   for (const [k] of TOGGLES) if (fe[`lay_${k}`]) out[k] = !!fe[`lay_${k}`].checked;
   return out;
