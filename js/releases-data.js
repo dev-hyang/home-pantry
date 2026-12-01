@@ -2,6 +2,10 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-01.14", title: { zh: "设置 → 分类与小类：一行一个分类，可以搜索，英文名跟着填", en: "Settings → Categories: one row per category, searchable, with English names built in" }, items: [
+    { k: "better", zh: "分类按「日常消耗品 / 汽车房屋 / 家居耐用品」分成可折叠的面板，每个分类一行：图标、名字、标签，下面小字是英文名和小类，右边「⋯」菜单。", en: "Categories are grouped into collapsible panels (everyday supplies / car & house / durables), one row each: icon, name, tags, a small line with the English name and subcategories, and a ⋯ menu." },
+    { k: "new", zh: "顶上有搜索框（中文、English 都能搜）和「只看缺英文名的」；自己建的分类和小类，点「翻译 / 英文名」就地填英文，不用再去翻译清单里找。", en: "A search box (Chinese or English) and an Only missing an English name filter sit on top. For categories and subcategories you made, tap Translate / English name to fill in the English right there." }
+  ] },
   { v: "2026-12-01.13", title: { zh: "设置里的「自定义名称的翻译」不再列房间和点位", en: "Translations of your own names no longer lists rooms and spots" }, items: [
     { k: "better", zh: "房间和点位现在每行自己有中文名和英文名，所以设置 → 自定义名称的翻译里不再重复列出它们；那里只留自定义存放位置、自建的分类和小类。", en: "Rooms and spots now have their own Chinese and English names, so Settings → Translations of your own names no longer lists them again — it keeps only custom storage locations, categories and subcategories." }
   ] },

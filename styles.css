@@ -4882,6 +4882,10 @@ body.scan-mask-open { overflow: hidden; }
 .spot-name b { font-size: 15px; font-weight: 600; }
 @media (max-width: 560px) { .room-group > .room-grid { padding: 6px 6px 0; } .grp-stats { flex-basis: 100%; } }
 .room-group > summary::-webkit-details-marker { display: none; }
+.room-group > summary.sub-legend { background: var(--surface-2); color: var(--ink); font-weight: 700; }   /* 房屋资料以外的页面（设置 → 分类与小类）也用这套分组面板 */
+.cat-rows { padding: 8px 14px 6px; }
+.cat-bar { display: flex; align-items: center; gap: 10px 16px; flex-wrap: wrap; margin: 0 0 8px; }
+.cat-bar input[type="search"] { flex: 1 1 240px; min-width: 0; box-sizing: border-box; min-height: 44px; }
 .grp-title { flex: 1; min-width: 0; display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 12px; }
 .grp-stats { font-weight: 400; color: var(--muted); font-size: 12.5px; }
 .room-group[open] > summary .ui-chev { transform: rotate(180deg); }

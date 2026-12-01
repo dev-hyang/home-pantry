@@ -67,6 +67,12 @@ function toHant(s) {
 let glossary = new Map();
 export function setGlossary(rows) { glossary = new Map((rows || []).map((r) => [r.term, r])); }
 export const glossaryOf = (term) => glossary.get(term) || null;
+/** 一个名字的英文：家里自己填的（custom_terms）优先，再查站内字典；字典还没加载就先去加载（加载完界面会重画一次），暂时返回空串 */
+export function enOf(term) {
+  const g = glossary.get(term); if (g?.en) return g.en;
+  if (!enLoaded) { loadEN(); return ""; }
+  return EN[term] || "";
+}
 
 /** 翻译一条文案；params 替换 {name} 占位符 */
 export function t(zh, params) {

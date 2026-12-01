@@ -8,6 +8,7 @@ LZ.statements = lazyModule(() => Promise.all([LZ.bankImport.load()]).then(() => 
 LZ.debts = lazyModule(() => import("../bills/debts.js"));
 LZ.finAssets = lazyModule(() => Promise.all([LZ.debts.load(), LZ.netWorth.load()]).then(() => import("../bills/fin-assets.js")));
 LZ.fix = lazyModule(() => import("../house/fix.js"));
+LZ.catTrans = lazyModule(() => import("../settings/cat-trans.js"));   // 设置 → 分类与小类的「翻译 / 英文名」：第一次点才下载
 LZ.rooms = lazyModule(() => import("../house/rooms-actions.js"));   // 房屋资料 → 房间与存放位置的操作：第一次点才下载
 LZ.scan = lazyModule(() => import("../pantry/scan.js"));
 LZ.itemForm = lazyModule(() => import("../pantry/item-form.js"));
@@ -98,6 +99,7 @@ export const viewTax = lazyFn(LZ.tax, "viewTax");
 export const viewDebts = lazyFn(LZ.debts, "viewDebts");
 export const viewFinAssets = lazyFn(LZ.finAssets, "viewFinAssets");
 export const fixAction = lazyFn(LZ.fix, "fixAction");
+export const catTransAction = lazyFn(LZ.catTrans, "catTransAction");
 export const roomsAction = lazyFn(LZ.rooms, "roomsAction");
 export const roomsChange = lazyFn(LZ.rooms, "roomsChange");
 export const runFix = lazyFn(LZ.fix, "runFix");

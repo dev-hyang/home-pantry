@@ -1,10 +1,11 @@
 /* 设置：自定义名称的翻译、分类与小类、存放位置。 */
 import { CUSTOM_GROUP, customLocations, locationGroups, locationUsage } from "../core/locations.js";
 import { blockedModels, deadModels } from "../core/ai.js";
-import { catsOf, esc } from "../core/util.js";
+import { esc } from "../core/util.js";
 import { glossaryOf, t } from "../core/i18n.js";
 import { state } from "../core/state.js";
 import { catFormHtml } from "../pantry/inventory-sync.js";
+import { catListHtml, catToolbar } from "./cat-rows.js";
 
 /* ── 自定义名称的翻译：收集家庭自己起的名字（自定义存放位置、自建 / 改过的分类名、自加的小类），每条填简体 / English / 繁體。
  *    房间和点位不在这里：它们每行自带「中文名 + 英文名」（房屋资料 → 房间与存放位置） ── */
@@ -39,23 +40,12 @@ export function termsPanel() {
     : `<p class="muted" style="margin:0;font-size:13px">${t("还没有自己起的名字。新建位置或分类后会出现在这里。")}</p>`}
   </form>`;
 }
-/* ── 分类与小类：按空间列出全部分类（含隐藏的）；点“编辑”用和库存页同一个表单改名、换图标颜色、增删小类；内置分类可恢复默认或隐藏 ── */
+/* ── 分类与小类：按空间分成可折叠的面板，每个分类一行记录（英文名、搜索、缺英文筛选见 cat-rows.js）；点“编辑”用和库存页同一个表单改名、换图标颜色、增删小类；内置分类可恢复默认或隐藏 ── */
 export function categoriesPanel() {
   const cf = state.catForm;
-  const spaces = [["pantry", "日常消耗品"], ["house", "汽车房屋消耗品"], ["gear", "家居耐用品"]].filter(([s]) => s !== "gear" || state.gearEnabled);
-  const row = (c) => {
-    const n = state.items.filter((i) => i.category === c.id).length;
-    const tag = c.custom ? `<span class="badge b-ok">${t("自建")}</span>` : c.overridden ? `<span class="badge b-soon">${t("改过")}</span>` : "";
-    return `<li class="${c.hidden ? "inactive" : ""}"><span class="mi" style="--cat:${c.color}" aria-hidden="true">${c.icon}</span>
-      <span class="grow"><b>${esc(t(c.name))}</b> ${tag}${c.hidden ? ` <span class="badge" style="background:var(--surface-2)">${t("已隐藏")}</span>` : ""}
-        <small>${(c.subs || []).length ? esc((c.subs || []).map((s) => t(s)).join(" · ")) : t("没有小类")}${n ? ` · ${t("{n} 件", { n })}` : ""}</small></span>
-      <button type="button" class="ui-btn" data-size="sm" data-tone="ghost" data-action="cat-edit" data-cat="${c.id}">${t("编辑")}</button></li>`;
-  };
   return `${cf ? catFormHtml(cf) : ""}
     <p class="muted" style="margin:0 0 10px;font-size:13px">${t("大类决定方块、筛选和统计；小类是物品表单里的下拉。内置分类也能改名、增删小类或隐藏，自建的可删除，全家共用。")}</p>
-    ${spaces.map(([s, name]) => `<div class="panel loc-group"><div class="section-head" style="margin-bottom:4px"><h3 style="font-size:15px">${t(name)}</h3>
-        <button type="button" class="ui-btn" data-size="sm" data-tone="ghost" data-action="cat-new" data-space="${s}">＋ ${t("新分类")}</button></div>
-      <ul class="member-list loc-list cat-list">${catsOf(s, { withHidden: true }).map(row).join("")}</ul></div>`).join("")}`;
+    ${catToolbar()}<div id="catList">${catListHtml()}</div>`;
 }
 /* ── 存放位置：按房间分组列出内置 + 自定义；可新增、重命名（内置也能改名，如“客卧 1 衣柜”→“Emma 的房间”）、删除自定义 ── */
 export function locationsPanel() {
