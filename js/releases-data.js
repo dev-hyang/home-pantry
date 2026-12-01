@@ -2,6 +2,10 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-01.10", title: { zh: "点位可以调顺序，自建的还能挪到别的房间", en: "Reorder spots, and move ones you added to another room" }, items: [
+    { k: "new", zh: "点位的「⋯」菜单里多了「上移」「下移」，常用的可以排到前面。", en: "The ⋯ menu on a spot now has Move up and Move down, so the ones you use most can go first." },
+    { k: "new", zh: "自己添加的点位可以「移到别的房间」，或者编辑时直接换「所在房间」。系统自带的点位不能挪，免得更新房间清单时又补回来一份。", en: "Spots you added can be moved to another room from the menu, or by changing Room while editing. Built-in spots cannot be moved, so updating the room list will not add a duplicate." }
+  ] },
   { v: "2026-12-01.9", title: { zh: "房间里的点位改成一行一条，操作收进「⋯」", en: "Spots in a room are now one row each, with actions in a ⋯ menu" }, items: [
     { k: "better", zh: "点位不再是一排输入框：一行写名字和小标签（房屋自带 / 家具家电 / 自建 / 已停用），下面一行小字是另一种语言的名字，系统的点位也看得到英文名。", en: "Spots are no longer a row of input boxes: one line has the name and small tags (built-in / furniture / custom / disabled), and a small line below shows the name in the other language — built-in spots too." },
     { k: "new", zh: "每行右边有「⋯」菜单：编辑、启用 / 停用、删除（只有自建的）。手机上长按、电脑上右键也能打开；电脑上鼠标移上去还会露出「编辑」「停用」两个快捷按钮。", en: "Each row has a ⋯ menu: Edit, Enable / Disable, Delete (custom ones only). Long-press on a phone or right-click on a laptop opens it too, and hovering on a laptop shows quick Edit and Disable buttons." },

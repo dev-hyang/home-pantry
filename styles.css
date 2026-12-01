@@ -4881,7 +4881,8 @@ body.scan-mask-open { overflow: hidden; }
 .spot-edit { display: grid; gap: 10px; }
 @media (min-width: 560px) { .spot-edit { grid-template-columns: 1fr 1fr; } }
 .spot-edit-f { display: grid; gap: 4px; font-size: 13px; }
-.spot-edit-f input { width: 100%; box-sizing: border-box; min-height: 44px; }
+.spot-edit-f input, .spot-edit-f select { width: 100%; box-sizing: border-box; min-height: 44px; }
+@media (min-width: 560px) { .spot-edit-f:has(select) { grid-column: 1 / -1; } }
 .spot-add { display: flex; gap: 8px; align-items: center; margin-top: 10px; }
 .spot-add input { flex: 1; min-width: 0; box-sizing: border-box; }
 .spot-add select { flex: 0 0 auto; width: auto; max-width: 180px; min-height: 44px; box-sizing: border-box; }

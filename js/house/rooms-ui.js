@@ -74,7 +74,7 @@ function roomCard(r, all, spots, L, LV) {
         ${r.key ? "" : `<label>${t("所属分组")}${groupSelect(`data-room-edit="group" data-place-id="${r.id}"`, ROOM_GROUP_OF(r))}</label>`}
         <label class="check-inline"><input type="checkbox" data-room-edit="on" data-place-id="${r.id}" ${!off ? "checked" : ""}><span>${t("启用这个房间")}</span></label>
       </div>
-      <ul class="spot-list">${kids.map((s) => spotRow(s)).join("")}</ul>
+      <ul class="spot-list">${kids.map((s, i) => spotRow(s, { i, n: kids.length }, all.map((x) => ({ id: x.id, label: shown(x, all) })))).join("")}</ul>
       <div class="spot-add"><input data-spot-new="${r.id}" maxlength="30" placeholder="${esc(t("新增点位，例如：墙角置物架"))}"><button type="button" class="ui-btn" data-size="sm" data-action="room-spot-add" data-id="${r.id}">${t("＋ 添加点位")}</button></div>
       ${r.key ? "" : `<p style="margin:10px 0 0"><button type="button" class="ui-btn" data-size="sm" data-tone="danger" data-action="room-del" data-id="${r.id}">${t("删除这个房间")}</button></p>`}
     </div></details>`;
