@@ -4,11 +4,11 @@
 import { esc } from "../core/util.js";
 import { lang, t } from "../core/i18n.js";
 import { state } from "../core/state.js";
-import { CUSTOM_TYPE_OF, ROOM_GROUPS, ROOM_TYPES } from "../core/rooms-data.js";
-import { diffPlaces, layoutOf, placeLabel, planRooms, splitFloors } from "../core/rooms-logic.js";
-import { floorName, floorOptions, levelCount, livingLevels, suggestPlan } from "../core/rooms-levels.js";
+import { ROOM_GROUPS } from "../core/rooms-data.js";
+import { diffPlaces, layoutOf, planRooms, splitFloors } from "../core/rooms-logic.js";
+import { levelCount, livingLevels, suggestPlan } from "../core/rooms-levels.js";
 import { finishRow, levelsTable, readLevels } from "./rooms-levels-ui.js";
-import { spotRow } from "./spot-row.js";
+import { ROOM_GROUP_OF, groupBlock, shown } from "./room-card.js";
 
 /** 哪些开关在这个地区 / 房型下有意义（不相关的不显示，免得公寓看到阁楼） */
 const TOGGLES = [
@@ -56,29 +56,6 @@ export function readLayout(form, d) {
 
 /** 当前这套房产的房间（含点位），按 sort */
 export const propPlaces = () => (state.places || []).filter((p) => p.property_id && p.property_id === state.propertyId);
-/** 显示名：模板自带的有中英文（name_en）；自己起 / 改过的名字走「自定义名称的翻译」（设置 → 存放位置 → 翻译），没填翻译就原样显示 */
-const shown = (p, all) => placeLabel({ ...p, name: p.name_en ? p.name : t(p.name) }, all, lang === "en");
-
-/** 自建的房间 / 点位（没有模板 key）：名字固定存中文名 name，另有「英文名」name_en 单独存；模板的仍是英文模式显示 name_en */
-const nameVal = (p) => (p.key && lang === "en" ? p.name_en || p.name : p.name);
-const enField = (p) => (p.key ? "" : `<input class="name-en" data-room-edit="name_en" data-place-id="${p.id}" maxlength="40" aria-label="${esc(t("英文名"))}" placeholder="${esc(t("英文名（选填）"))}" value="${esc(p.name_en || "")}">`);
-function roomCard(r, all, spots, L, LV) {
-  const kids = spots.filter((s) => s.parent_id === r.id).sort((a, b) => a.sort - b.sort), off = r.enabled === false;
-  return `<details class="room-card ${off ? "is-off" : ""}" data-room="${r.id}"><summary><b>${esc(shown(r, all))}</b>
-      <span class="muted">${t("{n} 个点位", { n: kids.filter((s) => s.enabled !== false).length })}${off ? ` · ${t("已停用")}` : ""}</span><span class="ui-chev" data-dir="down" aria-hidden="true">▾</span></summary>
-    <div class="room-body">
-      <div class="form-grid">
-        <label>${t("房间名称")}<input data-room-edit="name" data-place-id="${r.id}" maxlength="30" value="${esc(nameVal(r))}"></label>
-        ${r.key ? "" : `<label>${t("英文名")}${enField(r).replace('class="name-en" ', "")}</label>`}
-        <label>${t("楼层")}<select data-room-edit="floor" data-place-id="${r.id}"><option value="">${t("未设")}</option>${floorOptions(L, r.floor, LV).map((n) => `<option value="${n}" ${r.floor === n ? "selected" : ""}>${esc(floorName(n, t))}</option>`).join("")}</select></label>
-        ${r.key ? "" : `<label>${t("所属分组")}${groupSelect(`data-room-edit="group" data-place-id="${r.id}"`, ROOM_GROUP_OF(r))}</label>`}
-        <label class="check-inline"><input type="checkbox" data-room-edit="on" data-place-id="${r.id}" ${!off ? "checked" : ""}><span>${t("启用这个房间")}</span></label>
-      </div>
-      <ul class="spot-list">${kids.map((s, i) => spotRow(s, { i, n: kids.length }, all.map((x) => ({ id: x.id, label: shown(x, all) })))).join("")}</ul>
-      <div class="spot-add"><input data-spot-new="${r.id}" maxlength="30" placeholder="${esc(t("新增点位，例如：墙角置物架"))}"><button type="button" class="ui-btn" data-size="sm" data-action="room-spot-add" data-id="${r.id}">${t("＋ 添加点位")}</button></div>
-      ${r.key ? "" : `<p style="margin:10px 0 0"><button type="button" class="ui-btn" data-size="sm" data-tone="danger" data-action="room-del" data-id="${r.id}">${t("删除这个房间")}</button></p>`}
-    </div></details>`;
-}
 /** 房间清单：生成按钮（说明会新增几个房间、几个点位）+ 按类型分组的房间卡片 + 自己加房间 */
 export function roomsPanel(d) {
   const mine = propPlaces(), rooms = mine.filter((p) => p.kind === "room").sort((a, b) => a.sort - b.sort), spots = mine.filter((p) => p.kind === "spot");
@@ -93,16 +70,10 @@ export function roomsPanel(d) {
   return `<fieldset class="rooms-panel">
     <legend>${t("房间清单")}</legend>
     <p class="muted" style="margin-top:0" role="status">${note}</p>${retired}
-    <p><button type="button" class="ui-btn" data-tone="primary" data-action="room-generate">${rooms.length ? t("按房间构成更新房间清单") : t("生成房间清单")}</button></p>
-    ${groups.map(({ g, list }) => `<h4 class="sub-legend">${esc(t(g.zh))}</h4><div class="room-grid">${list.map((r) => roomCard(r, rooms, spots, L, LV)).join("")}</div>`).join("")}
-    <div class="spot-add" style="margin-top:12px"><input data-room-new maxlength="30" placeholder="${esc(t("新增房间，例如：游戏室"))}">${groupSelect("data-room-new-group aria-label=\"" + esc(t("所属分组")) + "\"", "living")}<button type="button" class="ui-btn" data-size="sm" data-action="room-add">${t("＋ 添加房间")}</button></div>
+    <div class="rooms-bar"><button type="button" class="ui-btn" data-tone="primary" data-action="room-generate">${rooms.length ? t("按房间构成更新房间清单") : t("生成房间清单")}</button><button type="button" class="ui-btn" data-action="room-add-open">${t("＋ 添加房间")}</button></div>
+    ${groups.map(({ g, list }) => groupBlock(g, list, rooms, spots, L, LV)).join("")}
   </fieldset>`;
 }
-/** 房间属于哪个分组：模板房间按类型；自建的放「储物」旁边的「其他」→ 归到 storage 组 */
-/** 分组下拉（自建房间用）：cur = 当前分组 id */
-const groupSelect = (attrs, cur) => `<select ${attrs}>${ROOM_GROUPS.map((g) => `<option value="${g.id}" ${g.id === cur ? "selected" : ""}>${esc(t(g.zh))}</option>`).join("")}</select>`;
-const ROOM_GROUP_OF = (r) => ROOM_TYPES[r.type]?.group || "storage";
-
 /** 房屋资料「房间与存放位置」分区的编辑页内容 */
 export const roomsEditBody = (d) => `${roomsFieldset(d)}${roomsPanel(d)}`;
 /** 分区列表页里这一块的摘要 */

@@ -7,7 +7,9 @@ import { t } from "../core/i18n.js";
 import { CUSTOM_TYPE_OF } from "../core/rooms-data.js";
 import { diffPlaces, planRooms } from "../core/rooms-logic.js";
 import { propPlaces, roomsPanel } from "./rooms-ui.js";
-import { editing } from "./spot-row.js";
+import { editing, stopEditing } from "./spot-row.js";
+import { askRoom, askSpot } from "./place-dialog.js";
+import { shown } from "./room-card.js";
 import { houseDraft } from "./house-draft.js";
 
 const reload = async () => { state.places = (await Store.listPlaces()) || []; };
@@ -15,9 +17,18 @@ const reload = async () => { state.places = (await Store.listPlaces()) || []; };
 function repaint() {
   const el = document.querySelector(".rooms-panel"); if (!el) return;
   const open = [...el.querySelectorAll("details.room-card[open]")].map((d) => d.dataset.room), y = window.scrollY;
+  const shut = [...el.querySelectorAll("details.room-group:not([open])")].map((d) => d.dataset.group);   // 分组折叠只在本页保持，不跨次记
   el.outerHTML = roomsPanel(houseDraft());
   for (const r of open) document.querySelector(`details.room-card[data-room="${r}"]`)?.setAttribute("open", "");
+  for (const g of shut) document.querySelector(`details.room-group[data-group="${g}"]`)?.removeAttribute("open");
   window.scrollTo(0, y);
+}
+/** 展开一个房间（连它的分组），同组里别的房间折叠回去——折叠不丢没保存的编辑（草稿在 editing.drafts） */
+function openCard(id) {
+  const card = document.querySelector(`details.room-card[data-room="${id}"]`); if (!card) return;
+  card.closest("details.room-group")?.setAttribute("open", "");
+  card.closest(".room-grid")?.querySelectorAll("details.room-card[open]").forEach((d) => { if (d !== card) d.removeAttribute("open"); });
+  card.setAttribute("open", "");
 }
 /** 在同一个房间里把点位上移 / 下移一格：先按现有顺序重新编号（旧数据 sort 可能有重复），再交换，只写变了的 */
 async function shiftSpot(id, dir) {
@@ -53,24 +64,30 @@ async function generate(saveForm) {
 
 export async function roomsAction(action, el, { saveForm }) {
   if (action === "room-generate") { if (await generate(saveForm)) repaint(); return; }
-  if (action === "room-add") {
-    const box = el.closest(".spot-add")?.querySelector("[data-room-new]"), name = (box?.value || "").trim(); if (!name) return;
-    const grp = el.closest(".spot-add")?.querySelector("[data-room-new-group]")?.value;
-    await Store.addPlaces([{ id: uid(), property_id: state.propertyId, kind: "room", type: CUSTOM_TYPE_OF[grp] ?? null, key: null, name, sort: nextSort(propPlaces().filter((p) => p.kind === "room")), enabled: true }]);
-    await reload(); return repaint();
+  if (action === "room-toggle") {   // 展开 / 折叠本身交给 <details>；等它切换完（下一轮），若是展开了，把同组别的房间折叠回去
+    const d = el.closest("details");
+    setTimeout(() => { if (d?.open) d.closest(".room-grid")?.querySelectorAll("details.room-card[open]").forEach((o) => { if (o !== d) o.removeAttribute("open"); }); }, 0);
+    return;
   }
-  if (action === "room-spot-add") {
-    const rid = el.dataset.id, box = el.closest(".spot-add")?.querySelector("[data-spot-new]"), name = (box?.value || "").trim(); if (!name) return;
-    await Store.addPlaces([{ id: uid(), property_id: state.propertyId, parent_id: rid, kind: "spot", type: null, key: null, name, built_in: false, sort: nextSort(propPlaces().filter((p) => p.parent_id === rid)), enabled: true }]);
-    await reload(); repaint(); document.querySelector(`details[data-room="${rid}"]`)?.setAttribute("open", ""); return;
+  if (action === "room-add-open") {
+    const v = await askRoom(); if (!v) return;
+    const id = uid();
+    await Store.addPlaces([{ id, property_id: state.propertyId, kind: "room", type: CUSTOM_TYPE_OF[v.group] ?? null, key: null, name: v.zh, name_en: v.en || null, sort: nextSort(propPlaces().filter((p) => p.kind === "room")), enabled: v.on }]);
+    await reload(); repaint(); openCard(id); return;
+  }
+  if (action === "room-spot-add-open") {
+    const rooms = propPlaces().filter((p) => p.kind === "room").sort((p, q) => p.sort - q.sort), all = rooms.map((r) => ({ id: r.id, label: shown(r, rooms) }));
+    const v = await askSpot(all, el.dataset.id); if (!v) return;
+    await Store.addPlaces([{ id: uid(), property_id: state.propertyId, parent_id: v.roomId, kind: "spot", type: null, key: null, name: v.zh, name_en: v.en || null, built_in: v.built_in, sort: nextSort(propPlaces().filter((p) => p.parent_id === v.roomId)), enabled: true }]);
+    await reload(); repaint(); openCard(v.roomId); return;
   }
   if (action === "room-spot-edit" || action === "room-spot-move") {
-    editing.id = el.dataset.id; editing.focus = action === "room-spot-move" ? "[data-spot-room]" : "[data-spot-zh]"; repaint();
-    const p = state.places.find((q) => q.id === editing.id); if (p) document.querySelector(`details[data-room="${p.parent_id}"]`)?.setAttribute("open", "");
-    document.querySelector(`[data-spot="${editing.id}"] ${editing.focus}`)?.focus(); return;
+    const id = el.dataset.id, p = state.places.find((q) => q.id === id); if (!p) return;
+    editing.ids.add(id); editing.focus = action === "room-spot-move" ? "[data-spot-room]" : "[data-spot-zh]"; repaint(); openCard(p.parent_id);
+    document.querySelector(`[data-spot="${id}"] ${editing.focus}`)?.focus(); return;
   }
   if (action === "room-spot-up" || action === "room-spot-down") { await shiftSpot(el.dataset.id, action === "room-spot-up" ? -1 : 1); return repaint(); }
-  if (action === "room-spot-cancel") { editing.id = null; return repaint(); }
+  if (action === "room-spot-cancel") { stopEditing(el.dataset.id); return repaint(); }
   if (action === "room-spot-toggle") {
     const p = state.places.find((q) => q.id === el.dataset.id); if (!p) return;
     await Store.savePlace({ id: p.id, enabled: p.enabled === false }); await reload(); return repaint();
@@ -79,10 +96,10 @@ export async function roomsAction(action, el, { saveForm }) {
     const row = el.closest("[data-spot]"), id = el.dataset.id, p = state.places.find((q) => q.id === id); if (!row || !p) return;
     const zh = row.querySelector("[data-spot-zh]").value.trim(), en = row.querySelector("[data-spot-en]").value.trim();
     if (!zh) { toast(t("中文名不能空")); return; }
-    const patch = { id, name: zh, name_en: en || null }, to = row.querySelector("[data-spot-room]")?.value;
+    const patch = { id, name: zh, name_en: en || null }, to = row.querySelector("[data-spot-room]")?.value, kind = row.querySelector("[data-spot-kind]")?.value;
+    if (!p.key && kind) patch.built_in = kind === "built_in";
     if (to && to !== p.parent_id && !p.key) { patch.parent_id = to; patch.sort = nextSort(propPlaces().filter((q) => q.parent_id === to)); }
-    await Store.savePlace(patch); editing.id = null;
-    if (patch.parent_id) document.querySelector(`details[data-room="${patch.parent_id}"]`)?.setAttribute("open", ""); await reload(); return repaint();
+    await Store.savePlace(patch); stopEditing(id); await reload(); repaint(); openCard(patch.parent_id || p.parent_id); return;
   }
   if (action === "room-del") {
     const p = state.places.find((x) => x.id === el.dataset.id); if (!p || p.key) return;   // 模板来的只能停用，不能删（再生成会补回来）
@@ -91,12 +108,13 @@ export async function roomsAction(action, el, { saveForm }) {
   }
 }
 
-/** 改名 / 楼层 / 启用：存到 places，只重画当前页（别的房间卡片的展开状态不动） */
+/** 改名（中文 / 英文分开）/ 楼层 / 启用 / 点位编辑草稿：存到 places，只重画当前页（别的房间卡片的展开状态不动） */
 export async function roomsChange(e) {
   const el = e.target, id = el.dataset.placeId, kind = el.dataset.roomEdit, p = state.places.find((x) => x.id === id); if (!p) return;
+  if (kind === "draft") { (editing.drafts[id] ||= {})[el.dataset.spotField] = el.value; return; }   // 点位编辑行没保存的输入：记成草稿，不写库
   const patch = { id };
-  if (kind === "name") { const v = el.value.trim(); if (!v) { el.value = p.name; return; } patch.name = v; if (p.key) patch.name_en = null; }   // 自己改的名字原样显示，不再套模板的英文名
-  else if (kind === "name_en" && !p.key) patch.name_en = el.value.trim() || null;
+  if (kind === "name") { const v = el.value.trim(); if (!v) { el.value = p.name; return; } patch.name = v; }   // 中文名、英文名各存各的，互不清空
+  else if (kind === "name_en") patch.name_en = el.value.trim() || null;
   else if (kind === "floor") patch.floor = el.value === "" ? null : Number(el.value);
   else if (kind === "group" && !p.key) patch.type = CUSTOM_TYPE_OF[el.value] ?? null;   // 只有自建房间能换分组；模板房间的类型由模板定
   else if (kind === "on") patch.enabled = el.checked;

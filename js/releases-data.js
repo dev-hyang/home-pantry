@@ -2,6 +2,12 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-01.11", title: { zh: "房间清单：分组可折叠、状态更醒目，添加房间 / 点位改成弹出表单", en: "Room list: collapsible groups, clearer states, and pop-up forms to add rooms and spots" }, items: [
+    { k: "better", zh: "每个分组可以折叠，标题后面小字显示「房间 启用 3/共 5 · 点位 启用 23/共 65」。房间标题同时显示中文名和英文名，英文界面里英文在前。", en: "Each group can be collapsed, with a summary like \"Rooms 3 of 5 on · Spots 23 of 65 on\". Room titles show both the Chinese and English names, English first in the English view." },
+    { k: "better", zh: "展开的房间有浅绿底色，停用的房间是浅灰底加虚线边，一眼分得出。在同一分组里展开一个房间，另一个会自动折叠；折叠前没保存的点位编辑会保留。", en: "An open room has a light green background and a disabled room a light grey one with a dashed border. Opening a room in a group collapses the other one, and unsaved spot edits are kept." },
+    { k: "new", zh: "「添加房间」挪到「更新房间清单」旁边，「添加点位」放在每个房间里，都改成点开弹出表单：中英文名，房间选分组和是否立即启用，点位选「家具 / 家电」或「房屋自带」和所在房间。", en: "Add room now sits next to Update room list, and Add spot is inside each room. Both open a pop-up form: Chinese and English names; for a room, its group and whether to enable it now; for a spot, Furniture / appliance or Built-in and which room." },
+    { k: "better", zh: "房间的中文名、英文名分开保存，改一个不会清掉另一个，系统自带的房间也能填英文名。", en: "A room's Chinese and English names are saved separately, so changing one no longer clears the other — built-in rooms can have an English name too." }
+  ] },
   { v: "2026-12-01.10", title: { zh: "点位可以调顺序，自建的还能挪到别的房间", en: "Reorder spots, and move ones you added to another room" }, items: [
     { k: "new", zh: "点位的「⋯」菜单里多了「上移」「下移」，常用的可以排到前面。", en: "The ⋯ menu on a spot now has Move up and Move down, so the ones you use most can go first." },
     { k: "new", zh: "自己添加的点位可以「移到别的房间」，或者编辑时直接换「所在房间」。系统自带的点位不能挪，免得更新房间清单时又补回来一份。", en: "Spots you added can be moved to another room from the menu, or by changing Room while editing. Built-in spots cannot be moved, so updating the room list will not add a duplicate." }
