@@ -68,6 +68,8 @@ export function initDebts({ render, refresh }) {
   initRecords({ render, save: async (x, patch) => guard(async () => { await updateDebtTxn(x, patch); toast(t("已保存")); await after(); }) });
   const main = document.getElementById("main");
   main.addEventListener("change", (e) => {
+    const ls = e.target.closest?.("#dd-link select[name=purchase]");   // 关联表单：选了和当前不同的一笔，「关联」才能点
+    if (ls) { const f = ls.form, btn = f?.querySelector('button[data-tone="primary"]'); if (btn) btn.disabled = !ls.value || ls.value === f.dataset.cur; return; }
     if (e.target.matches?.("[data-debt-overwrite]")) { ui().overwrite = e.target.checked; return; }
     // 列表筛选：个人借贷（data-debt-pf）/ 资产融资（data-debt-af）
     const fs = e.target.closest?.("select[data-debt-pf], select[data-debt-af]");

@@ -4910,3 +4910,6 @@ body.scan-mask-open { overflow: hidden; }
 .closing-sum-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; margin-bottom: 4px; }
 .closing-sum-head .act-more { position: relative; }
 .closing-head.is-editing .hint { margin: 6px 0; }
+/* 每期卡片上的「已关联花费」一行 */
+.dd-linkline { margin: 6px 0 0; font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+.dd-linkline.is-warn { color: var(--out); font-weight: 600; }

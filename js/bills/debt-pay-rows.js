@@ -10,6 +10,7 @@ import { state } from "../core/state.js";
 import { t } from "../core/i18n.js";
 import { loadPayTable, savedListHtml } from "./debt-detail.js";
 import { fact, mny, ui } from "./debt-common.js";
+import { linkedInfo } from "./debt-pay-link-info.js";
 
 const billPay = (r) => state.billPayments.find((p) => p.id === r.id);
 /** 这一期的菜单项（⋯ 和长按共用）；onPage = 已经在这一期的详情页里（不再列「这一期详情」）。「按对账单改」「关联一笔花费」各自进独立页面 */
@@ -38,6 +39,11 @@ function facts(e, r) {
   return [r.init ? "" : fact(t("本金"), mny(r.principal - r.extra, c)), r.init ? "" : fact(t("利息"), mny(r.interest, c)), fact(t("Escrow"), `${mny(r.escrow, c)}${diff}`),
     r.extra ? fact(t("额外本金"), mny(r.extra, c)) : "", r.fee ? fact(t("滞纳金"), mny(r.fee, c)) : "", r.balance == null ? "" : fact(t("还款后余额"), mny(r.balance, c))].join("");
 }
+/** 卡片上的一行：这一期记在哪笔花费上（读不到的期只写「已关联花费」；没有关联用警示色） */
+function linkLine(e, r) {
+  const x = linkedInfo(r, e.currency);
+  return x ? `<p class="dd-linkline" title="${esc(x.label || x.line)}">🔗 ${esc(x.line)}</p>` : `<p class="dd-linkline is-warn">🔗 ${t("未关联花费")}</p>`;
+}
 export function payRowHtml(e, r) {
   const items = payMenu(e, r), title = `${fmtDate(r.paid_on)}${r.init ? "" : ` · ${t("第 {k} 期", { k: r.k })}`}`;
   const tip = r.ok ? t("实付 = 本金 + 利息 + Escrow{f}", { f: r.fee ? t(" + 滞纳金") : "" }) : t("实付不够本息：先付利息，再付本金");
@@ -46,6 +52,7 @@ export function payRowHtml(e, r) {
       <span class="dr-amt"><b>${mny(r.total, e.currency)}</b><small class="${r.ok ? "dd-ok" : "dd-warn"}" title="${esc(tip)}">${r.ok ? "✓" : "⚠"} ${t("实付")}<span class="sr-only"> ${esc(tip)}</span></small></span>
       ${moreMenu(items, { label: `${title} · ${t("更多操作")}` })}</div>
     <div class="dr-badges">${badges(r)}</div>
+    ${linkLine(e, r)}
     <div class="dr-facts">${facts(e, r)}</div></li>`;
 }
 /** 逐期列表（含「像初始 Escrow」的提示、展开的表单、分页） */

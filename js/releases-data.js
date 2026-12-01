@@ -2,6 +2,11 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-11-30.30", title: { zh: "每期还款：一眼看出关联了哪笔花费", en: "Per-period loan payments: see which expense each one is linked to" }, items: [
+    { k: "better", zh: "每期还款卡片上多了一行「已关联花费 · 日期 · 名称」，详情页的「关联的花费」也写出具体是哪一笔，不再只写「记在一笔花费上」。", en: "Each period card now shows \"Linked expense \u00b7 date \u00b7 name\", and the detail page names the expense instead of just saying it is linked." },
+    { k: "fix", zh: "「关联一笔花费」页面里，已经关联过的一期不再显示「选一笔」：下拉框默认选中「当前关联：…」，换成别的一笔后才能点「关联」。", en: "In \"Link an expense\", an already linked period no longer shows \"Pick one\": the dropdown pre-selects the current link, and Link is enabled only after you choose a different one." },
+    { k: "better", zh: "提示里写清楚：关联后，你选的那笔花费的金额会改成「利息 + Escrow」部分，本金另记一行。", en: "The note now says that linking changes the chosen expense's amount to the interest + escrow part, with principal recorded on its own row." },
+  ] },
   { v: "2026-11-30.29", title: { zh: "Closing statement：对账说清楚哪一项不一致、合计改成先看后改、右上角 ⋯ 菜单", en: "Closing statement: reconciliation says which item differs, totals are view-then-edit, and a ⋯ menu" }, items: [
     { k: "fix", zh: "对账提示现在说清楚是哪一项不一致（借方合计 / 贷方合计 / 到手现金），汇总里三项各有「对上 / 差多少」。如果只有借方合计不一致，会直接提示：多半是填成了单据最下面的 TOTALS 行，应该填 Subtotals 那一行。", en: "Reconciliation now says which item differs (debits total / credits total / cash to seller), and each of the three shows Matches / Off by in the summary. If only the debits total differs it points out the likely cause: the final TOTALS row was entered instead of the Subtotals row." },
     { k: "better", zh: "用照片自动填时，要求读单据的 Subtotals 行；读到的合计和读到的各行对不上（常见是读成了最下面的 TOTALS）会在核对面板里警告，「同时填入单据上的合计」默认不勾。", en: "Photo filling now asks for the Subtotals row; if the totals read don't agree with the lines read (usually the final TOTALS row), the review panel warns and leaves “Also fill in the statement totals” unticked." },

@@ -11,6 +11,9 @@ import { loadPayTable, overrideForm } from "./debt-detail.js";
 import { payLinkForm } from "./debt-detail-tables.js";
 import { payMenu } from "./debt-pay-rows.js";
 import { mny, ui } from "./debt-common.js";
+import { linkedInfo } from "./debt-pay-link-info.js";
+import { fetchPurchase } from "../core/spend-data.js";
+import { hooks } from "./debt-common.js";
 
 const fact = (k, v) => (v ? `<div class="fact"><dt>${esc(k)}</dt><dd>${v}</dd></div>` : "");
 const card = (id, icon, title, body, editHref = "", editData = "") => `<section class="panel prof-card" aria-labelledby="pp-${id}">
@@ -18,6 +21,13 @@ const card = (id, icon, title, body, editHref = "", editData = "") => `<section 
     ${editHref ? `<a class="ui-btn prof-edit" data-size="sm" data-tone="ghost" href="${esc(editHref)}" aria-label="${esc(`${t("编辑")} · ${title}`)}">${t("编辑")}</a>` : editData}</header>
   ${body ? `<dl class="fact-grid one">${body}</dl>` : `<p class="muted prof-empty">${t("没有内容")}</p>`}</section>`;
 
+/** 「已关联花费」那一格：日期 · 名称 · 商家 · 金额；还没读到时先写「读取中」，读完重画一次 */
+function linkedText(r, c) {
+  const x = linkedInfo(r, c); if (!x) return "";
+  if (x.label) return esc(x.label);
+  if (ui().ppFetch !== x.id) { ui().ppFetch = x.id; fetchPurchase(x.id).catch(() => {}).finally(() => hooks.render(false)); }
+  return `<span class="muted">${t("读取中…")}</span>`;
+}
 function sections(e, r) {
   const c = e.currency, p = state.billPayments.find((x) => x.id === r.id), pageHref = (act) => debtHref(e.id, `&pay=${encodeURIComponent(r.id)}&act=${act}`);
   const acct = p?.card_id ? (state.cards || []).find((x) => x.id === p.card_id) : null, x = r.saved;
@@ -27,7 +37,7 @@ function sections(e, r) {
     fact(t("来源"), esc(r.init ? t("初始 Escrow") : r.source === "manual" ? t("手动（按对账单）") : t("摊还表"))), r.stale ? fact(t("状态"), t("和摊还表不一样（未保存）")) : ""].join("");
   const pay = p ? [fact(t("缴费日期"), esc(fmtDate(p.paid_on))), fact(t("金额"), mny(p.amount, c)), p.late_fee ? fact(t("滞纳金"), mny(p.late_fee, c)) : "", fact(t("付款账户 / 卡"), acct ? esc(acct.name) : ""),
     fact(t("状态"), esc(p.status || "")), fact(t("备注"), esc(p.notes || ""))].join("") : "";
-  const link = p?.purchase_id ? [fact(t("记在哪"), t("这一期记在一笔花费上")), fact(t("利息 + Escrow 那一行"), mny(r.total - r.principal, c)), r.principal ? fact(t("本金那一行"), mny(r.principal, c)) : "", fact(t("合计"), mny(r.total, c))].join("") : "";
+  const link = p?.purchase_id ? [fact(t("已关联花费"), linkedText(r, c)), fact(t("利息 + Escrow 那一行"), mny(r.total - r.principal, c)), r.principal ? fact(t("本金那一行"), mny(r.principal, c)) : "", fact(t("合计"), mny(r.total, c))].join("") : "";
   const txn = [fact(t("类型"), esc(x?.type || "—")), fact(t("拆分来源"), esc(x?.split_source || "—")), x?.extra_principal ? fact(t("额外本金"), mny(x.extra_principal, c)) : "", fact(t("备注"), esc(x?.notes || ""))].join("");
   return [card("split", "🧮", t("摊还拆分"), split, r.init ? "" : pageHref("override")), card("pay", "🧾", t("缴费记录"), pay, p ? `${href("bill", e.bill.id)}?sec=pay&edit=${encodeURIComponent(r.id)}` : ""),
     card("link", "🔗", t("关联的花费"), link, p ? pageHref("link") : ""), card("txn", "📒", t("借贷流水"), txn)].join("");

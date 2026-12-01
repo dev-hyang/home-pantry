@@ -4,6 +4,7 @@ import * as A from "../core/amortization.js";
 import { DIRECTIONS, debtCat, isClosedStatus, isLoanBillCat, isPersonalDebt } from "../core/debt-rules.js";
 import { daysText, kpi } from "./debt-detail-tables.js";
 import { catalogHtml, isView, subPage } from "./debt-subpages.js";
+import { preloadLinked } from "./debt-pay-link-info.js";
 import { payPage } from "./debt-pay-page.js";
 import { assetName } from "../house/assets.js";
 import { debt060, debtHref, paymentTable } from "./debt-logic.js";
@@ -44,7 +45,7 @@ export function loadPayTable(id) {
   if (ui().ptLoading === id) return;
   ui().ptLoading = id;
   const d = debtById(id);
-  paymentTable(d).then((data) => { ui().pt = { id, data }; }, (err) => { ui().pt = { id, err: t("读取缴费记录失败：{msg}", { msg: err.message }) }; })
+  paymentTable(d).then(async (data) => { ui().pt = { id, data }; await preloadLinked(data?.rows || []).catch(() => {}); }, (err) => { ui().pt = { id, err: t("读取缴费记录失败：{msg}", { msg: err.message }) }; })
     .finally(() => { ui().ptLoading = null; if (state.route.q.get("id") === id) hooks.render(false); });
 }
 /** 用对账单校准：填一期的日期、本金、利息（和还款后余额）→ 和摊还表对照；可以存成校准（本息以对账单为准）或者作为记录起点 */

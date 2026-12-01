@@ -7,6 +7,8 @@ import { linkCandidates, seenLine, takenGroup } from "./debt-records.js";
 import { state } from "../core/state.js";
 import { t } from "../core/i18n.js";
 import { hooks, mny, pct, ui } from "./debt-common.js";
+import { linkedInfo } from "./debt-pay-link-info.js";
+import { fetchPurchase } from "../core/spend-data.js";
 
 /* ───────────── 详情 ─────────────
  * 布局（笔记本两栏、手机一栏，390px 不横向滚动）：头部（名称、类型、状态、贷款方 · 资产 · 账单、编辑）→ KPI 一行 →
@@ -69,20 +71,22 @@ export function payLinkForm(e, r) {
   if (!cand && ui().payCandLoading !== r.id) {
     const fresh = ui().payFresh === r.id; ui().payFresh = null;
     ui().payCandLoading = r.id;
-    linkCandidates({ date: r.paid_on, amount: r.total, flow: "out", exclude: new Set(cur0 ? [cur0] : []), fresh, wide: ui().payWide === r.id })
-      .then((x) => { ui().payCand = { id: r.id, ...x, list: x.list.filter((o) => o.v.startsWith("p:")), seen: x.seen }; ui().payCand.best = ui().payCand.list.find((o) => o.near)?.v || ""; },
+    Promise.all([linkCandidates({ date: r.paid_on, amount: r.total, flow: "out", exclude: new Set(cur0 ? [cur0] : []), fresh, wide: ui().payWide === r.id }), cur0 ? fetchPurchase(cur0).catch(() => null) : null])
+      .then(([x]) => { ui().payCand = { id: r.id, ...x, list: x.list.filter((o) => o.v.startsWith("p:")), seen: x.seen }; ui().payCand.best = ui().payCand.list.find((o) => o.near)?.v || ""; },
         (err) => { ui().payCand = { id: r.id, list: [], best: "", err: err.message }; })
       .finally(() => { ui().payCandLoading = null; hooks.render(false); });
   }
-  const opts = cand ? cand.list.map((o) => `<option value="${esc(o.v.slice(2))}" ${o.v === cand.best ? "selected" : ""}>${o.near ? "★ " : ""}${esc(o.label)}</option>`).join("") : "";
-  return `<form id="dd-link" data-debt-form="pay-link" data-id="${esc(e.id)}" data-pay="${esc(r.id)}" class="dd-edit" aria-label="${esc(t("把 {d} 这一期关联到一笔花费", { d: fmtDate(r.paid_on) }))}">
+  const cur = cur0 ? linkedInfo(r, e.currency) : null;
+  const curOpt = cur ? `<option value="${esc(cur0)}" selected>${t("当前关联：")}${esc(cur.label || cur.line)}</option>` : "";
+  const opts = cand ? cand.list.map((o) => `<option value="${esc(o.v.slice(2))}" ${!cur && o.v === cand.best ? "selected" : ""}>${o.near ? "★ " : ""}${esc(o.label)}</option>`).join("") : "";
+  return `<form id="dd-link" data-debt-form="pay-link" data-cur="${esc(cur0 || "")}" data-id="${esc(e.id)}" data-pay="${esc(r.id)}" class="dd-edit" aria-label="${esc(t("把 {d} 这一期关联到一笔花费", { d: fmtDate(r.paid_on) }))}">
     <p class="dd-edit-title"><b>${t("把 {d} 这一期关联到一笔花费", { d: fmtDate(r.paid_on) })}</b> <small class="muted">${t("实付 {a}", { a: mny(r.total, e.currency) })}</small></p>
-    ${cur0 ? `<p class="muted dd-note">${t("这一期现在记在这一天的一笔花费上：已拆成「利息 + Escrow {m}」和「本金 {p}」两行，加起来就是实付 {a}，所以下拉框里它显示的金额比实付少、并且灰着不能选。只有要换成别的一笔时才需要重新关联。", { m: mny(r.total - r.principal, e.currency), p: mny(r.principal, e.currency), a: mny(r.total, e.currency) })}</p>` : ""}
+    ${cur0 ? `<p class="muted dd-note">${t("这一期现在记在下拉框里「当前关联」的那一笔上：已拆成「利息 + Escrow {m}」和「本金 {p}」两行，加起来就是实付 {a}。换成别的一笔才需要改。", { m: mny(r.total - r.principal, e.currency), p: mny(r.principal, e.currency), a: mny(r.total, e.currency) })}</p>` : ""}
     <div class="dr-link-row"><label>${t("花费")}${!cand ? `<select disabled><option>${t("正在找前后几天的花费…")}</option></select>` : cand.err ? `<span class="form-error">${esc(cand.err)}</span>`
-      : cand.list.length || cand.taken?.some((o) => o.v.startsWith("p:")) ? `<select name="purchase" required><option value="">${t("选一笔")}</option>${opts}${takenGroup(cand, "p:")}</select>` : `<span class="muted">${t("前后 7 天没有可关联的花费。")}</span>`}</label>
+      : cand.list.length || cand.taken?.some((o) => o.v.startsWith("p:")) ? `<select name="purchase" required>${cur ? curOpt : `<option value="">${t("选一笔")}</option>`}${opts}${takenGroup(cand, "p:")}</select>` : `<span class="muted">${t("前后 7 天没有可关联的花费。")}</span>`}</label>
       <button type="button" class="ui-btn dr-refresh" data-size="sm" data-tone="ghost" data-debt="pay-cand-refresh" data-pay="${esc(r.id)}" ${cand ? "" : "disabled"} aria-label="${esc(t("重新查找相近的花费和收入"))}" title="${esc(t("重新查找相近的花费和收入（刚导入或刚记了一笔时用）"))}"><span aria-hidden="true">↻</span></button></div>${cand ? seenLine(cand, "p:") : ""}
     <p class="dd-wide"><button type="button" class="ui-btn" data-size="sm" data-tone="ghost" data-debt="pay-wide" data-pay="${esc(r.id)}" aria-pressed="${ui().payWide === r.id}" ${cand ? "" : "disabled"}>${ui().payWide === r.id ? t("只看前后 7 天") : t("找不到？扩大到前后 45 天")}</button></p>
-    <p class="muted dd-note">${t("★ = 日期和金额相近。关联后这笔缴费就记在那笔花费上（原来自动记的那笔删掉），花费会改成利息 + Escrow 部分，本金另记一行——同一笔钱不重复计算。")}</p>
-    <div class="ui-acts"><button class="ui-btn" data-size="sm" data-tone="primary" ${cand?.list.length ? "" : "disabled"}>${t("关联")}</button><button type="button" class="ui-btn" data-size="sm" data-tone="ghost" data-debt="pay-link" data-pay="">${t("取消")}</button></div>
+    <p class="muted dd-note">${t("★ = 日期和金额相近。注意：关联后，你选的那笔花费的金额会被改成「利息 + Escrow」部分，本金另记一行；原来自动记的那笔会删掉。同一笔钱不重复计算。")}</p>
+    <div class="ui-acts"><button class="ui-btn" data-size="sm" data-tone="primary" ${cand?.list.length && !cur0 ? "" : "disabled"}>${t("关联")}</button><button type="button" class="ui-btn" data-size="sm" data-tone="ghost" data-debt="pay-link" data-pay="">${t("取消")}</button></div>
   </form>`;
 }
