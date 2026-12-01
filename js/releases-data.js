@@ -2,6 +2,10 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-01.2", title: { zh: "房屋资料页：电脑上不再挤成两条窄栏", en: "House profile: no longer squeezed into two narrow columns on a laptop" }, items: [
+    { k: "better", zh: "电脑上，房屋资料页左边多了「分区目录」，点一下就跳到对应的卡片；右边每个分区的卡片占满整行，内容分两列排，地址、须知这些长内容不再被挤得折行。", en: "On a laptop the house profile now has a section list on the left that jumps to each card; the cards on the right use the full width with details in two columns, so long text like addresses and rules no longer wraps awkwardly." },
+    { k: "better", zh: "这一页在电脑上放宽了一些，顶栏跟着一起放宽，保持对齐。手机上没有变化。", en: "This page is a little wider on a laptop, with the top bar widening together so they stay aligned. Nothing changes on a phone." }
+  ] },
   { v: "2026-12-01.1", title: { zh: "房间的「楼层」下拉跟着楼层数走", en: "A room's \"Floor\" dropdown now follows your floor count" }, items: [
     { k: "fix", zh: "房间里的「楼层」选项原来固定列到 5 楼；现在按房间构成里填的楼层数来列，1 层的房子只有 1 楼，6 层的也能选到 6 楼。", en: "The Floor options used to stop at 5; they now follow the number of floors in the layout, so a 1-floor home lists only floor 1 and a 6-floor home reaches floor 6." },
     { k: "better", zh: "房间已经设好的楼层，就算后来把楼层数改小了，也会保留在下拉里，不会被悄悄清空。", en: "A room's saved floor stays in the dropdown even if you later lower the floor count, so it is never cleared silently." }

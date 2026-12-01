@@ -23,9 +23,12 @@ export function viewHouseProfile() {
   if (sec && PROFILE_SECTIONS.some((s) => s.id === sec)) return viewProfileSection(sec);
   const d = houseDraft(), first = !state.houseProfile;
   // 每个分区一个卡片（section container）：标题 + 完成度 + 「编辑」（进这一块自己的编辑页）+ 现在填的内容，整套房子的基本信息在这一页看全
+  const sts = Object.fromEntries(PROFILE_SECTIONS.map((s) => [s.id, sectionStatus(d, s.id)]));
+  // 电脑上左边的分区目录（点一下滚到对应卡片；手机上隐藏）：用按钮不用 #锚点，免得改动路由的 hash
+  const nav = `<nav class="prof-nav" aria-label="${esc(t("分区目录"))}"><ul>${PROFILE_SECTIONS.map((s) => `<li><button type="button" class="prof-nav-item" data-action="prof-jump" data-id="${s.id}"><span class="mi" aria-hidden="true">${s.icon}</span><span class="prof-nav-t">${t(s.name)}<small>${first && s.id !== "type" ? t("未填") : esc(sts[s.id].text)}</small></span></button></li>`).join("")}</ul></nav>`;
   const cards = PROFILE_SECTIONS.map((s) => {
-    const st = sectionStatus(d, s.id), edit = `${href("house", "profile")}?sec=${s.id}`;
-    return `<section class="panel prof-card" aria-labelledby="pc-${s.id}">
+    const st = sts[s.id], edit = `${href("house", "profile")}?sec=${s.id}`;
+    return `<section class="panel prof-card" id="pc-card-${s.id}" aria-labelledby="pc-${s.id}">
       <header class="prof-head"><span class="mi" aria-hidden="true">${s.icon}</span>
         <div class="prof-t"><h3 id="pc-${s.id}">${t(s.name)}</h3><small>${esc(st.text)}</small></div>
         <a class="ui-btn prof-edit" data-size="sm" data-tone="ghost" href="${edit}" aria-label="${esc(t("编辑 {name}", { name: t(s.name) }))}">${first && s.id === "type" ? t("开始") : t("编辑")}</a></header>
@@ -35,7 +38,7 @@ export function viewHouseProfile() {
   }).join("");
   return `<section class="section menu-page">
     <p class="muted" style="margin:-6px 0 12px;font-size:13px">${first ? t("先选地区和房型，保存后其余分区随时补") : t("每一块各自编辑、各自保存")}</p>
-    <div class="prof-grid">${cards}</div>
+    <div class="prof-wide">${nav}<div class="prof-grid">${cards}</div></div>
     ${first ? `<p class="hint">${t("房型决定推荐什么耗材、生成哪些设备、每月有什么季节任务；其余分区（地址、保险、HOA、材料）可以之后再补。")}</p>` : ""}
     <div class="ui-acts" style="margin-top:14px">${state.houseProfile ? `<a class="ui-btn" data-tone="ghost" href="${href("house", "overview")}">${t("返回房屋概览")}</a>` : `<a class="ui-btn" data-tone="primary" href="${href("house", "profile")}?sec=type">${t("开始：选地区和房型")}</a>`}</div>
   </section>`;
