@@ -12,6 +12,7 @@ import { href } from "../core/router.js";
 import { lang, t } from "../core/i18n.js";
 import { state } from "../core/state.js";
 import { H } from "./asset-common.js";
+import { viewReportImport } from "./report/report-entry.js";
 import { isNewProp, isReviewing, newBar, newSteps, viewNewReview } from "./house-new.js";
 import { roomsEditBody, roomsFieldset, roomsSummary } from "./rooms-ui.js";
 import { layoutOf } from "../core/rooms-logic.js";
@@ -20,6 +21,7 @@ import { layoutOf } from "../core/rooms-logic.js";
 export function viewHouseProfile() {
   const sec = state.route?.q?.get("sec");
   if (isReviewing()) return viewNewReview(sectionFacts);
+  if (sec === "report") return viewReportImport();   // 用验房报告补全 / 更新（house/report/）
   if (sec && PROFILE_SECTIONS.some((s) => s.id === sec)) return viewProfileSection(sec);
   const d = houseDraft(), first = !state.houseProfile;
   // 每个分区一个卡片（section container）：标题 + 完成度 + 「编辑」（进这一块自己的编辑页）+ 现在填的内容，整套房子的基本信息在这一页看全
@@ -38,6 +40,7 @@ export function viewHouseProfile() {
   }).join("");
   return `<section class="section menu-page">
     <p class="muted" style="margin:-6px 0 12px;font-size:13px">${first ? t("先选地区和房型，保存后其余分区随时补") : t("每一块各自编辑、各自保存")}</p>
+    ${first ? "" : `<p class="prof-import"><a class="ui-btn" data-size="sm" data-tone="soft" href="${href("house", "profile")}?sec=report">📄 ${t("用验房报告补全 / 更新")}</a></p>`}
     <div class="prof-wide">${nav}<div class="prof-grid">${cards}</div></div>
     ${first ? `<p class="hint">${t("房型决定推荐什么耗材、生成哪些设备、每月有什么季节任务；其余分区（地址、保险、HOA、材料）可以之后再补。")}</p>` : ""}
     <div class="ui-acts" style="margin-top:14px">${state.houseProfile ? `<a class="ui-btn" data-tone="ghost" href="${href("house", "overview")}">${t("返回房屋概览")}</a>` : `<a class="ui-btn" data-tone="primary" href="${href("house", "profile")}?sec=type">${t("开始：选地区和房型")}</a>`}</div>

@@ -5019,3 +5019,21 @@ body:has(.ui-seq[data-variant="bar"]) .to-top { display: none; }
 .section:has(.ui-seq[data-variant="bar"]) { padding-bottom: 96px; }
 .seq-row { display: flex; justify-content: flex-end; margin: -2px 0 8px; }
 @media (max-width: 640px) { .seq-row { display: none; } }
+
+/* 验房报告导入（house/report/）：核对清单 */
+.prof-import { margin: 0 0 12px; }
+.rpt-page h3 { margin: 0 0 4px; }
+.rpt-review h4 { margin: 14px 0 4px; }
+.rpt-h { margin: 14px 0 6px; font-size: 15px; }
+.rpt-card { margin: 0 0 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--card, #fff); min-width: 0; }
+.rpt-card h5 { margin: 0 0 6px; font-size: 15px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.rpt-list { list-style: none; margin: 0; padding: 0; }
+.rpt-row { border-bottom: 1px dashed var(--line); }
+.rpt-row:last-child { border-bottom: 0; }
+.rpt-row .check-inline { display: flex; align-items: flex-start; gap: 10px; min-height: 44px; padding: 8px 0; margin: 0; }
+.rpt-row .check-inline input { flex: none; margin-top: 3px; }
+.rpt-row .check-inline > span { min-width: 0; overflow-wrap: anywhere; }
+.rpt-val { display: block; margin-top: 1px; color: var(--ink-2, inherit); }
+.rpt-pg { margin-left: 6px; white-space: nowrap; }
+.rpt-q { display: block; margin-top: 2px; font-style: italic; }
+.rpt-review > .ui-acts { margin-top: 14px; }

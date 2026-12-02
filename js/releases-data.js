@@ -2,6 +2,11 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-02.6", title: { zh: "用买房时的验房报告补全房屋资料和设备", en: "Fill in the house profile and equipment from your inspection report" }, items: [
+    { k: "new", zh: "房屋资料页和设备页多了入口：上传验房报告（PDF），自动读出屋面、外墙、地面、应急位置，以及暖风炉、热水器、空调等设备的品牌、型号、序列号和出厂年份。", en: "The house profile and equipment pages have a new entry: upload an inspection report (PDF) and it reads the roof, siding, flooring, shutoff locations, and each device's brand, model, serial number and manufacture year." },
+    { k: "new", zh: "读出来的内容先和你现有的资料对比，分成补空、更正、新增、状况备注，一项一项勾选再保存；和现有资料不一样的「更正」默认不勾，报告里的位置也只提示、不会自动改。", en: "What it reads is compared with your current data and split into fill-ins, corrections, new devices and condition notes. You tick each item before saving; corrections are unticked by default and locations are only shown, never changed automatically." },
+    { k: "better", zh: "PDF 只在本机读文字，不上传；姓名、地址、电话去掉后文字才发给你选的 AI 服务商，不保存。", en: "The PDF is read on your device and never uploaded. Names, addresses and phone numbers are removed before the text goes to your chosen AI provider, and nothing is saved." },
+  ] },
   { v: "2026-12-02.5", title: { zh: "设备、账单也能填「另一语言名称」，切换语言时显示对应的名字", en: "Equipment and bills can have a name in the other language too" }, items: [
     { k: "new", zh: "添加 / 编辑设备、编辑账单时，多了选填的「另一语言名称」：名称是中文就填英文（Furnace），反过来也行。", en: "Adding or editing equipment, and editing bills, now has an optional name in the other language: English if the name is Chinese (Furnace), or the reverse." },
     { k: "better", zh: "界面切到另一种语言时，设备页、账单标题和账单清单显示对应的名字；没填的显示原名。", en: "When you switch language, equipment pages, bill titles and bill lists show the matching name; ones without it show the original." },

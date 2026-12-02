@@ -116,7 +116,7 @@ export function viewAssets() {
     ${houseBar()}
     <section class="section">
       <div class="section-head"><p id="assetCount">${list.length ? assetCountText(rows, list) : ""}</p>
-        <div class="head-acts">${p ? `<a class="ui-btn" data-size="sm" data-tone="ghost" href="${href("house", "asset-template")}">${t("按房屋资料生成")}</a>` : ""}
+        <div class="head-acts">${p ? `<a class="ui-btn" data-size="sm" data-tone="ghost" href="${href("house", "asset-template")}">${t("按房屋资料生成")}</a><a class="ui-btn" data-size="sm" data-tone="ghost" href="${href("house", "profile")}?sec=report">${t("从验房报告导入")}</a>` : ""}
           <a class="ui-btn" data-tone="primary" href="${href("asset", "new")}">${t("添加设备")}</a></div></div>
       <p class="muted" style="margin:0 0 10px;font-size:12.5px">${t("设备 = 有保养周期或保修的，一台一条（热水器、割草机）；固定装置按类记一条（马桶、门、吊扇、插座），位置和数量写在里面；只记数量和位置的（梯子、床品、节日装饰）放在 储藏 → 家居耐用品；灯泡、电池是耗材，在 储藏 → 库存 → 汽车房屋消耗品。")}</p>
       <p class="muted" style="margin:0 0 10px;font-size:12.5px">🩺 ${t("东西坏了？")}<a href="${href("house", "fix")}">${t("描述毛病（可拍照），先看常见小毛病，再让咩咩分析原因、给方案，配件直接加采购")}</a></p>
