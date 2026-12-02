@@ -2,6 +2,10 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-02.1", title: { zh: "新增「礼品卡充值」分类：买礼品卡不再算花费", en: "New category “Gift card top-up”: buying a gift card no longer counts as spending" }, items: [
+    { k: "new", zh: "花费分类里多了「转账 · 礼品卡充值」：买 Amazon、饭店、ChatGPT 等礼品卡自用，只是把钱变成预付余额，不算花费、不进预算；等你用这张卡买东西时，那一笔才算。", en: "A new “Transfers · Gift card top-up” spending category: buying a gift card for yourself just turns money into prepaid balance, so it isn't counted as spending or budgeted. The purchase you make with it later is what counts." },
+    { k: "better", zh: "导入线上订单时，名字里带「Gift Card」的商品默认记成「礼品卡充值」；如果是买来送人的，在确认页把花费分类改成「礼物」。", en: "When importing online orders, items with “Gift Card” in the name now default to Gift card top-up; if it's a gift for someone else, change the spending category to Gifts on the review page." },
+  ] },
   { v: "2026-12-01.25", title: { zh: "缴费记录、保养记录：也可以直接看上一笔、下一笔", en: "Payments and maintenance logs: jump to the previous or next one" }, items: [
     { k: "new", zh: "从账单的「缴费记录」清单（周期性和一次性账单都一样）或设备的「保养记录」清单点进某一条后，页面右上（手机在屏幕下方）多了「‹ 3 / 12 ›」，一点就能接着看清单里的上一条、下一条，顺序和你进来时的搜索、筛选、排序一致。", en: "After opening a record from a bill Payments list (recurring or one-time) or an equipment Maintenance list, a ‹ 3 / 12 › control appears at the top right (at the bottom of the screen on a phone): tap it to move to the previous or next record in the same searched, filtered, sorted list." }
   ] },

@@ -104,6 +104,7 @@ window.CAPITAL_CATS = [
 window.TRANSFER_CATS = [
   { id: "transfer_account", name: "账户间转账（自己的银行账户之间）", icon: "🔁", color: "#64748b" },
   { id: "transfer_invest",  name: "投资账户内部转换（买卖换仓、转存）", icon: "🔄", color: "#64748b" },
+  { id: "transfer_giftcard", name: "礼品卡充值（预付余额，用掉时才算花费）", icon: "🎁", color: "#64748b" },   // 2026-12-02：买礼品卡自用 = 钱变成预付余额，不是花费；用卡买东西那一笔才算
 ];
 /* 借贷（财务 P2，迁移 058）：还款拆分 / 亲友借贷写的两个分类。
  * debt_principal：借出给亲友、还亲友的本金（财务及其他 · 贷款利息与手续费下，默认性质「融资 / 还本」：算现金流出，不算消费）；

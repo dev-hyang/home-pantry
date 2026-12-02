@@ -74,7 +74,7 @@ export const L2S = [
   { id: "work",           p: "financial", name: "工作与进修",       icon: "💼", color: "#3f6c8f", leaves: ["work_software", "work_cert", "work_legal", "work_supplies", "work_other", "life_edu"] },
   { id: "capital_misc",   p: "financial", name: "其他资本性",       icon: "🧱", color: "#9ca3af", leaves: ["capital_other"] },
   // 转账
-  { id: "transfers",      p: "transfer", name: "转账",             icon: "🔁", color: "#64748b", leaves: ["bill_credit_card", "transfer_account", "transfer_invest"] },
+  { id: "transfers",      p: "transfer", name: "转账",             icon: "🔁", color: "#64748b", leaves: ["bill_credit_card", "transfer_account", "transfer_invest", "transfer_giftcard"] },
 ];
 export const OTHER_L2 = "living_other";   // 不认识的分类、没挂父级的自定义分类都算这里
 
@@ -88,7 +88,7 @@ export const NATURES = [
 ];
 const NATURE_IDS = new Set(NATURES.map((n) => n.id));
 /** 默认性质不是 operating 的叶子（其余全是 operating）；数据库筛选也用这张表（spend_filtered 的 natx） */
-export const NATURE_DEFAULT = { capital_vehicle: "capital", project: "capital", capital_home: "capital", capital_other: "capital", capital_invest: "investment", debt_principal: "financing", bill_credit_card: "transfer", transfer_account: "transfer", transfer_invest: "transfer" };
+export const NATURE_DEFAULT = { capital_vehicle: "capital", project: "capital", capital_home: "capital", capital_other: "capital", capital_invest: "investment", debt_principal: "financing", bill_credit_card: "transfer", transfer_account: "transfer", transfer_invest: "transfer", transfer_giftcard: "transfer" };
 
 /* ── 统计桶：每一笔只落进一个（转账不落），几个桶加起来 = 现金流出 ── */
 export const BUCKETS = [

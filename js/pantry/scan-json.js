@@ -9,8 +9,10 @@ import { markRefDups } from "./scan-order.js";
 import { repaint, sc } from "./scan-common.js";
 
 /** 一行商品的分类：JSON 里带的 cat / sub（/pantry-orders 按分类表填的）优先，花费分类也跟着记成它；没带的按名称猜（日常 → 装备 → 房屋），猜不到是「综合购物（待细分）」。都只是确认页里的默认值，可以改 */
+const GIFT_CARD_RE = /gift ?card|e-?gift|礼品卡/i;   // 「Gift card balance applied」是 fee 行，走不到这里
 function lineCat(l) {
-  if (l.cat) return { category: l.cat, sub: l.sub, scat: l.cat };
+  if (GIFT_CARD_RE.test(l.name)) return { category: "shop_misc", scat: "transfer_giftcard" };   // 买礼品卡 = 钱变成预付余额，不是花费；确认页里可改（送人的改成「礼物」）
+  if (l.cat)return { category: l.cat, sub: l.sub, scat: l.cat };
   for (const sp of ["pantry", "gear", "house"]) { const g = guessNew(l.name, sp, spaceOf); if (g) return { category: g[0], sub: g[1] }; }
   return { category: "shop_misc" };
 }
