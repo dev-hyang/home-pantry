@@ -171,7 +171,7 @@
 - 用法：进详情的那一刻 `seqSave(key, 清单完整的 id 列表)`（要存**完整**结果，不是「继续加载」截断后画出来的；顺序要和清单画出来的一致）；详情页 `seqNav(seqLoad(key), id)` → `seqHTML(nav, {prev, next, group}, "card" | "bar", hashOf)`；全站只绑一次 `seqBind(网址 => go(网址, {replace:true}))`（在 `js/app/route.js`）。
 - `card` = 名称卡 / 页头 `head-acts` 里的小条（电脑，小号按钮，和旁边的 ⋯ 同高）；`bar` = 手机底部悬浮条（手机上 card 隐藏、bar 显示，位置同 `.inv-selbar`，让开底部导航）。快照里没有当前这条（不是从清单进来的）就不画。用 replace 跳转，历史不增加，退出一次回到清单。键盘 ← → 也可以（输入框里不触发）。
 - 服务器分页的清单（花费、收入）：`seqSave(key, ids, 还有下一页吗)`；翻到已读的最后一条，「下一个」带 `labels.moreHash`（`#seq-more:<种类>`），由 `js/app/seq-lists.js` 的 `listSeqMore` 先读下一页再跳，计数显示成 `30 / 30+`。
-- 已接入：物品（`js/pantry/inv-seq.js` 按清单顺序算）、设备（`house/asset-list.js` 每次画清单时存）、花费明细、收入明细（`app/seq-lists.js`）、账单明细 → 周期性账单枢纽页 / 一次性账单页（`bills/bill-seq.js`，按账单去重，条目写成 `b:<id>` / `ot:<id>`）。账单缴费记录、一次性账单缴费记录、设备保养记录（子清单：清单每次画时存 `billpay` / `medpay` / `maint`，详情页用 `js/core/seq-row.js` 的 `seqPair`，离开那一块由 `route.js` 清掉）。还没做：姊妹站。
+- 已接入：物品（`js/pantry/inv-seq.js` 按清单顺序算）、设备（`house/asset-list.js` 每次画清单时存）、花费明细、收入明细（`app/seq-lists.js`）、账单明细 → 周期性账单枢纽页 / 一次性账单页（`bills/bill-seq.js`，按账单去重，条目写成 `b:<id>` / `ot:<id>`）。账单缴费记录、一次性账单缴费记录、设备保养记录（子清单：清单每次画时存 `billpay` / `medpay` / `maint`，详情页用 `js/core/seq-row.js` 的 `seqPair`，离开那一块由 `route.js` 清掉）。姊妹站：牧羊人（shepherd）的就诊详情已接入（2026-12-02.1；`shepherd/js/shared/ui-seq.js` 是逐字副本，已在 check-shared.mjs 登记；样式放它自己的 app.css，带「【待搬】」；另配 `scroll-restore.js`：从就诊 / 化验详情返回清单恢复位置）。小月亮、家庭学堂、种子账本的记录都是弹窗 / 行内编辑，没有按记录的详情页，不需要。
 - 样式暂放 `styles.css` 末尾（带「【待搬】」注释）；姊妹站接入时连同 `shared/ui-seq.js` 一起搬进 `shared/ui.css`（母版）并同步四份副本，再在 `check-shared.mjs` 登记。
 
 ### 徽标 / 铃铛 / 提示 · `shared/ui.css`
