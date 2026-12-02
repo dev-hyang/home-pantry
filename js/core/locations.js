@@ -2,7 +2,7 @@
  * 自定义行：{ id, name, grp, replaces, sort }；replaces = 被它重命名的内置位置名（内置项隐藏，删掉这行就恢复）。
  * 物品 / 设备的 location 字段存的是位置名字符串，重命名时把用到的物品、设备一起改名。 */
 import { esc, toast } from "./util.js";
-import { t } from "./i18n.js";
+import { glossaryOf, t } from "./i18n.js";
 import { Store } from "./store.js";
 
 export const CUSTOM_GROUP = { id: "custom", name: "自定义" };
@@ -56,13 +56,21 @@ export const locationUsage = (state, name) => state.items.filter((x) => x.locati
 
 /** 新建 / 重命名：form = { id?, name, grp, replaces?, oldName? }。重命名内置项 = 建一条带 replaces 的自定义行；用到旧名字的物品、设备一起改 */
 export async function saveLocationForm(state, form, name, grp) {
-  if (!name) return toast(t("请填位置名"));
-  if (name !== form.oldName && window.LOCATIONS.includes(name)) return toast(t("已有同名位置"));
+  if (!name) { toast(t("请填位置名")); return false; }
+  if (name !== form.oldName && window.LOCATIONS.includes(name)) { toast(t("已有同名位置")); return false; }
   const old = form.oldName || null;
   if (form.id) await Store.saveLocation({ id: form.id, name, grp, replaces: form.replaces || null, sort: form.sort || 0 });
   else await Store.saveLocation({ name, grp, replaces: form.replaces || null, sort: custom.length });
   if (old && old !== name) await Store.renameLocation(old, name);
   toast(old && old !== name ? t("已改名：{a} → {b}", { a: t(old), b: name }) : t("已添加位置 {name}", { name }));
+  return true;
+}
+/** 位置的英文名存进 custom_terms（term = 位置名）；重命名时旧名字上的翻译跟着搬到新名字；英文名留空 = 不要英文名了 */
+export async function saveLocationTerm(old, name, en) {
+  const was = glossaryOf(name) || (old && glossaryOf(old)) || {};
+  if (old && old !== name && glossaryOf(old)?.id) await Store.deleteTerm(old);
+  if (!en && !was.zh && !was.hant) { if (glossaryOf(name)?.id) await Store.deleteTerm(name); return; }
+  await Store.saveTerm({ term: name, zh: was.zh || null, en: en || null, hant: was.hant || null });
 }
 export async function deleteLocation(state, c) {
   if (locationUsage(state, c.name)) return toast(t("还有物品或设备放在这里，先把它们挪走"));

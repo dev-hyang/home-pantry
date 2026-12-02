@@ -2,6 +2,10 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-01.16", title: { zh: "储藏 → 设置 → 存放位置：一行一个位置，可以搜索，英文名跟着填", en: "Storage → Settings → Locations: one row each, searchable, with English names" }, items: [
+    { k: "better", zh: "存放位置搬进「储藏 → 设置」，和分类与小类一样：按房间分成可折叠的面板，每个位置一行，下面小字是英文名和放了几件，右边「⋯」菜单。", en: "Storage locations moved into Storage → Settings and look like Categories: collapsible panels by room, one row each with the English name and item count in small text, and a ⋯ menu." },
+    { k: "new", zh: "新建或重命名位置时可以填英文名；改名后英文名跟着带过去。顶上有搜索框，中文、English 都能搜。", en: "You can now enter an English name when adding or renaming a location, and it follows the new name. A search box on top finds Chinese or English." }
+  ] },
   { v: "2026-12-01.15", title: { zh: "储藏的目录重新整理：采购、库存、设置各管一摊", en: "Storage menu reorganised: Shopping, Inventory and Settings each hold their own pages" }, items: [
     { k: "better", zh: "「购买排行」放进「采购」里，「录入购物」放进「库存」里（排最后一个），不再和它们并排；原来的链接、快捷操作照样能用。", en: "Top buys now sits inside Shopping and Scan receipt inside Inventory (as its last page) instead of next to them. Old links and shortcuts still work." },
     { k: "new", zh: "储藏新增「设置」：里面有「分类与小类」（可以搜索、给自建的分类填英文名）和「菜单」。顶上的目录和路径也同步改了。", en: "Storage has a new Settings area with Categories (searchable, with English names for the ones you made) and Menu. The menu button and the path at the top follow the new layout." }

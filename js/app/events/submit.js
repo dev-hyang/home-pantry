@@ -18,7 +18,7 @@ import { refresh } from "../data.js";
 import { render } from "../render.js";
 import { runAi } from "../../pantry/ai.js";
 import { saveHouseForm } from "../actions/house-form.js";
-import { saveLocationForm } from "../../core/locations.js";
+import { saveLocationForm, saveLocationTerm } from "../../core/locations.js";
 import { saveShopScan } from "../../pantry/shop-scan.js";
 import { state } from "../../core/state.js";
 import { saveMedBillForm, saveMedPayForm } from "../lazy-modules.js";
@@ -73,7 +73,9 @@ export async function onMainSubmit(e) {
     }
     if (f.id === "locForm") {   // 存放位置：新建或重命名（重命名会把用到旧名字的物品、设备一起改）
       const fe = f.elements;
-      await saveLocationForm(state, state.locForm || {}, fe.name.value.trim(), fe.grp.value);
+      const lf = state.locForm || {}, name = fe.name.value.trim();
+      if (!(await saveLocationForm(state, lf, name, fe.grp.value))) return;   // 没填名字 / 重名：留在表单里改
+      if (fe.en) await saveLocationTerm(lf.oldName, name, fe.en.value.trim() || null);   // 新页的表单有「英文名」；旧页的没有
       state.locForm = null; return refresh();
     }
     if (f.id === "assetForm") return saveAssetForm(f);

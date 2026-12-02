@@ -17,9 +17,9 @@ export function catTerms(c) {
   return [];
 }
 /** 有英文：自己填过 / 站内字典有 / 本来就是英文字母写的 */
-const hasEn = (term) => !!enOf(term) || /^[\x20-\x7E]+$/.test(term);
+export const hasEn = (term) => !!enOf(term) || /^[\x20-\x7E]+$/.test(term);
 /** 另一种语言的名字：英文界面显示原文（中文），其他界面显示英文；没有或一样就不显示 */
-const otherOf = (term) => { const o = lang === "en" ? term : enOf(term); return o && o !== t(term) ? o : ""; };
+export const otherOf = (term) => { const o = lang === "en" ? term : enOf(term); return o && o !== t(term) ? o : ""; };
 const badge = (text, tone) => `<span class="ui-badge" data-size="sm"${tone ? ` data-tone="${tone}"` : ""} data-soft>${esc(text)}</span>`;
 
 function transRow(c) {
