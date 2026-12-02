@@ -2,6 +2,10 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-02.2", title: { zh: "账单「已结束」更醒目：绿色标签 + 一句放心的话", en: "Ended bills stand out: a green tag and a reassuring note" }, items: [
+    { k: "better", zh: "房子卖出、最后一期缴完后，账单卡片和详情顶部的「已结束」变成绿色实心标签（带 ✓），整张卡也换成淡绿底，一眼就知道这笔不用再管了。", en: "Once a home is sold and the last payment is made, “Ended” on the bill card and detail header is now a solid green tag with a ✓, on a soft green card, so it's clear you're done with it." },
+    { k: "new", zh: "卡片里多一句说明：不再提醒、不计入每月预算，并显示最后一次缴费的日期。", en: "The card now says it won't remind you or count toward the monthly budget, and shows the date of the last payment." },
+  ] },
   { v: "2026-12-02.1", title: { zh: "新增「礼品卡充值」分类：买礼品卡不再算花费", en: "New category “Gift card top-up”: buying a gift card no longer counts as spending" }, items: [
     { k: "new", zh: "花费分类里多了「转账 · 礼品卡充值」：买 Amazon、饭店、ChatGPT 等礼品卡自用，只是把钱变成预付余额，不算花费、不进预算；等你用这张卡买东西时，那一笔才算。", en: "A new “Transfers · Gift card top-up” spending category: buying a gift card for yourself just turns money into prepaid balance, so it isn't counted as spending or budgeted. The purchase you make with it later is what counts." },
     { k: "better", zh: "导入线上订单时，名字里带「Gift Card」的商品默认记成「礼品卡充值」；如果是买来送人的，在确认页把花费分类改成「礼物」。", en: "When importing online orders, items with “Gift Card” in the name now default to Gift card top-up; if it's a gift for someone else, change the spending category to Gifts on the review page." },

@@ -3511,6 +3511,7 @@ export const EN = {
   "投资 / 存款转入（买基金股票、转入投资账户）": "Investing / deposits (buying funds or stocks, moving money into investment accounts)",
   "账户间转账（自己的银行账户之间）": "Transfer between your own accounts",
   "投资账户内部转换（买卖换仓、转存）": "Moves inside investment accounts (rebalancing, sweeps)",
+  "不再提醒，也不计入每月预算": "No more reminders, and not counted in the monthly budget", "最后一次缴费 {d}": "last paid {d}",
   "礼品卡充值（预付余额，用掉时才算花费）": "Gift card top-up (prepaid balance; counted as spending only when used)",
   // ── 收支总览、收入分类、卡与账户、统一账本（迁移 056）──
   "收支总览": "Household finances",

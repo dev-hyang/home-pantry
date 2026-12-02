@@ -3776,6 +3776,10 @@ details.act-more > summary.ui-btn[data-size="sm"]:has(> .dots3), details.act-mor
 .bh-t .badge { flex: none; }
 .bh-top .act-more > summary { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
 .bh-stamp { margin: 6px 0 0; }
+/* 已结束的账单：实心绿标签 + 放心的一句话，整张卡换成中性灰绿底（不再是「待办」的颜色） */
+.bh-ended-tag { background: var(--ok, #23704a); color: #fff; font-weight: 700; letter-spacing: .02em; }
+.bill-head.is-ended { background: color-mix(in srgb, var(--ok, #23704a) 7%, var(--surface)); border-color: color-mix(in srgb, var(--ok, #23704a) 40%, var(--line)); }
+.bh-ended-note { margin: 8px 0 0; padding: 8px 12px; border-radius: 10px; background: color-mix(in srgb, var(--ok, #23704a) 12%, var(--surface)); color: var(--ok, #23704a); font-size: 13px; line-height: 1.4; font-weight: 600; }
 .bh-pay { display: flex; width: 100%; min-height: 44px; margin-top: 12px; box-sizing: border-box; align-items: center; justify-content: center; }
 
 /* ── 创建周期性账单向导（bills/wizard-views.js）：一屏一个问题；笔记本居中限宽，手机单列、底部操作条固定 ── */
