@@ -5062,3 +5062,5 @@ body:has(.ui-seq[data-variant="bar"]) .to-top { display: none; }
 /* 房间与存放位置页顶上的「关键位置」镜像（只读，来自应急信息） */
 .key-places { margin: 0 0 14px; }
 .key-places .prof-head { margin-bottom: 4px; }
+/* 房屋概览 / 车辆概览的导航块：每行 1 / 2 / 3 个随宽度自动排，所有块一样高（按最高的那块；不写死行数） */
+@media (min-width: 640px) { .hn-grid { grid-auto-rows: 1fr; } }   /* 手机单列时各块按自己的内容高 */

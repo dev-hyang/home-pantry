@@ -26,8 +26,8 @@ function roomsStat(d) {
   const s = roomsSummary(d);
   return s.rooms ? t("{n} 个房间 · {m} 个点位", { n: s.rooms, m: s.spots }) : t("还没生成房间清单");
 }
-/** 房屋概览里的导航豆腐块：房屋资料 → 季节任务 → 账单 → 设备保养 → 交易 → 花费（本月）；每块带自己的小统计（完成度、没做 / 总数、待处理 / 总数） */
-export function houseNavTiles() {
+/** 房屋概览里的导航豆腐块：房屋资料 → 房间与存放位置 → 季节任务 → 账单 → 设备保养 → 交易 → 花费（本月）→ extra（汽车房屋消耗品）；每块带自己的小统计（完成度、没做 / 总数、待处理 / 总数） */
+export function houseNavTiles(extra = "") {
   const M = META.house, label = (k) => t(SECTIONS.house.subs.find(([s]) => s === k)?.[1] || k);
   const tile = (url, icon, title, stat, desc, pct = null) => `<a class="hv-card hn-tile" href="${esc(url)}"><span class="hv-ico" aria-hidden="true">${icon}</span>
       <span class="hv-txt"><b>${esc(title)}</b>${stat ? `<small class="hn-stat">${esc(stat)}</small>` : ""}<small>${esc(desc)}</small>${pct != null ? `<span class="mprog"><i style="width:${pct}%"></i></span>` : ""}</span></a>`;
@@ -50,6 +50,7 @@ export function houseNavTiles() {
     ${tile(href("house", "assets"), "⚙️", label("assets"), t("{a} 台待处理 / 共 {n} 台", { a: due, n: assets.length }), t(M.assets.desc))}
     ${tile(href("house", "deal"), "📝", label("deal"), deal ? t("进行中 {a} / {b}", { a: dtDone, b: dt.length }) : t("没有进行中的交易"), t(M.deal.desc))}
     ${financeOk() ? tile(`${href("bills", "spend")}?tab=records&prop=${encodeURIComponent(pid)}&month=${month}`, "💸", t("花费"), t("本月明细"), t("这套房产本月的花费记录")) : ""}
+    ${extra}
   </div></section>`;
 }
 

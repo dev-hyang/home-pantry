@@ -2,6 +2,9 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-02.14", title: { zh: "房屋概览：汽车房屋消耗品的卡片和其他卡片一样大", en: "House overview: the supplies card is now the same size as the others" }, items: [
+    { k: "better", zh: "「汽车房屋消耗品」不再单独占一整行，紧跟在「花费」后面，和其他卡片排在同一个格子里；所有卡片一样高，每行按屏幕宽度自动排 1 / 2 / 3 个。", en: "The Car & home supplies card no longer takes a full row; it follows Spending in the same grid. All cards are the same height and wrap 1 / 2 / 3 per row depending on screen width." },
+  ] },
   { v: "2026-12-02.13", title: { zh: "房屋概览：房屋卡整张可点，「房间与存放位置」单独成卡", en: "House overview: tap the house card; Rooms & storage spots get their own card" }, items: [
     { k: "better", zh: "房屋卡整张可点，直接进房屋资料；卡片里只留「材料设施」折叠，去掉了底部的「修改」按钮和应急信息（应急信息在房屋资料里看和改）。", en: "The whole house card is tappable and opens the house profile; it keeps only a Materials & features fold, and the Edit button and emergency block are gone from it." },
     { k: "new", zh: "「房间与存放位置」从房屋资料里拿出来，在概览里单独成一张卡，排在「房屋资料」后面、「季节任务」前面；点进去的页面顶上会只读列出应急信息里和位置有关的几项（总水阀、配电箱等）。", en: "Rooms & storage spots now has its own card after House profile and before Seasonal tasks; its page shows the location-related emergency info (shut-offs, panel…) read-only at the top." },

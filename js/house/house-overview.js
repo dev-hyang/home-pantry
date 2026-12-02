@@ -71,8 +71,7 @@ export function viewHouse() {
         <details class="facts-more"><summary>${t("材料设施")}<small>${facts.count ? t("{n} 项", { n: facts.count }) : t("材料设施未填")}</small></summary><dl class="fact-grid one">${factRows(facts.more)}</dl></details>
       </div>
     </section>
-    ${houseNavTiles()}
-    ${suppliesRow()}
+    ${houseNavTiles(suppliesTile())}
 
     <div class="section-head ref-head"><h2>${t("参考")}</h2><p>${t("按房型和材料整理，不常变；点开查看")}</p></div>
     ${refSection("house-owners", { title: t("哪些部位归谁维护"), hint: esc(t(ht?.desc || "")),
@@ -84,12 +83,12 @@ export function viewHouse() {
 /** 消耗品范围：多套房产 / 有车时，每个入口只看自己的（加全家共用）；?veh= 指定某辆车，否则是当前房产。只有一套房产又没车时不分，返回 "" */
 const supplyScope = () => (showOwner() ? (state.route?.q?.get("veh") ? `a:${state.route.q.get("veh")}` : `p:${state.propertyId}`) : "");
 const scopedHouseItems = (scope) => state.enriched.filter(inSpace("house")).filter((x) => !scope || ownerMatch(x, scope, true));
-/** 概览里的「汽车房屋消耗品」一行：点进这套房产的消耗品页 */
-function suppliesRow() {
+/** 概览里的「汽车房屋消耗品」块（和其他导航块同大小，放进同一个网格）：点进这套房产的消耗品页 */
+function suppliesTile() {
   const mine = scopedHouseItems(supplyScope()), n = alertsOf(mine).length;
   const stat = n ? t("{n} 项要补货", { n }) : mine.length ? t("{n} 种", { n: mine.length }) : t("还没有记录");
-  return `<section class="section"><a class="hv-card hn-tile" href="${href("house", "supplies")}"><span class="hv-ico" aria-hidden="true">🧰</span>
-    <span class="hv-txt"><b>${t("汽车房屋消耗品")}</b><small class="hn-stat">${esc(stat)}</small><small>${t("滤网、电池、融雪盐等")}</small></span>${n ? `<span class="badge b-soon mcount">${n}</span>` : ""}</a></section>`;
+  return `<a class="hv-card hn-tile" href="${href("house", "supplies")}"><span class="hv-ico" aria-hidden="true">🧰</span>
+    <span class="hv-txt"><b>${t("汽车房屋消耗品")}</b><small class="hn-stat">${esc(stat)}</small><small>${t("滤网、电池、融雪盐等")}</small></span>${n ? `<span class="badge b-soon mcount">${n}</span>` : ""}</a>`;
 }
 /** 房屋 / 消耗品页：始终是一页。多套房产 / 有车时只显示这一处自己的（含全家共用）；顶上「手动添加」「按房屋设备资料推荐」随时都在，右下角 ＋ 也能选 */
 export function viewHouseSupplies() {
