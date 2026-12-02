@@ -13,12 +13,13 @@ import { normName } from "../core/item-match.js";
 import { priceOrNull, pricesOk } from "../core/finance-access.js";
 import { recallBanner, recallHubRow } from "./recall.js";
 import { assetSeqHTML } from "./asset-seq.js";
+import { assetProfileCard } from "./asset-profile.js";
 import { state } from "../core/state.js";
 import { t } from "../core/i18n.js";
 import { assetBillsHref } from "../bills/all-href.js";
 import { C, H, SERVICE_BADGE, V, WARRANTY_BADGE, distUnit, isFixture, unitsCount, unitsOf, unitsText, vehStatus, vehStatusBadge } from "./asset-common.js";
 
-/** 设备 / 车辆枢纽页：摘要 + 各块完成度 + 保养记录 / 时间表 / 检查卡入口 + 删除 */
+/** 设备枢纽页：概要卡（点进详情；⋮ 有 详情 / 编辑 / 保养 / 删除）+ 保养记录 / 耗材 / 检查卡 / 召回入口 */
 function assetStatMap(a) {
   const veh = isVehicle(a), v = a.vehicle || {}, ins = v.insurance || {};
   const pct = (n, m) => ({ pct: Math.round((n / m) * 100), badge: countBadge(n, m) });
@@ -35,11 +36,8 @@ function assetStatMap(a) {
   };
 }
 export function assetHub(a, root) {
-  const veh = isVehicle(a), v = a.vehicle || {}, ins = v.insurance || {};
+  const veh = isVehicle(a);
   const base = href("asset", a.id);
-  const st = assetStatMap(a);
-  // 车辆的「费用」块只有购车价：没财务权限整块不出现
-  const rows = ASSET_SECTIONS.filter((s) => (veh ? !s.eq : !s.veh) && (!s.fx || isFixture(a)) && !(veh && s.id === "cost" && !pricesOk())).map((s) => { const x = st[s.id](); return hubRow({ href: `${base}?sec=${s.id}`, icon: s.icon, title: t(s.name), desc: esc(x.text), pct: x.pct, badge: x.badge }); });
   const more = [
     hubRow({ href: `${base}?sec=log`, icon: "🛠️", title: t("保养记录"), desc: a.logs.length ? t("{n} 条，最近 {d}", { n: a.logs.length, d: fmtDate(a.logs[0].done_on) }) : t("还没有记录"), badge: a.followUp ? `<span class="badge b-out mcount">${t(C().RESULTS[a.followUp.result])}</span>` : a.service === "overdue" || a.service === "due" ? `<span class="badge b-soon mcount">${t(SERVICE_BADGE[a.service].label)}</span>` : "" }),
     veh ? hubRow({ href: `${base}?sec=schedule`, icon: "📋", title: t("保养时间表"), desc: a.vSoonest ? t("下一项：{name} {d}", { name: t(a.vSoonest.name), d: fmtDate(a.vSoonest.next) }) : t("记一次保养后开始算") }) : "",
@@ -57,12 +55,9 @@ export function assetHub(a, root) {
     ${crumbNav([...assetTrail(a, root, href("asset", a.id)).slice(0, -1), { label: assetName(a), icon: a.t?.icon || "⚙️" }])}
     ${assetSeqHTML(a)}
     ${veh ? "" : recallBanner(a)}
-    ${assetSummary(a)}
+    ${veh ? assetSummary(a) : assetProfileCard(a, assetSummary(a))}
     ${hubList(more)}
-    <div class="section-head" style="margin-top:18px"><h3 style="font-size:15px">${t("档案")}</h3></div>
-    ${hubList(rows)}
-    <div class="ui-acts" style="margin-top:14px"><a class="ui-btn" data-tone="primary" href="${base}?log=1">${t("记保养")}</a>
-      <span class="spacer"></span><button type="button" class="ui-btn" data-tone="danger" data-action="asset-delete">${veh ? t("删除车辆") : t("删除设备")}</button></div>
+    <div class="ui-acts" style="margin-top:14px"><a class="ui-btn" data-tone="primary" href="${base}?log=1">${t("记保养")}</a></div>
   </section>`;
 }
 /** 车辆概览（参考房屋概览）：基本信息卡 → 导航豆腐块（各带小统计）→ 记保养。删除车辆放在名称旁 ⋮ 里 */

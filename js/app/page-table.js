@@ -39,7 +39,7 @@ export const VIEWS = {
 };
 // 手机上隐藏底部导航的页面（这里只是渲染前的预判，最终以页面里有没有底部保存栏为准：render.js 的 syncEditing）：只有「真正在编辑的表单」才隐藏（专注填写）；车辆 / 设备 / 账单的概览、详情、保养记录列表、时间表这类只读页保留导航。
 // （FORM_PAGES 另管「后台同步不重画」，范围更宽，不动）
-const EDIT_SECS = new Set(["basic", "units", "plate", "docs", "insurance", "years", "life", "cost", "notes", "recall"]);
+const EDIT_SECS = new Set(["basic", "units", "plate", "docs", "insurance", "years", "life", "cost", "notes", "recall", "all"]);
    // 设备 / 车辆的编辑分区；profile、log（列表）、schedule、supplies、care 是只读页
 export const TABS_HIDDEN = (r) => {
   if (!FORM_PAGES(r)) return false;

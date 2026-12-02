@@ -5145,4 +5145,5 @@ export const EN = {
   "房产已建好，但这几台设备没加上：{n}。可以在设备页手动添加。": "The property was created, but these devices were not added: {n}. You can add them on the equipment page.",
   "用验房报告自动填写（可选）": "Fill in from an inspection report (optional)", "报告里写的位置：{a}（位置不会自动填，要设请到设备页）": "Location in the report: {a} (locations are not filled in automatically; set it on the device page)", "继续添加房产": "Continue adding the property",
   "房屋资料已填进草稿": "House profile filled into the draft", "{n} 台设备会在创建房产时一起加上": "{n} devices will be added when the property is created", "已填入": "Filled in", "填入勾选的": "Fill in ticked items",
+  "设备详情": "Equipment details", "还没填资料：点「编辑」补上品牌、型号、日期和保修。": "Nothing filled in yet — tap Edit to add brand, model, dates and warranty.",
 };

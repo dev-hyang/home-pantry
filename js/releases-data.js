@@ -2,6 +2,10 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-02.8", title: { zh: "设备页更简洁：先看概要卡，细节在「详情」里", en: "Simpler equipment page: a summary card first, details one tap away" }, items: [
+    { k: "new", zh: "设备页最上面多了一张概要卡：品牌型号、位置、安装日期、保修、保养周期、负责人、备注一眼看完；点卡片进详情，右上角 ⋮ 里有 详情、编辑、保养、删除。", en: "The equipment page now opens with a summary card showing brand, location, dates, warranty, service cycle, owner and notes. Tap it for details; the ⋮ menu has Details, Edit, Service and Delete." },
+    { k: "better", zh: "原来「档案」里的各行收进「详情」页，做成可折叠的分块：默认只展开第一块，每块有自己的「编辑」；菜单里的「编辑」则一次打开全部字段。", en: "The old record rows now live on a Details page as collapsible sections: only the first is open, each has its own Edit button, while Edit in the menu opens every field at once." },
+  ] },
   { v: "2026-12-02.7", title: { zh: "添加房产时也能用验房报告自动填写", en: "Fill in a new property from its inspection report" }, items: [
     { k: "new", zh: "添加房产的第一步多了「用验房报告自动填写」：上传报告后，建成年份、屋面、地面、应急位置等先填进草稿，房产建好之前不会保存任何东西。", en: "The first step of adding a property now has “Fill in from an inspection report”: the year built, roof, flooring and shutoff locations go into the draft first, and nothing is saved until the property is created." },
     { k: "new", zh: "报告里读到的暖风炉、热水器、空调等设备会列在确认页的「待创建的设备」里，点「确认并创建」时和房产一起加上。", en: "Devices found in the report (furnace, water heater, AC…) are listed on the confirm page under “Devices to create” and are added together with the property." },

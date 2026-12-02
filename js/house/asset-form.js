@@ -6,6 +6,7 @@ import { SECTIONS, go, href } from "../core/router.js";
 import { assetAsk, assetBase, assetCrumb, careCard } from "./asset-list.js";
 import { assetHub, vehicleOverview, vehicleProfile } from "./asset-hub.js";
 import { vwActions, vwChrome } from "./veh-wizard.js";
+import { assetDetailPage } from "./asset-profile.js";
 import { assetName, isVehicle } from "./assets-logic.js";
 import { vehicleSpotsHtml } from "./vehicle-places.js";
 import { autofillBar } from "../core/autofill.js";
@@ -156,7 +157,7 @@ export function viewAssetForm() {
   const sec = r.q.get("log") === "1" ? "log" : r.q.get("sec") || "";
   const hubHref = href("asset", a?.id || "new");
   if (a && !sec) return isVehicle(a) ? vehicleOverview(a, root) : assetHub(a, root);
-  if (a && sec === "profile" && isVehicle(a)) return vehicleProfile(a, root);
+  if (a && sec === "profile") return isVehicle(a) ? vehicleProfile(a, root) : assetDetailPage(a, root);   // 设备：折叠详情页；车辆：分区卡片
   if (a && sec === "log") return `<section class="section${r.q.get("log") === "1" ? " form-page" : ""}">${assetCrumb(a, root, hubHref, t("保养记录"))}${maintSection(a, r.q.get("log") === "1")}</section>`;
   if (a && sec === "schedule") return `<section class="section">${assetCrumb(a, root, hubHref, t("保养时间表"))}${vehicleSchedule(a)}</section>`;
   if (a && sec === "spots" && isVehicle(a)) return `<section class="section">${assetCrumb(a, root, hubHref, t("位置与设备"))}${vehicleSpotsHtml(a)}</section>`;
@@ -165,13 +166,13 @@ export function viewAssetForm() {
   if (a && sec === "care") return `<section class="section">${assetCrumb(a, root, hubHref, t("检查卡"))}${careCard(a.type, { open: true, ask: assetAsk(a) })}</section>`;
   // 添加车辆 / 设备 / 工具向导（veh-wizard.js）：一步一页，最后确认页，点「确认并创建」才建；表单还是这一个，各分区一次显示一个
   const wizNew = !a && !fromItem && !rep;   // 新建车辆 / 设备 / 工具都走向导；「从家居耐用品升级」「召回换新」带着原物品的信息，仍是一页
-  const hide = (k) => (wizNew ? (k === "basic" ? "" : "hidden") : a && sec && sec !== k ? "hidden" : "");
+  const hide = (k) => (wizNew ? (k === "basic" ? "" : "hidden") : a && sec && sec !== "all" && sec !== k ? "hidden" : "");
   return `
     <section class="section form-page">
-      ${a ? assetCrumb(a, root, hubHref, t(ASSET_SECTIONS.find((s) => s.id === sec)?.name || "")) : crumbNav([...assetBase(null, veh), { label: veh ? t("添加车辆") : t("添加设备") }])}
+      ${a ? assetCrumb(a, root, hubHref, sec === "all" ? t("编辑") : t(ASSET_SECTIONS.find((s) => s.id === sec)?.name || "")) : crumbNav([...assetBase(null, veh), { label: veh ? t("添加车辆") : t("添加设备") }])}
       ${wizNew ? vwChrome(v.kind, H().isFixtureType(v.type)) : ""}
       ${a && sec === "notes" ? "" : autofillBar(veh ? "vehicle" : "asset", "#assetForm")}
-      <form id="assetForm" ${wizNew ? `data-vwz="1"` : ""} class="panel ${tool ? "is-tool" : ""} ${veh ? "is-vehicle" : ""} ${H().isFixtureType(v.type) ? "is-fixture" : ""} ${(a && sec) || wizNew ? "one-sec" : ""}" novalidate ${wizNew ? "" : "data-autosave"}>
+      <form id="assetForm" ${wizNew ? `data-vwz="1"` : ""} class="panel ${tool ? "is-tool" : ""} ${veh ? "is-vehicle" : ""} ${H().isFixtureType(v.type) ? "is-fixture" : ""} ${(a && sec && sec !== "all") || wizNew ? "one-sec" : ""}" novalidate ${wizNew ? "" : "data-autosave"}>
         <input type="hidden" name="asset_id" value="${d(a?.id)}">
         ${fromItem ? `<input type="hidden" name="from_item" value="${esc(fromItem.id)}"><p class="hint" style="margin-top:0">${t("由家居耐用品“{name}”升级：补上品牌、安装日期、保修和保养周期后保存。", { name: esc(fromItem.name) })}</p>
           <label class="check-inline" style="margin-bottom:10px"><input type="checkbox" name="drop_item"><span>${t("建好后从家居耐用品里移除这件物品")}</span></label>` : ""}
