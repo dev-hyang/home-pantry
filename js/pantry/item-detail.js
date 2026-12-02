@@ -18,12 +18,11 @@ import { cartTag, statusTag } from "./inventory-items.js";
 import { ownerKey, ownerName, showOwner } from "./owner.js";
 import { assetLabel, linkableAssets } from "./item-form-common.js";
 import { stockLogPanel } from "./item-stock-log.js";
-import { seqBind, seqHTML, seqLoad, seqNav } from "../../shared/ui-seq.js";
-import { go } from "../core/router.js";
+import { seqHTML, seqLoad, seqNav } from "../../shared/ui-seq.js";
 
-/* 上一件 / 下一件：顺序是从库存清单进来那一刻存的快照（route.js 存的，inv-seq.js 算的）；用 replace 跳转，不增加历史记录，退出一次就回到清单 */
-seqBind((id) => go(href("item", id), { replace: true }));
+/* 上一件 / 下一件：顺序是从库存清单进来那一刻存的快照（route.js 存的，inv-seq.js 算的）；跳转在 route.js 里统一绑定（replace，不增加历史记录，退出一次就回到清单） */
 const SEQ_LABELS = () => ({ prev: t("上一件"), next: t("下一件"), group: t("在当前清单里切换物品") });
+const itemHash = (id) => href("item", id);
 
 const fact = (k, val) => (val ? `<div class="fact"><dt>${k}</dt><dd>${val}</dd></div>` : "");
 const dl = (rows) => { const r = rows.filter(Boolean); return r.length ? `<dl class="fact-grid one">${r.join("")}</dl>` : `<p class="muted prof-empty">${t("未填")}</p>`; };
@@ -63,8 +62,8 @@ export function viewItemDetail(it, ctx) {
   const nav = seqNav(seqLoad("item"), it.id, (x) => state.items.some((i) => i.id === x)), labels = nav ? SEQ_LABELS() : null;
   return `<section class="section">
     ${crumbNav([...ctx.crumbBase, { label: it.name, icon: c.icon }])}
-    <div class="panel item-head"><div class="ih-top"><div class="ih-main"><div class="ih-id"><span class="mi" aria-hidden="true">${c.icon || "📦"}</span><h2 class="ih-name">${esc(it.name)}</h2></div>${flags ? `<span class="ih-flags">${flags}</span>` : ""}</div><div class="ih-acts">${seqHTML(nav, labels, "card")}${menu}</div></div></div>
-    <div class="prof-grid bill-detail-grid">${cards}</div>${seqHTML(nav, labels, "bar")}
+    <div class="panel item-head"><div class="ih-top"><div class="ih-main"><div class="ih-id"><span class="mi" aria-hidden="true">${c.icon || "📦"}</span><h2 class="ih-name">${esc(it.name)}</h2></div>${flags ? `<span class="ih-flags">${flags}</span>` : ""}</div><div class="ih-acts">${seqHTML(nav, labels, "card", itemHash)}${menu}</div></div></div>
+    <div class="prof-grid bill-detail-grid">${cards}</div>${seqHTML(nav, labels, "bar", itemHash)}
     ${gear ? "" : stockLogPanel(e || it)}
     ${stampText(it) ? `<p class="record-meta">${esc(stampText(it))}${Store.mode === "cloud" && memberName(it.updated_by) ? `（${esc(memberName(it.updated_by))}）` : ""}</p>` : ""}
   </section>`;

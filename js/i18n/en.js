@@ -5093,4 +5093,5 @@ export const EN = {
   "读到的到手现金 {a} 和按各行算出的 {b} 不一样，可能少读了几行，请对照单据。": "The cash to seller read ({a}) differs from the figure worked out from the lines ({b}); some lines may have been missed, please check.",
   "下面「同时填入单据上的合计」默认没勾；确认合计没读错再勾上。": "“Also fill in the statement totals” below is unticked by default; tick it once you've confirmed the totals were read correctly.",
   "上一件": "Previous item", "下一件": "Next item", "在当前清单里切换物品": "Move through the current list",
+  "上一台": "Previous unit", "下一台": "Next unit", "在当前清单里切换设备": "Move through the current equipment list",
 };

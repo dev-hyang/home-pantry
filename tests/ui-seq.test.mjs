@@ -31,5 +31,6 @@ test("seqHTML：没有 nav 不画；两头的按钮 disabled；id 会转义；va
   const h = seqHTML({ prev: null, next: 'x"y', index: 0, total: 5 }, L, "bar");
   assert.match(h, /data-variant="bar"/); assert.match(h, /1 \/ 5/);
   assert.match(h, /data-seq-dir="prev" disabled/); assert.match(h, /data-seq-go="x&quot;y"/);
+  assert.match(seqHTML({ prev: "a", next: "b", index: 1, total: 3 }, L, "card", (id) => `#/item/${id}`), /data-seq-go="#\/item\/b"/);   // 网址由调用方映射
   assert.match(seqHTML({ prev: "a", next: "b", index: 1, total: 3 }, L, "随便"), /data-variant="card"/);
 });

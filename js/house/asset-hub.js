@@ -11,6 +11,7 @@ import { moreMenu } from "../core/more-menu.js";
 import { normName } from "../core/item-match.js";
 import { priceOrNull, pricesOk } from "../core/finance-access.js";
 import { recallBanner, recallHubRow } from "./recall.js";
+import { assetSeqHTML } from "./asset-seq.js";
 import { state } from "../core/state.js";
 import { t } from "../core/i18n.js";
 import { assetBillsHref } from "../bills/all-href.js";
@@ -53,6 +54,7 @@ export function assetHub(a, root) {
   ].filter(Boolean);
   return `<section class="section">
     ${crumbNav([...assetTrail(a, root, href("asset", a.id)).slice(0, -1), { label: assetName(a), icon: a.t?.icon || "⚙️" }])}
+    ${assetSeqHTML(a)}
     ${veh ? "" : recallBanner(a)}
     ${assetSummary(a)}
     ${hubList(more)}

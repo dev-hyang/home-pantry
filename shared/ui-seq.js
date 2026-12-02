@@ -6,8 +6,8 @@
  *   清单 → 详情：进详情的那一刻 seqSave(key, 清单当前完整的、按画出来的顺序排好的 id 列表)
  *     （要存完整结果，不是「继续加载」截断后画出来的那一部分；进详情不是从这张清单来的就 seqClear(key)）
  *   详情页：const nav = seqNav(seqLoad(key), id, has)   // has(id) = 这条还在不在（别处删了就跳过）；清单里没有这条 → null，不显示
- *     seqHTML(nav, { prev, next, group }, variant)       // variant = "card"（名称卡里，电脑）| "bar"（手机底部悬浮条）
- *   启动一次：seqBind((id) => 跳转到这条)               // 点按钮 + 键盘 ← →（输入框里不触发）
+ *     seqHTML(nav, { prev, next, group }, variant, hashOf)  // variant = "card"（名称卡里，电脑）| "bar"（手机底部悬浮条）；hashOf(id) → 详情页网址
+ *   启动一次：seqBind((网址) => 跳转)                     // 全站启动一次：点按钮 + 键盘 ← →（输入框里不触发）
  * 快照存在 sessionStorage（刷新详情页还在），读写失败退回内存。 */
 const PREFIX = "hmh-seq:", MAX = 5000;
 const mem = new Map();
@@ -33,15 +33,16 @@ export function seqNav(ids, id, has = () => true) {
   return { prev: i > 0 ? list[i - 1] : null, next: i < list.length - 1 ? list[i + 1] : null, index: i, total: list.length };
 }
 
-/** labels = { prev, next, group }（都是调用方翻译好的文字，如「上一件」「下一件」「在当前清单里切换物品」） */
-export function seqHTML(nav, labels, variant = "card") {
+/** labels = { prev, next, group }（都是调用方翻译好的文字，如「上一件」「下一件」「在当前清单里切换物品」）；
+ *  hashOf(id) = 这条详情页的网址（#/item/xx），写在按钮的 data-seq-go 上，seqBind 的回调直接拿到它 */
+export function seqHTML(nav, labels, variant = "card", hashOf = (id) => id) {
   if (!nav) return "";
   const sm = variant === "bar" ? "" : " data-size=\"sm\"";   // 名称卡里和旁边的 ⋯ 按钮同一个小号；手机浮条用默认高度
-  const btn = (dir, id, label, sym) => `<button type="button" class="ui-btn" data-tone="ghost"${sm} data-seq-dir="${dir}"${id ? ` data-seq-go="${esc(id)}"` : " disabled"} aria-label="${esc(label)}" title="${esc(label)}">${sym}</button>`;
+  const btn = (dir, id, label, sym) => `<button type="button" class="ui-btn" data-tone="ghost"${sm} data-seq-dir="${dir}"${id ? ` data-seq-go="${esc(hashOf(id))}"` : " disabled"} aria-label="${esc(label)}" title="${esc(label)}">${sym}</button>`;
   return `<div class="ui-seq" data-variant="${variant === "bar" ? "bar" : "card"}" role="group" aria-label="${esc(labels.group || "")}">${btn("prev", nav.prev, labels.prev, "‹")}<span class="ui-seq-n" aria-live="polite">${nav.index + 1} / ${nav.total}</span>${btn("next", nav.next, labels.next, "›")}</div>`;
 }
 
-/** 启动一次：点按钮、键盘 ← →（输入框 / 下拉 / 带修饰键时不触发）都调 onGo(id) */
+/** 启动一次：点按钮、键盘 ← →（输入框 / 下拉 / 带修饰键时不触发）都调 onGo(网址) */
 export function seqBind(onGo) {
   if (typeof document === "undefined" || window.__uiSeqBound) return;
   window.__uiSeqBound = true;

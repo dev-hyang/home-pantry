@@ -5006,3 +5006,5 @@ body.scan-mask-open { overflow: hidden; }
 }
 body:has(.ui-seq[data-variant="bar"]) .to-top { display: none; }
 .section:has(.ui-seq[data-variant="bar"]) { padding-bottom: 96px; }
+.seq-row { display: flex; justify-content: flex-end; margin: -2px 0 8px; }
+@media (max-width: 640px) { .seq-row { display: none; } }

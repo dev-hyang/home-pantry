@@ -5,9 +5,12 @@ import { Store } from "../core/store.js";
 import { applyAllQuery, defaultAllEntry } from "../bills/all-views.js";
 import { dirtyFields } from "./unsaved.js";
 import { financeOk } from "../core/finance-access.js";
-import { href, isFormSection, isSubDetail, keepListPages, parseRoute, routeKey } from "../core/router.js";
+import { go, href, isFormSection, isSubDetail, keepListPages, parseRoute, routeKey } from "../core/router.js";
 import { restoreScroll } from "./scroll-restore.js";
-import { seqClear, seqSave } from "../../shared/ui-seq.js";
+import { seqBind, seqClear, seqSave } from "../../shared/ui-seq.js";
+
+/* 详情页的「上一个 / 下一个」（shared/ui-seq.js）：全站统一用 replace 跳转，不增加历史记录，退出一次就回到清单 */
+seqBind((hash) => go(hash, { replace: true }));
 import { inventoryItemOrder } from "../pantry/inv-seq.js";
 import { inc } from "../income/logic.js";
 import { normRange, setFinRange } from "../core/time-range.js";
@@ -65,6 +68,8 @@ function onRoute() {
   if (enteringItem) { state.prevRoute = prev; state.prevHash = fromHash; }
   // 物品详情的「上一件 / 下一件」：从库存清单点进来的那一刻，按清单当前的顺序存一份完整的 id（别处进来 = 没有清单，不显示）
   if (enteringItem && next.section === "item") { if (isListRoute(prev)) seqSave("item", inventoryItemOrder()); else seqClear("item"); }
+  // 设备的顺序是设备清单每次画的时候存的（house/asset-list.js）；不是从设备清单进来的就没有清单
+  if (enteringItem && next.section === "asset" && !(prev.section === "house" && prev.sub === "assets")) seqClear("asset");
   if (next.section === "house" && next.sub === "profile" && !(prev.section === "house" && prev.sub === "profile")) state.houseDraft = null;
   // 房产页面目录 → 账单清单带 ?prop=：进入时按那套房产筛选一次（只在这里套用，之后芯片可以切换）
   // ?prop=all：首页快捷操作进来，每次都回到“全部房产”

@@ -11,6 +11,7 @@ import { dotRow, propertyName } from "../core/alerts.js";
 import { houseBar } from "./property-form.js";
 import { href } from "../core/router.js";
 import { pageLimit, pageMoreBtn, pageSize } from "../core/pager.js";
+import { seqSave } from "../../shared/ui-seq.js";
 import { recallOf } from "./recall.js";
 import { state } from "../core/state.js";
 import { C, H, alertAct, alertBadge, alertText, assetAlerts, isFixture, isPortable, myAssets, retiredAssets } from "./asset-common.js";
@@ -70,6 +71,7 @@ function assetGroups(list) {
   // 四组：设备（一台一条）/ 小家电与季节电器（一台一条）/ 固定装置（一类一条，位置数量在里面）/ 工具
   const sub = (a) => (isFixture(a) ? "fixture" : isPortable(a) ? "portable" : "");
   const group = (kind, g = "") => rows.filter((a) => a.kind === kind && (kind !== "equipment" || sub(a) === g)).sort(sorter);
+  seqSave("asset", [group("equipment"), group("equipment", "portable"), group("equipment", "fixture"), group("tool")].flatMap((l) => l.map((x) => x.id)));   // 设备详情的「上一台 / 下一台」：存清单完整的顺序（不是继续加载截断后的）
   const lim = pageLimit("assets", JSON.stringify([state.propertyId, f])); let left = lim;   // 分批显示：四组按顺序一共只画前 lim 台，组标题的台数仍按完整结果
   const section = (kind, g = "") => {
     const list = group(kind, g);

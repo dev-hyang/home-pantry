@@ -2,6 +2,9 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-01.19", title: { zh: "设备详情：也可以直接看上一台、下一台", en: "Equipment details: jump to the previous or next unit" }, items: [
+    { k: "new", zh: "从「设备保养」的清单点进某台设备后，页面右上（手机在屏幕下方）多了「‹ 3 / 12 ›」，一点就能接着看清单里的上一台、下一台，顺序和你进来时的筛选、排序一致。", en: "After opening a unit from the Equipment list, a ‹ 3 / 12 › control appears at the top right (at the bottom of the screen on a phone): tap it to move to the previous or next unit in the same filtered, sorted list." }
+  ] },
   { v: "2026-12-01.18", title: { zh: "物品详情：可以直接看上一件、下一件", en: "Item details: jump to the previous or next item" }, items: [
     { k: "new", zh: "从库存点进某件物品后，名称右边多了「‹ 3 / 47 ›」，一点就能接着看清单里的上一件、下一件，顺序和你进来时的筛选、排序一致；电脑上还可以按键盘左右键。", en: "After opening an item from Inventory, a ‹ 3 / 47 › control sits beside the name: tap it to move to the previous or next item in the same filtered, sorted list. On a computer you can also use the left and right arrow keys." },
     { k: "new", zh: "手机上这个控件放在屏幕下方、底部导航上面，单手就能点；退出详情时一次就回到库存清单。", en: "On a phone the control floats just above the bottom bar so one thumb can reach it, and leaving the details takes you back to the inventory list in one step." }
