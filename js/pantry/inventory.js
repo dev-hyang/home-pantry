@@ -1,5 +1,4 @@
 import { esc, num } from "../core/util.js";
-import { locationGroups } from "../core/locations.js";
 import { state } from "../core/state.js";
 import { t } from "../core/i18n.js";
 import { orderedCats } from "./inventory-sync-common.js";
@@ -49,13 +48,12 @@ export function spaceFilter(space, { all = false } = {}) {   // all：物品视�
 export function locationFilter(mine, f) {
   const used = new Set(mine.map((x) => x.location).filter(Boolean));
   if (!used.size) return "";
-  const groups = locationGroups().map((g) => ({ ...g, locs: g.locs.filter((l) => used.has(l.name)) })).filter((g) => g.locs.length);
-  const known = new Set(groups.flatMap((g) => g.locs.map((l) => l.name)));
-  const other = [...used].filter((n) => !known.has(n));
-  const opt = (n) => `<option value="${esc(n)}" ${f.loc === n ? "selected" : ""}>${esc(t(n))}</option>`;
+  // 位置文字是「房间 · 点位」：按房间分组（房间在前），组里是用到的房间本身和点位
+  const byRoom = new Map();
+  for (const n of [...used].sort((a, b) => a.localeCompare(b, "zh"))) { const room = n.split(" · ")[0]; (byRoom.get(room) || byRoom.set(room, []).get(room)).push(n); }
+  const opt = (n) => `<option value="${esc(n)}" ${f.loc === n ? "selected" : ""}>${esc(n.split(" · ").map((x) => t(x)).join(" · "))}</option>`;
   return `<select id="invLoc" aria-label="${t("按位置筛选")}"><option value="all">${t("全部位置")}</option>
-    ${groups.map((g) => `<optgroup label="${esc(t(g.name))}">${g.locs.map((l) => opt(l.name)).join("")}</optgroup>`).join("")}
-    ${other.length ? `<optgroup label="${t("其他")}">${other.map(opt).join("")}</optgroup>` : ""}</select>`;
+    ${[...byRoom].map(([room, names]) => `<optgroup label="${esc(t(room))}">${names.map(opt).join("")}</optgroup>`).join("")}</select>`;
 }
 /** 入库时间筛选：不限 / 近 7·30·90 天；选了范围后多一个「新物品 / 补货入库」下拉（口径见 stocked.js） */
 export function addedFilter(f) {

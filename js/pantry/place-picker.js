@@ -1,6 +1,6 @@
 /* 存放位置选择器（2026-11-30.12，位置重构）：物品 / 设备表单里的「放在哪里」= 归属（房产或车辆）→ 房间 → 点位。
  *   · 选项来自 places 表（房屋资料 → 房间与存放位置）：选了哪套房产，就只列那套的房间；点位随房间变。
- *   · 这套房产 / 车辆还没有房间清单时，退回原来的平铺「存放位置」下拉，不挡着录入（旧数据也照样能改）。
+ *   · 这套房产 / 车辆还没有房间清单时不给选位置，提示先去房屋资料生成（旧的平铺位置下拉 2026-12-02.12 已删）。
  *   · 选了车辆又没有「车内」时自动建一个（后备箱、手套箱、座椅下……）。
  *   · 存的是 place_id（点位优先，没选点位就是房间）；location 文字同时写成「房间 · 点位」，旧页面、筛选、备份照样读得到。 */
 import { esc, uid } from "../core/util.js";
@@ -10,7 +10,6 @@ import { Store } from "../core/store.js";
 import { VEHICLE_ROOMS } from "../core/rooms-data.js";
 import { placePath } from "../core/rooms-logic.js";
 import { activeProperties } from "../core/lifecycle.js";
-import { locationField, resolveLocation } from "../core/locations.js";
 import { ownerKey, ownerOptions, showOwner } from "./owner.js";
 import { refreshUnitRows } from "./unit-place.js";
 
@@ -42,7 +41,7 @@ export function placeFields(v, { preset = "", fixedOwner = null, ownerPick = "" 
       <label>${t("点位")}<select name="place_spot" data-search>${spotOptions(roomId, spotId)}</select></label>
       ${old ? `<div class="span-2">${old}</div>` : ""}
     </div>
-    <div class="place-legacy" ${hasRooms ? "hidden" : ""}>${locationField(v.location)}<small class="muted place-note">${t("这一处还没有房间清单：在 房屋资料 → 房间与存放位置 里生成后，这里就能选房间和点位。")}</small></div>
+    <div class="place-norooms" ${hasRooms ? "hidden" : ""}><small class="muted place-note">${t("这一处还没有房间清单：在 房屋资料 → 房间与存放位置 里生成后，这里就能选房间和点位。")}</small></div>
   </div>`;
 }
 
@@ -56,7 +55,7 @@ export async function readPlace(fe, it) {
     return { place_id: p?.id || null, location: p ? placePath(p, places(), false, (s) => s) : null };
   }
   if (roomsMode) return { place_id: null, location: it?.place_id ? null : it?.location || null };   // 清空了房间：原来有 place_id 的位置文字也清掉；旧文字位置保持不变
-  return { place_id: null, location: fe.location ? await resolveLocation(fe) : it?.location || null };
+  return { place_id: null, location: it?.location || null };   // 这一处还没有房间清单：不改位置（先去房屋资料生成）
 }
 
 /** 这辆车按模板还缺的区域 / 点位（按 key 比，用户改过名的不算缺；模板点位只能停用不能删，所以不会把删掉的补回来） */
@@ -82,7 +81,7 @@ export async function syncVehicle(assetId) {
 /** 选了车辆又还没有任何区域时，自动建默认的（表单里选车就能直接选后备箱等点位） */
 export async function ensureVehicle(assetId) { if (!mine(`a:${assetId}`).length) await syncVehicle(assetId); }
 function fill(form, key) {
-  const rooms = form.querySelector(".place-rooms"), legacy = form.querySelector(".place-legacy"), has = roomsOf(key).length > 0;
+  const rooms = form.querySelector(".place-rooms"), legacy = form.querySelector(".place-norooms"), has = roomsOf(key).length > 0;
   const rs = form.elements.place_room, ss = form.elements.place_spot;
   rs.innerHTML = roomOptions(key, ""); ss.innerHTML = spotOptions("", "");
   rooms.hidden = !has; legacy.hidden = has;

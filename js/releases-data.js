@@ -2,6 +2,10 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-02.12", title: { zh: "存放位置只用房屋资料里的房间和点位", en: "Storage locations now come only from the house profile's rooms and spots" }, items: [
+    { k: "better", zh: "去掉旧的那一套固定位置下拉。物品和设备的位置一律从房屋资料里的房间和点位里选；还没有房间清单的房产，会提示先去「房屋资料 → 房间与存放位置」生成。", en: "The old fixed location list is gone. Item and equipment locations are picked from the rooms and spots in the house profile; a property without a room list is asked to generate one first." },
+    { k: "better", zh: "库存页的「按位置筛选」改成按房间分组，组里是房间和它的点位。", en: "The inventory location filter is now grouped by room, with each room's spots inside." },
+  ] },
   { v: "2026-12-02.11", title: { zh: "「位置与数量」改用房屋资料里的房间和点位", en: "Locations & quantities now use the rooms and spots from the house profile" }, items: [
     { k: "better", zh: "设备的「位置与数量」里，每一处的位置改成从这套房产（或这辆车）的房间和点位里选，和上面的「放在哪里」是同一套。", en: "Each place in an item's Locations & quantities is now picked from this property's (or vehicle's) rooms and spots, the same list as Where it is." },
     { k: "better", zh: "还没有房间清单的房产会提示先到「房屋资料 → 房间与存放位置」生成；以前写的位置文字照样显示，重新选一次就换成新的。", en: "If a property has no room list yet you're asked to generate one first; locations you wrote before still show and are replaced when you pick a new one." },
