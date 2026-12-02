@@ -26,6 +26,8 @@ export const C = () => window.CARE;
 export const OWNER_OPTS = ["self", "hoa", "landlord", "property", "varies"];
 /** 固定装置：一类一条（马桶 ×3 是一条），位置和数量在 units：[{ loc, qty, note }] */
 export const isFixture = (a) => !!(a?.t?.fixture || H().isFixtureType?.(a?.type));
+/** 有「位置与数量」一栏：固定装置，以及室内外分体的中央空调、热泵（类型上的 units 标记；仍是一台一条，不进固定装置分组） */
+export const hasUnits = (a) => isFixture(a) || !!(a?.t?.units || H().assetType?.(a?.type)?.units);
 /** 小家电 / 季节电器：一台一条，只是列表里单独一组 */
 export const isPortable = (a) => !!(a?.t?.portable || H().isPortableType?.(a?.type));
 export const unitsOf = (a) => (Array.isArray(a?.units) ? a.units.filter((u) => u && (u.loc || u.note || num(u.qty) > 0)) : []);

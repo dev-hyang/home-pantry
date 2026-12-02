@@ -172,7 +172,7 @@ export function viewAssetForm() {
       ${a ? assetCrumb(a, root, hubHref, sec === "all" ? t("编辑") : t(ASSET_SECTIONS.find((s) => s.id === sec)?.name || "")) : crumbNav([...assetBase(null, veh), { label: veh ? t("添加车辆") : t("添加设备") }])}
       ${wizNew ? vwChrome(v.kind, H().isFixtureType(v.type)) : ""}
       ${a && sec === "notes" ? "" : autofillBar(veh ? "vehicle" : "asset", "#assetForm")}
-      <form id="assetForm" ${wizNew ? `data-vwz="1"` : ""} class="panel ${tool ? "is-tool" : ""} ${veh ? "is-vehicle" : ""} ${H().isFixtureType(v.type) ? "is-fixture" : ""} ${(a && sec && sec !== "all") || wizNew ? "one-sec" : ""}" novalidate ${wizNew ? "" : "data-autosave"}>
+      <form id="assetForm" ${wizNew ? `data-vwz="1"` : ""} class="panel ${tool ? "is-tool" : ""} ${veh ? "is-vehicle" : ""} ${H().isFixtureType(v.type) ? "is-fixture" : ""} ${H().assetType(v.type)?.units ? "has-units" : ""} ${(a && sec && sec !== "all") || wizNew ? "one-sec" : ""}" novalidate ${wizNew ? "" : "data-autosave"}>
         <input type="hidden" name="asset_id" value="${d(a?.id)}">
         ${fromItem ? `<input type="hidden" name="from_item" value="${esc(fromItem.id)}"><p class="hint" style="margin-top:0">${t("由家居耐用品“{name}”升级：补上品牌、安装日期、保修和保养周期后保存。", { name: esc(fromItem.name) })}</p>
           <label class="check-inline" style="margin-bottom:10px"><input type="checkbox" name="drop_item"><span>${t("建好后从家居耐用品里移除这件物品")}</span></label>` : ""}

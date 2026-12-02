@@ -28,12 +28,14 @@ export function onAssetFormChange(e) {
     const first = H().ASSET_TYPES.find((x) => x.kind === e.target.value && (!state.houseProfile || x.region === "both" || x.region === state.houseProfile.region));
     if (H().assetType(cur)?.kind !== e.target.value && first) { fe.type.value = first.id; applyType(fe, first, isNew); }
     f.classList.toggle("is-fixture", !!H().assetType(fe.type.value)?.fixture);
+    f.classList.toggle("has-units", !!H().assetType(fe.type.value)?.units);
   }
   if (e.target.name === "type") {
     const at = H().assetType(e.target.value);
     if (!at) return;
     if (at.kind !== fe.kind.value) { f.querySelector(`input[name="kind"][value="${at.kind}"]`).checked = true; f.classList.toggle("is-tool", at.kind === "tool"); }
     f.classList.toggle("is-fixture", !!at.fixture);
+    f.classList.toggle("has-units", !!at.units);
     applyType(fe, at, isNew);
   }
 }

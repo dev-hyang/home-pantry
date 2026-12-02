@@ -10,10 +10,10 @@ import { href } from "../core/router.js";
 import { moreMenu } from "../core/more-menu.js";
 import { priceOrNull, pricesOk } from "../core/finance-access.js";
 import { t } from "../core/i18n.js";
-import { H, isFixture } from "./asset-common.js";
+import { H, hasUnits } from "./asset-common.js";
 
 /** 设备档案的分区（和表单的分区一致；「位置与数量」只有固定装置才有） */
-export const equipmentSections = (a) => ASSET_SECTIONS.filter((s) => !s.veh && (!s.fx || isFixture(a)));
+export const equipmentSections = (a) => ASSET_SECTIONS.filter((s) => !s.veh && (!s.fx || hasUnits(a)));
 
 /** 概要卡里的关键信息：[标签, 已转义的值]，没填的不列（来源：基本信息、年份与保修、寿命与保养周期、费用与负责方、备注） */
 function keyFacts(a) {

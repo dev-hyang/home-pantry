@@ -2,6 +2,11 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-02.9", title: { zh: "中央空调分室内外记位置，保养提示分开写", en: "Central AC: indoor and outdoor parts, with separate care tips" }, items: [
+    { k: "better", zh: "「中央空调」改名「中央空调（室外机 + 室内盘管）」，还是一台设备；现在可以在「位置与数量」里分别写室外机和室内盘管各在哪里。热泵也一样。", en: "Central AC is now \"Central AC (condenser + coil)\" — still one device, but you can note where the outdoor unit and the indoor coil are. Heat pumps work the same way." },
+    { k: "better", zh: "空调的检查卡把室外机（翅片、周围空间、异响）和室内（滤网、冷凝水管、盘管）的检查与保养分开写。", en: "The AC check card now separates outdoor-unit checks (fins, clearance, noise) from indoor ones (filter, condensate drain, coil)." },
+    { k: "better", zh: "设备页去掉了底部的「记保养」按钮，要记保养请点概要卡右上角 ⋮ 里的「保养」。", en: "The Log service button at the bottom of the equipment page is gone — use Service in the card's ⋮ menu." },
+  ] },
   { v: "2026-12-02.8", title: { zh: "设备页更简洁：先看概要卡，细节在「详情」里", en: "Simpler equipment page: a summary card first, details one tap away" }, items: [
     { k: "new", zh: "设备页最上面多了一张概要卡：品牌型号、位置、安装日期、保修、保养周期、负责人、备注一眼看完；点卡片进详情，右上角 ⋮ 里有 详情、编辑、保养、删除。", en: "The equipment page now opens with a summary card showing brand, location, dates, warranty, service cycle, owner and notes. Tap it for details; the ⋮ menu has Details, Edit, Service and Delete." },
     { k: "better", zh: "原来「档案」里的各行收进「详情」页，做成可折叠的分块：默认只展开第一块，每块有自己的「编辑」；菜单里的「编辑」则一次打开全部字段。", en: "The old record rows now live on a Details page as collapsible sections: only the first is open, each has its own Edit button, while Edit in the menu opens every field at once." },

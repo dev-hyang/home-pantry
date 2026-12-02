@@ -57,7 +57,6 @@ export function assetHub(a, root) {
     ${veh ? "" : recallBanner(a)}
     ${veh ? assetSummary(a) : assetProfileCard(a, assetSummary(a))}
     ${hubList(more)}
-    <div class="ui-acts" style="margin-top:14px"><a class="ui-btn" data-tone="primary" href="${base}?log=1">${t("记保养")}</a></div>
   </section>`;
 }
 /** 车辆概览（参考房屋概览）：基本信息卡 → 导航豆腐块（各带小统计）→ 记保养。删除车辆放在名称旁 ⋮ 里 */

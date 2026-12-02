@@ -13,7 +13,7 @@ import { readAsset } from "./asset-read.js";
 const REVIEW = { id: "review", icon: "✅", name: "确认" };
 /** 内容步骤（不含确认）：kind = equipment | tool | vehicle；fixture = 设备是不是固定装置（才有「位置与数量」） */
 export const contentSteps = (kind, fixture) => (kind === "vehicle" ? vehSteps() : ASSET_SECTIONS.filter((s) => !s.veh && (!s.fx || (fixture && kind === "equipment")) && !(s.id === "cost" && !pricesOk())));
-const kindOf = (f) => f.elements.kind.value, fixtureOf = (f) => f.classList.contains("is-fixture");
+const kindOf = (f) => f.elements.kind.value, fixtureOf = (f) => f.classList.contains("is-fixture") || f.classList.contains("has-units");
 const stepsOf = (f) => [...contentSteps(kindOf(f), fixtureOf(f)), REVIEW];
 const stepNo = (list, id) => Math.max(0, list.findIndex((s) => s.id === id));
 const nowText = (list, id) => { const i = stepNo(list, id); return `<b>${esc(t("第 {n} 步，共 {m} 步", { n: i + 1, m: list.length }))}</b> · ${esc(t(list[i].name))}`; };

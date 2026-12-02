@@ -315,8 +315,8 @@
   const ASSET_TYPES = [
     { id: "furnace",        name: "暖风炉",           en: "Furnace",            icon: "🔥", kind: "equipment", life: 18, interval: 12, system: "hvac",         region: "na",   when: ["f:forced_air"],   tip: "每年采暖季前检修一次；滤网 1–3 个月换。" },
     { id: "boiler",         name: "锅炉",             en: "Boiler",             icon: "♨️", kind: "equipment", life: 20, interval: 12, system: "hvac",         region: "na",   when: ["f:boiler"],       tip: "每年采暖季前检修、给暖气片放气。" },
-    { id: "heat_pump",      name: "热泵",             en: "Heat pump",          icon: "🌡️", kind: "equipment", life: 15, interval: 12, system: "hvac",         region: "na",   when: ["f:heat_pump"],    tip: "每年检修一次，室外机保持通风。" },
-    { id: "ac",             name: "中央空调",         en: "Central AC",         icon: "❄️", kind: "equipment", life: 15, interval: 12, system: "hvac",         region: "both", when: ["f:central_ac"],   tip: "每年入夏前检修，清洗室外机翅片。" },
+    { id: "heat_pump",      name: "热泵",             en: "Heat pump",          icon: "🌡️", units: true, kind: "equipment", life: 15, interval: 12, system: "hvac",         region: "na",   when: ["f:heat_pump"],    tip: "每年检修一次，室外机保持通风。" },
+    { id: "ac",             name: "中央空调（室外机 + 室内盘管）", en: "Central AC (condenser + coil)", icon: "❄️", units: true, kind: "equipment", life: 15, interval: 12, system: "hvac",         region: "both", when: ["f:central_ac"],   tip: "每年入夏前检修，清洗室外机翅片。" },
     { id: "wall_boiler",    name: "壁挂炉",           en: "Wall-hung boiler",   icon: "♨️", kind: "equipment", life: 12, interval: 12, system: "hvac",         region: "cn",   when: ["f:wall_boiler"],  tip: "每年供暖前年检、补水、清洗换热器。" },
     { id: "floor_heating",  name: "地暖",             en: "Floor heating",      icon: "🔥", kind: "equipment", life: 30, interval: 24, system: "hvac",         region: "cn",   when: ["f:floor_heating"], tip: "每 2–3 年清洗一次管路。" },
     { id: "fresh_air",      name: "新风系统",         en: "Fresh air system",   icon: "🌬️", kind: "equipment", life: 12, interval: 4,  system: "hvac",         region: "cn",   when: ["f:fresh_air"],    tip: "3–6 个月换滤网，雾霾季更勤。" },

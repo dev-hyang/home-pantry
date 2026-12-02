@@ -1758,7 +1758,7 @@ body.editing .minibar { display: none; }
 .task-row, .alert-row { flex-wrap: wrap; }
 
 /* ── 固定装置：位置与数量（设备表单）；出了问题？诊断与配件页 ── */
-#assetForm:not(.is-fixture) .fx-only { display: none; }
+#assetForm:not(.is-fixture):not(.has-units) .fx-only { display: none; }
 .unit-row { display: grid; grid-template-columns: minmax(0, 1.4fr) 64px minmax(0, 2fr) auto; gap: 6px; align-items: center; margin-bottom: 6px; }
 .unit-row select, .unit-row input { margin: 0; min-width: 0; }
 .unit-row .ui-btn { padding: 0 8px; min-height: 36px; }
