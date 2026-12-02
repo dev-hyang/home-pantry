@@ -3,7 +3,6 @@
  *   （扫描 / 从补货清单）和手动填写的表单；?kind=existing|new 记着选了哪个（旧链接 ?form=existing|new 同效）；
  *   ?form=restock = 补货清单页；?mode=photo[&kind=…] = 扫描页。保存后回到购物车。
  * 已有物品：下拉（按分类分组、可输入搜索）选库存里的物品，单位和分类跟着库存走；新物品：写名字，保存时库存里有相同 / 相近的，会问是不是改成加已有物品。 */
-import { itemLabel } from "../core/item-names.js";
 import { numAttrs } from "../core/ui-num.js";
 import { esc } from "../core/util.js";
 import { crumbNav } from "../core/hub.js";
@@ -25,7 +24,7 @@ const crumb = (label) => crumbNav([{ href: href("pantry"), label: t("储藏") },
 export function itemPickOptions() {
   const cats = window.CATEGORIES || [], by = new Map();
   for (const i of state.items) (by.get(i.category) || by.set(i.category, []).get(i.category)).push(i);
-  const opt = (i) => `<option value="${esc(i.id)}" data-unit="${esc(i.unit || "")}" data-cat="${esc(i.category || "other")}">${esc(itemLabel(i))}</option>`;
+  const opt = (i) => `<option value="${esc(i.id)}" data-unit="${esc(i.unit || "")}" data-cat="${esc(i.category || "other")}">${esc(i.name)}</option>`;
   const known = cats.filter((c) => by.has(c.id)).map((c) => `<optgroup label="${esc(`${c.icon} ${t(c.name)}`)}">${by.get(c.id).sort((a, b) => a.name.localeCompare(b.name)).map(opt).join("")}</optgroup>`);
   const rest = state.items.filter((i) => !cats.some((c) => c.id === i.category));
   return `<option value="">${t("请选择库存里的物品…")}</option>${known.join("")}${rest.length ? `<optgroup label="${esc(t("其他"))}">${rest.map(opt).join("")}</optgroup>` : ""}`;

@@ -1,5 +1,4 @@
 /* 录入购物：交互（文件、文字、行内联动）。 */
-import { itemLabel } from "../core/item-names.js";
 import { $, catOf, fmt, num, spaceOf, toast, todayISO } from "../core/util.js";
 import { FEES_CAT, normalize, parseJson, scanPrompt, unitNote } from "./scan-parse.js";
 import { Store } from "../core/store.js";
@@ -119,7 +118,7 @@ function nameMatch(row, name) {
   if (!hint) return;
   const near = same ? [] : similarItems(name, { spaces: scanSpaces() });
   hint.hidden = !same && !near.length;
-  hint.textContent = same ? (sel?.value === "__skip" ? t("已有「{name}」；要补它的库存，在「放进库存」里选它", { name: itemLabel(same) }) : t("已有「{name}」，会补到它的库存", { name: itemLabel(same) })) : near.length ? t("相近的已有物品：{list}。是同一样东西就在「放进库存」里选它", { list: near.map(itemLabel).join("、") }) : "";
+  hint.textContent = same ? t("已有「{name}」，会补到它的库存", { name: same.name }) : near.length ? t("相近的已有物品：{list}。是同一样东西就在「放进库存」里选它", { list: near.map((i) => i.name).join("、") }) : "";
 }
 /** 线上订单发给 AI 之前的确认：说清楚发什么（文字已在本机抹掉个人信息）、图片会原样发送 */
 function orderSendWarn() {

@@ -23,10 +23,10 @@ export const cloudPantry = {
     else this.must(await this.sb.from("custom_categories").insert(row));
   },
   async deleteCategory(id) { this.must(await this.sb.from("custom_categories").delete().eq("id", id)); },
-  async listItemAliases() { return this.must(await this.sb.from("item_aliases").select("id,item_id,alias,lang").eq("household_id", this.hid)); },
+  async listItemAliases() { return this.must(await this.sb.from("item_aliases").select("id,item_id,alias").eq("household_id", this.hid)); },
   async setItemAliases(itemId, list) {
     this.must(await this.sb.from("item_aliases").delete().eq("household_id", this.hid).eq("item_id", itemId));
-    if (list.length) this.must(await this.sb.from("item_aliases").upsert(list.map((a) => ({ household_id: this.hid, item_id: itemId, alias: a.alias ?? a, ...(a.lang ? { lang: a.lang } : {}) })), { onConflict: "household_id,alias_key", ignoreDuplicates: true }));
+    if (list.length) this.must(await this.sb.from("item_aliases").upsert(list.map((alias) => ({ household_id: this.hid, item_id: itemId, alias })), { onConflict: "household_id,alias_key", ignoreDuplicates: true }));
   },
   async addItemAlias(itemId, alias) { this.must(await this.sb.from("item_aliases").upsert({ household_id: this.hid, item_id: itemId, alias }, { onConflict: "household_id,alias_key", ignoreDuplicates: true })); },
   async listTerms() { return this.must(await this.sb.from("custom_terms").select("*").eq("household_id", this.hid)); },

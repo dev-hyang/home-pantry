@@ -1,6 +1,6 @@
 /* 设备（非车辆）的「概要卡」和「详情页」：
  * 概要卡 = 枢纽页最上面一张卡（图标 + 名称 + 一眼能看完的关键信息 + ⋮ 菜单），整张卡可点 → 详情；
- * 详情页 = 档案各分区做成可折叠的块（默认只展开第一块），每块有自己的「编辑」。字段口径见 asset-facts.js / asset-form.js。 */
+ * 详情页 = 档案各分区各一张卡，右上角有自己的「编辑」。字段口径见 asset-facts.js / asset-form.js。 */
 import { ASSET_SECTIONS } from "./asset-supplies.js";
 import { equipmentFacts } from "./asset-facts.js";
 import { ageText, assetCrumb } from "./asset-list.js";
@@ -41,15 +41,14 @@ export function assetProfileCard(a, summary) {
   </div>`;
 }
 
-/** 详情页：每个分区一块可折叠的卡（第一块默认展开），块里是该分区已填的字段 + 自己的「编辑」 */
+/** 详情页：每个分区一张普通卡（图标 + 标题 + 右上角「编辑」），卡里是该分区已填的字段；样式和车辆资料页一致 */
 export function assetDetailPage(a, root) {
   const base = href("asset", a.id);
-  const blocks = equipmentSections(a).map((s, i) => `<details class="panel prof-fold"${i === 0 ? " open" : ""}>
-      <summary><span class="mi" aria-hidden="true">${s.icon}</span><b>${t(s.name)}</b><span class="ui-chev" aria-hidden="true">›</span></summary>
-      <div class="prof-fold-body">${equipmentFacts(a, s.id)}
-        <div class="ui-acts"><a class="ui-btn" data-size="sm" data-tone="ghost" href="${base}?sec=${s.id}" aria-label="${esc(t("编辑 {name}", { name: t(s.name) }))}">${t("编辑")}</a></div></div>
-    </details>`).join("");
+  const cards = equipmentSections(a).map((s) => `<section class="panel prof-card" aria-labelledby="ap-${s.id}"><header class="prof-head"><span class="mi" aria-hidden="true">${s.icon}</span>
+      <div class="prof-t"><h3 id="ap-${s.id}">${t(s.name)}</h3></div>
+      <a class="ui-btn prof-edit" data-size="sm" data-tone="ghost" href="${base}?sec=${s.id}" aria-label="${esc(t("编辑 {name}", { name: t(s.name) }))}">${t("编辑")}</a></header>
+      ${equipmentFacts(a, s.id)}</section>`).join("");
   return `<section class="section menu-page">${assetCrumb(a, root, base, t("设备详情"))}
     <div class="section-head"><h2>${esc(assetName(a))}</h2></div>
-    <div class="prof-folds">${blocks}</div></section>`;
+    <div class="prof-grid prof-one">${cards}</div></section>`;
 }

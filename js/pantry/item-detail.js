@@ -7,7 +7,6 @@ import { visibleLocation } from "../core/place-text.js";
 import { storageCond } from "../core/storage-cond.js";
 import { state } from "../core/state.js";
 import { aliasesOf } from "../core/item-match.js";
-import { altOf, itemLabel } from "../core/item-names.js";
 import { moreMenu } from "../core/more-menu.js";
 import { MUTE_FOREVER, catOf, du, esc, fmt, fmtDate, num, spaceOf, stampText, todayISO } from "../core/util.js";
 import { href } from "../core/router.js";
@@ -32,7 +31,7 @@ function basicFacts(it, spaceInfo) {
   const sp = spaceOf(it.category), info = spaceInfo.find(([s]) => s === sp), gear = sp === "gear", c = catOf(it.category);
   const assets = Array.isArray(it.asset_ids) ? linkableAssets().filter((a) => it.asset_ids.includes(a.id)).map(assetLabel) : [];
   const ok = ownerKey(it);
-  return dl([fact(t("另一语言名称"), esc(altOf(it)?.alias || "")), fact(t("别名"), aliasesOf(it.id).map(esc).join("、")), fact(t("组别"), info ? `${info[1]} ${esc(t(info[2]))}` : ""), fact(t("大类"), `${c.icon || ""} ${esc(t(c.name))}`.trim()), fact(t("小类"), it.subcategory ? esc(t(it.subcategory)) : ""), fact(t("适用人群"), audienceFact(it)),
+  return dl([fact(t("别名"), aliasesOf(it.id).map(esc).join("、")), fact(t("组别"), info ? `${info[1]} ${esc(t(info[2]))}` : ""), fact(t("大类"), `${c.icon || ""} ${esc(t(c.name))}`.trim()), fact(t("小类"), it.subcategory ? esc(t(it.subcategory)) : ""), fact(t("适用人群"), audienceFact(it)),
     fact(t("存放条件"), storageCond(it) ? `${storageCond(it).icon} ${esc(t(storageCond(it).label))}` : ""), fact(t("位置"), visibleLocation(it) ? esc(visibleLocation(it)) : ""), gear ? "" : fact(t("保质期至"), it.expiry_date ? esc(fmtDate(it.expiry_date)) : ""),
     sp === "house" && showOwner() && ok ? fact(t("归属"), esc(ownerName(ok))) : "", sp === "house" && assets.length ? fact(t("关联设备"), assets.map(esc).join("、")) : ""]);
 }
@@ -63,7 +62,7 @@ export function viewItemDetail(it, ctx) {
   const nav = seqNav(seqLoad("item"), it.id, (x) => state.items.some((i) => i.id === x)), labels = nav ? SEQ_LABELS() : null;
   return `<section class="section">
     ${crumbNav([...ctx.crumbBase, { label: it.name, icon: c.icon }])}
-    <div class="panel item-head"><div class="ih-top"><div class="ih-main"><div class="ih-id"><span class="mi" aria-hidden="true">${c.icon || "📦"}</span><h2 class="ih-name">${esc(itemLabel(it))}</h2></div>${flags ? `<span class="ih-flags">${flags}</span>` : ""}</div><div class="ih-acts">${seqHTML(nav, labels, "card", itemHash)}${menu}</div></div></div>
+    <div class="panel item-head"><div class="ih-top"><div class="ih-main"><div class="ih-id"><span class="mi" aria-hidden="true">${c.icon || "📦"}</span><h2 class="ih-name">${esc(it.name)}</h2></div>${flags ? `<span class="ih-flags">${flags}</span>` : ""}</div><div class="ih-acts">${seqHTML(nav, labels, "card", itemHash)}${menu}</div></div></div>
     <div class="prof-grid bill-detail-grid">${cards}</div>${seqHTML(nav, labels, "bar", itemHash)}
     ${gear ? "" : stockLogPanel(e || it)}
     ${stampText(it) ? `<p class="record-meta">${esc(stampText(it))}${Store.mode === "cloud" && memberName(it.updated_by) ? `（${esc(memberName(it.updated_by))}）` : ""}</p>` : ""}

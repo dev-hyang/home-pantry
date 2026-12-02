@@ -2,7 +2,6 @@ import { hintHtml } from "../core/cat-hints.js";
 import { numAttrs } from "../core/ui-num.js";
 import { state } from "../core/state.js";
 import { aliasesOf, findItem, similarItems } from "../core/item-match.js";
-import { altOf, itemLabel, suggestAlt } from "../core/item-names.js";
 import { similarAssets } from "./inv-assets.js";
 import { assetName } from "../house/assets-logic.js";
 import { copyOf } from "../core/more-menu.js";
@@ -140,10 +139,6 @@ export function viewItemForm() {
               <input name="aliases" maxlength="200" autocomplete="off" placeholder="${esc(t("同一样东西的其他叫法，用逗号隔开，例如：milk, 牛乳"))}" value="${esc(it ? aliasesOf(it.id).join(", ") : "")}">
               <small class="muted">${t("录入购物、购物车、记花费写成这些叫法，也会对上这件")}</small>
             </label>
-            <label class="span-2">${t("另一语言名称（选填）")}
-              <input name="name_alt" maxlength="60" autocomplete="off" placeholder="${esc(t("例如：Milk / 牛奶"))}" value="${esc(altOf(it || {})?.alias || "")}" data-auto="${it && altOf(it) ? "" : "1"}">
-              <small class="muted">${t("名称是中文就填英文，反过来也行。界面切到另一种语言时显示它；录入时写成哪一种，都对得上这件")}</small>
-            </label>
             ${spacePick(spaceOf(v.category), !it)}
             <label>${t("大类")}
               <select name="category" required data-search data-cat-hint>${categoryOptions(v.category, { withOther: false, only: spaceOf(v.category) })}</select>${hintHtml(v.category)}
@@ -213,10 +208,8 @@ document.addEventListener("input", (e) => {
   }   // 手动改过单位就不再按名字猜
   if (e.target.name === "category" && e.target.closest?.("#itemForm")) syncAudience(e.target.form);   // 药品健康、个人护理、母婴耗材显示「适用人群」
   if ((e.target.name === "category" || e.target.name === "subcategory") && e.target.closest?.("#itemForm") && e.isTrusted) { e.target.form.dataset.catTouched = "1"; return; }   // 自己选过分类：不再按名字改
-  if (e.target.name === "name_alt" && e.isTrusted) { e.target.dataset.auto = ""; return; }   // 自己填过：不再按名字建议
   if (e.target.name !== "name" || !e.target.closest?.("#itemForm")) return;
   guessCategory(e.target.form, e.target.value);
-  { const alt = e.target.form.elements.name_alt; if (alt && alt.dataset.auto === "1") alt.value = suggestAlt(e.target.value); }   // 新物品、另一语言名称还没自己填过：按站内字典建议（牛奶 ↔ Milk），字典里没有就留空
   const hint = document.getElementById("itemNameHint"), f = e.target.form; if (!hint || !f) return;
   const u = f.elements.unit;   // 新物品、单位还没手动改过：按名字猜包装单位（牛奶 → 瓶、大米 → 袋），猜不出就是「个」
   if (u?.dataset.auto === "1") {   // 单位下拉：值是统一写法；猜出来的不在选项里就补一个
@@ -227,6 +220,6 @@ document.addEventListener("input", (e) => {
   const id = f.elements.item_id.value || null, same = findItem(e.target.value, { exceptId: id }), near = same ? [] : similarItems(e.target.value, { exceptId: id });
   const eq = !same && !near.length ? similarAssets(e.target.value)[0] : null;   // 设备档案里已有同名 / 相近的设备：只提醒，不拦着
   hint.hidden = !same && !near.length && !eq;
-  const link = (i) => `<a href="${href("item", i.id)}">${esc(itemLabel(i))}</a>`;
+  const link = (i) => `<a href="${href("item", i.id)}">${esc(i.name)}</a>`;
   hint.innerHTML = same ? t("已有同名物品：{link}", { link: link(same) }) : near.length ? t("相近的已有物品：{list}", { list: near.map(link).join("、") }) : eq ? t("设备档案里已有「{link}」，不用再记一件（只想记数量也可以继续）", { link: `<a href="${href("asset", eq.id)}">${esc(assetName(eq))}</a>` }) : "";
 });

@@ -1,5 +1,4 @@
 /* 设备表单（整页；编辑时下方带保养记录）：类型、车辆字段、位置与数量、保养计划。 */
-import { termAltField } from "../core/term-alt.js";
 import { numAttrs } from "../core/ui-num.js";
 import { ASSET_SECTIONS, suppliesSection } from "./asset-supplies.js";
 import { SECTIONS, go, href } from "../core/router.js";
@@ -187,7 +186,6 @@ export function viewAssetForm() {
             <label>${t("名称")}
               <input name="name" required maxlength="60" autocomplete="off" placeholder="${veh ? t("例如：白色 RAV4") : t("例如：Carrier 暖风炉")}" value="${d(v.name)}">
             </label>
-            ${termAltField(v.name || "")}
             ${veh ? placeFields(v, { fixedOwner: `p:${v.property_id || state.propertyId}` }) : placeFields(v, { ownerPick: `p:${v.property_id || state.propertyId}`, preset: r.q.get("veh") ? `a:${r.q.get("veh")}` : "" })}
             <label>${t("品牌")}
               <input name="brand" maxlength="40" value="${d(v.brand)}">

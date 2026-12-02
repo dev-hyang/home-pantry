@@ -74,14 +74,6 @@ export function enOf(term) {
   return EN[term] || "";
 }
 
-let zhByEn = null;
-/** 英文 → 简体（字典反查，不分大小写）：字典还没加载返回空串（并开始加载，加载完界面会重画一次） */
-export function zhOf(en) {
-  if (!enLoaded) { loadEN(); return ""; }
-  if (!zhByEn) { zhByEn = new Map(); for (const [k, v] of Object.entries(EN)) { const key = String(v).trim().toLowerCase(); if (key && !zhByEn.has(key)) zhByEn.set(key, k); } }
-  return zhByEn.get(String(en ?? "").trim().toLowerCase()) || "";
-}
-
 /** 翻译一条文案；params 替换 {name} 占位符 */
 export function t(zh, params) {
   if (zh == null || zh === "") return "";

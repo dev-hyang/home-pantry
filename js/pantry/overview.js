@@ -2,7 +2,6 @@
  *   ① 仪表卡片：全部库存（所有组别汇总）+ 日常消耗品 / 汽车房屋消耗品 / 家居耐用品（缺货、少货、临期的件数 + 共几件，点进库存下对应的二级页）；录入购物在第二行，最近入库前面
  *   ② 该补货了   ③ 先吃这些（有临期的才有）   ④ 问咩咩：几个现成的问题，默认折叠，点开才看提问按钮和回答
  * 添加物品的「＋」只在库存页保留，概览不放。 */
-import { itemLabel } from "../core/item-names.js";
 import { state } from "../core/state.js";
 import { alertsOf } from "../core/logic.js";
 import { askInline } from "../core/ask.js";
@@ -98,7 +97,7 @@ export function viewDashboard() {
       <div class="section-head"><h2 id="h-exp">${t("先吃这些")}</h2><p>${t("菜单推荐会优先用到它们")}</p></div>
       <div class="panel"><ul class="restock-list">${expiring.slice(0, 6).map((it) => `<li>
         <span class="badge b-exp">${it.exp === "expired" ? t("已过期") : it.expDays === 0 ? t("今天到期") : t("{d} 天后到期", { d: it.expDays })}</span>
-        <div class="grow"><span class="name">${esc(itemLabel(it))}</span><small>${esc(t(it.location || ""))} ${t("剩 {q} {u}", { q: fmt(it.dqty), u: esc(t(it.du)) })}</small></div>${it.exp === "expired" && it.qty > 0 ? discardBtn(it) : ""}</li>`).join("")}</ul></div>
+        <div class="grow"><span class="name">${esc(it.name)}</span><small>${esc(t(it.location || ""))} ${t("剩 {q} {u}", { q: fmt(it.dqty), u: esc(t(it.du)) })}</small></div>${it.exp === "expired" && it.qty > 0 ? discardBtn(it) : ""}</li>`).join("")}</ul></div>
     </section>` : ""}
 
     <section class="section" aria-labelledby="h-ovask">

@@ -2,6 +2,10 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-02.10", title: { zh: "设备详情改成普通分块；去掉「另一语言名称」", en: "Equipment details as plain sections; the other-language name field is removed" }, items: [
+    { k: "better", zh: "设备详情页不再折叠：每个分区一张卡，「编辑」按钮在卡片右上角，和车辆资料页一致。", en: "The equipment details page no longer collapses: each section is a card with its Edit button at the top right, like the vehicle profile." },
+    { k: "better", zh: "去掉物品、设备、账单表单里的「另一语言名称（选填）」，以及按它切换显示和找重复的做法；已经填过的内容不会被删。", en: "The optional other-language name is gone from item, equipment and bill forms, along with the display switching and duplicate hints built on it. Anything you already entered is kept." },
+  ] },
   { v: "2026-12-02.9", title: { zh: "中央空调分室内外记位置，保养提示分开写", en: "Central AC: indoor and outdoor parts, with separate care tips" }, items: [
     { k: "better", zh: "「中央空调」改名「中央空调（室外机 + 室内盘管）」，还是一台设备；现在可以在「位置与数量」里分别写室外机和室内盘管各在哪里。热泵也一样。", en: "Central AC is now \"Central AC (condenser + coil)\" — still one device, but you can note where the outdoor unit and the indoor coil are. Heat pumps work the same way." },
     { k: "better", zh: "空调的检查卡把室外机（翅片、周围空间、异响）和室内（滤网、冷凝水管、盘管）的检查与保养分开写。", en: "The AC check card now separates outdoor-unit checks (fins, clearance, noise) from indoor ones (filter, condensate drain, coil)." },

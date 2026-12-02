@@ -1,5 +1,4 @@
 /* 账单的保存：保存账单、保存缴费、删除、核对、关联设备。 */
-import { saveTermAlt } from "../core/term-alt.js";
 import { Store } from "../core/store.js";
 import { advanceDue, initialDue } from "./logic.js";
 import { beforeDeletePayment, splitBillPayment } from "./debt-logic.js";
@@ -57,7 +56,6 @@ export async function saveBillForm(f, { silent = false } = {}) {
   const btn = f.querySelector('button[type="submit"]'); btn.disabled = true;
   try {
     await Store.saveBill(b);
-    await saveTermAlt(name, fe.term_alt?.value).catch(() => {});   // 另一语言名称（custom_terms）
     if (silent) return true;
     toast(b.id ? t("已保存修改") : t("已添加 {name}", { name }));
     leaveBill(true);

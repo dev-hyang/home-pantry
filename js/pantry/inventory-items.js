@@ -1,4 +1,3 @@
-import { itemLabel } from "../core/item-names.js";
 import { numAttrs } from "../core/ui-num.js";
 import { viewSwitch } from "../core/view-switch.js";
 import { $, catOf, esc, fmt, fmtShort, inSpace, isGear, num, spaceOf, stampText, todayISO } from "../core/util.js";
@@ -119,7 +118,7 @@ export function itemRow(it) {
   const meta = [`${c.icon} ${esc(t(it.subcategory || c.name))}`, ownerTag(it) && `<span class="own-tag">${esc(ownerTag(it))}</span>`, storageCond(it) && `${storageCond(it).icon} ${esc(t(storageCond(it).label))}`, visibleLocation(it) && `📍${esc(visibleLocation(it))}`, audienceLabel(it) && `👥${esc(audienceLabel(it))}`,
     it.daysLeft != null && it.qty > 0 && `${t("约够 {d} 天", { d: Math.max(0, Math.floor(it.daysLeft)) })}`, showStock() && esc(stockStamp(it, state.filter.addKind))].filter(Boolean).join(" · ");
   const badges = `${it.status !== "ok" ? `<span class="badge ${st.cls}">${t(st.label)}</span>` : remindChip(it, !!state.invSel)}${it.exp ? `<span class="badge b-exp">${it.exp === "expired" ? t("已过期") : t("{d} 天内到期", { d: it.expDays })}</span>` : ""}${inList ? cartTag() : ""}`;
-  const step = Units.step(it.du), nm = esc(itemLabel(it)), sel = state.invSel, on = sel?.has(it.id);
+  const step = Units.step(it.du), nm = esc(it.name), sel = state.invSel, on = sel?.has(it.id);
   const rowAttrs = sel ? `data-row-sel="${it.id}"` : `data-row-open="${esc(href("item", it.id))}" data-swipe-del="item" data-swipe-alt="item" data-swipe-alt-label="${esc(t("加入购物车"))}" data-swipe-alt-go="${esc(t("松手加入"))}"`;
   const lp = sel ? "" : lpAttr([{ label: t("详情"), href: href("item", it.id), first: true }, { label: t("加入购物车"), action: "inv-shop", data: { id: it.id } }, { label: t("多选"), action: "inv-sel-start", data: { id: it.id } }, { label: t("删除"), action: "inv-del", data: { id: it.id }, danger: true }], it.name);
   return `<li class="ui-row inv-row st-${it.status}${on ? " is-picked" : ""}" data-id="${it.id}" ${rowAttrs} ${lp}>
@@ -249,9 +248,9 @@ export function itemCard(it) {
     return `<article class="item is-gear" aria-label="${esc(`${it.name}，${fmt(it.dqty)} ${du}${visibleLocation(it) ? t("，在{loc}", { loc: visibleLocation(it) }) : ""}`)}">
       <span class="gear-ico" aria-hidden="true">${catOf(it.category).icon}</span>
       <div class="item-main">
-        <div class="item-title"><button type="button" data-action="edit" data-id="${it.id}">${esc(itemLabel(it))}</button></div>
+        <div class="item-title"><button type="button" data-action="edit" data-id="${it.id}">${esc(it.name)}</button></div>
         <div class="item-meta">${meta}</div>
-        ${it.qty > 0 ? `<div class="item-acts"><button type="button" class="link-name" data-action="gear-broke" data-id="${it.id}" aria-label="${esc(itemLabel(it))} — ${esc(t("损坏了，换新"))}">🔨 ${t("损坏了，换新")}</button></div>` : ""}
+        ${it.qty > 0 ? `<div class="item-acts"><button type="button" class="link-name" data-action="gear-broke" data-id="${it.id}" aria-label="${esc(it.name)} — ${esc(t("损坏了，换新"))}">🔨 ${t("损坏了，换新")}</button></div>` : ""}
       </div>
       <div class="qty"><output>${fmt(it.dqty)}<small>${esc(du)}</small></output></div>
     </article>`;
@@ -272,7 +271,7 @@ export function itemCard(it) {
       ${it.minMark != null ? `<span class="tick" style="bottom:${it.minMark * 100}%"></span>` : ""}
     </div>
     <div class="item-main">
-      <div class="item-title"><button type="button" data-action="edit" data-id="${it.id}">${esc(itemLabel(it))}</button>
+      <div class="item-title"><button type="button" data-action="edit" data-id="${it.id}">${esc(it.name)}</button>
         ${it.status !== "ok" ? `<span class="badge ${st.cls}">${t(st.label)}</span>` : ""}${it.muted ? `<span class="badge b-muted" title="${t("已设为不提醒；编辑页里可以恢复")}">🔕 ${t("不提醒")}</span>` : ""}${expBadge}</div>
       <div class="item-meta">${meta}</div>
     </div>

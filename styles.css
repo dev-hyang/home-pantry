@@ -5049,18 +5049,6 @@ body:has(.ui-seq[data-variant="bar"]) .to-top { display: none; }
 .asset-prof-card .asset-badges { margin: 10px 0 4px; }
 .asset-prof-card .record-meta { margin: 0 0 6px !important; }
 .asset-prof-card .fact-grid { margin-top: 6px; }
-.prof-folds { display: grid; gap: 12px; }
-.prof-fold { padding: 0; }
-.prof-fold > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 12px; padding: 10px 16px; min-height: 56px; box-sizing: border-box; }
-.prof-fold > summary::-webkit-details-marker { display: none; }
-.prof-fold > summary b { flex: 1; min-width: 0; font-size: 16px; font-weight: 600; }
-.prof-fold > summary .mi { flex: none; width: 36px; height: 36px; border-radius: 10px; background: var(--surface-2); display: inline-flex; align-items: center; justify-content: center; font-size: 19px; }
-.prof-fold > summary .ui-chev { color: var(--muted); font-size: 20px; line-height: 1; transition: transform .15s; }
-.prof-fold[open] > summary { border-bottom: 1px solid var(--line); }
-.prof-fold[open] > summary .ui-chev { transform: rotate(90deg); }
-.prof-fold > summary:focus-visible { outline: 2px solid var(--focus, var(--pine)); outline-offset: -2px; border-radius: var(--r-lg); }
-.prof-fold-body { padding: 8px 16px 14px; }
-.prof-fold-body .fact { grid-template-columns: 8em 1fr; }
-.prof-fold-body .ui-acts { margin-top: 10px; }
-.prof-fold-body .ui-acts { justify-content: flex-end; }
-.prof-fold-body .ui-acts > .ui-btn { flex: 0 0 auto; min-width: 72px; }
+/* 设备详情：单列，电脑上卡片里的「标签 / 值」排两列（标签不折行、卡片不高低不齐） */
+.prof-grid.prof-one { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 900px) { .prof-one .fact-grid.one { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; } .prof-one .prof-card .fact { grid-template-columns: 8em 1fr; } }

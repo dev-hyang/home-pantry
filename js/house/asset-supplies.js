@@ -1,5 +1,4 @@
 /* 设备 ↔ 耗材：这类设备用到的耗材，对应 储藏 → 库存 → 汽车房屋消耗品 里的物品。 */
-import { itemLabel } from "../core/item-names.js";
 import { STATUS, state } from "../core/state.js";
 import { esc, inSpace } from "../core/util.js";
 import { href } from "../core/router.js";
@@ -28,7 +27,7 @@ export function suppliesSection(a) {
   const rows = supplyRows(a);
   const li = ({ name, item }) => item
     ? `<li><span class="badge ${STATUS[item.status].cls}">${t(STATUS[item.status].label)}</span>
-        <div class="grow"><a class="link-name" href="${href("item", item.id)}">${esc(itemLabel(item))}</a><small>${t("剩 {q} {u}", { q: Math.round(item.dqty * 100) / 100, u: t(item.du) })}${item.location ? ` · 📍${esc(t(item.location))}` : ""}</small></div>
+        <div class="grow"><a class="link-name" href="${href("item", item.id)}">${esc(item.name)}</a><small>${t("剩 {q} {u}", { q: Math.round(item.dqty * 100) / 100, u: t(item.du) })}${item.location ? ` · 📍${esc(t(item.location))}` : ""}</small></div>
         ${openShopFor(item.id) ? `<span class="badge b-ok">${t("已在清单")}</span>` : `<button type="button" class="ui-btn" data-size="sm" data-action="shop-add-item" data-id="${item.id}">${t("加入购物车")}</button>`}</li>`
     : `<li><span class="badge" style="background:var(--surface-2)">${t("还没备")}</span>
         <div class="grow"><b>${esc(t(name))}</b><small>${t("库存里还没有这项")}</small></div>
