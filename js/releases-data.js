@@ -2,6 +2,9 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-01.20", title: { zh: "花费、收入明细：也可以直接看上一笔、下一笔", en: "Spending and income details: jump to the previous or next entry" }, items: [
+    { k: "new", zh: "从花费明细或收入明细点进某一笔后，右上（手机在屏幕下方）多了「‹ 3 / 60 ›」，一点就能接着看清单里的上一笔、下一笔，顺序和你进来时的筛选、排序一致；翻到已经加载的最后一笔，还会先帮你读下一页再接着看。", en: "After opening an entry from Spending or Income, a ‹ 3 / 60 › control appears at the top right (at the bottom of the screen on a phone): tap it to move to the previous or next entry in the same filtered, sorted list. At the last loaded entry it loads the next page for you and carries on." }
+  ] },
   { v: "2026-12-01.19", title: { zh: "设备详情：也可以直接看上一台、下一台", en: "Equipment details: jump to the previous or next unit" }, items: [
     { k: "new", zh: "从「设备保养」的清单点进某台设备后，页面右上（手机在屏幕下方）多了「‹ 3 / 12 ›」，一点就能接着看清单里的上一台、下一台，顺序和你进来时的筛选、排序一致。", en: "After opening a unit from the Equipment list, a ‹ 3 / 12 › control appears at the top right (at the bottom of the screen on a phone): tap it to move to the previous or next unit in the same filtered, sorted list." }
   ] },

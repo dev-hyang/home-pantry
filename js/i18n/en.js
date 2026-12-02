@@ -5094,4 +5094,5 @@ export const EN = {
   "下面「同时填入单据上的合计」默认没勾；确认合计没读错再勾上。": "“Also fill in the statement totals” below is unticked by default; tick it once you've confirmed the totals were read correctly.",
   "上一件": "Previous item", "下一件": "Next item", "在当前清单里切换物品": "Move through the current list",
   "上一台": "Previous unit", "下一台": "Next unit", "在当前清单里切换设备": "Move through the current equipment list",
+  "上一笔": "Previous", "下一笔": "Next", "再读一页，看下一笔": "Load another page to see the next one", "在当前清单里切换{w}": "Move through the current list of {w}",
 };

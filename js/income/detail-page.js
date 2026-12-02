@@ -14,6 +14,7 @@ import { state } from "../core/state.js";
 import { href } from "../core/router.js";
 import { t } from "../core/i18n.js";
 import { canEdit } from "./records-tab.js";
+import { listSeqHTML } from "../app/seq-lists.js";
 
 const crumb = (label) => recCrumb("income", incomeHref("records"), label);
 const find = (id) => inc().rec.find((r) => r.id === id);
@@ -43,8 +44,9 @@ export function incomeDetailPage(id) {
   const repay = s ? dtBlock(t("借款 / 还款"), ed("repay"), repayRows(r, s)) : "";
   const by = r.created_by && r.created_by !== state.user?.id && memberLabel(r.created_by) ? t("{n} 记的", { n: memberLabel(r.created_by) }) : "";
   const note = dtBlock(t("备注与来源"), ed("notes"), [dtRow(t("备注"), esc(r.notes || "")), r.import_batch ? dtRow(t("来源"), esc(t("银行导入"))) : "", by ? dtRow(t("记录人"), esc(by)) : ""]);
-  const menu = canEdit(r) ? `<div class="head-acts">${moreMenu([{ label: t("复制"), data: { inc: "copy", id: r.id }, first: true }, { label: t("删除"), data: { inc: "del", id: r.id }, danger: true }])}</div>` : "";
-  return `<section class="section">${crumb(r.source_name)}<div class="section-head"><div class="sh-title"><h2>${k.icon} ${esc(r.source_name)}</h2><p>${esc(fmtDay(r.received_on))}</p></div>${menu}</div>${basic}${owner}${fx}${repay}${note}</section>`;
+  const seq = listSeqHTML("income", r.id);   // 上一笔 / 下一笔（从收入明细点进来才有）
+  const menu = canEdit(r) || seq.card ? `<div class="head-acts">${seq.card}${canEdit(r) ? moreMenu([{ label: t("复制"), data: { inc: "copy", id: r.id }, first: true }, { label: t("删除"), data: { inc: "del", id: r.id }, danger: true }]) : ""}</div>` : "";
+  return `<section class="section">${crumb(r.source_name)}<div class="section-head"><div class="sh-title"><h2>${k.icon} ${esc(r.source_name)}</h2><p>${esc(fmtDay(r.received_on))}</p></div>${menu}</div>${basic}${owner}${fx}${repay}${note}${seq.bar}</section>`;
 }
 
 /** 编辑页：只有一张表单；找不到（被删了 / 没权限）给提示 */

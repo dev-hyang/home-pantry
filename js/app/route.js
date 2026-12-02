@@ -10,8 +10,9 @@ import { restoreScroll } from "./scroll-restore.js";
 import { seqBind, seqClear, seqSave } from "../../shared/ui-seq.js";
 
 /* 详情页的「上一个 / 下一个」（shared/ui-seq.js）：全站统一用 replace 跳转，不增加历史记录，退出一次就回到清单 */
-seqBind((hash) => go(hash, { replace: true }));
+seqBind((hash) => { if (hash.startsWith("#seq-more:")) return listSeqMore(hash.slice(10)); go(hash, { replace: true }); });   // #seq-more:<种类> = 服务器分页清单先读下一页再跳
 import { inventoryItemOrder } from "../pantry/inv-seq.js";
+import { listSeqMore, saveListSeq } from "./seq-lists.js";
 import { inc } from "../income/logic.js";
 import { normRange, setFinRange } from "../core/time-range.js";
 import { refresh, resetListPages } from "./data.js";
@@ -61,6 +62,8 @@ function onRoute() {
   scrollMem[routeKey(prev) + (isSubDetail(prev) ? "#d" : "")] = window.scrollY;   // 花费 / 收入的详情页和清单同一个 routeKey：详情页的滚动位置另记，不能盖掉清单的
   // 花费 / 收入：从清单进详情 / 表单时记下来路；回到同一张清单就恢复位置、保留已加载的行（经过物品 / 账单页再回来，来路保留）
   if (isSubDetail(next) && !isSubDetail(prev) && !isFormSection(prev)) state.listReturn = prev;
+  // 花费 / 收入详情的「上一笔 / 下一笔」：从同一张清单点进来的那一刻，存清单已经读到的顺序
+  if (isSubDetail(next) && !isSubDetail(prev) && next.q.get("view")) { if (prev.section === "bills" && prev.sub === next.sub) saveListSeq(next.sub); else seqClear(next.sub); }
   const subBack = !!state.listReturn && !isSubDetail(next) && !isFormSection(next) && routeKey(state.listReturn) === routeKey(next);
   if (!isSubDetail(next) && !isFormSection(next)) state.listReturn = null;
   const enteringItem = isFormSection(next) && !isFormSection(prev);
