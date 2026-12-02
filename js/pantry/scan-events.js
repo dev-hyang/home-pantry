@@ -13,6 +13,7 @@ import { spendChanged } from "../core/spend-data.js";
 import { state } from "../core/state.js";
 import { t } from "../core/i18n.js";
 import { MAX_IMAGES, repaint, resetScan, sc, subGuess } from "./scan-common.js";
+import { rcptAction } from "./scan-rcpt-head.js";
 import "./scan-sub.js";   // 小类下拉的联动
 import { addKeyed, markOrderRefs } from "./scan-order.js";
 import { importOrdersFile, importOrdersJson } from "./scan-json.js";
@@ -94,6 +95,7 @@ document.addEventListener("change", async (e) => {
     rc.dropSel ||= new Set(); if (e.target.checked) rc.dropSel.add(e.target.dataset.dropId); else rc.dropSel.delete(e.target.dataset.dropId);
     return updateSum();
   }
+  if (e.target.name === "rinc") return repaint2();   // 勾 / 取消「录入这张」：标题行的状态标签跟着变
   if (e.target.closest?.("#scanForm")) { sc.dupAck = false; updateSum(); }
 });
 document.addEventListener("input", (e) => {
@@ -235,7 +237,8 @@ async function confirm(ctx) {
   } catch (e) { sc.busy = false; sc.error = t("入库中途失败：{msg}。已写入的部分请回到库存和统计核对，不要直接重复提交。", { msg: e.message }); repaint2(); }
 }
 /** 确认页重画：先把用户改过的行存回 sc.result，避免出错提示一出现就丢掉改动 */
-function repaint2() {
+function repaint2() { syncReceipts(); repaint(); updateSum(); }
+function syncReceipts() {
   const f = $("#scanForm");
   if (f && sc.result) {
     f.querySelectorAll(".scan-rcpt").forEach((box) => {
@@ -247,11 +250,11 @@ function repaint2() {
       });
     });
   }
-  repaint(); updateSum();
 }
 /** main.js 把 data-action="scan-*" 都交给这里 */
 export function scanAction(action, el, ctx) {
   switch (action) {
+    case "scan-rcpt-toggle": case "scan-rcpt-done": case "scan-rcpt-all": return rcptAction(action, el, syncReceipts, () => { repaint(); updateSum(); });
     case "scan-kind": if (el.dataset.kind === "manual") { startManual(); return repaint(); } sc.kind = el.dataset.kind; sc.error = ""; if (sc.result?.manual) { sc.step = "input"; sc.result = null; } return repaint();
     case "scan-add-row": { if (!sc.result) return; repaint2(); const rc = sc.result.receipts[+el.dataset.r]; if (rc) rc.rows.push(blankRow()); repaint(); updateSum(); const rows = document.querySelectorAll(`.scan-rcpt[data-r="${el.dataset.r}"] .scan-row`); rows[rows.length - 1]?.querySelector('[name="name"]')?.focus(); return; }
     case "scan-mode": sc.mode = el.dataset.mode; return repaint();

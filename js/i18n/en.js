@@ -3511,6 +3511,7 @@ export const EN = {
   "投资 / 存款转入（买基金股票、转入投资账户）": "Investing / deposits (buying funds or stocks, moving money into investment accounts)",
   "账户间转账（自己的银行账户之间）": "Transfer between your own accounts",
   "投资账户内部转换（买卖换仓、转存）": "Moves inside investment accounts (rebalancing, sweeps)",
+  "录入这张小票": "Record this receipt", "1 项": "1 item", "不录入": "Skipped", "已录入过": "Already recorded", "已核对 ✓": "Reviewed ✓", "未核对": "Not reviewed", "核对完了，收起": "Done reviewing, collapse", "改回未核对": "Mark as not reviewed", "已核对 {a} / {b} 张": "Reviewed {a} / {b}", "全部展开": "Expand all", "全部折叠": "Collapse all",
   "不再提醒，也不计入每月预算": "No more reminders, and not counted in the monthly budget", "最后一次缴费 {d}": "last paid {d}",
   "礼品卡充值（预付余额，用掉时才算花费）": "Gift card top-up (prepaid balance; counted as spending only when used)",
   // ── 收支总览、收入分类、卡与账户、统一账本（迁移 056）──

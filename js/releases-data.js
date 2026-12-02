@@ -2,6 +2,10 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-02.3", title: { zh: "录入购物：每张小票变成可折叠的标题行，带「已核对」状态", en: "Log a purchase: each receipt is now a collapsible header with a Reviewed status" }, items: [
+    { k: "better", zh: "一次读到多张小票 / 订单时，每张是一行标题：商店、日期、几项、合计，一眼扫完；点标题展开或折叠。超过 3 张时，除第一张外默认折起来。", en: "When several receipts or orders are read at once, each is a header row showing store, date, item count and total; tap to expand or collapse. With more than 3, all but the first start collapsed." },
+    { k: "new", zh: "每张小票有状态标签：未核对 / 已核对 ✓ / 已录入过 / 不录入。核对完点小票底部的「核对完了，收起」才算已核对，并自动带你去下一张；上方显示「已核对 几 / 几 张」，还有「全部展开 / 全部折叠」。", en: "Each receipt has a status tag: Not reviewed / Reviewed ✓ / Already recorded / Skipped. Tap “Done reviewing” at the bottom of a receipt to mark it and jump to the next one; the top shows how many are reviewed, with Expand all / Collapse all." },
+  ] },
   { v: "2026-12-02.2", title: { zh: "账单「已结束」更醒目：绿色标签 + 一句放心的话", en: "Ended bills stand out: a green tag and a reassuring note" }, items: [
     { k: "better", zh: "房子卖出、最后一期缴完后，账单卡片和详情顶部的「已结束」变成绿色实心标签（带 ✓），整张卡也换成淡绿底，一眼就知道这笔不用再管了。", en: "Once a home is sold and the last payment is made, “Ended” on the bill card and detail header is now a solid green tag with a ✓, on a soft green card, so it's clear you're done with it." },
     { k: "new", zh: "卡片里多一句说明：不再提醒、不计入每月预算，并显示最后一次缴费的日期。", en: "The card now says it won't remind you or count toward the monthly budget, and shows the date of the last payment." },

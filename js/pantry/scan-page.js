@@ -16,6 +16,7 @@ import { spendCatFieldHtml, subFieldHtml } from "./scan-sub.js";
 import { hintHtml } from "../core/cat-hints.js";
 import { cardSelectHtml } from "../bills/card-picker.js";
 import { storeDatalist } from "../stats/store-lite.js";
+import { initCollapsed, rcptDoneHtml, rcptHeadHtml, rcptToolbarHtml } from "./scan-rcpt-head.js";
 
 /* ───────────── 手动添加（11-07：和拍照识别同一张确认表，不再跳到单件物品表单）───────────── */
 export const blankRow = () => ({ include: true, raw: "", name: "", qty: 1, unit: t("个"), amount: null, def: "", match: "", category: "fresh" });
@@ -119,7 +120,7 @@ function rowHtml(x, ri, i, cur) {
 }
 function receiptHtml(r, ri, many, cur) {
   return `<fieldset class="scan-rcpt panel" data-r="${ri}" style="margin:0 0 12px">
-      ${many ? `<legend><label class="check-inline"><input type="checkbox" name="rinc" ${r.include ? "checked" : ""}><span><b>🧾 ${t("第 {n} 张小票", { n: ri + 1 })}</b>${r.store ? ` · ${esc(r.store)}` : ""} · ${esc(r.date)}</span></label></legend>` : ""}
+      ${many ? rcptHeadHtml(r, ri) : ""}<div class="rcpt-body" ${many && r.collapsed ? "hidden" : ""}>
       <div class="form-grid">
         <label>${t("商店")}<input name="store" maxlength="40" list="storeList" value="${esc(r.store)}"></label>
         ${cardSelectHtml("pay", r.pay) ? `<label>${t("怎么付的")}${cardSelectHtml("pay", r.pay)}</label>` : ""}
@@ -132,7 +133,7 @@ function receiptHtml(r, ri, many, cur) {
       <ul class="scan-rows">${r.rows.map((x, i) => (x.fee ? "" : rowHtml(x, ri, i, cur))).join("")}</ul>
       ${sc.result?.manual ? "" : `<div class="scan-fees"><h4>🧾 ${t("税费及其他")}</h4><p class="muted">${t("税、小费、配送费、服务费：记成单独的花费，商品价格不受影响；不要的取消勾选")}</p><ul class="scan-rows">${r.rows.map((x, i) => (x.fee ? feeRowHtml(x, ri, i, cur) : "")).join("")}</ul><button type="button" class="ui-btn" data-size="sm" data-tone="ghost" data-action="scan-add-fee" data-r="${ri}">＋ ${t("加一行税费")}</button></div>`}
       ${sc.result?.manual ? `<div class="scan-addrow"><button type="button" class="ui-btn" data-size="sm" data-tone="ghost" data-action="scan-add-row" data-r="${ri}">＋ ${t("加一条")}</button><small class="muted">${t("要手动录入多样东西，就再加一条")}</small></div>` : ""}
-      <p class="muted scan-rsum" style="margin:8px 0 0;font-size:13px"></p></fieldset>`;
+      <p class="muted scan-rsum" style="margin:8px 0 0;font-size:13px"></p>${many ? rcptDoneHtml(r, ri) : ""}</div></fieldset>`;
 }
 function reviewHtml() {
   const R = sc.result, cur = Units.region.currency, many = R.receipts.length > 1;
@@ -144,6 +145,7 @@ function reviewHtml() {
     ${R.dropped ? `<p class="muted" style="font-size:13px">${t("另有 {n} 张没有读到商品，已忽略；可以返回重来，单独再识别一次。", { n: R.dropped })}</p>` : ""}
     <form id="scanForm" novalidate>
       ${storeDatalist()}
+      ${many ? (initCollapsed(R), rcptToolbarHtml(R)) : ""}
       ${R.receipts.map((r, ri) => receiptHtml(r, ri, many, cur)).join("")}
       <p class="muted" id="scanSum" style="margin:8px 0 0;font-size:13px"></p>
       ${sc.error ? `<p class="form-error" role="alert">${esc(sc.error)}</p>` : ""}

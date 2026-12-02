@@ -1472,6 +1472,24 @@ input.af-guess, select.af-guess, textarea.af-guess { background: var(--low-bg); 
 .scan-mode { display: grid; gap: 6px; margin-top: 4px; }
 .scan-rcpt { border: 1px solid var(--line); }
 .scan-rcpt > legend { padding: 0 6px; font-size: 14px; }
+/* 小票标题行（读到多张时）：勾选 + 可点的标题区（展开 / 折叠）+ 状态标签。标题区整行是一个按钮，点按区域 ≥ 44px */
+.scan-rcpt { padding-top: 0; min-width: 0; }   /* fieldset 默认 min-width: min-content：长商店名会把整张卡撑出屏幕 */
+.rcpt-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 10px; font-size: 13px; }
+.rcpt-bar-btns { display: flex; gap: 8px; }
+.rcpt-head { display: flex; align-items: stretch; gap: 4px; margin: 0 -4px; }
+.rcpt-head.is-off .rcpt-title, .rcpt-head.is-off .rcpt-sum { opacity: .55; }
+.rcpt-inc { flex: none; min-width: 44px; min-height: 44px; justify-content: center; margin: 0; }
+.rcpt-toggle { flex: 1; min-width: 0; min-height: 44px; display: flex; align-items: center; gap: 10px; padding: 6px 8px; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; border-radius: 10px; }
+.rcpt-toggle:hover { background: color-mix(in srgb, var(--pine, #2f6b4f) 8%, transparent); }
+.rcpt-title { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.rcpt-title b { font-size: 15px; }
+.rcpt-title small { color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rcpt-sum { flex: none; color: var(--muted); font-size: 13px; white-space: nowrap; }
+.rcpt-toggle .ui-badge { flex: none; white-space: nowrap; }
+.rcpt-body { margin-top: 6px; }
+.scan-rcpt:has(> .rcpt-body[hidden]) { padding-bottom: 2px; }   /* 折起来时只剩标题行，卡片不留空 */
+.rcpt-done { margin-top: 12px; }
+@media (max-width: 520px) { .rcpt-sum { display: none; } }   /* 手机上标题行放不下合计：只留名称 + 状态（合计在展开后的小票底部） */
 /* 小票 ↔ 对账单整笔：替换前并排对比（对账单那一笔 / 这张小票）。手机上也是 4 列，靠 table-layout: fixed + 允许换行不撑出横向滚动条 */
 .lump-cmp { width: 100%; table-layout: fixed; border-collapse: collapse; margin: 6px 0 8px; font-size: 13px; }
 .lump-cmp th, .lump-cmp td { padding: 6px 6px; border-bottom: 1px dashed var(--line); text-align: left; font-weight: 400; overflow-wrap: anywhere; vertical-align: top; }
