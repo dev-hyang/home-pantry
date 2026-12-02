@@ -5,7 +5,8 @@ import { Store } from "../core/store.js";
 import { applyAllQuery, defaultAllEntry } from "../bills/all-views.js";
 import { dirtyFields } from "./unsaved.js";
 import { financeOk } from "../core/finance-access.js";
-import { href, isFormSection, parseRoute, routeKey } from "../core/router.js";
+import { href, isFormSection, isSubDetail, keepListPages, parseRoute, routeKey } from "../core/router.js";
+import { restoreScroll } from "./scroll-restore.js";
 import { inc } from "../income/logic.js";
 import { normRange, setFinRange } from "../core/time-range.js";
 import { refresh, resetListPages } from "./data.js";
@@ -52,7 +53,11 @@ function onRoute() {
   const fromHash = lastHash;   // 进表单页之前的网址：枢纽页“返回账单 / 返回设备”直接跳回去（history.back 会掉进刚看过的分区页）
   const pend = pendingAutosave();
   if (pend) autoSave(pend);   // 后台保存；表单元素脱离页面后仍能读值
-  scrollMem[routeKey(prev)] = window.scrollY;
+  scrollMem[routeKey(prev) + (isSubDetail(prev) ? "#d" : "")] = window.scrollY;   // 花费 / 收入的详情页和清单同一个 routeKey：详情页的滚动位置另记，不能盖掉清单的
+  // 花费 / 收入：从清单进详情 / 表单时记下来路；回到同一张清单就恢复位置、保留已加载的行（经过物品 / 账单页再回来，来路保留）
+  if (isSubDetail(next) && !isSubDetail(prev) && !isFormSection(prev)) state.listReturn = prev;
+  const subBack = !!state.listReturn && !isSubDetail(next) && !isFormSection(next) && routeKey(state.listReturn) === routeKey(next);
+  if (!isSubDetail(next) && !isFormSection(next)) state.listReturn = null;
   const enteringItem = isFormSection(next) && !isFormSection(prev);
   const leavingItem = isFormSection(prev) && !isFormSection(next);
   if (enteringItem) { state.prevRoute = prev; state.prevHash = fromHash; }
@@ -116,7 +121,7 @@ function onRoute() {
   if (!(next.section === "pantry" && (next.sub === "inventory" || next.sub === "gear"))) state.invSel = null;
   if (!(next.section === "shopping" && next.sub === "list")) state.shopSel = null;   // 离开购物车：多选结束   // 离开库存：多选结束
   // 换了页面 / 页签 / 钻取参数：所有列表回到一页（从表单页返回原列表时保留，滚动位置才对得上）
-  if ((routeKey(prev) !== routeKey(next) || prev.q?.toString() !== next.q.toString()) && !isFormSection(prev)) resetListPages();
+  if ((routeKey(prev) !== routeKey(next) || prev.q?.toString() !== next.q.toString()) && !keepListPages(prev, next, subBack)) resetListPages();   // 进详情页时也不清：清单还要回来（2026-12-02：以前一点进详情，已加载的行就被清掉，返回只剩第一页）
   // 从图表 / 名称钻取来的：套上筛选，再把地址里的筛选参数去掉（刷新或再次进入不会重复套用）
   if (next.section === "bills" && next.sub === "spend" && next.q.get("tab") === "records" && applySpendDrill(next.q)) history.replaceState(null, "", `${href("bills", "spend")}?tab=records`);   // 明细按筛选直接查数据库（批次、往年都在），不用先把记录读进内存
   // 首页快捷操作「记一笔收入」：#/bills/income?tab=records&add=1 → 直接展开记收入表单，再把参数去掉（没有财务权限时 render 里的路由守卫照样挡住）
@@ -132,9 +137,9 @@ function onRoute() {
   if (next.section === "house" && next.q.get("todo")) requestAnimationFrame(() => $("#house-todo")?.scrollIntoView({ block: "start" }));   // 今日「家里一览 · 设备与车辆」：直接到「各房产要处理的事」
   if (next.section === "me" && next.sub === "settings" && next.q.get("sec") === "ai") hydrateModelSelect();   // AI 设置：后台查这个 key 实际能用的模型，填进下拉
   if (next.section === "bills" && (next.sub === "spend" || next.sub === "budget")) ensureFirstYear().then((fresh) => { if (fresh) render(false); });   // 时间范围下拉的往年选项：查一次最早年份
-  const back = leavingItem && state.prevRoute && routeKey(state.prevRoute) === routeKey(next);
+  const back = (leavingItem && state.prevRoute && routeKey(state.prevRoute) === routeKey(next)) || subBack;
   if (leavingItem) state.prevRoute = null;
-  if (back) requestAnimationFrame(() => window.scrollTo(0, scrollMem[routeKey(next)] || 0));
+  if (back) restoreScroll(scrollMem[routeKey(next)] || 0);
   else { window.scrollTo(0, 0); if (!enteringItem) $("#main").focus({ preventScroll: true }); }
   focusEntry(next);   // 表单页：光标放到第一个要填的格子（页面是懒加载的，加载完 render.js 会再调一次）
   // 表单页保存后回到枢纽（仍在同一 section）也要刷新，枢纽上的完成度才是新的

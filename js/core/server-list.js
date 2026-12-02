@@ -39,7 +39,15 @@ export function serverList(kind, { map = (r) => r, draw, host }) {
     finally { if (seq === L.seq) { L.busy = false; draw(changed); } }
   }
   /** 画列表前调用：筛选变了就回到第一页重读（异步，读完自己 draw）；返回列表状态 */
-  L.sync = (f) => { const sig = JSON.stringify(f); if (sig !== L.sig) { L.sig = sig; L.f = f; first(); } return L; };
+  L.sync = (f) => {
+    const sig = JSON.stringify(f);
+    if (sig !== L.sig) {
+      // 筛选没变、只是列表不在页面上时数据变了（在详情页里改了一笔）：按已读行数重读，不回到第一页
+      const keep = L.keepRows && L.f && JSON.stringify(L.f) === sig;
+      L.keepRows = false; L.sig = sig; L.f = f; first(!!keep);
+    }
+    return L;
+  };
   /** 「继续加载」：读下一页接在后面 */
   L.more = async () => {
     if (L.busy || !L.hasMore || !L.f) return;
@@ -54,11 +62,11 @@ export function serverList(kind, { map = (r) => r, draw, host }) {
   L.reload = () => {
     L.needFacets = true;
     if (!L.f) return;
-    if (host && !document.querySelector(host)) { L.sig = null; return; }
+    if (host && !document.querySelector(host)) { L.sig = null; L.keepRows = true; return; }
     clearTimeout(soon); soon = setTimeout(() => { L.sig = JSON.stringify(L.f); first(true); }, 60);
   };
   /** 换页面 / 改了每页条数：下次画的时候回到第一页重读（不在这里发请求） */
-  L.stale = () => { L.sig = null; };
+  L.stale = () => { L.sig = null; L.keepRows = false; };
   /** 按当前筛选把全部结果读出来（导出 / 打印用），每页 500 行，最多 max 行 */
   L.fetchAll = async (max = 20000) => {
     if (!L.f) return [];

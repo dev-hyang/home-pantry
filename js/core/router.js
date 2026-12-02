@@ -20,9 +20,9 @@ export const SECTIONS = {
   bill:     { name: "账单",   subs: null },   // #/bill/new?category=xx 或 #/bill/<id>（含缴费记录）
   otbill:   { name: "账单",   subs: null },   // 一次性账单：#/otbill/new 或 #/otbill/<id>（2026-11 起不再挂在「一次性账单」目录页下面）
 };
-// 独立整页表单（物品、设备、账单）：进入时记住来源页，离开时恢复滚动位置
-const FORM_SECTIONS = new Set(["item", "asset", "bill", "otbill"]);
-export const isFormSection = (r) => FORM_SECTIONS.has(r?.section);
+// 独立整页表单（物品、设备、账单）：进入时记住来源页，离开时恢复滚动位置（判断在 detail-route.js）
+import { FORM_SECTIONS } from "./detail-route.js";
+export { isFormSection, isSubDetail, isDetailRoute, keepListPages } from "./detail-route.js";
 
 export function parseRoute(hash = location.hash) {
   const raw = hash.replace(/^#\/?/, "");
