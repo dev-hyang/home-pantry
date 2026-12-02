@@ -9,3 +9,6 @@ docs/ai-integration.md
 
 # 构建依赖（npm install 装在项目文件夹里）
 node_modules/
+
+# Chinese CLAUDE.md is the maintainer-local source (not shared); CLAUDE.en.md is committed
+CLAUDE.md
