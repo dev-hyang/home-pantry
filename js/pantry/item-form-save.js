@@ -1,7 +1,8 @@
 /* 物品表单的保存：校验、写入、新建后跳转。 */
 import { MUTE_FOREVER, catOf, num, spaceOf, toast, todayISO } from "../core/util.js";
 import { Store } from "../core/store.js";
-import { aliasesOf, findItem, normName } from "../core/item-match.js";
+import { findItem, normName } from "../core/item-match.js";
+import { altName, aliasKey, itemLabel, plainAliases } from "../core/item-names.js";
 import { muteChoice } from "./item-form-fields.js";
 import { audienceOf, readAudience, sameAudience } from "./item-audience.js";
 import { readPlace } from "./place-picker.js";
@@ -20,7 +21,9 @@ export async function saveItemForm(f, { silent = false } = {}) {
   if (!name) return fail(t("请填写物品名称。"), fe.name);
   // 已有写法一样的物品（忽略大小写、空格、全角半角、英文复数）：不能再建一件同名的（迁移 066 的唯一索引），改名区分或去那件补库存
   const same = findItem(name, { exceptId: fe.item_id.value || null });
-  if (same) return fail(t("已经有「{name}」（{cat}）。是同一样东西就去那件补库存；是另一件就在名字里加上品牌、规格区分。", { name: same.name, cat: t(catOf(same.category).name) }), fe.name);
+  if (same) return fail(t("已经有「{name}」（{cat}）。是同一样东西就去那件补库存；是另一件就在名字里加上品牌、规格区分。", { name: itemLabel(same), cat: t(catOf(same.category).name) }), fe.name);
+  const altHit = altName(fe, name) ? findItem(altName(fe, name).alias ?? altName(fe, name), { exceptId: fe.item_id.value || null }) : null;   // 另一语言名称已经是别的物品的名字 / 叫法
+  if (altHit) return fail(t("「{alt}」已经对应物品「{name}」：是同一样东西就去那件补库存；不是就把另一语言名称换个写法。", { alt: fe.name_alt.value.trim(), name: itemLabel(altHit) }), fe.name_alt);
   if (!Number.isFinite(quantity) || quantity < 0) return fail(t("数量需要是 0 或正数。"), fe.quantity);
   // 单位没改且属于换算显示：换算回存储单位；数值没动过则保留原始值，避免来回换算产生误差
   const typedUnit = Units.normalize(fe.unit.value) || "个";   // 英文界面填的 bottle、lbs 等也存成统一写法
@@ -58,9 +61,9 @@ export async function saveItemForm(f, { silent = false } = {}) {
   try {
     Object.assign(it, await readPlace(fe, raw));   // 房间 / 点位 → place_id + 位置文字；房间清单还没有就走旧下拉（选了“＋ 新位置…”会先建位置）
     const savedId = await Store.saveItem(it);
-    if (fe.aliases && (savedId || it.id)) {   // 别名：整组替换（和名字本身一样的、空的去掉）
-      const id = savedId || it.id, list = [...new Set(fe.aliases.value.split(/[,，、;；]/).map((x) => x.trim().slice(0, 60)).filter((x) => x && normName(x) !== normName(it.name)))];
-      if (list.join("|") !== aliasesOf(id).join("|")) await Store.setItemAliases(id, list).then(() => Store.listItemAliases()).then((r) => { state.itemAliases = r || []; }).catch(() => {});
+    if (fe.aliases && (savedId || it.id)) {   // 别名 + 另一语言名称（迁移 127）：整组替换（和名字本身一样的、空的去掉）
+      const id = savedId || it.id, alt = altName(fe, it.name), list = [...(alt ? [alt] : []), ...plainAliases(fe, it.name, alt?.alias ?? alt)];
+      if (aliasKey(list) !== aliasKey((state.itemAliases || []).filter((a) => a.item_id === id))) await Store.setItemAliases(id, list).then(() => Store.listItemAliases()).then((r) => { state.itemAliases = r || []; }).catch(() => {});
     }
     if (!it.id && fe.sp_amount && fe.sp_amount.value !== "" && num(fe.sp_amount.value) > 0) {   // 添加物品时填了金额：记一笔花费，关联到新物品
       const store = cleanStore(fe.sp_store?.value || ""), date = fe.sp_date?.value || todayISO();

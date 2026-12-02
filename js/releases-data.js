@@ -2,6 +2,12 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-02.4", title: { zh: "物品可以填「另一语言名称」：中英文切换显示，两种写法都对得上同一件", en: "Items can have a name in the other language: shown per language, both spellings match the same item" }, items: [
+    { k: "new", zh: "添加 / 编辑物品时多了选填的「另一语言名称」：名称是中文就填英文（Milk），反过来也行；填中文名时会按站内字典自动建议。", en: "Add or edit an item and fill in an optional name in the other language: English if the name is Chinese (Milk), or the reverse. The built-in dictionary suggests one as you type." },
+    { k: "better", zh: "界面切到英文显示英文名，切到中文显示中文名；没填的就显示原名。库存、详情、补货、采购等处都一样。", en: "English mode shows the English name and Chinese mode the Chinese one; items without one show their original name. Applies to stock, details, restock, shopping and more." },
+    { k: "better", zh: "防重复更聪明：录 milk 会认出已有的「牛奶」；中英文名字对上同一件后，再录哪一种都不会建成两件（数据库也拦着）。", en: "Smarter duplicate protection: entering “milk” recognises the existing 牛奶, and once both names are linked, neither spelling can create a second item (the database enforces it too)." },
+    { k: "new", zh: "导入线上订单时，每一行会提示相近的已有物品，比如 Dawn dish soap 2-pack → 已有的「洗洁精」；是同一样东西就在「放进库存」里选它，下次直接对上。", en: "When importing online orders, each line now points out similar existing items, e.g. Dawn dish soap 2-pack → your existing dish soap. Pick it under “Add to stock” and it will match directly next time." },
+  ] },
   { v: "2026-12-02.3", title: { zh: "录入购物：每张小票变成可折叠的标题行，带「已核对」状态", en: "Log a purchase: each receipt is now a collapsible header with a Reviewed status" }, items: [
     { k: "better", zh: "一次读到多张小票 / 订单时，每张是一行标题：商店、日期、几项、合计，一眼扫完；点标题展开或折叠。超过 3 张时，除第一张外默认折起来。", en: "When several receipts or orders are read at once, each is a header row showing store, date, item count and total; tap to expand or collapse. With more than 3, all but the first start collapsed." },
     { k: "new", zh: "每张小票有状态标签：未核对 / 已核对 ✓ / 已录入过 / 不录入。核对完点小票底部的「核对完了，收起」才算已核对，并自动带你去下一张；上方显示「已核对 几 / 几 张」，还有「全部展开 / 全部折叠」。", en: "Each receipt has a status tag: Not reviewed / Reviewed ✓ / Already recorded / Skipped. Tap “Done reviewing” at the bottom of a receipt to mark it and jump to the next one; the top shows how many are reviewed, with Expand all / Collapse all." },

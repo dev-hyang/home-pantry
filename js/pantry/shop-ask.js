@@ -1,6 +1,7 @@
 /* 加入购物车前确认数量和单位（2026-11-14）：所有「加入购物车」都走这里——单件（行上的按钮、右滑）和多件（全部加入、多选）同一个框。
  * 不是浏览器的 alert / prompt（那些可能被拦截），是页面里自己画的 <dialog>：电脑上居中，手机上贴底部；
  * 每件一行：勾选、名称、数量、单位（下拉，可「其他…」手填）；件数多时框内滚动。Esc / 点外面 / 取消都是不加。 */
+import { itemLabel } from "../core/item-names.js";
 import { numAttrs } from "../core/ui-num.js";
 import { esc, fmt, spaceOf } from "../core/util.js";
 import { t } from "../core/i18n.js";
@@ -15,7 +16,7 @@ export function askShopItems(list) {
     const many = list.length > 1;
     const row = (it, i) => `<li class="ui-row ask-item">
       ${many ? `<input type="checkbox" class="ask-inc" data-i="${i}" checked aria-label="${esc(t("加入 {name}", { name: it.name }))}">` : ""}
-      <span class="ask-name">${esc(it.name)}</span>
+      <span class="ask-name">${esc(itemLabel(it))}</span>
       <input ${numAttrs("qty")} class="ask-qty" data-i="${i}" value="${esc(fmt(Math.max(1, Math.round(Number(it.dsuggest) || 1))))}" aria-label="${esc(t("{name} 数量", { name: it.name }))}">
       ${unitSelect(`data-i="${i}" aria-label="${esc(t("{name} 单位", { name: it.name }))}"`, it.du || it.unit || "个", { cls: "ask-unit" })}
     </li>`;

@@ -37,13 +37,16 @@ function oneEdit(a, b) {
   }
   return diff + (a.length - i) + (b.length - j) <= 1;
 }
+/** 中英文互译的判断由 item-names.js 注册（要用站内字典，这个文件不引用 i18n，方便单独测试）；没注册就一律不算 */
+let cross = () => false;
+export const setCrossMatch = (fn) => { cross = fn; };
 /** 相近的物品（不含写法完全一样的那件）：一个名字包含另一个（至少 2 个字），或短名字只差一个字；最多 limit 件 */
 export function similarItems(name, { spaces = null, exceptId = null, limit = 3 } = {}) {
   const k = normName(name); if (k.length < 2) return [];
   return pool(spaces).filter((i) => {
     if (i.id === exceptId) return false;
     const o = normName(i.name); if (!o || o === k) return false;
-    return (o.length >= 2 && (o.includes(k) || k.includes(o))) || (k.length <= 8 && oneEdit(k, o));
+    return (o.length >= 2 && (o.includes(k) || k.includes(o))) || (k.length <= 8 && oneEdit(k, o)) || cross(name, i.name);
   }).slice(0, limit);
 }
 
@@ -56,4 +59,4 @@ export function dupOnce(form, hitId) {
 /** 输入框联想：已有物品的名字（去重） */
 export const itemNameOptions = (spaces = null) => { const ids = new Set(pool(spaces).map((i) => i.id)); return [...new Set([...pool(spaces).map((i) => i.name), ...(state.itemAliases || []).filter((a) => ids.has(a.item_id)).map((a) => a.alias)])].sort((a, b) => a.localeCompare(b)); };
 /** 这件物品的别名 */
-export const aliasesOf = (itemId) => (state.itemAliases || []).filter((a) => a.item_id === itemId).map((a) => a.alias);
+export const aliasesOf = (itemId) => (state.itemAliases || []).filter((a) => a.item_id === itemId && !a.lang).map((a) => a.alias);   // 普通别名（带 lang 的是「另一语言名称」，见 item-names.js）

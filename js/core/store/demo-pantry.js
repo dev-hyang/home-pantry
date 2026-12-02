@@ -18,7 +18,7 @@ export const demoPantry = {
   async listItemAliases() { return (this.db.item_aliases || []).map((x) => ({ ...x })); },
   async setItemAliases(itemId, list) {   // 这件物品的别名整组替换；别的物品已经用了的叫法跳过（一个叫法只对应一件）
     this.db.item_aliases = (this.db.item_aliases || []).filter((x) => x.item_id !== itemId);
-    for (const alias of list) if (!this.db.item_aliases.some((x) => normName(x.alias) === normName(alias))) this.db.item_aliases.push({ id: uid(), item_id: itemId, alias, created_at: new Date().toISOString() });
+    for (const a of list) { const alias = a.alias ?? a; if (!this.db.item_aliases.some((x) => normName(x.alias) === normName(alias))) this.db.item_aliases.push({ id: uid(), item_id: itemId, alias, lang: a.lang || null, created_at: new Date().toISOString() }); }
     this.persist();
   },
   async addItemAlias(itemId, alias) { const l = this.db.item_aliases ||= []; if (!l.some((x) => normName(x.alias) === normName(alias))) { l.push({ id: uid(), item_id: itemId, alias, created_at: new Date().toISOString() }); this.persist(); } },

@@ -1,4 +1,5 @@
 /* 录入购物：手动添加（和拍照识别同一张确认表）和页面。 */
+import { itemLabel } from "../core/item-names.js";
 import { state } from "../core/state.js";
 import { numAttrs } from "../core/ui-num.js";
 import { $, esc, fmt, fmtShort, num, spaceOf, todayISO } from "../core/util.js";
@@ -16,6 +17,7 @@ import { spendCatFieldHtml, subFieldHtml } from "./scan-sub.js";
 import { hintHtml } from "../core/cat-hints.js";
 import { cardSelectHtml } from "../bills/card-picker.js";
 import { storeDatalist } from "../stats/store-lite.js";
+import { nameHintHtml } from "./scan-hints.js";
 import { initCollapsed, rcptDoneHtml, rcptHeadHtml, rcptToolbarHtml } from "./scan-rcpt-head.js";
 
 /* ───────────── 手动添加（11-07：和拍照识别同一张确认表，不再跳到单件物品表单）───────────── */
@@ -88,7 +90,7 @@ function inputHtml() {
 function targetOptions(row) {
   const man = !!sc.result?.manual, lockSpend = man && sc.record === "spend", lockStock = man && sc.record === "stock", skipSel = row.match === "skip" || lockSpend;   // 手动添加：只记花费 → 一律「只记花费，不入库」；只入库 → 不能选「只记花费」
   // 直接读库存：sc.pool 只在跑 AI / 手动添加时才建，JSON 导入不会建，下拉就只剩两项
-  const items = state.items.filter((i) => scanSpaces().includes(spaceOf(i.category))), name = (i) => `${esc(i.name)}（${esc(t(i.unit || ""))}）`;
+  const items = state.items.filter((i) => scanSpaces().includes(spaceOf(i.category))), name = (i) => `${esc(itemLabel(i))}（${esc(t(i.unit || ""))}）`;
   const grp = (space, label) => { const l = items.filter((i) => spaceOf(i.category) === space); return l.length ? `<optgroup label="${t(label)}">${l.map((i) => `<option value="${i.id}" ${row.match === i.id ? "selected" : ""}>${name(i)}</option>`).join("")}</optgroup>` : ""; };
   return `<option value="__skip" ${skipSel ? "selected" : ""} ${lockStock ? "disabled" : ""}>${t("只记花费，不入库")}</option>
     <option value="__new" ${!row.match && !skipSel ? "selected" : ""}>＋ ${t("新建物品")}</option>
@@ -116,7 +118,7 @@ function rowHtml(x, ri, i, cur) {
           <label>${t("单位")}<input name="unit" list="unitList" maxlength="10" value="${esc(t(x.unit))}"></label>
           <label>${t("金额")}（${esc(cur)}）<input name="amount" ${numAttrs("money", { min: null })} value="${x.amount ?? ""}" ${lockStock ? "disabled" : ""}></label>
         </div>
-        <p class="dup-hint" role="status" hidden></p><p class="cart-hint" role="status" hidden></p><p class="name-hint" role="status" hidden></p>${(() => { const n = noteFor(x.unit, x.qty, x.match); return `<p class="unit-hint${n.warn ? " warn" : ""}" role="status" ${n.text ? "" : "hidden"}>${esc(n.text)}</p>`; })()}</li>`;
+        <p class="dup-hint" role="status" hidden></p><p class="cart-hint" role="status" hidden></p>${nameHintHtml(x, sc.result?.fromJson)}${(() => { const n = noteFor(x.unit, x.qty, x.match); return `<p class="unit-hint${n.warn ? " warn" : ""}" role="status" ${n.text ? "" : "hidden"}>${esc(n.text)}</p>`; })()}</li>`;
 }
 function receiptHtml(r, ri, many, cur) {
   return `<fieldset class="scan-rcpt panel" data-r="${ri}" style="margin:0 0 12px">

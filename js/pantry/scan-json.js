@@ -12,7 +12,7 @@ import { repaint, sc } from "./scan-common.js";
 const GIFT_CARD_RE = /gift ?card|e-?gift|礼品卡/i;   // 「Gift card balance applied」是 fee 行，走不到这里
 function lineCat(l) {
   if (GIFT_CARD_RE.test(l.name)) return { category: "shop_misc", scat: "transfer_giftcard" };   // 买礼品卡 = 钱变成预付余额，不是花费；确认页里可改（送人的改成「礼物」）
-  if (l.cat)return { category: l.cat, sub: l.sub, scat: l.cat };
+  if (l.cat) return { category: l.cat, sub: l.sub, scat: l.cat };
   for (const sp of ["pantry", "gear", "house"]) { const g = guessNew(l.name, sp, spaceOf); if (g) return { category: g[0], sub: g[1] }; }
   return { category: "shop_misc" };
 }
@@ -32,6 +32,7 @@ export async function importOrdersJson() {
       rc.orderRef = m.orderRef; rc.spendCat = "life_shopping";   // 没对上库存物品、只记花费的行：花费分类记「综合购物（待细分）」，不是「其他」（叶子 id 是 life_shopping；以前写成二级 id shop_misc，下拉里没有这一项，确认页会显示成第一项「蔬果」）
       const c = m.cardLast4 && uniqueCard(m.cardLast4); if (c) rc.pay = c.id;
     }
+    res.fromJson = true;   // 确认页据此给每行显示「已有 / 相近的物品」提示（scan-hints.js）
     await markRefDups(res.receipts);
     const p = partOf(r.part), dups = res.receipts.filter((x) => x.refDup).length;
     res.note = [

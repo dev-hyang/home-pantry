@@ -1,4 +1,5 @@
 /* 表单提交：保存物品 / 设备 / 账单 / 房屋资料等各个表单。 */
+import "../../core/item-names.js";
 import { $, money, num, toast } from "../../core/util.js";
 import { Store } from "../../core/store.js";
 import { applyCloseout, assetTemplateItems, billTemplateItems, runAiPage, runFix, saveAssessForm, saveAssetForm, saveBillForm, saveBillPayForm, saveCandForm, saveDealEventForm, saveDealForm, saveDealTaskForm, saveItemForm, saveMaintForm, saveOfferForm, savePlanForm, saveRecallForm, saveSeasonForm, templateItems } from "../lazy-modules.js";

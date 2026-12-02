@@ -1,0 +1,1 @@
+import{Q as c,f as s}from"./chunk-OQPS76G7.js";import{m as r}from"./chunk-K4OLGXAZ.js";var o=t=>{let e=c.route?.q?.get("sec")||"";return!e||!t||(Array.isArray(t)?t.includes(e):e in t)?e:""},f=(t,e=o())=>`data-fsec="${t}"${e&&e!==t?" hidden":""}`,p=(t,e=o())=>e?`<h3 class="fsec-title">${s(r("编辑 {name}",{name:r(t)}))}</h3>`:"";export{o as a,f as b,p as c};
