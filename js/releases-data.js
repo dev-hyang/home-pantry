@@ -2,6 +2,10 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-01.18", title: { zh: "物品详情：可以直接看上一件、下一件", en: "Item details: jump to the previous or next item" }, items: [
+    { k: "new", zh: "从库存点进某件物品后，名称右边多了「‹ 3 / 47 ›」，一点就能接着看清单里的上一件、下一件，顺序和你进来时的筛选、排序一致；电脑上还可以按键盘左右键。", en: "After opening an item from Inventory, a ‹ 3 / 47 › control sits beside the name: tap it to move to the previous or next item in the same filtered, sorted list. On a computer you can also use the left and right arrow keys." },
+    { k: "new", zh: "手机上这个控件放在屏幕下方、底部导航上面，单手就能点；退出详情时一次就回到库存清单。", en: "On a phone the control floats just above the bottom bar so one thumb can reach it, and leaving the details takes you back to the inventory list in one step." }
+  ] },
   { v: "2026-12-01.17", title: { zh: "点进详情再返回，列表不再回到第一页", en: "Going back from a detail page no longer sends the list to the first page" }, items: [
     { k: "fix", zh: "库存、设备、账单、花费、收入：点进某一条再返回，已经加载的行都还在，不用重新往下翻、重新等加载。", en: "Inventory, equipment, bills, spending and income: after opening a record and going back, the rows you had loaded are still there, with no scrolling and waiting again." },
     { k: "fix", zh: "花费和收入的详情页返回后，会回到你刚才看的位置；列表比较长、还在加载时，也会等它加载完再回到原位。", en: "Going back from a spending or income record returns you to where you were, and waits for a long list to finish loading before scrolling there." }

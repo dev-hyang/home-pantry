@@ -7,6 +7,8 @@ import { dirtyFields } from "./unsaved.js";
 import { financeOk } from "../core/finance-access.js";
 import { href, isFormSection, isSubDetail, keepListPages, parseRoute, routeKey } from "../core/router.js";
 import { restoreScroll } from "./scroll-restore.js";
+import { seqClear, seqSave } from "../../shared/ui-seq.js";
+import { inventoryItemOrder } from "../pantry/inv-seq.js";
 import { inc } from "../income/logic.js";
 import { normRange, setFinRange } from "../core/time-range.js";
 import { refresh, resetListPages } from "./data.js";
@@ -61,6 +63,8 @@ function onRoute() {
   const enteringItem = isFormSection(next) && !isFormSection(prev);
   const leavingItem = isFormSection(prev) && !isFormSection(next);
   if (enteringItem) { state.prevRoute = prev; state.prevHash = fromHash; }
+  // 物品详情的「上一件 / 下一件」：从库存清单点进来的那一刻，按清单当前的顺序存一份完整的 id（别处进来 = 没有清单，不显示）
+  if (enteringItem && next.section === "item") { if (isListRoute(prev)) seqSave("item", inventoryItemOrder()); else seqClear("item"); }
   if (next.section === "house" && next.sub === "profile" && !(prev.section === "house" && prev.sub === "profile")) state.houseDraft = null;
   // 房产页面目录 → 账单清单带 ?prop=：进入时按那套房产筛选一次（只在这里套用，之后芯片可以切换）
   // ?prop=all：首页快捷操作进来，每次都回到“全部房产”

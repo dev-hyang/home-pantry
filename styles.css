@@ -4131,7 +4131,8 @@ body:has(.inv-selbar) .to-top, body:has(.lp-sheet) .to-top { display: none; }
 .ih-id .mi { flex: none; width: 36px; height: 36px; border-radius: 10px; background: var(--surface-2); display: inline-flex; align-items: center; justify-content: center; font-size: 19px; }
 .ih-name { margin: 0; font-size: 20px; font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
 .ih-flags { display: inline-flex; align-items: center; gap: 6px; flex-wrap: nowrap; white-space: nowrap; }
-.ih-top > .act-more { flex: none; align-self: center; }
+.ih-acts { display: flex; align-items: center; gap: 6px; }
+.ih-top .act-more { flex: none; align-self: center; }
 /* 只改某一块的编辑页：这一块平铺显示（不折叠），标题条和折叠块的标题条同一个样式 */
 .form-page .fsec-flat { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); margin: 0 0 14px; }
 .form-page .fsec-flat > .fsec-flat-h { display: flex; align-items: center; min-height: 48px; padding: 0 14px; border-radius: 11px 11px 0 0; border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--pine) 9%, var(--surface-2)); font-size: 15.5px; font-weight: 600; }
@@ -4988,3 +4989,20 @@ body.scan-mask-open { overflow: hidden; }
 /* 每期卡片上的「已关联花费」一行 */
 .dd-linkline { margin: 6px 0 0; font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
 .dd-linkline.is-warn { color: var(--out); font-weight: 600; }
+
+/* 【待搬】姊妹站接入 ui-seq 时，这一块连同 shared/ui-seq.js 一起搬进 shared/ui.css（母版）并同步四份副本 */
+/* 上一个 / 下一个（ui-seq，js 在 shared/ui-seq.js）：详情页里接着看清单的前一条 / 后一条。
+ * card = 名称卡里的小条（电脑）；bar = 手机底部悬浮条（让开底部导航，同 .inv-selbar 的位置）。按钮就是 ui-btn（点按区域和别的按钮一致）。 */
+.ui-seq { display: inline-flex; align-items: center; gap: 2px; }
+.ui-seq .ui-btn { padding-inline: 14px; font-size: 22px; line-height: 1; }
+.ui-seq .ui-btn[data-size="sm"] { padding-inline: 12px; font-size: 20px; }
+.ui-seq-n { min-width: 4.2em; text-align: center; font-size: 13px; color: var(--muted, #667); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ui-seq[data-variant="bar"] { display: none; }
+@media (max-width: 640px) {
+  .ui-seq[data-variant="card"] { display: none; }
+  .ui-seq[data-variant="bar"] { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(68px + env(safe-area-inset-bottom, 0px)); z-index: 26; display: flex; justify-content: space-between; gap: 6px; width: min(760px, calc(100vw - 24px)); box-sizing: border-box; padding: 6px 8px; border-radius: 14px; background: var(--surface, #fff); border: 1px solid var(--line, #d5ddd6); box-shadow: 0 8px 24px rgba(0, 0, 0, .18); }
+  .ui-seq[data-variant="bar"] .ui-btn { flex: 1 1 0; justify-content: center; }
+  .ui-seq[data-variant="bar"] .ui-seq-n { flex: none; align-self: center; }
+}
+body:has(.ui-seq[data-variant="bar"]) .to-top { display: none; }
+.section:has(.ui-seq[data-variant="bar"]) { padding-bottom: 96px; }
