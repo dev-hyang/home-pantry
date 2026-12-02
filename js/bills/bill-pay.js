@@ -52,7 +52,7 @@ export function billHeadCard(b, base, { listed = false } = {}) {   // listed = �
   return `<section class="panel bill-head${listed ? " is-open-card" : ""}${ended ? " is-ended" : ""}" aria-label="${esc(t("账单概要"))}"${listed ? ` data-row-open="${esc(`${base}?sec=detail`)}"` : ""}>
     ${ownerLine(b)}
     <div class="bh-top"><span class="mi" aria-hidden="true">${cat.icon}</span>
-      <div class="bh-t"><h2>${esc(b.name)}${b.account_last4 ? `<span class="bh-acct">（**${esc(b.account_last4)}）</span>` : ""}</h2>${listed ? `<span class="badge">${t("周期性")}</span>` : ""}${due}${b.priceUp ? `<span class="badge b-low">${t("涨价了")}</span>` : ""}</div>${menu}</div>
+      <div class="bh-t"><h2>${esc(t(b.name))}${b.account_last4 ? `<span class="bh-acct">（**${esc(b.account_last4)}）</span>` : ""}</h2>${listed ? `<span class="badge">${t("周期性")}</span>` : ""}${due}${b.priceUp ? `<span class="badge b-low">${t("涨价了")}</span>` : ""}</div>${menu}</div>
     ${endedNote}${provider}${pay}
     ${stampText(b) ? `<p class="record-meta bh-stamp">${esc(stampText(b))}</p>` : ""}
     <a class="ui-btn bh-pay" data-tone="primary" href="${base}?pay=1">${b.autopay ? t("记核对") : t("记缴费")}</a>

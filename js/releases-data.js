@@ -2,6 +2,10 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-02.5", title: { zh: "设备、账单也能填「另一语言名称」，切换语言时显示对应的名字", en: "Equipment and bills can have a name in the other language too" }, items: [
+    { k: "new", zh: "添加 / 编辑设备、编辑账单时，多了选填的「另一语言名称」：名称是中文就填英文（Furnace），反过来也行。", en: "Adding or editing equipment, and editing bills, now has an optional name in the other language: English if the name is Chinese (Furnace), or the reverse." },
+    { k: "better", zh: "界面切到另一种语言时，设备页、账单标题和账单清单显示对应的名字；没填的显示原名。", en: "When you switch language, equipment pages, bill titles and bill lists show the matching name; ones without it show the original." },
+  ] },
   { v: "2026-12-02.4", title: { zh: "物品可以填「另一语言名称」：中英文切换显示，两种写法都对得上同一件", en: "Items can have a name in the other language: shown per language, both spellings match the same item" }, items: [
     { k: "new", zh: "添加 / 编辑物品时多了选填的「另一语言名称」：名称是中文就填英文（Milk），反过来也行；填中文名时会按站内字典自动建议。", en: "Add or edit an item and fill in an optional name in the other language: English if the name is Chinese (Milk), or the reverse. The built-in dictionary suggests one as you type." },
     { k: "better", zh: "界面切到英文显示英文名，切到中文显示中文名；没填的就显示原名。库存、详情、补货、采购等处都一样。", en: "English mode shows the English name and Chinese mode the Chinese one; items without one show their original name. Applies to stock, details, restock, shopping and more." },

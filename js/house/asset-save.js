@@ -1,4 +1,5 @@
 /* 设备表单的联动（改类型）和保存设备。 */
+import { saveTermAlt } from "../core/term-alt.js";
 import { Store } from "../core/store.js";
 import { dupOnce, normName } from "../core/item-match.js";
 import { finishReplace, isRetired } from "./recall.js";
@@ -69,6 +70,7 @@ export async function saveAssetForm(f, { silent = false } = {}) {
   try {
     Object.assign(a, await readPlace(fe, state.assets.find((x) => x.id === a.id)));   // 房间 / 点位 → place_id + 位置文字；车辆和没有房间清单的房产走旧下拉
     const savedId = await Store.saveAsset(a);
+    await saveTermAlt(a.name, fe.term_alt?.value).catch(() => {});   // 另一语言名称（custom_terms）：存不上不影响设备本身
     if (fe.replaces?.value) await finishReplace(fe.replaces.value, a.id || savedId);   // 召回换新：旧机标成已更换、退役
     if (silent) return true;
     if (f.hasAttribute("data-vwz") && (a.id || savedId)) { state.skipAutosave = true; state.needsRefresh = true; toast(t("已添加 {name}", { name })); go(href("asset", a.id || savedId), { replace: true }); return true; }   // 添加车辆向导确认后：进新车的页面

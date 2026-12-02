@@ -1,4 +1,5 @@
 /* 账单表单（整页；编辑时下方带缴费记录）：类型、金额、周期、枢纽页。 */
+import { termAltField } from "../core/term-alt.js";
 import { numAttrs } from "../core/ui-num.js";
 import { SECTIONS, go, href } from "../core/router.js";
 import { Store } from "../core/store.js";
@@ -100,6 +101,7 @@ export function viewBillForm() {
           <legend>${t("① 这是什么账单")}</legend>
           <div class="form-grid">
             <label>${t("名称")}<input name="name" required maxlength="60" placeholder="${t("例如：ComEd 电费")}" value="${d(v.name)}"></label>
+            ${termAltField(v.name || "")}
             <label>${t("分类")}<select name="category">${B().CATEGORIES.map((c) => `<option value="${c.id}" ${c.id === v.category ? "selected" : ""}>${c.icon} ${t(c.name)}</option>`).join("")}</select></label>
             <label class="sub-only">${t("订阅种类")}<select name="sub_kind"><option value="">${t("未指定")}</option>${opts(B().SUB_KINDS, v.sub_kind)}</select><small>${t("只用于分组和汇总；流媒体、云存储、AI 工具、软件等")}</small></label>
             <label class="sub-only">${t("免费试用到期日")}<input name="trial_ends_on" type="date" value="${d(v.trial_ends_on)}"><small>${t("到期前 3 天提醒“不续就取消”")}</small></label>

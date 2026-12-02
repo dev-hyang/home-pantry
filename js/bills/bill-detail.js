@@ -28,7 +28,7 @@ function rows(b, id) {
   const cur = b.currency, who = adultPeople().find((p) => p.id === b.assigned_person_id);
   const exp = acctById(b.pay_card_id);
   switch (id) {
-    case "basic": return [fact(t("名称"), esc(b.name)), fact(t("分类"), cat ? `${cat.icon} ${esc(t(cat.name))}` : ""), fact(t("订阅种类"), pick(bills.SUB_KINDS, b.sub_kind)), fact(t("免费试用到期日"), b.trial_ends_on ? esc(fmtDate(b.trial_ends_on)) : ""),
+    case "basic": return [fact(t("名称"), esc(t(b.name))), fact(t("分类"), cat ? `${cat.icon} ${esc(t(cat.name))}` : ""), fact(t("订阅种类"), pick(bills.SUB_KINDS, b.sub_kind)), fact(t("免费试用到期日"), b.trial_ends_on ? esc(fmtDate(b.trial_ends_on)) : ""),
       fact(t("房产"), prop ? esc(prop.name) : ""), fact(t("关联资产"), asset ? esc(assetName(asset)) : ""), fact(t("方向"), b.direction === "receivable" ? esc(t("别人付给我（应收）")) : ""), fact(t("付款方 / 收款方"), esc(b.payee || ""))];
     case "amount": return [fact(t("频率"), pick(bills.FREQUENCIES, b.frequency) + (b.frequency === "custom" && b.interval_months ? ` · ${esc(t("每 {n} 个月", { n: b.interval_months }))}` : "")),
       fact(t("每月几号到期"), b.due_day ? esc(t("每月 {n} 号", { n: b.due_day })) : ""), fact(t("固定日期（半年 / 年付）"), esc((b.due_dates || []).join(", "))), fact(t("下次到期日"), b.next_due_on ? esc(fmtDate(b.next_due_on)) : ""),
@@ -55,7 +55,7 @@ export function billDetailPage(b, root, hubHref) {
   }).join("");
   return `<section class="section">
     ${billCrumb(b, root, hubHref, t("详情"))}
-    <div class="section-head"><h2>${billCat(b.category).icon} ${esc(b.name)}</h2></div>
+    <div class="section-head"><h2>${billCat(b.category).icon} ${esc(t(b.name))}</h2></div>
     <div class="prof-grid bill-detail-grid one-col">${loanSummaryForBill(b)}${cards}</div>
   </section>`;
 }

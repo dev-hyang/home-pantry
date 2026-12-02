@@ -114,7 +114,7 @@ export function rowHtml(r) {
   const c = r.currency || cur(), done = ["paid", "skipped", "written_off"].includes(r.status), info = payInfo(r);
   const single = !info.split && info.lines.length ? info.lines.at(-1) : null, isOne = r.kind === "onetime";
   // 名称行：类别图标 + 名称 + 名称后面的标志（🔒…）+ 状态徽章
-  const name = nameLine({ ico: isOne ? (KINDS[r.category]?.icon || "🧾") : billCat(r.category).icon, name: r.name, href: isOne ? detailHref(r.billId) : href("bill", r.billId), flags: [r.isPrivate && lockFlag()],
+  const name = nameLine({ ico: isOne ? (KINDS[r.category]?.icon || "🧾") : billCat(r.category).icon, name: t(r.name), href: isOne ? detailHref(r.billId) : href("bill", r.billId), flags: [r.isPrivate && lockFlag()],
     badge: `<span class="badge ${BADGE[r.status] || ""}">${r.status === "paid" ? "✓ " : ""}${t(LABEL[r.status] || r.status)}</span>` });
   // 信息行：所属资产 / 患者 直接接到期日（已缴一次付清的写缴费日期）· 周期性 / 一次性 · 收款方 · 自动扣款
   const chip = assetChip(r);

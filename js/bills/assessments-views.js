@@ -43,7 +43,7 @@ export function assessListPage(b, crumb) {
     </section>`;
   }).join("");
   return `<section class="section">${crumb}
-    <div class="section-head"><h2>${t("特别摊派")}</h2><p>${esc(b.name)}</p></div>
+    <div class="section-head"><h2>${t("特别摊派")}</h2><p>${esc(t(b.name))}</p></div>
     ${cards ? `<div class="prof-grid bill-detail-grid one-col as-list">${cards}</div>` : `<div class="panel empty"><strong>${t("还没有特别摊派")}</strong>${t("HOA 临时收的大额费用（屋顶、电梯、停车场…）可以记在这里：分期、一次性结清，或前几期分期、最后一次结清。")}</div>`}
     <a class="fab" href="${base}?sec=assess&edit=new" aria-label="${esc(t("新增摊派"))}" title="${esc(t("新增摊派"))}">＋</a>
   </section>`;
@@ -80,7 +80,7 @@ export function assessFormPage(b, a, crumb, copyFrom = null, addKind = null) {
   const instN = live.filter((x) => x.kind === "installment").length, startDefault = (live[0]?.due_on) || todayISO();
   if (a && addKind === "installment") rows.push({ ...nextInstallment(rows), id: null });   // 「加一期分期」进来：末尾预置一行新的
   return `<section class="section form-page">${crumb}
-    <div class="section-head"><h2>${a ? t("编辑摊派") : t("新增摊派")}</h2><p>${esc(b.name)}</p></div>
+    <div class="section-head"><h2>${a ? t("编辑摊派") : t("新增摊派")}</h2><p>${esc(t(b.name))}</p></div>
     <form id="assessForm" class="panel" novalidate data-bill="${esc(b.id)}" data-id="${esc(a?.id || "")}">
       <div class="form-grid">
         <label class="span-2">${t("名称")}<input name="name" required maxlength="80" placeholder="${esc(t("例如：2026 屋顶更换"))}" value="${esc(a ? a.name : copyFrom ? t("{n}（副本）", { n: copyFrom.name }) : "")}"></label>

@@ -84,7 +84,7 @@ export function payHistoryPage(b, crumb, notice = "") {
       .finally(() => redraw(id));
   }
   return `<section class="section">${crumb}
-    <div class="section-head"><h2>${t("缴费记录")}</h2><p>${esc(b.name)}</p></div>
+    <div class="section-head"><h2>${t("缴费记录")}</h2><p>${esc(t(b.name))}</p></div>
     ${notice}${toolbarHtml(b)}
     <div class="panel" id="bphList" style="margin-top:10px">${listHtml(b)}</div>
     <a class="fab" href="${base}?pay=1" aria-label="${esc(t("记一笔缴费"))}" title="${esc(t("记一笔缴费"))}">＋</a>
