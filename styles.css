@@ -1762,7 +1762,7 @@ body.editing .minibar { display: none; }
 .unit-row { display: grid; grid-template-columns: minmax(0, 1.4fr) 64px minmax(0, 2fr) auto; gap: 6px; align-items: center; margin-bottom: 6px; }
 .unit-row select, .unit-row input { margin: 0; min-width: 0; }
 .unit-row .ui-btn { padding: 0 8px; min-height: 36px; }
-@media (max-width: 520px) { .unit-row { grid-template-columns: minmax(0, 1fr) 60px auto; } .unit-row input[name="unit_note"] { grid-column: 1 / -1; } }
+@media (max-width: 520px) { .unit-row { grid-template-columns: minmax(0, 1fr) 60px auto; } .unit-row input[name="unit_note"] { grid-column: 1 / -1; grid-row: 2; } .unit-row > .ui-btn { grid-column: 3; grid-row: 1; } }
 .fix-page .form-grid label small { display: block; color: var(--muted); font-size: 12.5px; margin-top: 2px; }
 .fix-summary { font-size: 15px; font-weight: 700; margin: 0 0 8px; }
 .fix-urgent { padding: 8px 10px; border-radius: var(--r-sm); margin: 0 0 8px; }

@@ -12,6 +12,7 @@ import { placePath } from "../core/rooms-logic.js";
 import { activeProperties } from "../core/lifecycle.js";
 import { locationField, resolveLocation } from "../core/locations.js";
 import { ownerKey, ownerOptions, showOwner } from "./owner.js";
+import { refreshUnitRows } from "./unit-place.js";
 
 const places = () => state.places || [];
 const mine = (key) => (key.startsWith("p:") ? places().filter((p) => p.property_id === key.slice(2)) : key.startsWith("a:") ? places().filter((p) => p.asset_id === key.slice(2)) : []);
@@ -88,7 +89,7 @@ function fill(form, key) {
 }
 async function onChange(e) {
   const form = e.target.form, box = form?.querySelector?.("[data-place-picker]"); if (!box) return;
-  if (e.target.name === "place_owner") { const key = e.target.value; if (key.startsWith("a:")) await ensureVehicle(key.slice(2)); fill(form, key); }
+  if (e.target.name === "place_owner") { const key = e.target.value; if (key.startsWith("a:")) await ensureVehicle(key.slice(2)); fill(form, key); refreshUnitRows(form); }
   else if (e.target.name === "place_room") form.elements.place_spot.innerHTML = spotOptions(e.target.value, "");
 }
 if (typeof document !== "undefined") document.addEventListener("change", (e) => { onChange(e).catch((err) => console.warn("[place]", err.message)); });

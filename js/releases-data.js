@@ -2,6 +2,10 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-02.11", title: { zh: "「位置与数量」改用房屋资料里的房间和点位", en: "Locations & quantities now use the rooms and spots from the house profile" }, items: [
+    { k: "better", zh: "设备的「位置与数量」里，每一处的位置改成从这套房产（或这辆车）的房间和点位里选，和上面的「放在哪里」是同一套。", en: "Each place in an item's Locations & quantities is now picked from this property's (or vehicle's) rooms and spots, the same list as Where it is." },
+    { k: "better", zh: "还没有房间清单的房产会提示先到「房屋资料 → 房间与存放位置」生成；以前写的位置文字照样显示，重新选一次就换成新的。", en: "If a property has no room list yet you're asked to generate one first; locations you wrote before still show and are replaced when you pick a new one." },
+  ] },
   { v: "2026-12-02.10", title: { zh: "设备详情改成普通分块；去掉「另一语言名称」", en: "Equipment details as plain sections; the other-language name field is removed" }, items: [
     { k: "better", zh: "设备详情页不再折叠：每个分区一张卡，「编辑」按钮在卡片右上角，和车辆资料页一致。", en: "The equipment details page no longer collapses: each section is a card with its Edit button at the top right, like the vehicle profile." },
     { k: "better", zh: "去掉物品、设备、账单表单里的「另一语言名称（选填）」，以及按它切换显示和找重复的做法；已经填过的内容不会被删。", en: "The optional other-language name is gone from item, equipment and bill forms, along with the display switching and duplicate hints built on it. Anything you already entered is kept." },

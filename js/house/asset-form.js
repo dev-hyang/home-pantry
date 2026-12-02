@@ -11,7 +11,7 @@ import { vehicleSpotsHtml } from "./vehicle-places.js";
 import { autofillBar } from "../core/autofill.js";
 import { crumbNav } from "../core/hub.js";
 import { esc, fmt, fmtDate, num, todayISO } from "../core/util.js";
-import { locationOptions } from "../core/locations.js";
+import { unitLocSelect, unitOwnerKey, unitPlaceNote } from "../pantry/unit-place.js";
 import { placeFields } from "../pantry/place-picker.js";
 import { maintSection } from "./asset-maint.js";
 import { priceInput, pricesOk } from "../core/finance-access.js";
@@ -47,16 +47,17 @@ export function typeOptions(selected, kind) {
 }
 /** 固定装置的「位置与数量」：每处一行（位置、数量、备注）；只在类型是固定装置时显示（form.is-fixture） */
 function unitsFieldset(v, hide = () => "") {
-  const rows = unitsOf(v).length ? unitsOf(v) : [{ loc: "", qty: 1, note: "" }];
+  const rows = unitsOf(v).length ? unitsOf(v) : [{ loc: "", qty: 1, note: "" }], key = unitOwnerKey(v);
   return `<fieldset class="fx-only" data-sec="units" ${hide("units")}>
       <legend>${t("位置与数量")}</legend>
       <p class="hint" style="margin-top:0">${t("一类一条：每处位置一行，写数量和备注（如“进水阀 2024 换过”）。坏了在保养记录里记，备注里写是哪一处。")}</p>
-      <div id="unitRows">${rows.map(unitRow).join("")}</div>
+      ${unitPlaceNote(key)}
+      <div id="unitRows">${rows.map((u) => unitRow(u, key)).join("")}</div>
       <button type="button" class="ui-btn" data-size="sm" data-tone="ghost" data-action="unit-add">＋ ${t("再加一处")}</button>
     </fieldset>`;
 }
-export const unitRow = (u = {}) => `<div class="unit-row">
-    <select name="unit_loc" aria-label="${t("位置")}">${locationOptions(u.loc || "", { addNew: false })}</select>
+export const unitRow = (u = {}, key) => `<div class="unit-row">
+    ${unitLocSelect(u.loc || "", key)}
     <input name="unit_qty" ${numAttrs("int", { max: 999 })} value="${esc(u.qty ?? 1)}" aria-label="${t("数量")}">
     <input name="unit_note" maxlength="60" placeholder="${t("备注，如：进水阀 2024 换过")}" value="${esc(u.note || "")}" aria-label="${t("备注")}">
     <button type="button" class="ui-btn" data-size="sm" data-tone="ghost" data-action="unit-del" aria-label="${t("删除这一处")}">×</button></div>`;
