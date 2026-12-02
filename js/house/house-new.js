@@ -14,7 +14,7 @@ import { toast } from "../core/util.js";
 
 export const isNewProp = () => state.route?.q?.get("newprop") === "1";
 export const isReviewing = () => isNewProp() && state.route?.q?.get("sec") === "review";
-const stepUrl = (sec, rv) => `${href("house", "profile")}?sec=${sec}&newprop=1${rv ? "&rv=1" : ""}`;
+export const stepUrl = (sec, rv) => `${href("house", "profile")}?sec=${sec}&newprop=1${rv ? "&rv=1" : ""}`;
 const ids = () => PROFILE_SECTIONS.map((s) => s.id);
 const nextOf = (sec) => ids()[ids().indexOf(sec) + 1] || "review";
 const prevOf = (sec) => ids()[ids().indexOf(sec) - 1] || null;
@@ -44,9 +44,13 @@ export function viewNewReview(sectionFacts) {
         <a class="ui-btn prof-edit" data-size="sm" data-tone="ghost" href="${stepUrl(s.id, true)}" aria-label="${esc(t("编辑 {name}", { name: t(s.name) }))}">${t("编辑")}</a></header>${sectionFacts(d, s.id)}</section>`).join("");
   return `<section class="section form-page house-form">${newSteps("review")}
     <p class="muted" style="margin:0 0 10px;font-size:13px">${t("请核对下面的信息；哪一块要改，点它的「编辑」。没问题就点最下面的「确认并创建」，到这一步才会真正建好这套房产。")}</p>
-    <div class="prof-grid">${cards}</div><p id="houseFormError" class="form-error" role="alert"></p>
+    <div class="prof-grid">${cards}${pendingCard(d)}</div><p id="houseFormError" class="form-error" role="alert"></p>
     ${SHELL(`${cancelBtn()}<button type="button" class="ui-btn" data-tone="ghost" data-action="house-new-go" data-to="${stepUrl(ids()[ids().length - 1])}">${t("上一步")}</button><button type="button" class="ui-btn" data-tone="primary" data-action="house-new-create">${t("确认并创建")}</button>`)}</section>`;
 }
+
+/** 确认页：验房报告里读出来、建好房产后一起创建的设备（没有就不显示） */
+const pendingCard = (d) => d.pending_assets?.length ? `<section class="panel prof-card"><header class="prof-head"><span class="mi" aria-hidden="true">🔧</span><div class="prof-t"><h3>${t("待创建的设备（来自验房报告）")}</h3><small>${t("{n} 台，创建房产时一起加上", { n: d.pending_assets.length })}</small></div></header>
+  <ul class="rpt-list">${d.pending_assets.map((a) => `<li class="rpt-row"><span>${esc(a.name)}${[a.brand, a.model].filter(Boolean).length ? ` <small class="muted">· ${esc([a.brand, a.model].filter(Boolean).join(" "))}</small>` : ""}${a.manufacture_year ? ` <small class="muted">· ${a.manufacture_year}</small>` : ""}</span></li>`).join("")}</ul></section>` : "";
 
 /** 步骤表单提交：把这一步读进草稿，校验，进下一步（编辑时回确认页）。不入库 */
 export async function newStepSubmit(f) {
@@ -66,6 +70,9 @@ export async function newCreate(btn) {
   try {
     const saved = await Store.saveProperty({ name: p.name, kind: p.kind, role: p.role, status: p.status || "owned", address: d.address || null });
     await Store.saveHouseProfile(d, saved.id);
+    const failed = [];   // 验房报告里读出来的设备：房产建好后逐台加上，某一台失败不影响其他
+    for (const a of d.pending_assets || []) { try { await Store.saveAsset({ ...a, property_id: saved.id }); } catch (e) { failed.push(a.name); } }
+    if (failed.length) toast(t("房产已建好，但这几台设备没加上：{n}。可以在设备页手动添加。", { n: failed.join("、") }));
     state.propertyId = saved.id; try { localStorage.setItem("hmh-property", saved.id); } catch { /* 忽略 */ }
     state.houseDraft = null; state.skipAutosave = true;
     toast(t("房产已添加"));

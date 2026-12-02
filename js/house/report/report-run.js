@@ -1,9 +1,11 @@
 /* 验房报告导入的流程：选 PDF → 本机读文字 → 去个人信息分块 → 逐块问 AI → 合并 → 和现有资料对比 → 核对 → 保存。事件挂在 document 上，只管 .rpt-page 里的控件。 */
 import { askText } from "../../core/ai.js";
 import { SYSTEM, parseJson } from "../../core/autofill-common.js";
-import { applyAll } from "./report-apply.js";
+import { applyAll, applyToDraft } from "./report-apply.js";
 import { chunkPages, chunkPrompt, mergeFindings, tidyFindings } from "./report-lib.js";
 import { diffReport } from "./report-diff.js";
+import { houseDraft } from "../house-draft.js";
+import { isNewProp } from "../house-new.js";
 import { isRetired } from "../assets-logic.js";
 import { lang, t } from "../../core/i18n.js";
 import { pdfPages } from "./pdf-text.js";
@@ -15,13 +17,15 @@ import { Store } from "../../core/store.js";
 import { toast } from "../../core/util.js";
 
 const H = () => window.HOUSE;
-const profileFeatures = () => H().FEATURES.filter((f) => f.region === "both" || f.region === state.houseProfile?.region).map((f) => f.id);
+/** 现在在对哪份资料做导入：已有房产 = 保存的资料；添加房产向导 = 内存里的草稿（确认创建时才入库） */
+const target = () => (isNewProp() ? houseDraft() : state.houseProfile);
+const profileFeatures = () => H().FEATURES.filter((f) => f.region === "both" || f.region === target()?.region).map((f) => f.id);
 /** 给 AI 的选项：材料 / 设施 / 设备类型的 id（设备类型带英文名，报告是英文的，更好对上） */
 export function reportCtx() {
-  const M = H().MATERIALS, types = H().ASSET_TYPES.filter((x) => x.kind !== "vehicle" && (x.region === "both" || x.region === state.houseProfile?.region));
+  const M = H().MATERIALS, types = H().ASSET_TYPES.filter((x) => x.kind !== "vehicle" && (x.region === "both" || x.region === target()?.region));
   return { roofs: M.roof.map((x) => x.id), exteriors: M.exterior.map((x) => x.id), floorings: M.flooring.map((x) => x.id), features: profileFeatures(), types: types.map((x) => ({ id: x.id, name: x.en || x.name })) };
 }
-const mine = () => (state.assets || []).filter((a) => a.kind !== "vehicle" && a.property_id === state.propertyId);
+const mine = () => isNewProp() ? [] : (state.assets || []).filter((a) => a.kind !== "vehicle" && a.property_id === state.propertyId);
 
 const say = (m) => { reportUi.busy = m; reportUi.error = ""; const el = document.querySelector(".rpt-page .af-status"); if (el) el.textContent = m; };
 const fail = (m) => { reportUi.busy = ""; reportUi.error = m; render(false); };
@@ -53,7 +57,7 @@ async function onFile(input) {
     if (chunks.reduce((s, c) => s + c.text.length, 0) < 300) { fail(t("读不到文字：这份 PDF 可能是扫描件 / 图片。")); return; }
     const ctx = reportCtx(), { found, partial } = await askChunks(chunks, ctx);
     const merged = mergeFindings(found);
-    reportUi.plan = diffReport(merged, { profile: state.houseProfile, assets: mine(), retired: isRetired, fixtures: new Set(H().ASSET_TYPES.filter((x) => x.fixture).map((x) => x.id)), types: ctx.types });
+    reportUi.plan = diffReport(merged, { profile: target(), assets: mine(), retired: isRetired, fixtures: new Set(H().ASSET_TYPES.filter((x) => x.fixture).map((x) => x.id)), types: ctx.types });
     reportUi.busy = ""; reportUi.error = partial ? t("有几部分没读出来，下面是读到的；可以再传一次试试。") : "";
     render(false);
   } catch (e) { fail(e.message || String(e)); }
@@ -68,11 +72,16 @@ async function onApply(btn) {
   const plan = { profile: p.profile.filter((r) => r.on), assets: p.assets.map((card) => ({ card, rows: card.rows.filter((r) => r.on) })).filter((x) => x.rows.length) };
   btn.disabled = true;
   try {
-    const out = await applyAll({ Store, plan, profile: state.houseProfile, assets: mine(), label: t("验房报告"), typeOf: (id) => H().assetType(id), propertyId: state.propertyId });
-    if (out.newProfile) { state.houseProfile = { ...out.newProfile }; state.houseDraft = null; }
-    reportUi.done = out; reportUi.plan = null;
-    await refresh().catch(() => {});
-    toast(t("已保存"));
+    if (isNewProp()) {   // 添加房产向导：只写进草稿，确认创建时才入库
+      reportUi.done = applyToDraft(houseDraft(), plan, { label: t("验房报告"), typeOf: (id) => H().assetType(id) }); reportUi.plan = null;
+      toast(t("已填入"));
+    } else {
+      const out = await applyAll({ Store, plan, profile: state.houseProfile, assets: mine(), label: t("验房报告"), typeOf: (id) => H().assetType(id), propertyId: state.propertyId });
+      if (out.newProfile) { state.houseProfile = { ...out.newProfile }; state.houseDraft = null; }
+      reportUi.done = out; reportUi.plan = null;
+      await refresh().catch(() => {});
+      toast(t("已保存"));
+    }
   } catch (e) { toast(t("保存失败：{msg}", { msg: e.message })); btn.disabled = false; return; }
   render(false);
 }

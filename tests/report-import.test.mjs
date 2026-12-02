@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { chunkPages, chunkPrompt, mergeFindings, quotePage, redact, tidyFindings } from "../js/house/report/report-lib.js";
 import { diffReport, locDiffers, matchAsset } from "../js/house/report/report-diff.js";
-import { buildAsset, buildProfile, noteLine } from "../js/house/report/report-apply.js";
+import { applyToDraft, buildAsset, buildProfile, noteLine } from "../js/house/report/report-apply.js";
 import { itemsToText } from "../js/house/report/pdf-text.js";
 
 const ctx = { roofs: ["asphalt", "metal"], exteriors: ["vinyl", "brick"], floorings: ["tile", "carpet", "lvp"], features: ["forced_air", "central_ac", "heat_pump", "sump_pump"],
@@ -138,4 +138,17 @@ test("tidyFindings 带 chunk：编的引用整条丢掉，页码由引用位置�
 test("locDiffers：中英文常见位置词算同一处；真不一样才提示", () => {
   assert.equal(locDiffers("Kitchen", "厨房"), false); assert.equal(locDiffers("Basement", "地下室"), false); assert.equal(locDiffers("Exterior grounds", "院子 · 外墙面"), false);
   assert.equal(locDiffers("exterior", "地下室"), true); assert.equal(locDiffers("Basement", "储物/设备间"), true); assert.equal(locDiffers("Garage", null), true); assert.equal(locDiffers(null, "厨房"), false);
+});
+test("applyToDraft：资料改在草稿上（保留房产名称等原有字段），设备进 pending_assets，同类型同名再导入会替换而不是重复", () => {
+  const draft = { prop: { name: "新家" }, address: "x", region: "na", house_type: "sfh", year_built: null, roof: null, features: [], exterior: [], flooring: [], insured: false };
+  const d = diffReport(found, { profile: draft, assets: [], fixtures: new Set(), types: ctx.types });
+  const plan = { profile: d.profile.filter((r) => r.on), assets: d.assets.map((card) => ({ card, rows: card.rows.filter((r) => r.on) })) };
+  const at = (id) => ({ furnace: { name: "暖风炉", life: 18, interval: 12 } })[id];
+  const out = applyToDraft(draft, plan, { label: "验房报告", typeOf: at });
+  assert.equal(draft.roof, "asphalt"); assert.equal(draft.prop.name, "新家"); assert.equal(draft.emergency.gas_main, "左侧外墙");
+  assert.equal(out.added, draft.pending_assets.length); assert.ok(out.added >= 3);
+  const fu = draft.pending_assets.find((a) => a.type === "furnace");
+  assert.deepEqual([fu.kind, fu.brand, fu.manufacture_year, fu.owner, fu.expected_life_years, fu.property_id], ["equipment", "Comfort Maker", 2019, "self", 18, null]);
+  applyToDraft(draft, plan, { label: "验房报告", typeOf: at });   // 再导入一次
+  assert.equal(draft.pending_assets.filter((a) => a.type === "furnace").length, 1);
 });

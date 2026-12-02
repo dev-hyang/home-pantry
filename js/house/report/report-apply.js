@@ -29,6 +29,14 @@ export function buildAsset(card, rows, existing, { label, at, propertyId }) {
     expected_life_years: at?.life ?? null, service_interval_months: at?.interval ?? null, owner: "self", ...set, notes };
 }
 
+/** 添加房产向导：房产还没建，把勾选的内容写进内存草稿（资料改在草稿上，设备放进 pending_assets，确认创建时才一起入库）；返回和 applyAll 一样的汇总 */
+export function applyToDraft(draft, plan, { label, typeOf }) {
+  Object.assign(draft, buildProfile(draft, plan.profile));
+  const pending = plan.assets.map((c) => buildAsset(c.card, c.rows, null, { label, at: typeOf(c.card.type), propertyId: null })).filter(Boolean);
+  draft.pending_assets = [...(draft.pending_assets || []).filter((a) => !pending.some((n) => n.type === a.type && n.name === a.name)), ...pending];
+  return { profile: plan.profile.length > 0, updated: 0, added: pending.length, failed: [] };
+}
+
 /** 写库：先房屋资料，再逐台设备；返回 { profile: 是否改了资料, updated, added, failed:[名字] }（某一台失败不影响其他） */
 export async function applyAll({ Store, plan, profile, assets, label, typeOf, propertyId }) {
   const out = { profile: false, updated: 0, added: 0, failed: [] };

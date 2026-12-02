@@ -3,6 +3,7 @@ import { EMERGENCY_FIELDS } from "../house-draft.js";
 import { aiReady } from "../../core/ai.js";
 import { esc } from "../../core/util.js";
 import { href } from "../../core/router.js";
+import { isNewProp, stepUrl } from "../house-new.js";
 import { t } from "../../core/i18n.js";
 import { state } from "../../core/state.js";
 
@@ -34,7 +35,7 @@ function profileRows(rows) {
 function noteText(c) { return [c.detail, c.issue].filter(Boolean).join("；"); }
 function assetCard(c) {
   const head = `<h5>${c.isNew ? badge("new") : ""} ${esc(c.name)}${c.isNew ? "" : ` <small class="muted">${t("已有设备")}</small>`}</h5>`;
-  const loc = c.loc ? `<p class="hint">${t("报告里写的位置：{a}；现在记的：{b}（位置不会自动改，要改请到设备页）", { a: esc(c.loc), b: esc(c.curLoc || t("（空）")) })}</p>` : "";
+  const loc = c.loc ? `<p class="hint">${c.isNew ? t("报告里写的位置：{a}（位置不会自动填，要设请到设备页）", { a: esc(c.loc) }) : t("报告里写的位置：{a}；现在记的：{b}（位置不会自动改，要改请到设备页）", { a: esc(c.loc), b: esc(c.curLoc || t("（空）")) })}</p>` : "";
   const rows = c.rows.map((r) => rowHtml(r, fieldLabel(r.field), showVal(r.field, r.cur), r.field === "notes" ? noteText(c) : showVal(r.field, r.next))).join("");
   return `<section class="rpt-card">${head}<ul class="rpt-list">${rows}</ul>${loc}</section>`;
 }
@@ -47,13 +48,15 @@ function reviewPanel() {
     <p class="hint">${t("补空、新增、备注默认勾上；更正（现在有值、和报告不一样）默认不勾，确认报告是对的再勾。AI 可能读错，请对照 PDF 页码。")}</p>
     ${p.profile.length ? `<section class="rpt-card"><h5>🏡 ${t("房屋资料")}</h5><ul class="rpt-list">${profileRows(p.profile)}</ul></section>` : ""}
     ${p.assets.length ? `<h5 class="rpt-h">🔧 ${t("设备")}</h5>${p.assets.map(assetCard).join("")}` : ""}${facts}
-    <div class="ui-acts"><button type="button" class="ui-btn" data-tone="ghost" data-rpt-discard>${t("放弃")}</button><button type="button" class="ui-btn" data-tone="primary" data-rpt-apply>${t("保存勾选的")}</button></div></section>`;
+    <div class="ui-acts"><button type="button" class="ui-btn" data-tone="ghost" data-rpt-discard>${t("放弃")}</button><button type="button" class="ui-btn" data-tone="primary" data-rpt-apply>${t(isNewProp() ? "填入勾选的" : "保存勾选的")}</button></div></section>`;
 }
 function donePanel() {
-  const d = reportUi.done, bits = [d.profile ? t("房屋资料已更新") : "", d.updated ? t("更新了 {n} 台设备", { n: d.updated }) : "", d.added ? t("新增了 {n} 台设备", { n: d.added }) : ""].filter(Boolean);
-  return `<section class="panel"><h4>✅ ${t("已保存")}</h4><p>${esc(bits.join(" · ") || t("没有勾选任何内容，什么也没改。"))}</p>
+  const d = reportUi.done, wiz = isNewProp();
+  const bits = [d.profile ? t(wiz ? "房屋资料已填进草稿" : "房屋资料已更新") : "", d.updated ? t("更新了 {n} 台设备", { n: d.updated }) : "", d.added ? t(wiz ? "{n} 台设备会在创建房产时一起加上" : "新增了 {n} 台设备", { n: d.added }) : ""].filter(Boolean);
+  const links = wiz ? `<a class="ui-btn" data-tone="primary" href="${stepUrl("type")}">${t("继续添加房产")}</a>` : `<a class="ui-btn" data-tone="ghost" href="${href("house", "assets")}">${t("看设备")}</a><a class="ui-btn" data-tone="primary" href="${href("house", "profile")}">${t("看房屋资料")}</a>`;
+  return `<section class="panel"><h4>✅ ${t(wiz ? "已填入" : "已保存")}</h4><p>${esc(bits.join(" · ") || t("没有勾选任何内容，什么也没改。"))}</p>
     ${d.failed.length ? `<div class="form-error" role="alert">${d.failed.map((x) => `<p>${esc(x)}</p>`).join("")}</div>` : ""}
-    <div class="ui-acts"><a class="ui-btn" data-tone="ghost" href="${href("house", "assets")}">${t("看设备")}</a><a class="ui-btn" data-tone="primary" href="${href("house", "profile")}">${t("看房屋资料")}</a></div></section>`;
+    <div class="ui-acts">${links}</div></section>`;
 }
 function uploadBar(off) {
   return `<div class="af-bar ${reportUi.busy ? "is-busy" : ""}"><label class="ui-btn af-btn ${off ? "is-off" : ""}" data-tone="primary"><input type="file" accept="application/pdf,.pdf" data-rpt-file ${off ? "disabled" : ""}><span>📄 ${t("选择验房报告 PDF")}</span></label>
@@ -62,9 +65,9 @@ function uploadBar(off) {
 }
 
 export function viewReportImport() {
-  const back = `<p><a href="${href("house", "profile")}">← ${t("房屋资料")}</a></p>`;
+  const wiz = isNewProp(), back = wiz ? `<p><a href="${stepUrl("type")}">← ${t("添加房产")}</a></p>` : `<p><a href="${href("house", "profile")}">← ${t("房屋资料")}</a></p>`;
   const head = `<h3>📄 ${t("用验房报告补全 / 更新")}</h3><p class="muted">${t("上传买房时的验房报告（PDF），读出建成年份、屋面、外墙、设备的品牌型号和出厂年份、状况等，和现有资料对比后让你一项一项确认。")}</p>`;
-  if (!state.houseProfile) return `<section class="section menu-page rpt-page">${back}${head}<div class="panel empty"><strong>${t("先填好房屋资料的基本信息，再导入报告")}</strong><p><a class="ui-btn" data-tone="primary" href="${href("house", "profile")}">${t("去填房屋资料")}</a></p></div></section>`;
+  if (!wiz && !state.houseProfile) return `<section class="section menu-page rpt-page">${back}${head}<div class="panel empty"><strong>${t("先填好房屋资料的基本信息，再导入报告")}</strong><p><a class="ui-btn" data-tone="primary" href="${href("house", "profile")}">${t("去填房屋资料")}</a></p></div></section>`;
   const body = reportUi.done ? donePanel() : reportUi.plan ? reviewPanel() : uploadBar(aiReady() ? "" : t("先在 设置 → AI 助手 填一个 key（推荐 Gemini，有免费额度）"));
   return `<section class="section menu-page rpt-page">${back}${head}${body}</section>`;
 }

@@ -150,6 +150,7 @@ function viewProfileSection(sec) {
       ${steps}
       <form id="houseForm" class="panel" data-sec="${sec}" ${np ? `data-newwiz="1" ${rv ? `data-rv="1"` : ""}` : "data-autosave"} novalidate>
         ${np ? "" : askInline({ id: `profile-${state.propertyId}-${sec}`, title: t(meta?.name || sec), question: PROFILE_ASK[sec] ? t(PROFILE_ASK[sec]) : t("这一块该填什么、去哪里找？"), context: () => askCtx.property(state.propertyId) })}
+        ${np && !rv && sec === "type" ? `<p class="prof-import"><button type="button" class="ui-btn" data-size="sm" data-tone="soft" data-action="house-new-go" data-to="${href("house", "profile")}?sec=report&newprop=1">📄 ${t("用验房报告自动填写（可选）")}</button></p>` : ""}
         ${body}
         <p id="houseFormError" class="form-error" role="alert"></p>
         ${np ? newBar(sec, rv) : `<div class="ui-acts sticky-actions">

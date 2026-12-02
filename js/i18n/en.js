@@ -5141,4 +5141,8 @@ export const EN = {
   "报告里还提到（只供参考，不会写入）": "Also mentioned in the report (for reference, not saved)", "保存勾选的": "Save ticked items",
   "房屋资料已更新": "House profile updated", "更新了 {n} 台设备": "Updated {n} devices", "新增了 {n} 台设备": "Added {n} devices", "没有勾选任何内容，什么也没改。": "Nothing was ticked, so nothing changed.",
   "报告原文": "Report text", "看设备": "View equipment", "看房屋资料": "View house profile", "（空）": "(empty)",
+  "待创建的设备（来自验房报告）": "Devices to create (from the inspection report)", "{n} 台，创建房产时一起加上": "{n} devices, added when the property is created",
+  "房产已建好，但这几台设备没加上：{n}。可以在设备页手动添加。": "The property was created, but these devices were not added: {n}. You can add them on the equipment page.",
+  "用验房报告自动填写（可选）": "Fill in from an inspection report (optional)", "报告里写的位置：{a}（位置不会自动填，要设请到设备页）": "Location in the report: {a} (locations are not filled in automatically; set it on the device page)", "继续添加房产": "Continue adding the property",
+  "房屋资料已填进草稿": "House profile filled into the draft", "{n} 台设备会在创建房产时一起加上": "{n} devices will be added when the property is created", "已填入": "Filled in", "填入勾选的": "Fill in ticked items",
 };
