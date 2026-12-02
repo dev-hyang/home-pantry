@@ -17,6 +17,7 @@ import { storeDatalist } from "../stats/store-lite.js";
 import { lpAttr } from "../core/long-press.js";
 import { bulkBar, bulkCheck, bulkMenuItem, bulkOn, bulkRegister } from "../core/bulk-select.js";
 import { maintDetail, maintEditHref, maintViewHref } from "./maint-detail.js";
+import { seqSave } from "../../shared/ui-seq.js";
 
    // 由近及远
 function maintToolbar(a) {
@@ -62,6 +63,7 @@ export function maintSection(a, focusLog) {
 /** 保养记录列表（分批显示）：「继续加载」只重画这一块，上面没保存的保养表单不会被冲掉 */
 function maintLogsHtml(a) {
   const K = H().MAINT_KINDS, R = C().RESULTS, f = maintFilterFor(a), all = logsDesc(a).filter((l) => maintMatch(l, f)), lim = pageLimit(`maint:${a.id}`, JSON.stringify(f));
+  seqSave("maint", all.map((l) => l.id));   // 保养详情的「上一条 / 下一条」：存清单当前（筛选后）的完整顺序，不是继续加载截断后的
   bulkRegister("maint", { ids: () => logsDesc(a).filter((l) => maintMatch(l, maintFilterFor(a))).map((l) => l.id), del: (id) => Store.deleteMaintLog(id) });
   const pick = !!bulkOn("maint"), base = href("asset", a.id);
   const menu = (l) => [{ label: t("详情"), href: maintViewHref(a, l.id), first: true }, { label: t("编辑"), href: maintEditHref(a, l.id) }, { label: t("复制"), href: `${base}?log=1&copy=${l.id}` }, { label: t("删除"), action: "maint-del", data: { id: l.id }, danger: true }, bulkMenuItem("maint", l.id)];

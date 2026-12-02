@@ -10,6 +10,7 @@ import { purchaseById } from "../core/spend-data.js";
 import { paymentPayLabel } from "../bills/card-picker.js";
 import { isVehicle } from "./assets-logic.js";
 import { C, H, V, distUnit } from "./asset-common.js";
+import { seqPair } from "../core/seq-row.js";
 
 export const maintViewHref = (a, id) => `${href("asset", a.id)}?sec=log&view=${encodeURIComponent(id)}`;
 export const maintEditHref = (a, id, sec) => `${href("asset", a.id)}?log=1&edit=${encodeURIComponent(id)}${sec ? `&sec=${sec}` : ""}`;
@@ -26,5 +27,6 @@ export function maintDetail(a, id) {
     dtRow(t("自己动手"), l.diy ? esc(t("是")) : ""), pur ? dtRow(t("花费记录"), `<a href="${href("bills", "spend")}?view=${encodeURIComponent(l.purchase_id)}">${t("打开这笔花费")}</a>`) : ""]);
   const note = dtBlock(t("备注"), maintEditHref(a, l.id, "notes"), [dtRow(t("备注"), esc(l.notes || "")), l.created_at ? dtRow(t("记录时间"), esc(fmtDate(l.created_at))) : ""]);
   const menu = moreMenu([{ label: t("复制"), href: `${href("asset", a.id)}?log=1&copy=${encodeURIComponent(l.id)}`, first: true }, { label: t("删除"), action: "maint-del", data: { id: l.id }, danger: true }]);
-  return `<div class="section-head"><div class="sh-title"><h2>${esc(item || t(K[l.kind] || l.kind))}</h2><p>${esc(fmtDate(l.done_on))}</p></div><div class="head-acts">${menu}</div></div>${basic}${cost}${note}`;
+  const seq = seqPair("maint", l.id, { hashOf: (id) => `${href("asset", a.id)}?sec=log&view=${encodeURIComponent(id)}`, labels: { prev: t("上一条"), next: t("下一条"), group: t("在当前清单里切换保养记录") } });   // 从保养记录清单点进来才有
+  return `${seq.row}<div class="section-head"><div class="sh-title"><h2>${esc(item || t(K[l.kind] || l.kind))}</h2><p>${esc(fmtDate(l.done_on))}</p></div><div class="head-acts">${menu}</div></div>${basic}${cost}${note}${seq.bar}`;
 }

@@ -5119,4 +5119,5 @@ export const EN = {
   "上一台": "Previous unit", "下一台": "Next unit", "在当前清单里切换设备": "Move through the current equipment list",
   "上一笔": "Previous", "下一笔": "Next", "再读一页，看下一笔": "Load another page to see the next one", "在当前清单里切换{w}": "Move through the current list of {w}",
   "在当前清单里切换账单": "Move through the current bill list",
+  "上一条": "Previous", "下一条": "Next", "在当前清单里切换缴费记录": "Move through the current payment list", "在当前清单里切换保养记录": "Move through the current maintenance list",
 };

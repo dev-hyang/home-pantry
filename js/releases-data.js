@@ -2,6 +2,9 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-01.25", title: { zh: "缴费记录、保养记录：也可以直接看上一笔、下一笔", en: "Payments and maintenance logs: jump to the previous or next one" }, items: [
+    { k: "new", zh: "从账单的「缴费记录」清单（周期性和一次性账单都一样）或设备的「保养记录」清单点进某一条后，页面右上（手机在屏幕下方）多了「‹ 3 / 12 ›」，一点就能接着看清单里的上一条、下一条，顺序和你进来时的搜索、筛选、排序一致。", en: "After opening a record from a bill Payments list (recurring or one-time) or an equipment Maintenance list, a ‹ 3 / 12 › control appears at the top right (at the bottom of the screen on a phone): tap it to move to the previous or next record in the same searched, filtered, sorted list." }
+  ] },
   { v: "2026-12-01.24", title: { zh: "车辆页新增「位置与设备」：车上的点位自己设，设备也能放车上", en: "Vehicles get Places and equipment: set your own in-car spots, and keep equipment in the vehicle" }, items: [
     { k: "new", zh: "车辆页多了「位置与设备」：默认有「车内」「车外 / 车底」两个区域，点位更全（后备箱、后备箱地板下、前 / 中 / 后排座椅下、车底备胎位、车顶、引擎舱……）。可以自己加区域和点位、改名、停用，还能一键补全默认点位。", en: "Vehicles now have Places and equipment: two default areas, Inside the car and Outside / underneath, with more spots (trunk, under the trunk floor, under front / middle / rear seats, spare-tire spot, roof, engine bay…). Add your own areas and spots, rename or turn them off, or add the defaults with one tap." },
     { k: "new", zh: "设备和工具也能放在车上：添加或编辑设备时，「放在哪里」可以选某辆车，再选车内的点位。这辆车的页面会列出放在车上的设备（比如汽车电瓶）。", en: "Equipment and tools can now be kept in a vehicle: choose a vehicle under Where is it kept, then a spot inside it. The vehicle page lists the equipment kept there (e.g. the car battery)." },

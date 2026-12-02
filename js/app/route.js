@@ -75,6 +75,10 @@ function onRoute() {
   if (enteringItem && next.section === "asset" && !(prev.section === "house" && prev.sub === "assets")) seqClear("asset");
   // 账单 / 一次性账单的顺序是「账单明细」清单每次画的时候存的（bills/all-views.js）；不是从账单明细进来的就没有清单
   if (enteringItem && (next.section === "bill" || next.section === "otbill") && !(prev.section === "bills" && prev.sub === "all")) seqClear("bill");
+  // 子清单（缴费记录、保养记录）的顺序由清单每次画的时候存；离开那一块就清掉，别处点进详情不会拿到旧顺序
+  if (!(next.section === "bill" && next.q.get("sec") === "pay")) seqClear("billpay");
+  if (next.section !== "otbill") seqClear("medpay");
+  if (next.section !== "asset") seqClear("maint");
   if (next.section === "house" && next.sub === "profile" && !(prev.section === "house" && prev.sub === "profile")) state.houseDraft = null;
   // 房产页面目录 → 账单清单带 ?prop=：进入时按那套房产筛选一次（只在这里套用，之后芯片可以切换）
   // ?prop=all：首页快捷操作进来，每次都回到“全部房产”

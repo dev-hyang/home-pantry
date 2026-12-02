@@ -11,6 +11,8 @@ import { accountOptions, acctById, paymentPayLabel } from "./card-picker.js";
 import { bulkBar, bulkCheck, bulkMenuItem, bulkOn, bulkRegister } from "../core/bulk-select.js";
 import { dtBlock, dtRow } from "../core/detail-ui.js";
 import { deleteMedPay } from "../app/lazy-modules.js";
+import { seqSave } from "../../shared/ui-seq.js";
+import { seqPair } from "../core/seq-row.js";
 
 const mny = (v, c) => (v == null ? "—" : Units.money(num(v), c || Units.region.currency));
 const d = (x) => esc(x ?? "");
@@ -37,16 +39,18 @@ export function medPayDetail(b, p) {
   const crumb = (label) => crumbNav([...billScopeParts(b, "onetime"), { href: detailHref(b.id), label: b.provider, icon: subIcon(b) }, { label }]);
   if (!p) return `<section class="section">${crumb(t("详情"))}<div class="panel empty"><strong>${t("找不到这笔记录")}</strong><p><a class="ui-btn" data-size="sm" href="${esc(detailHref(b.id))}">${t("回到账单")}</a></p></div></section>`;
   const edit = `${detailHref(b.id)}?pay=${encodeURIComponent(p.id)}`, refund = num(p.amount) < 0;
-  return `<section class="section">${crumb(fmtDate(p.paid_on))}<div class="section-head"><h2>${esc(fmtDate(p.paid_on))}</h2><p>${esc(b.provider)}</p></div>
+  const seq = seqPair("medpay", p.id, { hashOf: (id) => `${detailHref(b.id)}?payview=${encodeURIComponent(id)}`, labels: { prev: t("上一笔"), next: t("下一笔"), group: t("在当前清单里切换缴费记录") } });   // 从缴费记录清单点进来才有
+  return `<section class="section">${crumb(fmtDate(p.paid_on))}${seq.row}<div class="section-head"><h2>${esc(fmtDate(p.paid_on))}</h2><p>${esc(b.provider)}</p></div>
     ${dtBlock(t("缴费"), edit, [dtRow(t("缴费日期"), esc(fmtDate(p.paid_on))), dtRow(t("金额"), `${refund ? `<span class="badge b-low">${t("退款")}</span> ` : ""}${esc(mny(p.amount, p.currency || b.currency))}`)])}
     ${dtBlock(t("付款"), edit, [dtRow(t("付款方式 / 账户"), esc(paymentPayLabel(p) || "")), dtRow(t("确认号"), esc(p.confirmation_ref || ""))])}
-    ${dtBlock(t("备注"), edit, [dtRow(t("备注"), esc(p.notes || ""))])}</section>`;
+    ${dtBlock(t("备注"), edit, [dtRow(t("备注"), esc(p.notes || ""))])}${seq.bar}</section>`;
 }
 
 /** 首页的缴费记录区：有记录 = 列表；没有 = 提示 + 「记一笔缴费」按钮（页面上唯一的这个按钮；有记录后从卡片 ⋯ → 缴费进） */
 export function paymentsSection(b) {
   const sum = b.owed == null ? t("还没填自付金额或总额，余额未知") : t("自付 {o} · 已付 {p} · 余额 {b}", { o: mny(b.owed, b.currency), p: mny(b.paid, b.currency), b: mny(b.balance, b.currency) });
   lastBill = b;
+  seqSave("medpay", b.pays.map((p) => p.id));   // 缴费详情的「上一笔 / 下一笔」：存清单显示的顺序
   const body = b.pays.length ? `${bulkBar("medpay")}<ul class="restock-list pay-list">${b.pays.map((p) => payRow(b, p)).join("")}</ul>`
     : `<div class="empty"><strong>${t("还没有缴费记录")}</strong><p><a class="ui-btn" data-tone="primary" href="${detailHref(b.id)}?pay=new">${t("记一笔缴费")}</a></p></div>`;
   return `<div class="section-head"><h2>${t("缴费记录")}</h2><p>${esc(sum)}</p></div>

@@ -12,6 +12,7 @@ import { paymentPayLabel } from "./card-picker.js";
 import { changed, clearFiltersBtn, onClearFilters } from "../core/clear-filters.js";
 import { bulkBar, bulkCheck, bulkMenuItem, bulkOn, bulkRegister } from "../core/bulk-select.js";
 import { deleteBillPay } from "../app/lazy-modules.js";
+import { seqSave } from "../../shared/ui-seq.js";
 
 const B = () => window.BILLS;
 const mny = (v, cur) => (v == null ? "—" : Units.money(num(v), cur || Units.region.currency));
@@ -54,6 +55,7 @@ export function rowHtml(b, p) {
 function listHtml(b) {
   lastBill = b;
   const all = rowsOf(b), rows = visible(b);
+  seqSave("billpay", rows.map((p) => p.id));   // 缴费详情的「上一笔 / 下一笔」：存清单当前（筛选、排序后）的完整顺序
   if (!all.length) return `<div class="empty"><strong>${t("还没有记录")}</strong>${t("点右下角的 ＋ 记第一笔。")}</div>`;
   if (!rows.length) return `<div class="empty"><strong>${t("没有符合条件的记录")}</strong>${t("换个关键词，或点“清除筛选”。")}</div>`;
   const paid = rows.filter((p) => p.status !== "skipped" && p.amount != null).reduce((s, p) => s + payTotal(p), 0), page = rows.slice(0, shown), rest = rows.length - page.length;
