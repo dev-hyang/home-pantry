@@ -26,6 +26,7 @@ import { viewBillWizard } from "./wizard-views.js";
 import { B, billCrumb, billRoot, billTrail, billTypeChooser, mny } from "./bill-common.js";
 import { PAY_EXTRA, accountOptions, acctById, payAcctValue, paymentPayLabel } from "./card-picker.js";
 import { adultPeople } from "../settings/family-lite.js";
+import { billSeqHTML } from "./bill-seq.js";
 
 /* ── 账单表单（整页；编辑时下方带缴费记录） ── */
 /** 分区页（?sec= / ?pay=1）：后退一步回枢纽；枢纽页：直接跳回进来之前的页面（不能 history.back，会掉回刚看过的分区） */
@@ -182,13 +183,15 @@ function billHub(b, root) {
       <header class="prof-head"><span class="mi" aria-hidden="true">📣</span><div class="prof-t"><h3 id="bc-as">${t("特别摊派")}</h3><small>${asList.length ? t("{n} 笔，剩余 {m}", { n: asList.length, m: mny(asList.reduce((s, x) => s + x.remaining, 0), cur) }) : t("没有")}</small></div>
         <a class="ui-btn prof-edit" data-size="sm" data-tone="ghost" href="${base}?sec=assess${asList.length ? "" : "&edit=new"}">${asList.length ? t("全部") : t("添加")}</a></header>
       ${asList.length ? `<ul class="restock-list">${asList.slice(0, 3).map((x) => `<li class="as-link"><a class="as-hit" href="${base}?sec=assess&focus=${x.id}" aria-label="${esc(t("打开摊派：{n}", { n: x.name }))}"><span class="badge ${x.done ? "b-ok" : ""}">${x.done ? t("已缴清") : x.status === "closed" ? t("已关闭") : `${x.paidN}/${x.rows.length}`}</span><div class="grow">${esc(x.name)}</div><b>${mny(x.remaining, cur)}</b><span class="ui-chev" aria-hidden="true">›</span></a></li>`).join("")}</ul>` : `<p class="muted prof-empty">${t("HOA 临时收的大额费用记在这里。")}</p>`}</section>` : "";
-  const q = state.route?.q, banner = billBanner(b, q, base);
+  const q = state.route?.q, banner = billBanner(b, q, base), seq = billSeqHTML("recurring", b.id);   // 上一张 / 下一张（从账单明细点进来才有）
   return `<section class="section">
     ${crumbNav([...billTrail(b, root, href("bill", b.id)).slice(0, -1), { label: b.name, icon: billCat(b.category).icon }])}
+    ${seq.row}
     ${billHeadCard(b, base)}
     ${banner}
     <div class="prof-grid bill-detail-grid one-col">${assessCard}${payCard}</div>
     ${askInline(billAsk(b))}
+    ${seq.bar}
   </section>`;
 }
 export const L = (zh, en) => (lang === "en" ? en : zh);

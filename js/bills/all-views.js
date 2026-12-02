@@ -15,6 +15,7 @@ import { fabHtml } from "./bill-fab.js";
 import { estAmount, lockFlag, metaLine, nameLine } from "./row-fmt.js";
 import { propertyTag, propertyName } from "../core/alerts.js";
 import { pageLimit, pageMoreBtn } from "../core/pager.js";
+import { saveBillSeq } from "./bill-seq.js";
 import { billCat } from "./logic.js";
 import { KINDS, detailHref } from "./medical.js";
 import { BILL_RANGES, VEHICLE_CATS, billInstances, filterRows, rangeBounds, rangeOk, sortRows, summarize } from "./instances.js";
@@ -158,6 +159,7 @@ function titleTip(f, C) {
 }
 
 function listHtml(C) {
+  saveBillSeq(C.rows);   // 账单详情的「上一张 / 下一张」：存清单完整的顺序（不是继续加载截断后的）
   const f = state.allFilter, lim = pageLimit("allbills", JSON.stringify(f));
   if (!C.rows.length) return `<div class="panel empty"><strong>${t("没有符合条件的账单")}</strong>${changed(f, FD.all) ? t("试试清除筛选，或换一个时间范围。") : t("这个时间范围里没有到期的账单；逾期的会一直显示。")}</div>`;
   const sub = changed(f, FD.all, ["q", "asset", "type", "cat", "status", "pay"]) ? `<p class="muted pay-sum" role="status">${t("筛选结果：{n} 笔 · 应付 {a} · 余额 {b}", { n: C.rows.length, a: mny(C.S.total.amount), b: mny(C.S.remaining.amount) })}</p>` : "";   // 合计卡不随筛选变，筛选出的小计在这里

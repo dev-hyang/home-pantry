@@ -73,6 +73,8 @@ function onRoute() {
   if (enteringItem && next.section === "item") { if (isListRoute(prev)) seqSave("item", inventoryItemOrder()); else seqClear("item"); }
   // 设备的顺序是设备清单每次画的时候存的（house/asset-list.js）；不是从设备清单进来的就没有清单
   if (enteringItem && next.section === "asset" && !(prev.section === "house" && prev.sub === "assets")) seqClear("asset");
+  // 账单 / 一次性账单的顺序是「账单明细」清单每次画的时候存的（bills/all-views.js）；不是从账单明细进来的就没有清单
+  if (enteringItem && (next.section === "bill" || next.section === "otbill") && !(prev.section === "bills" && prev.sub === "all")) seqClear("bill");
   if (next.section === "house" && next.sub === "profile" && !(prev.section === "house" && prev.sub === "profile")) state.houseDraft = null;
   // 房产页面目录 → 账单清单带 ?prop=：进入时按那套房产筛选一次（只在这里套用，之后芯片可以切换）
   // ?prop=all：首页快捷操作进来，每次都回到“全部房产”

@@ -19,6 +19,7 @@ import { accountOptions, acctById, paymentPayLabel } from "./card-picker.js";
 import { lpAttr } from "../core/long-press.js";
 import { medHeadCard } from "./medical-head.js";
 import { medPayDetail, medPayPage, paymentsSection } from "./medical-pays.js";
+import { billSeqHTML } from "./bill-seq.js";
 export { applyMedical, medBillLabel, reloadMedical } from "./medical-data.js";
 
 const cur = () => Units.region.currency;
@@ -145,11 +146,14 @@ function medBanner(b, q) {
 }
 /** 首页：综合信息卡 + 缴费记录（缴费行点一下编辑，⋯ / 长按有 编辑、复制、删除） */
 function medCardsPage(b) {
+  const seq = billSeqHTML("onetime", b.id);   // 上一张 / 下一张（从账单明细点进来才有）
   return `<section class="section">
     ${crumbNav([...billScopeParts(b, "onetime"), { label: b.provider, icon: subIcon(b) }])}
+    ${seq.row}
     ${medHeadCard(b)}
     ${medBanner(b, state.route.q)}
     ${paymentsSection(b)}
+    ${seq.bar}
   </section>`;
 }
 /** 详情页（卡片 ⋯ → 详情）：每个信息块一张卡，各自「编辑」（?sec=basic|insurance|amount|other） */

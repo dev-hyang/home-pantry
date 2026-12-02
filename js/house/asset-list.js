@@ -12,6 +12,7 @@ import { houseBar } from "./property-form.js";
 import { href } from "../core/router.js";
 import { pageLimit, pageMoreBtn, pageSize } from "../core/pager.js";
 import { seqSave } from "../../shared/ui-seq.js";
+import { foldHeadNotes } from "../core/head-notes.js";
 import { recallOf } from "./recall.js";
 import { state } from "../core/state.js";
 import { C, H, alertAct, alertBadge, alertText, assetAlerts, isFixture, isPortable, myAssets, retiredAssets } from "./asset-common.js";
@@ -89,6 +90,7 @@ export function renderAssetList() {
   const host = $("#assetList"); if (!host) return;
   const list = myAssets(), { rows, html } = assetGroups(list);
   host.innerHTML = html;
+  foldHeadNotes(host);   // 只重画列表（继续加载 / 搜索）也要和整页一样把分组下的说明收成 ⓘ，不然同一页一会儿一段文字、一会儿 ⓘ，列表高度跳 75px
   const n = $("#assetCount"); if (n) n.textContent = assetCountText(rows, list);
 }
 function assetToolbar(list) {

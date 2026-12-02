@@ -2,6 +2,10 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-01.23", title: { zh: "账单详情：也可以直接看上一张、下一张", en: "Bill details: jump to the previous or next bill" }, items: [
+    { k: "new", zh: "从「账单明细」点进某张账单（周期性或一次性）后，页面右上（手机在屏幕下方）多了「‹ 3 / 28 ›」，一点就能接着看清单里的上一张、下一张，顺序和你进来时的筛选、排序一致；同一张账单在清单里出现好几期，只算一张。", en: "After opening a bill (recurring or one-time) from Bill details, a ‹ 3 / 28 › control appears at the top right (at the bottom of the screen on a phone): tap it to move to the previous or next bill in the same filtered, sorted list. A bill that shows up for several periods counts once." },
+    { k: "fix", zh: "设备列表点「继续加载」或搜索后，分组下的说明文字不再一会儿是整段、一会儿收成 ⓘ，列表高度不再跳。", en: "On the Equipment list, the notes under each group no longer flip between a full paragraph and an ⓘ after Load more or a search, so the list height stops jumping." }
+  ] },
   { v: "2026-12-01.22", title: { zh: "清理：不再用的「自定义存放位置」彻底删掉", en: "Cleanup: the unused custom storage locations feature is fully removed" }, items: [
     { k: "better", zh: "位置都改成房间和点位后，旧的「自定义 / 重命名存放位置」数据和读写已经没有用处，从应用里删掉了。不影响你已经放好的物品和设备。", en: "Now that locations are rooms and spots, the old custom / renamed location data and its read-write code are no longer needed and have been removed. Your items and equipment are not affected." }
   ] },
