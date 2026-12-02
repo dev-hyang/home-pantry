@@ -1,6 +1,5 @@
 /* 房屋概览：房屋卡片、耗材提醒、设备 / 季节任务 / 交易的摘要面板。 */
 import { numAttrs } from "../core/ui-num.js";
-import { EMERGENCY_FIELDS, emergencyFilled, emergencyOf } from "./house-draft.js";
 import { RENT_POLICIES, amountSource, curPid, hoaOf, hoaRegular, hoaTotalHtml, noteArea, refSection, statusLine } from "./house-fees.js";
 import { alertAct, alertBadge, alertText, assetAlerts, myAssets } from "./asset-common.js";
 import { alertsOf } from "../core/logic.js";
@@ -53,31 +52,23 @@ export function viewHouse() {
 
   const facts = houseFacts(p, { ext, roof, floors, featNames });
   const factRows = (list) => list.map((f) => `<div class="fact ${f.wide ? "wide" : ""}"><dt>${f.k}</dt><dd>${f.v}${f.sub ? `<small>${f.sub}</small>` : ""}</dd></div>`).join("");
-  const emN = emergencyFilled(p), em = emergencyOf(p);
-  const emDef = {
-    title: `🚨 ${t("应急信息与关键位置")}`,
-    hint: emN ? EMERGENCY_FIELDS.filter((f) => em[f.id]).slice(0, 4).map((f) => t(f.name)).join(" · ") : t("还没填：总水阀、燃气阀、配电箱在哪、怎么关"),
-    body: emN ? `<dl class="fact-grid one">${EMERGENCY_FIELDS.filter((f) => em[f.id]).map((f) => `<div class="fact wide"><dt>${f.icon} ${t(f.name)}</dt><dd><span class="pre">${esc(em[f.id])}</span></dd></div>`).join("")}</dl>
-        <p style="margin:10px 0 0"><a class="ui-btn" data-size="sm" data-tone="ghost" href="${href("house", "profile")}?sec=emergency">${t("修改")}</a></p>`
-      : `${t("爆水管、跳闸、闻到燃气味时，家人打开手机就能看到总阀、配电箱、各表在哪、怎么关。")}<p style="margin:10px 0 0"><a class="ui-btn" data-size="sm" data-tone="primary" href="${href("house", "profile")}?sec=emergency">${t("现在填")}</a></p>` };
-  const emBlock = `<div class="em-fold"><h3>${emDef.title}</h3><p class="muted" style="margin:0 0 8px;font-size:13px">${emDef.hint}</p>${emDef.body}</div>`;
   // 布局：先是这套房的身份卡（地址、保险、HOA 一眼可查），然后是“要做的事”（交易清单 → 本月季节任务 → 设备提醒 → 耗材提醒），
   // 最后是不常变的参考资料（归谁维护 / HOA 详情 / 材料保养），默认折叠
   return `
     ${houseBar()}
     <section class="section">
-      <div class="house-card">
+      <div class="house-card house-link-card">
         <div class="house-head">
           <span class="house-ico" aria-hidden="true">${ht?.icon || "🏠"}</span>
           <div class="grow">
-            <h2 class="house-name">${esc(currentProp()?.name || t(ht?.name || "我的房子"))}</h2>
+            <h2 class="house-name"><a class="prof-link" href="${href("house", "profile")}">${esc(currentProp()?.name || t(ht?.name || "我的房子"))}</a></h2>
           </div>
           <span class="head-acts">${moreMenu([{ label: t("详情"), href: href("house", "profile"), first: true }, ...(currentProp() && canManageHome() ? [{ label: t("归档"), action: "property-archive", data: { id: currentProp().id } }, { label: t("删除"), action: "property-delete", data: { id: currentProp().id }, danger: true }] : [])], { label: t("更多操作") })}</span>
         </div>
         ${statusLine(true)}
         <p class="muted house-sub">${esc(t(H().REGIONS[p.region]?.name || ""))}${p.year_built ? t("，{y} 年建成（约 {age} 年房龄）", { y: p.year_built, age }) : ""}</p>
         <dl class="fact-grid one">${factRows(facts.main)}</dl>
-        <details class="facts-more"><summary>${t("材料设施应急")}<small>${[facts.count ? t("{n} 项", { n: facts.count }) : t("材料设施未填"), emN ? t("应急已填") : t("应急未填")].join(" · ")}</small></summary><dl class="fact-grid one">${factRows(facts.more)}</dl>${emBlock}</details>
+        <details class="facts-more"><summary>${t("材料设施")}<small>${facts.count ? t("{n} 项", { n: facts.count }) : t("材料设施未填")}</small></summary><dl class="fact-grid one">${factRows(facts.more)}</dl></details>
       </div>
     </section>
     ${houseNavTiles()}

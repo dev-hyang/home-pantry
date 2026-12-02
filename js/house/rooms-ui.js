@@ -9,6 +9,8 @@ import { diffPlaces, layoutOf, planRooms, splitFloors } from "../core/rooms-logi
 import { levelCount, livingLevels, suggestPlan } from "../core/rooms-levels.js";
 import { finishRow, levelsTable, readLevels } from "./rooms-levels-ui.js";
 import { ROOM_GROUP_OF, groupBlock, shown } from "./room-card.js";
+import { EMERGENCY_FIELDS, emergencyOf } from "./house-draft.js";
+import { href } from "../core/router.js";
 
 /** 哪些开关在这个地区 / 房型下有意义（不相关的不显示，免得公寓看到阁楼） */
 const TOGGLES = [
@@ -80,4 +82,16 @@ export const roomsEditBody = (d) => `${roomsFieldset(d)}${roomsPanel(d)}`;
 export function roomsSummary(d) {
   const mine = propPlaces(), rooms = mine.filter((p) => p.kind === "room" && p.enabled !== false), spots = mine.filter((p) => p.kind === "spot" && p.enabled !== false);
   return { rooms: rooms.length, spots: spots.length, names: rooms.map((r) => shown(r, mine)), d };
+}
+
+/** 「关键位置」镜像：把应急信息里和位置有关的几项（总水阀、燃气阀、配电箱、表、排水泵、路由器、安防）只读列在房间页顶上；
+ * 数据仍存在应急信息里（单一来源），在这里不能改，点「编辑」去应急信息那一块 */
+const PLACE_FIELDS = ["water_main", "gas_main", "panel", "meters", "sump", "network", "security"];
+export function keyPlacesMirror(d) {
+  const em = emergencyOf(d), rows = EMERGENCY_FIELDS.filter((f) => PLACE_FIELDS.includes(f.id) && em[f.id]);
+  const body = rows.length ? `<dl class="fact-grid one">${rows.map((f) => `<div class="fact wide"><dt>${f.icon} ${t(f.name)}</dt><dd><span class="pre">${esc(em[f.id])}</span></dd></div>`).join("")}</dl>`
+    : `<p class="muted prof-empty">${t("还没填：总水阀、燃气阀、配电箱在哪、怎么关")}</p>`;
+  return `<section class="panel prof-card key-places" aria-labelledby="kp-h"><header class="prof-head"><span class="mi" aria-hidden="true">🚨</span>
+    <div class="prof-t"><h3 id="kp-h">${t("应急信息与关键位置")}</h3><small>${t("只读：内容在「应急信息」里维护")}</small></div>
+    <a class="ui-btn prof-edit" data-size="sm" data-tone="ghost" href="${href("house", "profile")}?sec=emergency" aria-label="${esc(t("编辑 {name}", { name: t("应急信息与关键位置") }))}">${t("编辑")}</a></header>${body}</section>`;
 }

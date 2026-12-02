@@ -16,8 +16,16 @@ import { monthTasks } from "./tasks-logic.js";
 import { dealTasks, openDeal } from "./deals.js";
 import { houseAlerts, houseTodoBoard } from "./todo-board.js";
 import { PROFILE_SECTIONS, houseDraft, sectionStatus } from "./views.js";
+import { EMERGENCY_FIELDS, emergencyFilled } from "./house-draft.js";
+import { roomsSummary } from "./rooms-ui.js";
 import { myAssets, vehStatus } from "./asset-common.js";
 
+/** 「房间与存放位置」块上的小统计：几个房间、几个点位；还没生成就提示 */
+function roomsStat(d) {
+  if (!d) return t("先填写房屋资料");
+  const s = roomsSummary(d);
+  return s.rooms ? t("{n} 个房间 · {m} 个点位", { n: s.rooms, m: s.spots }) : t("还没生成房间清单");
+}
 /** 房屋概览里的导航豆腐块：房屋资料 → 季节任务 → 账单 → 设备保养 → 交易 → 花费（本月）；每块带自己的小统计（完成度、没做 / 总数、待处理 / 总数） */
 export function houseNavTiles() {
   const M = META.house, label = (k) => t(SECTIONS.house.subs.find(([s]) => s === k)?.[1] || k);
@@ -26,7 +34,7 @@ export function houseNavTiles() {
   const safe = (fn, dflt = null) => { try { return fn(); } catch { return dflt; } };
   const pid = state.propertyId, d = state.houseProfile ? houseDraft() : null;
   // 资料完成度：有进度的分区（地址、保险、HOA、应急、材料…）的平均；没填过资料时 0%
-  const pcts = d ? PROFILE_SECTIONS.map((s) => sectionStatus(d, s.id).pct).filter((x) => x != null) : [];
+  const pcts = d ? PROFILE_SECTIONS.filter((s) => s.id !== "rooms").map((s) => sectionStatus(d, s.id).pct).filter((x) => x != null) : [];
   const pct = pcts.length ? Math.round(pcts.reduce((a, b) => a + b, 0) / pcts.length) : 0;
   const now = new Date(), tasks = safe(() => monthTasks(now.getFullYear(), now.getMonth() + 1).filter(Boolean), []), undone = tasks.filter((x) => !x.done).length;
   const bills = state.billsEnriched.filter((b) => b.property_id === pid), billTodo = safe(() => billAlerts(bills).length, 0);
@@ -36,6 +44,7 @@ export function houseNavTiles() {
   const month = now.toISOString().slice(0, 7);
   return `<section class="section" aria-label="${esc(t("这套房产的各个页面"))}"><div class="hv-grid hn-grid">
     ${tile(href("house", "profile"), "🏡", label("profile"), t("完成度 {p}%", { p: pct }), t(M.profile.desc), pct)}
+    ${tile(`${href("house", "profile")}?sec=rooms`, "🚪", t("房间与存放位置"), roomsStat(d), t("房间、点位和关键位置（总水阀、配电箱等）：物品和设备放哪儿从这里选") + (d ? ` · ${t("关键位置已填 {n} / {m}", { n: emergencyFilled(d), m: EMERGENCY_FIELDS.length })}` : ""))}
     ${tile(href("house", "tasks"), "📅", label("tasks"), state.houseProfile ? t("本月 {u} 项没做 / 共 {n} 项", { u: undone, n: tasks.length }) : t("先填写房屋资料"), t(M.tasks.desc))}
     ${!M.bills.when || M.bills.when() ? tile(M.bills.href(), "🧾", t("账单"), t("{a} 项待处理 / 共 {n} 张", { a: billTodo, n: bills.length }), t(M.bills.desc)) : ""}
     ${tile(href("house", "assets"), "⚙️", label("assets"), t("{a} 台待处理 / 共 {n} 台", { a: due, n: assets.length }), t(M.assets.desc))}

@@ -14,7 +14,7 @@ import { state } from "../core/state.js";
 import { H } from "./asset-common.js";
 import { viewReportImport } from "./report/report-entry.js";
 import { isNewProp, isReviewing, newBar, newSteps, viewNewReview } from "./house-new.js";
-import { roomsEditBody, roomsFieldset, roomsSummary } from "./rooms-ui.js";
+import { keyPlacesMirror, roomsEditBody, roomsFieldset, roomsSummary } from "./rooms-ui.js";
 import { layoutOf } from "../core/rooms-logic.js";
 
 /* ── 房屋资料：分区列表（带完成度）→ 点进去只改一块 ── */
@@ -25,10 +25,11 @@ export function viewHouseProfile() {
   if (sec && PROFILE_SECTIONS.some((s) => s.id === sec)) return viewProfileSection(sec);
   const d = houseDraft(), first = !state.houseProfile;
   // 每个分区一个卡片（section container）：标题 + 完成度 + 「编辑」（进这一块自己的编辑页）+ 现在填的内容，整套房子的基本信息在这一页看全
-  const sts = Object.fromEntries(PROFILE_SECTIONS.map((s) => [s.id, sectionStatus(d, s.id)]));
+  const listed = PROFILE_SECTIONS.filter((s) => s.id !== "rooms");   // 「房间与存放位置」已单独成卡（房屋概览里），不在资料页里重复
+  const sts = Object.fromEntries(listed.map((s) => [s.id, sectionStatus(d, s.id)]));
   // 电脑上左边的分区目录（点一下滚到对应卡片；手机上隐藏）：用按钮不用 #锚点，免得改动路由的 hash
-  const nav = `<nav class="prof-nav" aria-label="${esc(t("分区目录"))}"><ul>${PROFILE_SECTIONS.map((s) => `<li><button type="button" class="prof-nav-item" data-action="prof-jump" data-id="${s.id}"><span class="mi" aria-hidden="true">${s.icon}</span><span class="prof-nav-t">${t(s.name)}<small>${first && s.id !== "type" ? t("未填") : esc(sts[s.id].text)}</small></span></button></li>`).join("")}</ul></nav>`;
-  const cards = PROFILE_SECTIONS.map((s) => {
+  const nav = `<nav class="prof-nav" aria-label="${esc(t("分区目录"))}"><ul>${listed.map((s) => `<li><button type="button" class="prof-nav-item" data-action="prof-jump" data-id="${s.id}"><span class="mi" aria-hidden="true">${s.icon}</span><span class="prof-nav-t">${t(s.name)}<small>${first && s.id !== "type" ? t("未填") : esc(sts[s.id].text)}</small></span></button></li>`).join("")}</ul></nav>`;
+  const cards = listed.map((s) => {
     const st = sts[s.id], edit = `${href("house", "profile")}?sec=${s.id}`;
     return `<section class="panel prof-card" id="pc-card-${s.id}" aria-labelledby="pc-${s.id}">
       <header class="prof-head"><span class="mi" aria-hidden="true">${s.icon}</span>
@@ -151,6 +152,7 @@ function viewProfileSection(sec) {
       <form id="houseForm" class="panel" data-sec="${sec}" ${np ? `data-newwiz="1" ${rv ? `data-rv="1"` : ""}` : "data-autosave"} novalidate>
         ${np ? "" : askInline({ id: `profile-${state.propertyId}-${sec}`, title: t(meta?.name || sec), question: PROFILE_ASK[sec] ? t(PROFILE_ASK[sec]) : t("这一块该填什么、去哪里找？"), context: () => askCtx.property(state.propertyId) })}
         ${np && !rv && sec === "type" ? `<p class="prof-import"><button type="button" class="ui-btn" data-size="sm" data-tone="soft" data-action="house-new-go" data-to="${href("house", "profile")}?sec=report&newprop=1">📄 ${t("用验房报告自动填写（可选）")}</button></p>` : ""}
+        ${sec === "rooms" && !np ? keyPlacesMirror(d) : ""}
         ${body}
         <p id="houseFormError" class="form-error" role="alert"></p>
         ${np ? newBar(sec, rv) : `<div class="ui-acts sticky-actions">

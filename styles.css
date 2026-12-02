@@ -5052,3 +5052,13 @@ body:has(.ui-seq[data-variant="bar"]) .to-top { display: none; }
 /* 设备详情：单列，电脑上卡片里的「标签 / 值」排两列（标签不折行、卡片不高低不齐） */
 .prof-grid.prof-one { grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 900px) { .prof-one .fact-grid.one { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; } .prof-one .prof-card .fact { grid-template-columns: 8em 1fr; } }
+/* 房屋概览的房屋卡（2026-12-02）：整张卡可点进详情（名称链接用 ::after 撑满）；⋮ 菜单和「材料设施」折叠浮在上面，各自可点 */
+.house-link-card { position: relative; }
+.house-link-card .prof-link { color: inherit; text-decoration: none; }
+.house-link-card .prof-link::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.house-link-card:hover { border-color: color-mix(in srgb, var(--pine) 40%, var(--line)); }
+.house-link-card:has(.prof-link:focus-visible) { outline: 2px solid var(--focus, var(--pine)); outline-offset: 2px; }
+.house-link-card :is(.head-acts, .facts-more) { position: relative; z-index: 1; }
+/* 房间与存放位置页顶上的「关键位置」镜像（只读，来自应急信息） */
+.key-places { margin: 0 0 14px; }
+.key-places .prof-head { margin-bottom: 4px; }

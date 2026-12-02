@@ -2,6 +2,10 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-02.13", title: { zh: "房屋概览：房屋卡整张可点，「房间与存放位置」单独成卡", en: "House overview: tap the house card; Rooms & storage spots get their own card" }, items: [
+    { k: "better", zh: "房屋卡整张可点，直接进房屋资料；卡片里只留「材料设施」折叠，去掉了底部的「修改」按钮和应急信息（应急信息在房屋资料里看和改）。", en: "The whole house card is tappable and opens the house profile; it keeps only a Materials & features fold, and the Edit button and emergency block are gone from it." },
+    { k: "new", zh: "「房间与存放位置」从房屋资料里拿出来，在概览里单独成一张卡，排在「房屋资料」后面、「季节任务」前面；点进去的页面顶上会只读列出应急信息里和位置有关的几项（总水阀、配电箱等）。", en: "Rooms & storage spots now has its own card after House profile and before Seasonal tasks; its page shows the location-related emergency info (shut-offs, panel…) read-only at the top." },
+  ] },
   { v: "2026-12-02.12", title: { zh: "存放位置只用房屋资料里的房间和点位", en: "Storage locations now come only from the house profile's rooms and spots" }, items: [
     { k: "better", zh: "去掉旧的那一套固定位置下拉。物品和设备的位置一律从房屋资料里的房间和点位里选；还没有房间清单的房产，会提示先去「房屋资料 → 房间与存放位置」生成。", en: "The old fixed location list is gone. Item and equipment locations are picked from the rooms and spots in the house profile; a property without a room list is asked to generate one first." },
     { k: "better", zh: "库存页的「按位置筛选」改成按房间分组，组里是房间和它的点位。", en: "The inventory location filter is now grouped by room, with each room's spots inside." },
