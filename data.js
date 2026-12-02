@@ -147,7 +147,7 @@ window.LOCATION_GROUPS = [
   { id: "storage", name: "储物", locs: ["储物间", "壁橱", "楼梯下", "阁楼", "地下室"] },
   { id: "outdoor", name: "室外与车", locs: ["车库", "工具间", "车内", "阳台", "院子 / 棚屋"] },
 ];
-window.LOCATIONS = window.LOCATION_GROUPS.flatMap((g) => g.locs);   // 平铺列表（旧代码兼容；加载自定义后由 locations.js 重算）
+window.LOCATIONS = window.LOCATION_GROUPS.flatMap((g) => g.locs);   // 平铺列表（旧代码兼容）
 
 window.DIETS = {
   general: {

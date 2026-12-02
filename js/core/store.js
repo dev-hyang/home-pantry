@@ -79,7 +79,6 @@ export const BILL_FIELDS = ["property_id", "name", "category", "direction", "pay
   "frequency", "interval_months", "due_day", "due_dates", "next_due_on", "grace_days", "late_fee_note", "autopay", "autopay_method", "autopay_card_expires", "pay_card_id", "statement_channel",
   "reminder_days", "ends_on", "sub_kind", "trial_ends_on", "assigned_person_id", "essential", "active", "notes", "asset_id"];
 export const CATEGORY_FIELDS = ["space", "key", "name", "icon", "color", "loc", "subs", "hidden", "sort"];
-export const LOCATION_FIELDS = ["name", "grp", "replaces", "sort"];
 export const TERM_FIELDS = ["term", "zh", "en", "hant"];
 /* 借贷（迁移 058） */
 /** 迁移 060 加的列（第一期还款日、银行 Escrow 计划、对账单校准；流水的额外本金）：库里还没有这些列时写库前去掉（debt060 = false），其余照旧 */
@@ -250,7 +249,7 @@ export const CloudStore = {
     if (this.channel) this.sb.removeChannel(this.channel);
     const f = { schema: "public", filter: `household_id=eq.${this.hid}` };
     let ch = this.sb.channel(`hh-${this.hid}`);
-    for (const table of ["items", "shopping_list", "purchases", "house_profiles", "places", "assets", "maintenance_logs", "seasonal_tasks", "properties", "bills_recurring", "bills_recurring_payments", "bills_recurring_assessments", "bills_recurring_assessment_items", "bills_one_time", "bills_one_time_payments", "income_records", "income_repayments", "income_access", "debt_accounts", "debt_transactions", "account_balances", "asset_valuations", "net_worth_snapshots", "property_deals", "deal_task_done", "deal_task_overrides", "deal_custom_tasks", "deal_events", "deal_plans", "plan_candidates", "plan_offers", "custom_seasonal_tasks", "custom_categories", "custom_locations", "custom_terms", "shops", "shop_deals", "shop_deal_runs"]) {
+    for (const table of ["items", "shopping_list", "purchases", "house_profiles", "places", "assets", "maintenance_logs", "seasonal_tasks", "properties", "bills_recurring", "bills_recurring_payments", "bills_recurring_assessments", "bills_recurring_assessment_items", "bills_one_time", "bills_one_time_payments", "income_records", "income_repayments", "income_access", "debt_accounts", "debt_transactions", "account_balances", "asset_valuations", "net_worth_snapshots", "property_deals", "deal_task_done", "deal_task_overrides", "deal_custom_tasks", "deal_events", "deal_plans", "plan_candidates", "plan_offers", "custom_seasonal_tasks", "custom_categories", "custom_terms", "shops", "shop_deals", "shop_deal_runs"]) {
       ch = ch.on("postgres_changes", { event: "*", table, ...f }, onChange);
     }
     this.channel = ch.subscribe();

@@ -14,8 +14,6 @@ export const demoPantry = {
     this.persist();
   },
   async deleteCategory(id) { this.db.categories = (this.db.categories || []).filter((x) => x.id !== id); this.persist(); },
-  // 自定义存放位置（重命名时把用到旧名字的物品、设备一起改）
-  async listLocations() { return (this.db.locations || []).map((x) => ({ ...x })); },
   /* 物品别名（迁移 066）：同一样东西的其他叫法 */
   async listItemAliases() { return (this.db.item_aliases || []).map((x) => ({ ...x })); },
   async setItemAliases(itemId, list) {   // 这件物品的别名整组替换；别的物品已经用了的叫法跳过（一个叫法只对应一件）
@@ -24,17 +22,6 @@ export const demoPantry = {
     this.persist();
   },
   async addItemAlias(itemId, alias) { const l = this.db.item_aliases ||= []; if (!l.some((x) => normName(x.alias) === normName(alias))) { l.push({ id: uid(), item_id: itemId, alias, created_at: new Date().toISOString() }); this.persist(); } },
-  async saveLocation(c) {
-    const now = new Date().toISOString(); this.db.locations ||= [];
-    if (c.id) { const i = this.db.locations.findIndex((x) => x.id === c.id); if (i >= 0) this.db.locations[i] = { ...this.db.locations[i], ...c, updated_at: now }; }
-    else this.db.locations.push({ ...c, id: uid(), created_at: now, updated_at: now });
-    this.persist();
-  },
-  async deleteLocation(id) { this.db.locations = (this.db.locations || []).filter((x) => x.id !== id); this.persist(); },
-  async renameLocation(oldName, newName) {
-    for (const x of [...this.db.items, ...this.db.assets]) if (x.location === oldName) x.location = newName;
-    this.persist();
-  },
   async listTerms() { return (this.db.terms || []).map((x) => ({ ...x })); },
   async saveTerm(r) {
     const now = new Date().toISOString(); this.db.terms ||= [];

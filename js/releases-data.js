@@ -2,6 +2,9 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-01.22", title: { zh: "清理：不再用的「自定义存放位置」彻底删掉", en: "Cleanup: the unused custom storage locations feature is fully removed" }, items: [
+    { k: "better", zh: "位置都改成房间和点位后，旧的「自定义 / 重命名存放位置」数据和读写已经没有用处，从应用里删掉了。不影响你已经放好的物品和设备。", en: "Now that locations are rooms and spots, the old custom / renamed location data and its read-write code are no longer needed and have been removed. Your items and equipment are not affected." }
+  ] },
   { v: "2026-12-01.21", title: { zh: "房间位置收尾：旧的位置和翻译页删了，点位写房间名，车辆也能选位置", en: "Places wrap-up: old location and translation pages removed, room names in the spot list, vehicles get places too" }, items: [
     { k: "better", zh: "「我的 → 设置」里旧的「分类与小类」「存放位置」和「自定义名称的翻译」删掉了：分类的英文名在「储藏 → 设置」里填，房间和点位的英文名在房屋资料里填。", en: "The old Categories, Locations and custom-name Translations pages in Me → Settings are gone: category English names are set in Storage → Settings, and room and spot English names in House info." },
     { k: "better", zh: "「储藏 → 设置」不再有存放位置：物品和设备都改选房间和点位了。点位下拉的第一项直接写房间名（比如「主卧」「地下室」），不再是「整个房间」。", en: "Storage → Settings no longer has Locations: items and equipment now pick a room and spot. The first entry in the spot list is the room name itself (e.g. Primary bedroom, Basement), not Whole room." },

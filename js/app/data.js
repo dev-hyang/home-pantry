@@ -2,7 +2,6 @@
 import * as Backup from "../core/backup.js";
 import { Store } from "../core/store.js";
 import { applyCustomCategories } from "../core/categories.js";
-import { applyCustomLocations } from "../core/locations.js";
 import { backupTargetName } from "./actions/backup.js";
 import { enrich } from "../core/logic.js";
 import { enrichAssets } from "../house/assets-logic.js";
@@ -55,7 +54,7 @@ export async function refresh() {
       const members = state.membersReady; state.membersReady = null;   // 登录后与这一轮并行去读家庭成员
       Store.listItemAliases().then((r) => { state.itemAliases = r || []; }).catch(() => { state.itemAliases = state.itemAliases || []; });   // 物品别名（迁移 066）：不挡首屏
       Store.listPlaces().then((r) => { state.places = r || []; }).catch((e) => { console.warn("[places]", e.message); state.places = state.places || []; });   // 房间与点位（迁移 120）：没执行迁移时读不到，不影响其他功能
-      const [properties, items, logs, shopping, profiles, assets, maintLogs, seasonalDone, bills, billPayments, deals, dealDone, customCats, customLocs, dealExtras, customSeasonal, terms, budget, incomes, people, medBills, medPays, , cards, planData, assessData] = await Promise.all([
+      const [properties, items, logs, shopping, profiles, assets, maintLogs, seasonalDone, bills, billPayments, deals, dealDone, customCats, dealExtras, customSeasonal, terms, budget, incomes, people, medBills, medPays, , cards, planData, assessData] = await Promise.all([
         Store.listProperties(), Store.listItems(),
         soft("logs", Store.listLogs(), state.logs || [], (r) => { state.logs = r; state.enriched = enrich(state.items, r); }),
         Store.listShopping(), Store.listHouseProfiles(),
@@ -64,7 +63,7 @@ export async function refresh() {
         soft("seasonal", Store.listSeasonal(seasonalSince()), state.seasonalDone || [], (r) => { state.seasonalDone = r; }),
         Store.listBills(),
         soft("payments", Store.listBillPayments(), state.billPayments || [], (r) => { state.billPayments = r; state.billsEnriched = enrichBills(state.bills, r); }),
-        Store.listDeals(), Store.listDealDone(), Store.listCategories(), Store.listLocations(), Store.listDealExtras(),
+        Store.listDeals(), Store.listDealDone(), Store.listCategories(), Store.listDealExtras(),
         Store.listCustomSeasonal().catch((e) => { console.warn("[custom seasonal]", e.message); return []; }),   // 迁移还没执行时读不到：不影响其他功能
         Store.listTerms().catch((e) => { console.warn("[terms]", e.message); return null; }),
         Store.getBudget().catch(() => null),
@@ -88,7 +87,6 @@ export async function refresh() {
       if (!live.some((p) => p.id === state.propertyId)) state.propertyId = (inUse.find((p) => p.id === saved) || inUse.find((p) => p.is_default) || inUse[0] || live.find((p) => p.id === saved) || live[0] || properties[0])?.id || null;
       const pid = state.propertyId;
       applyCustomCategories(customCats);   // 自定义分类并入全局分类表，后面的 enrich / 视图都能用
-      applyCustomLocations(customLocs);    // 自定义 / 重命名的存放位置并入分组列表
       const houseProfiles = Object.fromEntries(profiles.map((p) => [p.property_id, p]));
       Object.assign(state, { items, logs, shopping, houseProfiles, houseProfile: pid ? houseProfiles[pid] || null : null, assets, maintLogs, seasonalDone, bills, billPayments, deals, dealDone, dealOverrides: dealExtras.overrides, dealCustom: dealExtras.custom, dealEvents: dealExtras.events || [] });
       state.enriched = enrich(items, logs);

@@ -1,5 +1,5 @@
 /* 云端模式（Supabase）的数据读写：库存、分类、位置、购物车、自定义名称翻译。 */
-import { CATEGORY_FIELDS, ITEM_FIELDS, LOCATION_FIELDS, TERM_FIELDS, pick } from "../store.js";
+import { CATEGORY_FIELDS, ITEM_FIELDS, TERM_FIELDS, pick } from "../store.js";
 import { DAY, STATS_LOG_DAYS, num } from "../util.js";
 import { state } from "../state.js";
 
@@ -29,17 +29,6 @@ export const cloudPantry = {
     if (list.length) this.must(await this.sb.from("item_aliases").upsert(list.map((alias) => ({ household_id: this.hid, item_id: itemId, alias })), { onConflict: "household_id,alias_key", ignoreDuplicates: true }));
   },
   async addItemAlias(itemId, alias) { this.must(await this.sb.from("item_aliases").upsert({ household_id: this.hid, item_id: itemId, alias }, { onConflict: "household_id,alias_key", ignoreDuplicates: true })); },
-  async listLocations() { return this.must(await this.sb.from("custom_locations").select("*").eq("household_id", this.hid).order("sort").order("created_at")); },
-  async saveLocation(c) {
-    const row = pick(c, LOCATION_FIELDS, { household_id: this.hid, updated_by: state.user.id });
-    if (c.id) this.must(await this.sb.from("custom_locations").update(row).eq("id", c.id));
-    else this.must(await this.sb.from("custom_locations").insert(row));
-  },
-  async deleteLocation(id) { this.must(await this.sb.from("custom_locations").delete().eq("id", id)); },
-  async renameLocation(oldName, newName) {
-    this.must(await this.sb.from("items").update({ location: newName }).eq("household_id", this.hid).eq("location", oldName));
-    this.must(await this.sb.from("assets").update({ location: newName }).eq("household_id", this.hid).eq("location", oldName));
-  },
   async listTerms() { return this.must(await this.sb.from("custom_terms").select("*").eq("household_id", this.hid)); },
   async saveTerm(r) { this.must(await this.sb.from("custom_terms").upsert(pick(r, TERM_FIELDS, { household_id: this.hid, updated_by: state.user.id }), { onConflict: "household_id,term" })); },
   async deleteTerm(term) { this.must(await this.sb.from("custom_terms").delete().eq("household_id", this.hid).eq("term", term)); },
