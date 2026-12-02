@@ -36,14 +36,14 @@ function ask(title, body, okText, read) {
 const names = (f) => ({ zh: f.zh.value.trim(), en: f.en.value.trim() });
 const needZh = (n) => (n.zh ? null : t("请填中文名。"));
 
-/** 新房间：{ zh, en, group, on } 或 null */
-export const askRoom = () => ask(t("添加房间"),
-  `${nameFields()}${field("所属分组", select("group", ROOM_GROUPS.map((g) => [g.id, t(g.zh)]), "living"))}
+/** 新房间：{ zh, en, group, on } 或 null；车辆的区域（vehicle）没有所属分组 */
+export const askRoom = ({ vehicle = false } = {}) => ask(t(vehicle ? "添加区域" : "添加房间"),
+  `${nameFields()}${vehicle ? "" : field("所属分组", select("group", ROOM_GROUPS.map((g) => [g.id, t(g.zh)]), "living"))}
    <label class="check-inline pf-check"><input type="checkbox" name="on" checked><span>${esc(t("立即启用"))}</span></label>`, t("添加"),
-  (f) => needZh(names(f)) || { ...names(f), group: f.group.value, on: f.on.checked });
+  (f) => needZh(names(f)) || { ...names(f), group: f.group?.value, on: f.on.checked });
 
 /** 新点位：rooms = [{ id, label }]，roomId = 默认房间（当前展开的那个）。返回 { zh, en, built_in, roomId } 或 null */
-export const askSpot = (rooms, roomId) => ask(t("添加点位"),
-  `${nameFields()}${field("类型", select("kind", [["furniture", t("家具 / 家电")], ["built_in", t("房屋自带")]], "furniture"))}
+export const askSpot = (rooms, roomId, { vehicle = false } = {}) => ask(t("添加点位"),
+  `${nameFields()}${vehicle ? "" : field("类型", select("kind", [["furniture", t("家具 / 家电")], ["built_in", t("房屋自带")]], "furniture"))}
    ${field("所在房间", select("room", rooms.map((r) => [r.id, r.label]), roomId))}`, t("添加"),
-  (f) => needZh(names(f)) || { ...names(f), built_in: f.kind.value === "built_in", roomId: f.room.value });
+  (f) => needZh(names(f)) || { ...names(f), built_in: f.kind?.value === "built_in", roomId: f.room.value });

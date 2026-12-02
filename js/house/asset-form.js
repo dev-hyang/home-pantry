@@ -6,6 +6,7 @@ import { assetAsk, assetBase, assetCrumb, careCard } from "./asset-list.js";
 import { assetHub, vehicleOverview, vehicleProfile } from "./asset-hub.js";
 import { vwActions, vwChrome } from "./veh-wizard.js";
 import { assetName, isVehicle } from "./assets-logic.js";
+import { vehicleSpotsHtml } from "./vehicle-places.js";
 import { autofillBar } from "../core/autofill.js";
 import { crumbNav } from "../core/hub.js";
 import { esc, fmt, fmtDate, num, todayISO } from "../core/util.js";
@@ -157,6 +158,7 @@ export function viewAssetForm() {
   if (a && sec === "profile" && isVehicle(a)) return vehicleProfile(a, root);
   if (a && sec === "log") return `<section class="section${r.q.get("log") === "1" ? " form-page" : ""}">${assetCrumb(a, root, hubHref, t("保养记录"))}${maintSection(a, r.q.get("log") === "1")}</section>`;
   if (a && sec === "schedule") return `<section class="section">${assetCrumb(a, root, hubHref, t("保养时间表"))}${vehicleSchedule(a)}</section>`;
+  if (a && sec === "spots" && isVehicle(a)) return `<section class="section">${assetCrumb(a, root, hubHref, t("位置与设备"))}${vehicleSpotsHtml(a)}</section>`;
   if (a && sec === "supplies") return `<section class="section">${assetCrumb(a, root, hubHref, t("相关耗材"))}${suppliesSection(a)}</section>`;
   if (a && sec === "recall") return `<section class="section form-page">${assetCrumb(a, root, hubHref, t("产品召回"))}${recallSection(a)}</section>`;
   if (a && sec === "care") return `<section class="section">${assetCrumb(a, root, hubHref, t("检查卡"))}${careCard(a.type, { open: true, ask: assetAsk(a) })}</section>`;
@@ -183,7 +185,7 @@ export function viewAssetForm() {
             <label>${t("名称")}
               <input name="name" required maxlength="60" autocomplete="off" placeholder="${veh ? t("例如：白色 RAV4") : t("例如：Carrier 暖风炉")}" value="${d(v.name)}">
             </label>
-            ${placeFields(v, { fixedOwner: `p:${v.property_id || state.propertyId}` })}
+            ${veh ? placeFields(v, { fixedOwner: `p:${v.property_id || state.propertyId}` }) : placeFields(v, { ownerPick: `p:${v.property_id || state.propertyId}`, preset: r.q.get("veh") ? `a:${r.q.get("veh")}` : "" })}
             <label>${t("品牌")}
               <input name="brand" maxlength="40" value="${d(v.brand)}">
             </label>

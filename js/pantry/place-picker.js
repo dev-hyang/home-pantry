@@ -7,7 +7,7 @@ import { esc, uid } from "../core/util.js";
 import { lang, t } from "../core/i18n.js";
 import { state } from "../core/state.js";
 import { Store } from "../core/store.js";
-import { VEHICLE_SPOTS } from "../core/rooms-data.js";
+import { VEHICLE_ROOMS } from "../core/rooms-data.js";
 import { placePath } from "../core/rooms-logic.js";
 import { activeProperties } from "../core/lifecycle.js";
 import { locationField, resolveLocation } from "../core/locations.js";
@@ -24,12 +24,15 @@ const nameOf = (p) => (lang === "en" ? p.name_en || tr(p.name) : p.name_en ? p.n
 const spotOptions = (roomId, spotId) => `<option value="">${esc(roomId ? nameOf(places().find((p) => p.id === roomId) || { name: "—" }) : "—")}</option>${roomId ? spotsOf(roomId, spotId).map((s) => `<option value="${s.id}" ${s.id === spotId ? "selected" : ""}>${esc(nameOf(s))}</option>`).join("") : ""}`;
 
 /** 表单里的「放在哪里」：opts.fixedOwner = 设备（归属固定为它所在的房产）；opts.preset = 从某套房产 / 车辆的页面点「添加」带来的归属 */
-export function placeFields(v, { preset = "", fixedOwner = null } = {}) {
+export function placeFields(v, { preset = "", fixedOwner = null, ownerPick = "" } = {}) {
   const only = activeProperties().length === 1 ? `p:${activeProperties()[0].id}` : "";
-  const cur = fixedOwner || (v.id ? ownerKey(v) : ownerKey(v) || preset || (state.propertyId ? `p:${state.propertyId}` : "")) || (showOwner() ? "" : only);
+  let cur = fixedOwner || (v.id ? ownerKey(v) : ownerKey(v) || preset || (state.propertyId ? `p:${state.propertyId}` : "")) || (showOwner() ? "" : only);
   const sel = v.place_id ? places().find((p) => p.id === v.place_id) : null, roomId = sel ? (sel.kind === "spot" ? sel.parent_id : sel.id) : "", spotId = sel?.kind === "spot" ? sel.id : "";
+  if (ownerPick) cur = (sel ? (sel.asset_id ? `a:${sel.asset_id}` : sel.property_id ? `p:${sel.property_id}` : "") : "") || preset || ownerPick;   // 设备：已有位置看位置属于谁，新建用带来的 / 默认的
   const hasRooms = roomsOf(cur).length > 0;
-  const ownerSel = fixedOwner || !showOwner() ? `<input type="hidden" name="place_owner" value="${esc(cur)}">`
+  const pickOpts = ownerPick ? ownerOptions().filter(([val]) => val === ownerPick || val === cur || val.startsWith("a:")) : [];   // 设备只能放在自己的房产或某辆车里，没有「全家共用」
+  const ownerSel = ownerPick && pickOpts.length > 1 ? `<label class="span-2">${t("放在哪里")}<select name="place_owner" data-nosearch>${pickOpts.map(([val, l]) => `<option value="${esc(val)}" ${cur === val ? "selected" : ""}>${esc(l)}</option>`).join("")}</select></label>`
+    : fixedOwner || ownerPick || !showOwner() ? `<input type="hidden" name="place_owner" value="${esc(cur)}">`
     : `<label class="span-2">${t("放在哪里")}<select name="place_owner" data-nosearch><option value="">${t("全家共用")}</option>${ownerOptions().map(([val, l]) => `<option value="${esc(val)}" ${cur === val ? "selected" : ""}>${esc(l)}</option>`).join("")}</select></label>`;
   const old = v.id && v.location && !v.place_id ? `<small class="muted">${t("现在的位置：{loc}（旧写法）。选一个房间 / 点位会替换它。", { loc: esc(v.location) })}</small>` : "";
   return `${ownerSel}<div class="span-2 place-picker" data-place-picker>
@@ -55,14 +58,28 @@ export async function readPlace(fe, it) {
   return { place_id: null, location: fe.location ? await resolveLocation(fe) : it?.location || null };
 }
 
-/** 车辆还没有房间清单：建「车内」和后备箱、手套箱等点位（一次写入） */
-export async function ensureVehicle(assetId) {
-  if (mine(`a:${assetId}`).length) return;
-  const rid = uid(), base = { asset_id: assetId };
-  await Store.addPlaces([{ ...base, id: rid, kind: "room", type: "cabin", key: "cabin", name: "车内", name_en: "Inside the car", sort: 0, enabled: true },
-    ...VEHICLE_SPOTS.map((s, i) => ({ ...base, id: uid(), parent_id: rid, kind: "spot", key: s.id, name: s.zh, name_en: s.en, built_in: false, sort: i, enabled: true }))]);
-  state.places = (await Store.listPlaces()) || [];
+/** 这辆车按模板还缺的区域 / 点位（按 key 比，用户改过名的不算缺；模板点位只能停用不能删，所以不会把删掉的补回来） */
+function vehicleRows(assetId) {
+  const have = mine(`a:${assetId}`), base = { asset_id: assetId }, rows = [], top = (l) => l.reduce((m, p) => Math.max(m, p.sort ?? 0), -1) + 1;
+  let roomSort = top(have.filter((p) => p.kind === "room"));
+  for (const r of VEHICLE_ROOMS) {
+    const room = have.find((p) => p.kind === "room" && p.key === r.key), rid = room?.id || uid();
+    if (!room) rows.push({ ...base, id: rid, kind: "room", type: r.type, key: r.key, name: r.zh, name_en: r.en, sort: roomSort++, enabled: true });
+    const kids = have.filter((p) => p.parent_id === rid), keys = new Set(kids.map((p) => p.key));
+    let spotSort = top(kids);
+    for (const s of r.spots) if (!keys.has(s.id)) rows.push({ ...base, id: uid(), parent_id: rid, kind: "spot", key: s.id, name: s.zh, name_en: s.en, built_in: false, sort: spotSort++, enabled: true });
+  }
+  return rows;
 }
+export const vehicleMissing = (assetId) => vehicleRows(assetId).length;
+/** 补全这辆车的默认区域 / 点位（车辆页「补全默认点位」）；返回新增了几行 */
+export async function syncVehicle(assetId) {
+  const rows = vehicleRows(assetId); if (!rows.length) return 0;
+  await Store.addPlaces(rows); state.places = (await Store.listPlaces()) || [];
+  return rows.length;
+}
+/** 选了车辆又还没有任何区域时，自动建默认的（表单里选车就能直接选后备箱等点位） */
+export async function ensureVehicle(assetId) { if (!mine(`a:${assetId}`).length) await syncVehicle(assetId); }
 function fill(form, key) {
   const rooms = form.querySelector(".place-rooms"), legacy = form.querySelector(".place-legacy"), has = roomsOf(key).length > 0;
   const rs = form.elements.place_room, ss = form.elements.place_spot;

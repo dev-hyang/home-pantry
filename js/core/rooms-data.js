@@ -30,7 +30,7 @@ export const ROOM_TYPES = {
   storage_unit: { zh: "独立储藏间", en: "Storage unit", group: "storage", spots: [S("shelf", "置物架", "Shelving")] },
   balcony: { zh: "阳台", en: "Balcony", group: "outdoor", spots: [S("washer_spot", "洗衣机位", "Washer spot"), S("shelf", "置物架", "Shelf"), S("storage_cab", "储物柜", "Storage cabinet")] },
   garage: { zh: "车库", en: "Garage", group: "outdoor", spots: [S("shelving", "货架", "Shelving"), S("tool_wall", "工具墙", "Tool wall"), S("overhead_cab", "吊柜", "Overhead cabinets", true), S("freezer", "冷冻柜", "Chest freezer")] },
-  cabin: { zh: "车内", en: "Inside the car", group: "outdoor", spots: [] },   // 车辆的房间：点位用 VEHICLE_SPOTS（见文件末尾）
+  cabin: { zh: "车内", en: "Inside the car", group: "outdoor", spots: [] },   // 车辆的房间：区域和点位用 VEHICLE_ROOMS（见文件末尾）
   yard: { zh: "院子", en: "Yard", group: "outdoor", spots: [S("shed", "棚屋", "Shed"), S("outdoor_cab", "户外储物柜", "Outdoor storage")] },
   patio: { zh: "露台", en: "Patio / deck", group: "outdoor", spots: [S("deck_box", "户外储物箱", "Deck box"), S("grill_spot", "烧烤位", "Grill spot")] },
   // 自建房间用的通用类型：只负责决定它归在哪一组（没有预设点位）；「储物」组用 type = null
@@ -43,5 +43,9 @@ export const ROOM_TYPES = {
 /** 自建房间选的分组 → 存进 places.type（储物 = null） */
 export const CUSTOM_TYPE_OF = { living: "other_living", sleep: "other_sleep", bath: "other_bath", storage: null, outdoor: "other_outdoor" };
 
-/** 车辆的点位（place.asset_id = 车辆）：每辆车一个固定的「车内」房间，下面是这些点位 */
-export const VEHICLE_SPOTS = [S("trunk", "后备箱", "Trunk"), S("glovebox", "手套箱", "Glove box"), S("under_seat", "座椅下", "Under the seats"), S("door_pocket", "车门储物格", "Door pockets"), S("console", "中控储物", "Center console")];
+/** 车辆的区域和点位模板（place.asset_id = 车辆）：每辆车默认两个区域；点位按 key 补全，不覆盖用户改过名的；用户可以自己加区域 / 点位 */
+export const VEHICLE_ROOMS = [
+  { key: "cabin", type: "cabin", zh: "车内", en: "Inside the car", spots: [S("trunk", "后备箱", "Trunk"), S("trunk_floor", "后备箱地板下", "Under the trunk floor"), S("glovebox", "手套箱", "Glove box"), S("console", "中控储物", "Center console"),
+    S("door_pocket", "车门储物格", "Door pockets"), S("under_seat_front", "前排座椅下", "Under the front seats"), S("under_seat_mid", "中排座椅下", "Under the middle seats"), S("under_seat_rear", "后排座椅下", "Under the rear seats")] },
+  { key: "outside", type: null, zh: "车外 / 车底", en: "Outside / underneath", spots: [S("underbody", "车底（备胎位）", "Underbody (spare tire)"), S("roof", "车顶（行李架 / 行李箱）", "Roof (rack / cargo box)"), S("engine_bay", "引擎舱", "Engine bay")] },
+];

@@ -10,7 +10,8 @@ import { propPlaces, roomsPanel } from "./rooms-ui.js";
 import { editing, stopEditing } from "./spot-row.js";
 import { askRoom, askSpot } from "./place-dialog.js";
 import { shown } from "./room-card.js";
-import { ensureVehicle } from "../pantry/place-picker.js";
+import { syncVehicle } from "../pantry/place-picker.js";
+import { vehiclePanel } from "./vehicle-places.js";
 import { houseDraft } from "./house-draft.js";
 
 const reload = async () => { state.places = (await Store.listPlaces()) || []; };
@@ -19,7 +20,8 @@ function repaint() {
   const el = document.querySelector(".rooms-panel"); if (!el) return;
   const open = [...el.querySelectorAll("details.room-card[open]")].map((d) => d.dataset.room), y = window.scrollY;
   const shut = [...el.querySelectorAll("details.room-group:not([open])")].map((d) => d.dataset.group);   // 分组折叠只在本页保持，不跨次记
-  el.outerHTML = roomsPanel(houseDraft());
+  const veh = el.dataset.veh && state.assets.find((x) => x.id === el.dataset.veh);   // 车辆页里的「区域与点位」
+  el.outerHTML = veh ? vehiclePanel(veh) : roomsPanel(houseDraft());
   for (const r of open) document.querySelector(`details.room-card[data-room="${r}"]`)?.setAttribute("open", "");
   for (const g of shut) document.querySelector(`details.room-group[data-group="${g}"]`)?.removeAttribute("open");
   window.scrollTo(0, y);
@@ -73,16 +75,17 @@ export async function roomsAction(action, el, { saveForm }) {
     setTimeout(() => { if (d?.open) d.closest(".room-grid")?.querySelectorAll("details.room-card[open]").forEach((o) => { if (o !== d) o.removeAttribute("open"); }); }, 0);
     return;
   }
-  if (action === "room-veh-init") { await ensureVehicle(el.dataset.id); await reload(); return repaint(); }
+  if (action === "room-veh-sync") { const n = await syncVehicle(el.dataset.id); toast(n ? t("已补上 {n} 个", { n }) : t("已经是最新的")); return repaint(); }
   if (action === "room-add-open") {
-    const v = await askRoom(); if (!v) return;
-    const id = uid();
-    await Store.addPlaces([{ id, property_id: state.propertyId, kind: "room", type: CUSTOM_TYPE_OF[v.group] ?? null, key: null, name: v.zh, name_en: v.en || null, sort: nextSort(propPlaces().filter((p) => p.kind === "room")), enabled: v.on }]);
+    const asset = el.dataset.asset, v = await askRoom({ vehicle: !!asset }); if (!v) return;
+    const id = uid(), owner = asset ? { asset_id: asset } : { property_id: state.propertyId };
+    const siblings = asset ? state.places.filter((p) => p.asset_id === asset && p.kind === "room") : propPlaces().filter((p) => p.kind === "room");
+    await Store.addPlaces([{ id, ...owner, kind: "room", type: asset ? null : CUSTOM_TYPE_OF[v.group] ?? null, key: null, name: v.zh, name_en: v.en || null, sort: nextSort(siblings), enabled: v.on }]);
     await reload(); repaint(); openCard(id); return;
   }
   if (action === "room-spot-add-open") {
     const from = state.places.find((p) => p.id === el.dataset.id), rooms = from ? sameOwner(from) : propPlaces().filter((p) => p.kind === "room").sort((p, q) => p.sort - q.sort), all = rooms.map((r) => ({ id: r.id, label: shown(r, rooms) }));
-    const v = await askSpot(all, el.dataset.id); if (!v) return;
+    const v = await askSpot(all, el.dataset.id, { vehicle: !!from?.asset_id }); if (!v) return;
     await Store.addPlaces([{ id: uid(), ...(from ? ownerOf(from) : { property_id: state.propertyId }), parent_id: v.roomId, kind: "spot", type: null, key: null, name: v.zh, name_en: v.en || null, built_in: v.built_in, sort: nextSort(state.places.filter((p) => p.parent_id === v.roomId)), enabled: true }]);
     await reload(); repaint(); openCard(v.roomId); return;
   }

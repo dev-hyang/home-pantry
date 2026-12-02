@@ -1,5 +1,6 @@
 /* 设备详情的枢纽页和车辆概览：分区、统计、交易行、摘要。 */
 import { ASSET_SECTIONS, supplyRows, vehBillsStat } from "./asset-supplies.js";
+import { vehicleSpotsStat } from "./vehicle-places.js";
 import { vehicleFacts } from "./asset-facts.js";
 import { ageText, assetCrumb, assetTrail } from "./asset-list.js";
 import { assetName, isVehicle, maintFilter } from "./assets-logic.js";
@@ -94,6 +95,7 @@ export function vehicleOverview(a, root) {
       ${tile(`${base}?sec=log`, "🛠️", t("保养记录"), a.logs.length ? t("{n} 条，最近 {d}", { n: a.logs.length, d: fmtDate(a.logs[0].done_on) }) : t("还没有记录"), t("检查、保养、维修、更换"))}
       ${tile(`${base}?sec=schedule`, "📋", t("保养时间表"), a.vSoonest ? t("下一项：{name} {d}", { name: t(a.vSoonest.name), d: fmtDate(a.vSoonest.next) }) : t("记一次保养后开始算"), t("按里程和时间提醒"))}
       ${tile(`${href("house", "deal")}?asset=${a.id}`, "🤝", t("买卖 / 归还"), d ? t("进行中 {a} / {b}", { a: dts.filter((x) => x.done).length, b: dts.length }) : t(V().STATUS[vehStatus(a)].name), t("买车、卖车、租赁归还的流程清单"))}
+      ${tile(`${base}?sec=spots`, "📍", t("位置与设备"), vehicleSpotsStat(a), t("车内、车外 / 车底的区域和点位，以及放在车上的设备"))}
       ${tile(`${href("house", "supplies")}?veh=${a.id}`, "🧰", t("汽车房屋消耗品"), low ? t("{n} 项要补货", { n: low }) : mine.length ? t("{n} 种", { n: mine.length }) : t("还没有记录"), t("这辆车用的机油、雨刮、冰铲等"))}
       ${tile(`${href("house", "fix")}?asset=${a.id}`, "🩺", t("出了问题？"), nFix ? t("{n} 个常见小毛病", { n: nFix }) : "", t("先看常见小毛病，或让咩咩分析"))}
     </div>
