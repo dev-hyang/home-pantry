@@ -10,7 +10,6 @@ export function readUnits(f) {
 
 const numOrNull = (el, { int = false } = {}) => { if (el.value === "") return null; const n = num(el.value, NaN); return Number.isFinite(n) ? (int ? Math.round(n) : Math.round(n * 100) / 100) : null; };
 
-/** 位置：只读下拉当前值（选了「＋ 新位置…」要等保存时才建，resolveLocation） */
 export function readAsset(f) {
   const fe = f.elements, name = fe.name.value.trim(), year = numOrNull(fe.manufacture_year, { int: true });
   const tool = fe.kind.value === "tool", veh = fe.kind.value === "vehicle";
@@ -36,6 +35,6 @@ export function readAsset(f) {
       insurance: { provider: s(fe.veh_ins_provider), policy: s(fe.veh_ins_policy), from: fe.veh_ins_from.value || null, to: fe.veh_ins_to.value || null, coverage: s(fe.veh_ins_coverage), agent: s(fe.veh_ins_agent), phone: s(fe.veh_ins_phone), email: s(fe.veh_ins_email) },
     };
   }
-  a.location = fe.location?.value && fe.location.value !== "__new__" ? fe.location.value : (fe.new_location?.value || "").trim() || null;
+  a.location = fe.location?.value || null;   // 没有房间清单时的旧下拉；有房间清单时由 readPlace 覆盖
   return a;
 }

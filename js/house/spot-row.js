@@ -44,7 +44,7 @@ function editRow(s, rooms) {
   const d = editing.drafts[s.id] || {}, zh = d.zh ?? s.name, en = d.en ?? (s.name_en || "");
   const zhF = lab("中文名", `<input ${ctl(s, "zh")} data-spot-zh maxlength="30" value="${esc(zh)}">`);
   const enF = lab("英文名", `<input ${ctl(s, "en")} data-spot-en maxlength="40" value="${esc(en)}" placeholder="${esc(t("英文名（选填）"))}">`);
-  const custom = s.key ? "" : lab("类型", sel(s, "kind", [["furniture", t("家具 / 家电")], ["built_in", t("房屋自带")]], d.kind ?? (s.built_in ? "built_in" : "furniture")))
+  const custom = s.key || s.asset_id ? "" : lab("类型", sel(s, "kind", [["furniture", t("家具 / 家电")], ["built_in", t("房屋自带")]], d.kind ?? (s.built_in ? "built_in" : "furniture")))
     + lab("所在房间", sel(s, "room", rooms.map((r) => [r.id, r.label]), d.room ?? s.parent_id));
   return `<li class="ui-row spot-row2 is-editing" data-variant="record" data-spot="${s.id}">
     <div class="spot-edit">${lang === "en" ? enF + zhF : zhF + enF}${custom}</div>
@@ -56,7 +56,7 @@ function editRow(s, rooms) {
 export function spotRow(s, pos, rooms = []) {
   if (editing.ids.has(s.id)) return editRow(s, rooms);
   const { main, sub } = spotNames(s), on = s.enabled !== false, items = spotMenu(s, pos);
-  const kind = (s.key ? "" : badge(t("自建"), "accent")) + badge(t(s.built_in ? "房屋自带" : "家具 / 家电"));
+  const kind = (s.key ? "" : badge(t("自建"), "accent")) + (s.asset_id ? "" : badge(t(s.built_in ? "房屋自带" : "家具 / 家电")));   // 车内的点位没有「房屋自带 / 家具家电」之分
   return `<li class="ui-row spot-row2${on ? "" : " is-off"}" data-variant="record" ${lpAttr(items, main)}>
     <div class="spot-main"><div class="spot-name"><b>${esc(main)}</b>${kind}${on ? "" : badge(t("已停用"), "caution")}</div>${sub ? `<small class="spot-sub">${esc(sub)}</small>` : ""}</div>
     <span class="spot-quick"><button type="button" class="ui-btn" data-size="sm" data-tone="ghost" data-action="room-spot-edit" data-id="${s.id}">${t("编辑")}</button><button type="button" class="ui-btn" data-size="sm" data-tone="ghost" data-action="room-spot-toggle" data-id="${s.id}">${on ? t("停用") : t("启用")}</button></span>

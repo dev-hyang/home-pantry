@@ -12,8 +12,6 @@ export const SETTING_SECTIONS = [
   { id: "ai", icon: "__AI__", name: "AI 助手" },
   { id: "family", icon: "👨‍👩‍👧", name: "家庭与成员" },
   { id: "prefs", icon: "🌐", name: "语言、地区与单位" },
-  { id: "categories", icon: "🗂️", name: "分类与小类" },
-  { id: "locations", icon: "📍", name: "存放位置" },
   { id: "modules", icon: "🧩", name: "模块开关" },
   { id: "print", icon: "🖨️", name: "打印" },
   { id: "backup", icon: "🛟", name: "同步、备份与恢复" },

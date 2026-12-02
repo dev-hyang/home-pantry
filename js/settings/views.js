@@ -3,7 +3,6 @@ import { esc } from "../core/util.js";
 import { t } from "../core/i18n.js";
 import { propertyForm } from "../house/property-form.js";
 export { isOwner } from "./settings-common.js";
-export { customTerms } from "./settings-names.js";
 export { SETTING_SECTIONS, saveAiForm } from "./settings-menu.js";
 export { hydrateModelSelect, limitHint, modelNotices, modelOptionsHtml, onModelPick, viewSettings } from "./settings-models.js";
 

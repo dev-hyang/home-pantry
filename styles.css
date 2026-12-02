@@ -509,19 +509,8 @@ form.is-dirty .ui-btn[data-tone="primary"] { box-shadow: 0 0 0 3px color-mix(in 
 .tile.is-dim { opacity: .35; }
 .tile.is-hit { box-shadow: 0 1px 3px rgba(0,0,0,.06), 0 0 0 2px var(--pine); }
 .tile.is-hit .tile-count { color: var(--pine); }
-.loc-list li .grow { min-width: 0; }
 .cat-list .mi { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-size: 18px; background: color-mix(in srgb, var(--cat) 22%, var(--surface)); flex: 0 0 auto; }
 .cat-list li.inactive { opacity: .55; }
-/* 自定义名称的翻译：每个名字一张小卡，简体 / English / 繁體 三个输入框（手机上上下排，宽屏并排） */
-.term-card { padding: 10px 0; border-bottom: 1px dashed var(--line); }
-.term-card:last-child { border-bottom: 0; }
-.term-name { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; overflow-wrap: anywhere; }
-.term-name small { color: var(--muted); font-size: 12px; }
-.term-fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
-.term-fields label { display: grid; gap: 3px; font-size: 12px; font-weight: 700; color: var(--muted); min-width: 0; }
-.term-fields input { min-width: 0; }
-@media (min-width: 560px) { .term-fields { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-.loc-list b { font-weight: 700; }
 @media (max-width: 480px) { .ui-acts .ui-btn[data-tone="primary"] { flex: 1 1 100%; } }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 /* 手机上编辑时隐藏底部导航，页面专注于表单；用“返回”或系统返回手势离开 */

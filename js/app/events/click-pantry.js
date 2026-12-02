@@ -6,7 +6,6 @@ import { addAlertsToShopping, addRecipeMissing, markBought, removeFromShopping, 
 import { alertsOf, openShopFor } from "../../core/logic.js";
 import { askConfirm, askRemind, leaveItem, openItem, openUndoRestock, pickSpace, pickSupplyAdd, supplyItem } from "../lazy-modules.js";
 import { catFormOf } from "../../core/categories.js";
-import { customLocations, deleteLocation, groupOf } from "../../core/locations.js";
 import { findItem, normName } from "../../core/item-match.js";
 import { go, href } from "../../core/router.js";
 import { ownerMatch } from "../../pantry/owner.js";
@@ -25,7 +24,7 @@ import { spendListNow } from "../lazy-modules.js";
 import { renderSpendList } from "../lazy-modules.js";
 
 /** 点击动作（储藏：库存、购物车、物品、分类、位置、耐用品）：这一组处理的 data-action */
-export const PANTRY_ACTIONS = new Set(["undo-restock","shop-jump","inv-sel-start","shop-sel-start","add-item","edit","item-cancel","item-delete","inv-space","supply-add","gear-enable","gear-broke","inv-view","supply-add-pick","add-item-pick","inv-cat-shop","inv-sec-shop","inv-select","inv-sel-all","inv-sel-shop","inv-sel-mute","inv-sel-del","item-remind","inv-del","inv-shop","consume","restock","inv-sub","cat","cat-new","cat-edit","cat-cancel","cat-restore","cat-hide","inv-clear","loc-new","loc-edit","loc-cancel","loc-del","cat-delete","cat-sort","cat-move","goto-cat","goto-status","shop-add-item","shop-remove-item","shop-select","shop-sel-all","shop-sel-remove","cat-check-ok","cat-check-all","cat-check-alt","mute-item","shop-add-alerts","shop-import","shop-import-cancel","shop-claim","shop-unclaim","shop-bought","shop-qty","shop-del","shop-clear","diet","shuffle","slot-swap","page-more","purchase-del","recipe-missing"]);
+export const PANTRY_ACTIONS = new Set(["undo-restock","shop-jump","inv-sel-start","shop-sel-start","add-item","edit","item-cancel","item-delete","inv-space","supply-add","gear-enable","gear-broke","inv-view","supply-add-pick","add-item-pick","inv-cat-shop","inv-sec-shop","inv-select","inv-sel-all","inv-sel-shop","inv-sel-mute","inv-sel-del","item-remind","inv-del","inv-shop","consume","restock","inv-sub","cat","cat-new","cat-edit","cat-cancel","cat-restore","cat-hide","inv-clear","cat-delete","cat-sort","cat-move","goto-cat","goto-status","shop-add-item","shop-remove-item","shop-select","shop-sel-all","shop-sel-remove","cat-check-ok","cat-check-all","cat-check-alt","mute-item","shop-add-alerts","shop-import","shop-import-cancel","shop-claim","shop-unclaim","shop-bought","shop-qty","shop-del","shop-clear","diet","shuffle","slot-swap","page-more","purchase-del","recipe-missing"]);
 /** 点击动作（储藏：库存、购物车、物品、分类、位置、耐用品）：按 data-action 分支；el 是被点的元素，id 是它的 data-id，e 是点击事件 */
 export async function clickPantry(action, el, id, e) {
   switch (action) {
@@ -113,15 +112,6 @@ export async function clickPantry(action, el, id, e) {
         state.catForm = null; if (on && state.filter.cat === c.id) state.filter.cat = "all"; toast(on ? t("已隐藏分类") : t("已重新显示")); return refresh();
       }
       case "inv-clear": Object.assign(state.filter, { q: "", status: "all", loc: "all", owner: "all", ownerScope: false }); return render();
-      // 设置 → 存放位置：新建 / 重命名 / 删除
-      case "loc-new": state.locForm = { name: "", grp: el.dataset.grp || "custom" }; render(); $("#locForm input[name=name]")?.focus(); return;
-      case "loc-edit": {
-        const name = el.dataset.name, c = customLocations().find((x) => x.name === name);
-        state.locForm = c ? { id: c.id, name: c.name, grp: c.grp, replaces: c.replaces, sort: c.sort, oldName: c.name } : { name, grp: groupOf(name)?.id || "custom", replaces: name, oldName: name };
-        render(); $("#locForm input[name=name]")?.focus(); return;
-      }
-      case "loc-cancel": state.locForm = null; return render();
-      case "loc-del": { const c = customLocations().find((x) => x.id === id); if (!c || !confirmDelete(t("删除这个位置？"))) return; await deleteLocation(state, c); state.locForm = null; return refresh(); }
       case "cat-delete": {
         const c = CATEGORIES.find((x) => x.id === el.dataset.cat); if (!c?.custom) return;
         if (state.items.some((i) => i.category === c.id)) return toast(t("这个分类下还有物品，先把它们改到别的分类"));

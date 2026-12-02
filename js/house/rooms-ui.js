@@ -9,6 +9,7 @@ import { diffPlaces, layoutOf, planRooms, splitFloors } from "../core/rooms-logi
 import { levelCount, livingLevels, suggestPlan } from "../core/rooms-levels.js";
 import { finishRow, levelsTable, readLevels } from "./rooms-levels-ui.js";
 import { ROOM_GROUP_OF, groupBlock, shown } from "./room-card.js";
+import { isRetired } from "./assets-logic.js";
 
 /** 哪些开关在这个地区 / 房型下有意义（不相关的不显示，免得公寓看到阁楼） */
 const TOGGLES = [
@@ -56,6 +57,15 @@ export function readLayout(form, d) {
 
 /** 当前这套房产的房间（含点位），按 sort */
 export const propPlaces = () => (state.places || []).filter((p) => p.property_id && p.property_id === state.propertyId);
+/** 车辆：每辆车一个分组（「车内」和后备箱、手套箱等点位）；还没有的给一个「建立车内位置」按钮。物品 / 设备在表单里选了这辆车，也会自动建 */
+function vehicleBlocks(L, LV) {
+  const all = state.places || [], spots = all.filter((p) => p.kind === "spot" && p.asset_id);
+  return (state.assets || []).filter((a) => a.kind === "vehicle" && !isRetired(a) && !a.vehicle?.disposed_on).map((a) => {
+    const rooms = all.filter((p) => p.asset_id === a.id && p.kind === "room").sort((x, y) => (x.sort ?? 0) - (y.sort ?? 0));
+    if (rooms.length) return groupBlock({ id: `veh-${a.id}`, zh: `🚗 ${a.name}` }, rooms, rooms, spots, L, LV);
+    return `<div class="room-group veh-empty"><p class="muted" style="margin:0 0 8px">🚗 ${esc(a.name)}：${t("还没有「车内」的点位：建立后，物品和设备就能放在后备箱、手套箱等处。")}</p><button type="button" class="ui-btn" data-size="sm" data-action="room-veh-init" data-id="${a.id}">${t("建立车内位置")}</button></div>`;
+  }).join("");
+}
 /** 房间清单：生成按钮（说明会新增几个房间、几个点位）+ 按类型分组的房间卡片 + 自己加房间 */
 export function roomsPanel(d) {
   const mine = propPlaces(), rooms = mine.filter((p) => p.kind === "room").sort((a, b) => a.sort - b.sort), spots = mine.filter((p) => p.kind === "spot");
@@ -72,6 +82,7 @@ export function roomsPanel(d) {
     <p class="muted" style="margin-top:0" role="status">${note}</p>${retired}
     <div class="rooms-bar"><button type="button" class="ui-btn" data-tone="primary" data-action="room-generate">${rooms.length ? t("按房间构成更新房间清单") : t("生成房间清单")}</button><button type="button" class="ui-btn" data-action="room-add-open">${t("＋ 添加房间")}</button></div>
     ${groups.map(({ g, list }) => groupBlock(g, list, rooms, spots, L, LV)).join("")}
+    ${vehicleBlocks(L, LV)}
   </fieldset>`;
 }
 /** 房屋资料「房间与存放位置」分区的编辑页内容 */

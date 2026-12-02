@@ -2,6 +2,11 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-01.21", title: { zh: "房间位置收尾：旧的位置和翻译页删了，点位写房间名，车辆也能选位置", en: "Places wrap-up: old location and translation pages removed, room names in the spot list, vehicles get places too" }, items: [
+    { k: "better", zh: "「我的 → 设置」里旧的「分类与小类」「存放位置」和「自定义名称的翻译」删掉了：分类的英文名在「储藏 → 设置」里填，房间和点位的英文名在房屋资料里填。", en: "The old Categories, Locations and custom-name Translations pages in Me → Settings are gone: category English names are set in Storage → Settings, and room and spot English names in House info." },
+    { k: "better", zh: "「储藏 → 设置」不再有存放位置：物品和设备都改选房间和点位了。点位下拉的第一项直接写房间名（比如「主卧」「地下室」），不再是「整个房间」。", en: "Storage → Settings no longer has Locations: items and equipment now pick a room and spot. The first entry in the spot list is the room name itself (e.g. Primary bedroom, Basement), not Whole room." },
+    { k: "new", zh: "车辆的停放位置也选房间 / 点位了（比如车库）。房屋资料的「房间清单」里每辆车有自己的一栏，「车内」的后备箱、手套箱等点位可以改名、停用、添加。", en: "A vehicle's parking spot is now a room and spot too (e.g. Garage). House info → Rooms now has a section per vehicle where the trunk, glove box and other in-car spots can be renamed, turned off or added." }
+  ] },
   { v: "2026-12-01.20", title: { zh: "花费、收入明细：也可以直接看上一笔、下一笔", en: "Spending and income details: jump to the previous or next entry" }, items: [
     { k: "new", zh: "从花费明细或收入明细点进某一笔后，右上（手机在屏幕下方）多了「‹ 3 / 60 ›」，一点就能接着看清单里的上一笔、下一笔，顺序和你进来时的筛选、排序一致；翻到已经加载的最后一笔，还会先帮你读下一页再接着看。", en: "After opening an entry from Spending or Income, a ‹ 3 / 60 › control appears at the top right (at the bottom of the screen on a phone): tap it to move to the previous or next entry in the same filtered, sorted list. At the last loaded entry it loads the next page for you and carries on." }
   ] },

@@ -8,8 +8,6 @@ import { PROVIDERS, aiSettings, providerOf } from "../core/ai-common.js";
 import { SETTING_SECTIONS, quotaBlock, saveAiForm } from "./settings-menu.js";
 import { Store } from "../core/store.js";
 import { backupPanel, backupSummary } from "./backup-views.js";
-import { categoriesPanel, locationsPanel, termsPanel } from "./settings-names.js";
-import { customLocations } from "../core/locations.js";
 import { peoplePanel, personPage } from "./family-people.js";
 import { famMembers, viewMemberProfile } from "./members.js";
 import { financeOk } from "../core/finance-access.js";
@@ -119,8 +117,6 @@ export function viewSettings() {
     const status = {
       family: cloud ? t("{name} · {n} 位成员", { name: state.household?.name || "", n: state.members.length }) : t("本地演示：数据只保存在这个浏览器里"),
       prefs: `${LANGS[langOverride() || detectLang()]} · ${t(Units.region.name)} · ${Units.region.currency}`,
-      categories: t("{n} 个分类 · 自建 {m} · 改过 {k}", { n: CATEGORIES.filter((c) => !c.hidden).length, m: CATEGORIES.filter((c) => c.custom).length, k: CATEGORIES.filter((c) => c.overridden).length }),
-      locations: t("{n} 个位置 · 自定义 {m}", { n: window.LOCATIONS.length, m: customLocations().length }),
       modules: [state.houseEnabled ? t("房屋 ✓") : t("房屋 ✗"), state.billsEnabled ? t("账单 ✓") : t("账单 ✗"), state.gearEnabled ? t("家居耐用品 ✓") : t("家居耐用品 ✗")].join(" · "),
       print: state.billsEnabled ? t("购物车、账单概览") : t("购物车"),
       data: notif === "granted" ? t("通知已开启") : t("通知未开启"),
@@ -129,7 +125,7 @@ export function viewSettings() {
       ai: aiReady() ? `${t("{p} · 已填 key", { p: t(providerOf(aiSettings().provider).name) })}${(() => { const q = aiQuota(); return q.cap ? ` · ${t("今天 {n}/{cap}", { n: q.used, cap: q.cap })}` : ""; })()}` : t("未填 key，用“复制提示词”模式"),
       apps: t("小月亮、家庭学堂；介绍与注意事项"),
     };
-    return `<section class="section menu-page"><div class="section-head"><p>${t("家庭、房产、语言、存放位置、模块、同步与备份、AI、姐妹站点")}</p></div>
+    return `<section class="section menu-page"><div class="section-head"><p>${t("家庭、房产、语言、模块、同步与备份、AI、姐妹站点")}</p></div>
       <div class="panel mlist">${SETTING_SECTIONS.map((s) => `<a class="ui-row mrow" href="${href("me", "settings")}?sec=${s.id}"><span class="mi" aria-hidden="true">${s.icon === "__AI__" ? aiIcon(24) : s.icon}</span><span class="mt"><b>${t(s.name)}</b><small>${esc(status[s.id])}</small></span><span class="ui-chev" aria-hidden="true">›</span></a>`).join("")}</div>
       <div class="ui-acts" style="margin-top:14px">${cloud ? `<button type="button" class="ui-btn" data-tone="danger" data-action="logout">${t("退出登录")}</button>` : `<button type="button" class="ui-btn" data-tone="danger" data-action="reset-demo">${t("恢复演示数据")}</button>`}</div>
     </section>`;
@@ -173,9 +169,8 @@ export function viewSettings() {
         <option value="" ${!langOverride() ? "selected" : ""}>${t("自动（检测为{lang}）", { lang: LANGS[detectLang()] })}</option>
         ${Object.entries(LANGS).map(([k, v]) => `<option value="${k}" ${langOverride() === k ? "selected" : ""}>${v}</option>`).join("")}
       </select>
-      <p class="muted" style="margin:8px 0 0;font-size:13px">${t("繁體中文由简体自动转换；English 没有翻译到的文案会显示中文。自己起的位置 / 分类 / 小类名字可以在下面填各语言叫法；物品名称不翻译。")}</p>
+      <p class="muted" style="margin:8px 0 0;font-size:13px">${t("繁體中文由简体自动转换；English 没有翻译到的文案会显示中文。分类、小类的英文名在「储藏 → 设置」里填，房间和点位的英文名在「房屋资料」里填；物品名称不翻译。")}</p>
     </div>
-    ${termsPanel()}
     <div class="panel">
       <label class="field-label" for="regionSel">${t("地区与单位")}</label>
       <select id="regionSel">
@@ -226,8 +221,6 @@ export function viewSettings() {
     usage: () => `<p class="muted" style="margin:0 0 10px">${t("看看数据占了 Supabase 免费空间的多少，快满之前会变黄、变红提醒你。")}</p>${usageHTML()}`,
     ai: () => aiBlock(),
     print: () => viewPrintSettings(),
-    locations: () => locationsPanel(),
-    categories: () => categoriesPanel(),
     apps: () => `
     ${sisterAppsPanel()}
     <div class="panel"><div class="kv"><div><b>${t("介绍与注意事项")}</b><div class="muted">${t("这个网站是什么、第一次怎么用、提醒怎么分级、哪些事要注意")}</div></div>

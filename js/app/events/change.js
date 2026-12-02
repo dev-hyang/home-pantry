@@ -96,10 +96,6 @@ export async function onMainChange(e) {
   { const k = { giftIssuer: "issuer", giftSort: "sort", giftUsed: "used" }[e.target.id]; if (k) { (state.giftFilter ||= { issuer: "all", sort: "balance", used: false })[k] = k === "used" ? e.target.checked : e.target.value; return render(false); } }   // 礼品卡的筛选 / 排序
   { const k = { offKind: "kind", offSort: "sort" }[e.target.id]; if (k) { (state.offFilter ||= { q: "", kind: "all", sort: "since" })[k] = e.target.value; return render(false); } }   // 停用的卡：种类 / 排序
   if (e.target.id === "cleanRecent") { state.cardCleanupRecent = e.target.checked; return render(false); }
-  if (e.target.name === "location" && e.target.form?.elements.new_location) {   // 选“＋ 新位置…”：旁边出现输入框
-    const inp = e.target.form.elements.new_location, on = e.target.value === "__new__";
-    inp.hidden = !on; if (on) inp.focus();
-  }
   if (e.target.id === "alertSource") { setTodayPref({ source: e.target.value === "all" ? null : e.target.value }); return render(); }
   if (e.target.id === "alertSort") { setTodayPref({ mode: e.target.value }); return render(); }
   if (e.target.closest("#aiSettingsForm") && e.target.name === "provider") {   // 换服务商：清掉上一家残留的模型名 / 地址（否则会把请求发到别家 → 404），重画 key 说明、默认模型、免费额度

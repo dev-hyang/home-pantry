@@ -19,7 +19,9 @@ const roomsOf = (key, keepId = "") => mine(key).filter((p) => p.kind === "room" 
 const spotsOf = (roomId, keepId = "") => places().filter((p) => p.parent_id === roomId && (p.enabled !== false || p.id === keepId)).sort((a, b) => (a.sort ?? 0) - (b.sort ?? 0));
 const tr = (s) => t(s);
 const roomOptions = (key, roomId) => `<option value="">${t("未选房间")}</option>${roomsOf(key, roomId).map((r) => `<option value="${r.id}" ${r.id === roomId ? "selected" : ""}>${esc(placePath(r, places(), lang === "en", tr))}</option>`).join("")}`;
-const spotOptions = (roomId, spotId) => `<option value="">${t("整个房间")}</option>${roomId ? spotsOf(roomId, spotId).map((s) => `<option value="${s.id}" ${s.id === spotId ? "selected" : ""}>${esc(lang === "en" ? s.name_en || tr(s.name) : s.name_en ? s.name : tr(s.name))}</option>`).join("") : ""}`;
+const nameOf = (p) => (lang === "en" ? p.name_en || tr(p.name) : p.name_en ? p.name : tr(p.name));
+/** 第一项 = 房间本身（不选具体点位）：直接写房间名，比通用的「整个房间」好懂 */
+const spotOptions = (roomId, spotId) => `<option value="">${esc(roomId ? nameOf(places().find((p) => p.id === roomId) || { name: "—" }) : "—")}</option>${roomId ? spotsOf(roomId, spotId).map((s) => `<option value="${s.id}" ${s.id === spotId ? "selected" : ""}>${esc(nameOf(s))}</option>`).join("") : ""}`;
 
 /** 表单里的「放在哪里」：opts.fixedOwner = 设备（归属固定为它所在的房产）；opts.preset = 从某套房产 / 车辆的页面点「添加」带来的归属 */
 export function placeFields(v, { preset = "", fixedOwner = null } = {}) {
@@ -54,7 +56,7 @@ export async function readPlace(fe, it) {
 }
 
 /** 车辆还没有房间清单：建「车内」和后备箱、手套箱等点位（一次写入） */
-async function ensureVehicle(assetId) {
+export async function ensureVehicle(assetId) {
   if (mine(`a:${assetId}`).length) return;
   const rid = uid(), base = { asset_id: assetId };
   await Store.addPlaces([{ ...base, id: rid, kind: "room", type: "cabin", key: "cabin", name: "车内", name_en: "Inside the car", sort: 0, enabled: true },

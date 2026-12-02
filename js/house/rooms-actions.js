@@ -10,6 +10,7 @@ import { propPlaces, roomsPanel } from "./rooms-ui.js";
 import { editing, stopEditing } from "./spot-row.js";
 import { askRoom, askSpot } from "./place-dialog.js";
 import { shown } from "./room-card.js";
+import { ensureVehicle } from "../pantry/place-picker.js";
 import { houseDraft } from "./house-draft.js";
 
 const reload = async () => { state.places = (await Store.listPlaces()) || []; };
@@ -33,12 +34,15 @@ function openCard(id) {
 /** 在同一个房间里把点位上移 / 下移一格：先按现有顺序重新编号（旧数据 sort 可能有重复），再交换，只写变了的 */
 async function shiftSpot(id, dir) {
   const p = state.places.find((q) => q.id === id); if (!p) return;
-  const sibs = propPlaces().filter((q) => q.parent_id === p.parent_id).sort((x, y) => (x.sort ?? 0) - (y.sort ?? 0)), i = sibs.findIndex((q) => q.id === id), j = i + dir;
+  const sibs = state.places.filter((q) => q.parent_id === p.parent_id).sort((x, y) => (x.sort ?? 0) - (y.sort ?? 0)), i = sibs.findIndex((q) => q.id === id), j = i + dir;
   if (j < 0 || j >= sibs.length) return;
   [sibs[i], sibs[j]] = [sibs[j], sibs[i]];
   for (const [n, q] of sibs.entries()) if (q.sort !== n) await Store.savePlace({ id: q.id, sort: n });
   await reload();
 }
+/** 同一个归属（同一套房产 / 同一辆车）里的房间 */
+const sameOwner = (p) => state.places.filter((q) => q.kind === "room" && (p.asset_id ? q.asset_id === p.asset_id : !q.asset_id && q.property_id === p.property_id)).sort((a, b) => (a.sort ?? 0) - (b.sort ?? 0));
+const ownerOf = (p) => (p.asset_id ? { asset_id: p.asset_id } : { property_id: p.property_id });
 const nextSort = (list) => list.reduce((m, p) => Math.max(m, p.sort ?? 0), -1) + 1;
 
 /** 按房屋资料里的房间构成生成：只新增缺的房间和点位（不删、不覆盖用户改过的） */
@@ -69,6 +73,7 @@ export async function roomsAction(action, el, { saveForm }) {
     setTimeout(() => { if (d?.open) d.closest(".room-grid")?.querySelectorAll("details.room-card[open]").forEach((o) => { if (o !== d) o.removeAttribute("open"); }); }, 0);
     return;
   }
+  if (action === "room-veh-init") { await ensureVehicle(el.dataset.id); await reload(); return repaint(); }
   if (action === "room-add-open") {
     const v = await askRoom(); if (!v) return;
     const id = uid();
@@ -76,9 +81,9 @@ export async function roomsAction(action, el, { saveForm }) {
     await reload(); repaint(); openCard(id); return;
   }
   if (action === "room-spot-add-open") {
-    const rooms = propPlaces().filter((p) => p.kind === "room").sort((p, q) => p.sort - q.sort), all = rooms.map((r) => ({ id: r.id, label: shown(r, rooms) }));
+    const from = state.places.find((p) => p.id === el.dataset.id), rooms = from ? sameOwner(from) : propPlaces().filter((p) => p.kind === "room").sort((p, q) => p.sort - q.sort), all = rooms.map((r) => ({ id: r.id, label: shown(r, rooms) }));
     const v = await askSpot(all, el.dataset.id); if (!v) return;
-    await Store.addPlaces([{ id: uid(), property_id: state.propertyId, parent_id: v.roomId, kind: "spot", type: null, key: null, name: v.zh, name_en: v.en || null, built_in: v.built_in, sort: nextSort(propPlaces().filter((p) => p.parent_id === v.roomId)), enabled: true }]);
+    await Store.addPlaces([{ id: uid(), ...(from ? ownerOf(from) : { property_id: state.propertyId }), parent_id: v.roomId, kind: "spot", type: null, key: null, name: v.zh, name_en: v.en || null, built_in: v.built_in, sort: nextSort(state.places.filter((p) => p.parent_id === v.roomId)), enabled: true }]);
     await reload(); repaint(); openCard(v.roomId); return;
   }
   if (action === "room-spot-edit" || action === "room-spot-move") {
@@ -98,7 +103,7 @@ export async function roomsAction(action, el, { saveForm }) {
     if (!zh) { toast(t("中文名不能空")); return; }
     const patch = { id, name: zh, name_en: en || null }, to = row.querySelector("[data-spot-room]")?.value, kind = row.querySelector("[data-spot-kind]")?.value;
     if (!p.key && kind) patch.built_in = kind === "built_in";
-    if (to && to !== p.parent_id && !p.key) { patch.parent_id = to; patch.sort = nextSort(propPlaces().filter((q) => q.parent_id === to)); }
+    if (to && to !== p.parent_id && !p.key) { patch.parent_id = to; patch.sort = nextSort(state.places.filter((q) => q.parent_id === to)); }
     await Store.savePlace(patch); stopEditing(id); await reload(); repaint(); openCard(patch.parent_id || p.parent_id); return;
   }
   if (action === "room-del") {

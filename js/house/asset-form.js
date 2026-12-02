@@ -9,7 +9,7 @@ import { assetName, isVehicle } from "./assets-logic.js";
 import { autofillBar } from "../core/autofill.js";
 import { crumbNav } from "../core/hub.js";
 import { esc, fmt, fmtDate, num, todayISO } from "../core/util.js";
-import { locationField, locationOptions } from "../core/locations.js";
+import { locationOptions } from "../core/locations.js";
 import { placeFields } from "../pantry/place-picker.js";
 import { maintSection } from "./asset-maint.js";
 import { priceInput, pricesOk } from "../core/finance-access.js";
@@ -183,7 +183,7 @@ export function viewAssetForm() {
             <label>${t("名称")}
               <input name="name" required maxlength="60" autocomplete="off" placeholder="${veh ? t("例如：白色 RAV4") : t("例如：Carrier 暖风炉")}" value="${d(v.name)}">
             </label>
-            ${veh ? locationField(v.location, t("位置")) : placeFields(v, { fixedOwner: `p:${v.property_id || state.propertyId}` })}
+            ${placeFields(v, { fixedOwner: `p:${v.property_id || state.propertyId}` })}
             <label>${t("品牌")}
               <input name="brand" maxlength="40" value="${d(v.brand)}">
             </label>

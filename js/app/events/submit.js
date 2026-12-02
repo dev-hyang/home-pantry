@@ -10,7 +10,7 @@ import { effNature, l1IdOf, l2IdOf } from "../../core/taxonomy.js";
 import { familyHref, meId, profileErr, readMemberForm, reloadMembers } from "../../settings/members.js";
 import { findItem, normName, similarItems } from "../../core/item-match.js";
 import { friendlyErr } from "../errors.js";
-import { glossaryOf, t } from "../../core/i18n.js";
+import { t } from "../../core/i18n.js";
 import { go, href } from "../../core/router.js";
 import { isRetired } from "../../house/assets-logic.js";
 import { matchOpenShopping, showPurchaseDup } from "../../stats/dup-check.js";
@@ -18,7 +18,6 @@ import { refresh } from "../data.js";
 import { render } from "../render.js";
 import { runAi } from "../../pantry/ai.js";
 import { saveHouseForm } from "../actions/house-form.js";
-import { saveLocationForm, saveLocationTerm } from "../../core/locations.js";
 import { saveShopScan } from "../../pantry/shop-scan.js";
 import { state } from "../../core/state.js";
 import { saveMedBillForm, saveMedPayForm } from "../lazy-modules.js";
@@ -59,25 +58,6 @@ export async function onMainSubmit(e) {
       return refresh();
     }
     if (f.id === "aiSettingsForm") { await saveAiForm(f); toast(t("AI 设置已保存（只存在本机）")); render(); return hydrateModelSelect(); }
-    if (f.id === "termsForm") {   // 自定义名称的翻译：每行 term + 简体 / English / 繁體；全空的行删掉
-      let n = 0;
-      for (const tr of f.querySelectorAll("[data-term]")) {
-        const term = tr.dataset.term, v = (k) => tr.querySelector(`input[name="${k}"]`).value.trim() || null;
-        const row = { term, zh: v("zh"), en: v("en"), hant: v("hant") };
-        const was = glossaryOf(term) || {};
-        if (row.zh === (was.zh || null) && row.en === (was.en || null) && row.hant === (was.hant || null)) continue;
-        if (!row.zh && !row.en && !row.hant) { if (was.id) await Store.deleteTerm(term); } else await Store.saveTerm(row);
-        n++;
-      }
-      toast(n ? t("已保存 {n} 条翻译", { n }) : t("没有改动")); return refresh();
-    }
-    if (f.id === "locForm") {   // 存放位置：新建或重命名（重命名会把用到旧名字的物品、设备一起改）
-      const fe = f.elements;
-      const lf = state.locForm || {}, name = fe.name.value.trim();
-      if (!(await saveLocationForm(state, lf, name, fe.grp.value))) return;   // 没填名字 / 重名：留在表单里改
-      if (fe.en) await saveLocationTerm(lf.oldName, name, fe.en.value.trim() || null);   // 新页的表单有「英文名」；旧页的没有
-      state.locForm = null; return refresh();
-    }
     if (f.id === "assetForm") return saveAssetForm(f);
     if (f.id === "recallForm" || f.id === "recallFixForm" || f.id === "recallRefundForm") return saveRecallForm(f, { refresh, render });   // 设备召回：登记 / 修好了 / 退款
     if (f.id === "maintForm") {
