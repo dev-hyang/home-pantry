@@ -5,12 +5,15 @@ import { t } from "../core/i18n.js";
 import { esc, fmtShort, num } from "../core/util.js";
 import { sc } from "./scan-common.js";
 
-const MANY = 3;   // 超过这么多张：除第一张外默认折起来，标题行上的合计和状态足够先扫一遍
-
-/** 默认折叠状态（第一次画的时候定，之后跟着用户走） */
+/** 默认折叠状态（第一次画的时候定，之后跟着用户走）：一次只展开一张，默认第一张，其余只剩标题行（合计和状态足够先扫一遍） */
 export function initCollapsed(R) {
-  const fold = R.receipts.length > MANY;
-  R.receipts.forEach((r, i) => { if (r.collapsed === undefined) r.collapsed = fold && i > 0; });
+  R.receipts.forEach((r, i) => { if (r.collapsed === undefined) r.collapsed = i > 0; });
+}
+
+/** 要核对的小票里已经核对了几张（不录入的、已录入过的不算） */
+export function rcptProgress(R) {
+  const on = R.receipts.filter((r) => r.include && !(r.refDup && !r.refForce));
+  return { done: on.filter((r) => r.reviewed).length, total: on.length };
 }
 
 /** 这张小票现在是什么状态：不录入 / 已录入过 / 已核对 / 未核对 */
@@ -41,21 +44,23 @@ export function rcptDoneHtml(r, ri) {
   return `<div class="ui-acts rcpt-done"><button type="button" class="ui-btn" data-tone="${r.reviewed ? "ghost" : "soft"}" data-action="scan-rcpt-done" data-r="${ri}">${r.reviewed ? t("改回未核对") : `✓ ${t("核对完了，收起")}`}</button></div>`;
 }
 
-/** 表单上方：已核对几张 + 全部展开 / 折叠 */
+/** 表单上方：已核对几张 + 全部折叠（一次只展开一张，所以没有「全部展开」） */
 export function rcptToolbarHtml(R) {
-  const on = R.receipts.filter((r) => r.include && !(r.refDup && !r.refForce)), done = on.filter((r) => r.reviewed).length;
-  return `<div class="rcpt-bar"><span class="muted" role="status">${t("已核对 {a} / {b} 张", { a: done, b: on.length })}</span>
-    <span class="rcpt-bar-btns"><button type="button" class="ui-btn" data-size="sm" data-tone="ghost" data-action="scan-rcpt-all" data-mode="open">${t("全部展开")}</button><button type="button" class="ui-btn" data-size="sm" data-tone="ghost" data-action="scan-rcpt-all" data-mode="close">${t("全部折叠")}</button></span></div>`;
+  const { done, total } = rcptProgress(R);
+  return `<div class="rcpt-bar"><span class="muted" role="status">${t("已核对 {a} / {b} 张", { a: done, b: total })}</span>
+    <span class="rcpt-bar-btns"><button type="button" class="ui-btn" data-size="sm" data-tone="ghost" data-action="scan-rcpt-all" data-mode="close">${t("全部折叠")}</button></span></div>`;
 }
 
-/** 点击：toggle / done / all。sync = 先把表单里改过的值存回 sc.result，再改状态、重画 */
+/** 点击：toggle / done / all。sync = 先把表单里改过的值存回 sc.result，再改状态、重画
+ *  · 展开一张：其余的自动折起（一次一张）；展开后滚到这一张的标题行
+ *  · 核对完了：这张收起、停在它的标题行上，下一张的标题行就在它下面，不用再往上找 */
 export function rcptAction(action, el, sync, repaint) {
   const R = sc.result; if (!R) return;
   sync();
   const ri = +el.dataset.r, r = R.receipts[ri];
-  if (action === "scan-rcpt-all") R.receipts.forEach((x) => { x.collapsed = el.dataset.mode === "close"; });
-  else if (r && action === "scan-rcpt-toggle") r.collapsed = !r.collapsed;
-  else if (r && action === "scan-rcpt-done") { r.reviewed = !r.reviewed; r.collapsed = r.reviewed; }
+  if (action === "scan-rcpt-all") R.receipts.forEach((x) => { x.collapsed = true; });
+  else if (r && action === "scan-rcpt-toggle") { const open = r.collapsed; R.receipts.forEach((x) => { x.collapsed = true; }); r.collapsed = !open; }
+  else if (r && action === "scan-rcpt-done") { r.reviewed = !r.reviewed; if (r.reviewed) R.receipts.forEach((x) => { x.collapsed = true; }); else r.collapsed = false; }
   repaint();
-  if (action === "scan-rcpt-done" && r?.reviewed) document.querySelector(`.scan-rcpt[data-r="${ri + 1}"]`)?.scrollIntoView({ block: "start" });   // 核对完一张，下一张接着看
+  if (r && action !== "scan-rcpt-all" && (action === "scan-rcpt-done" || !r.collapsed)) document.querySelector(`.scan-rcpt[data-r="${ri}"]`)?.scrollIntoView({ block: "start" });
 }

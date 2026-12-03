@@ -16,7 +16,8 @@ import { spendCatFieldHtml, subFieldHtml } from "./scan-sub.js";
 import { hintHtml } from "../core/cat-hints.js";
 import { cardSelectHtml } from "../bills/card-picker.js";
 import { storeDatalist } from "../stats/store-lite.js";
-import { initCollapsed, rcptDoneHtml, rcptHeadHtml, rcptToolbarHtml } from "./scan-rcpt-head.js";
+import { initCollapsed, rcptDoneHtml, rcptHeadHtml, rcptProgress, rcptToolbarHtml } from "./scan-rcpt-head.js";
+const rcptProgressArgs = (R) => { const { done, total } = rcptProgress(R); return { a: done, b: total }; };
 
 /* ───────────── 手动添加（11-07：和拍照识别同一张确认表，不再跳到单件物品表单）───────────── */
 export const blankRow = () => ({ include: true, raw: "", name: "", qty: 1, unit: t("个"), amount: null, def: "", match: "", category: "fresh" });
@@ -151,7 +152,7 @@ function reviewHtml() {
       ${sc.error ? `<p class="form-error" role="alert">${esc(sc.error)}</p>` : ""}
       <div class="ui-acts sticky-actions">
         ${R.manual ? `<a class="ui-btn" data-tone="ghost" href="${href("pantry", "inventory")}">${t("取消")}</a>` : `<button type="button" class="ui-btn" data-tone="ghost" data-action="scan-back">${t("返回重来")}</button>`}
-        <button type="button" class="ui-btn" data-tone="primary" data-action="scan-confirm" ${sc.busy ? "disabled" : ""}>${sc.busy ? t("正在入库…") : many ? t("确认入库（{n} 张小票）", { n: R.receipts.filter((x) => x.include).length }) : t("确认入库")}</button>
+        <button type="button" class="ui-btn" data-tone="primary" data-action="scan-confirm" ${sc.busy ? "disabled" : ""}>${sc.busy ? t("正在入库…") : many ? t("确认入库（已核对 {a} / {b} 张）", rcptProgressArgs(R)) : t("确认入库")}</button>
         </div>
       <datalist id="scanItemNames">${itemNameOptions(scanSpaces()).map((n) => `<option value="${esc(n)}">`).join("")}</datalist>
     </form>`;

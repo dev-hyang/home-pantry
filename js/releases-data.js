@@ -2,6 +2,11 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-02.16", title: { zh: "录入购物：一张一张核对更顺手", en: "Entering purchases: reviewing one receipt at a time is smoother" }, items: [
+    { k: "better", zh: "读到多张小票 / 订单时一次只展开一张：点开下一张，上一张自动收起。", en: "With several receipts or orders, only one is open at a time: opening the next closes the previous one." },
+    { k: "better", zh: "点「核对完了，收起」后，页面停在这一张的标题行上，下一张就在它下面，不用再往上找。", en: "After tapping Done, the page stays on that receipt's header with the next one right below it." },
+    { k: "better", zh: "底部：「返回重来」靠左，「确认入库」靠右，按钮上直接写「已核对 a / b 张」。", en: "Bottom bar: Start over on the left, Confirm on the right, with Reviewed a / b shown on the button." },
+  ] },
   { v: "2026-12-02.15", title: { zh: "房间与点位：用到的位置，停用、删除前会提醒", en: "Rooms & spots: warnings before disabling or deleting a place in use" }, items: [
     { k: "new", zh: "房间和点位旁边显示「n 件在用」，一眼看出哪些位置放着物品或设备。", en: "Each room and spot shows how many items or equipment use it." },
     { k: "better", zh: "停用一个有物品或设备在用的位置，先告诉你有多少件、问一句再停用；已有的位置不会变，只是新建时选不到。", en: "Disabling a place that is in use now tells you how many and asks first; existing locations stay as they are." },

@@ -1489,6 +1489,8 @@ input.af-guess, select.af-guess, textarea.af-guess { background: var(--low-bg); 
 .rcpt-body { margin-top: 6px; }
 .scan-rcpt:has(> .rcpt-body[hidden]) { padding-bottom: 2px; }   /* 折起来时只剩标题行，卡片不留空 */
 .rcpt-done { margin-top: 12px; }
+.scan-rcpt { scroll-margin-top: calc(var(--eco-h, 0px) + env(safe-area-inset-top, 0px) + 56px); }   /* 滚到某张小票时停在顶栏下面，不被盖住；它下面的下一张标题行同时露出来 */
+.scan-page .sticky-actions [data-action="scan-back"], .scan-page .sticky-actions [data-role="cancel"] { margin-right: auto; flex: 0 0 auto; }   /* 取消 / 返回重来按自己的宽度，把宽度让给右边带「已核对 a / b 张」的确认按钮（手机上否则被截断） */   /* 底部操作条：返回重来 / 取消 靠左，确认靠右（电脑和手机都一样） */
 @media (max-width: 520px) { .rcpt-sum { display: none; } }   /* 手机上标题行放不下合计：只留名称 + 状态（合计在展开后的小票底部） */
 /* 小票 ↔ 对账单整笔：替换前并排对比（对账单那一笔 / 这张小票）。手机上也是 4 列，靠 table-layout: fixed + 允许换行不撑出横向滚动条 */
 .lump-cmp { width: 100%; table-layout: fixed; border-collapse: collapse; margin: 6px 0 8px; font-size: 13px; }
