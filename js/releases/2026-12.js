@@ -1,0 +1,187 @@
+/* 发布日志 2026-12 月的记录（最新在最上面）。新的一月：新建 js/releases/YYYY-MM.js，并在 js/releases/index.js 里加一行。
+ * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在当月文件最上面加一条同版本号的记录（没有这一条就不出提示）。
+ * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
+export const RELEASES = [
+  { v: "2026-12-03.1", title: { zh: "发布日志更快打开：只读最近一个月的记录", en: "Release notes open faster: only the latest month is loaded up front" }, items: [
+    { k: "better", zh: "今日页的「新版本」提示现在只下载最近一个月的发布日志，打开应用更省流量。", en: "The \"New version\" notice now downloads only the latest month of release notes, so the app uses less data." },
+    { k: "better", zh: "「我的 → 发布日志」页进入时才读取全部历史，内容和以前一样。", en: "The full history is loaded only when you open Me → Release notes; it looks the same as before." },
+  ] },
+  { v: "2026-12-02.18", title: { zh: "录入购物：新物品先选房产 / 车辆，再选房间和点位，并记住上次放哪", en: "Entering purchases: choose home or vehicle first, then room and spot; remembers where it went last time" }, items: [
+    { k: "new", zh: "新建物品的位置多了「放在哪里」：默认是当前查看（或自住）的房产，也可以选车辆，选车辆就直接是车里的点位（后备箱、手套箱……）。只有一套房产又没有车时不显示。", en: "New items get a Where line first: the current (or owner-occupied) home by default, or a vehicle, which lists its own spots (trunk, glove box...). Hidden when you have one home and no vehicle." },
+    { k: "new", zh: "同名的东西下次再新建，位置先预选上次放的地方（记在这台设备上，不对可以改）。", en: "The next time you create an item with the same name, its place is pre-filled with where it went last (kept on this device; you can change it)." },
+  ] },
+  { v: "2026-12-02.17", title: { zh: "录入购物：新建物品时直接选放在哪个房间 / 点位", en: "Entering purchases: pick the room and spot when creating a new item" }, items: [
+    { k: "new", zh: "「放进库存」选「新建物品」时，多出「房间」和「点位」两项，和物品页同一份清单；会按分类先猜一个房间，不对就改。", en: "When Put into stock is New item, Room and Spot appear, using the same list as the item page; a room is guessed from the category and can be changed." },
+    { k: "better", zh: "选已有物品时，行下面用灰字写出它现在放在哪里，选错物品一眼就能看出来。", en: "When you pick an existing item, its current place is shown in grey under the row, so a wrong pick is easy to spot." },
+  ] },
+  { v: "2026-12-02.16", title: { zh: "录入购物：一张一张核对更顺手", en: "Entering purchases: reviewing one receipt at a time is smoother" }, items: [
+    { k: "better", zh: "读到多张小票 / 订单时一次只展开一张：点开下一张，上一张自动收起。", en: "With several receipts or orders, only one is open at a time: opening the next closes the previous one." },
+    { k: "better", zh: "点「核对完了，收起」后，页面停在这一张的标题行上，下一张就在它下面，不用再往上找。", en: "After tapping Done, the page stays on that receipt's header with the next one right below it." },
+    { k: "better", zh: "底部：「返回重来」靠左，「确认入库」靠右，按钮上直接写「已核对 a / b 张」。", en: "Bottom bar: Start over on the left, Confirm on the right, with Reviewed a / b shown on the button." },
+  ] },
+  { v: "2026-12-02.15", title: { zh: "房间与点位：用到的位置，停用、删除前会提醒", en: "Rooms & spots: warnings before disabling or deleting a place in use" }, items: [
+    { k: "new", zh: "房间和点位旁边显示「n 件在用」，一眼看出哪些位置放着物品或设备。", en: "Each room and spot shows how many items or equipment use it." },
+    { k: "better", zh: "停用一个有物品或设备在用的位置，先告诉你有多少件、问一句再停用；已有的位置不会变，只是新建时选不到。", en: "Disabling a place that is in use now tells you how many and asks first; existing locations stay as they are." },
+    { k: "better", zh: "有物品或设备在用的位置不能直接删除，只能改为停用（或先把东西改放别处）。", en: "A place that is in use can't be deleted outright; disable it instead (or move things elsewhere first)." },
+  ] },
+  { v: "2026-12-02.14", title: { zh: "房屋概览：汽车房屋消耗品的卡片和其他卡片一样大", en: "House overview: the supplies card is now the same size as the others" }, items: [
+    { k: "better", zh: "「汽车房屋消耗品」不再单独占一整行，紧跟在「花费」后面，和其他卡片排在同一个格子里；所有卡片一样高，每行按屏幕宽度自动排 1 / 2 / 3 个。", en: "The Car & home supplies card no longer takes a full row; it follows Spending in the same grid. All cards are the same height and wrap 1 / 2 / 3 per row depending on screen width." },
+  ] },
+  { v: "2026-12-02.13", title: { zh: "房屋概览：房屋卡整张可点，「房间与存放位置」单独成卡", en: "House overview: tap the house card; Rooms & storage spots get their own card" }, items: [
+    { k: "better", zh: "房屋卡整张可点，直接进房屋资料；卡片里只留「材料设施」折叠，去掉了底部的「修改」按钮和应急信息（应急信息在房屋资料里看和改）。", en: "The whole house card is tappable and opens the house profile; it keeps only a Materials & features fold, and the Edit button and emergency block are gone from it." },
+    { k: "new", zh: "「房间与存放位置」从房屋资料里拿出来，在概览里单独成一张卡，排在「房屋资料」后面、「季节任务」前面；点进去的页面顶上会只读列出应急信息里和位置有关的几项（总水阀、配电箱等）。", en: "Rooms & storage spots now has its own card after House profile and before Seasonal tasks; its page shows the location-related emergency info (shut-offs, panel…) read-only at the top." },
+  ] },
+  { v: "2026-12-02.12", title: { zh: "存放位置只用房屋资料里的房间和点位", en: "Storage locations now come only from the house profile's rooms and spots" }, items: [
+    { k: "better", zh: "去掉旧的那一套固定位置下拉。物品和设备的位置一律从房屋资料里的房间和点位里选；还没有房间清单的房产，会提示先去「房屋资料 → 房间与存放位置」生成。", en: "The old fixed location list is gone. Item and equipment locations are picked from the rooms and spots in the house profile; a property without a room list is asked to generate one first." },
+    { k: "better", zh: "库存页的「按位置筛选」改成按房间分组，组里是房间和它的点位。", en: "The inventory location filter is now grouped by room, with each room's spots inside." },
+  ] },
+  { v: "2026-12-02.11", title: { zh: "「位置与数量」改用房屋资料里的房间和点位", en: "Locations & quantities now use the rooms and spots from the house profile" }, items: [
+    { k: "better", zh: "设备的「位置与数量」里，每一处的位置改成从这套房产（或这辆车）的房间和点位里选，和上面的「放在哪里」是同一套。", en: "Each place in an item's Locations & quantities is now picked from this property's (or vehicle's) rooms and spots, the same list as Where it is." },
+    { k: "better", zh: "还没有房间清单的房产会提示先到「房屋资料 → 房间与存放位置」生成；以前写的位置文字照样显示，重新选一次就换成新的。", en: "If a property has no room list yet you're asked to generate one first; locations you wrote before still show and are replaced when you pick a new one." },
+  ] },
+  { v: "2026-12-02.10", title: { zh: "设备详情改成普通分块；去掉「另一语言名称」", en: "Equipment details as plain sections; the other-language name field is removed" }, items: [
+    { k: "better", zh: "设备详情页不再折叠：每个分区一张卡，「编辑」按钮在卡片右上角，和车辆资料页一致。", en: "The equipment details page no longer collapses: each section is a card with its Edit button at the top right, like the vehicle profile." },
+    { k: "better", zh: "去掉物品、设备、账单表单里的「另一语言名称（选填）」，以及按它切换显示和找重复的做法；已经填过的内容不会被删。", en: "The optional other-language name is gone from item, equipment and bill forms, along with the display switching and duplicate hints built on it. Anything you already entered is kept." },
+  ] },
+  { v: "2026-12-02.9", title: { zh: "中央空调分室内外记位置，保养提示分开写", en: "Central AC: indoor and outdoor parts, with separate care tips" }, items: [
+    { k: "better", zh: "「中央空调」改名「中央空调（室外机 + 室内盘管）」，还是一台设备；现在可以在「位置与数量」里分别写室外机和室内盘管各在哪里。热泵也一样。", en: "Central AC is now \"Central AC (condenser + coil)\" — still one device, but you can note where the outdoor unit and the indoor coil are. Heat pumps work the same way." },
+    { k: "better", zh: "空调的检查卡把室外机（翅片、周围空间、异响）和室内（滤网、冷凝水管、盘管）的检查与保养分开写。", en: "The AC check card now separates outdoor-unit checks (fins, clearance, noise) from indoor ones (filter, condensate drain, coil)." },
+    { k: "better", zh: "设备页去掉了底部的「记保养」按钮，要记保养请点概要卡右上角 ⋮ 里的「保养」。", en: "The Log service button at the bottom of the equipment page is gone — use Service in the card's ⋮ menu." },
+  ] },
+  { v: "2026-12-02.8", title: { zh: "设备页更简洁：先看概要卡，细节在「详情」里", en: "Simpler equipment page: a summary card first, details one tap away" }, items: [
+    { k: "new", zh: "设备页最上面多了一张概要卡：品牌型号、位置、安装日期、保修、保养周期、负责人、备注一眼看完；点卡片进详情，右上角 ⋮ 里有 详情、编辑、保养、删除。", en: "The equipment page now opens with a summary card showing brand, location, dates, warranty, service cycle, owner and notes. Tap it for details; the ⋮ menu has Details, Edit, Service and Delete." },
+    { k: "better", zh: "原来「档案」里的各行收进「详情」页，做成可折叠的分块：默认只展开第一块，每块有自己的「编辑」；菜单里的「编辑」则一次打开全部字段。", en: "The old record rows now live on a Details page as collapsible sections: only the first is open, each has its own Edit button, while Edit in the menu opens every field at once." },
+  ] },
+  { v: "2026-12-02.7", title: { zh: "添加房产时也能用验房报告自动填写", en: "Fill in a new property from its inspection report" }, items: [
+    { k: "new", zh: "添加房产的第一步多了「用验房报告自动填写」：上传报告后，建成年份、屋面、地面、应急位置等先填进草稿，房产建好之前不会保存任何东西。", en: "The first step of adding a property now has “Fill in from an inspection report”: the year built, roof, flooring and shutoff locations go into the draft first, and nothing is saved until the property is created." },
+    { k: "new", zh: "报告里读到的暖风炉、热水器、空调等设备会列在确认页的「待创建的设备」里，点「确认并创建」时和房产一起加上。", en: "Devices found in the report (furnace, water heater, AC…) are listed on the confirm page under “Devices to create” and are added together with the property." },
+  ] },
+  { v: "2026-12-02.6", title: { zh: "用买房时的验房报告补全房屋资料和设备", en: "Fill in the house profile and equipment from your inspection report" }, items: [
+    { k: "new", zh: "房屋资料页和设备页多了入口：上传验房报告（PDF），自动读出屋面、外墙、地面、应急位置，以及暖风炉、热水器、空调等设备的品牌、型号、序列号和出厂年份。", en: "The house profile and equipment pages have a new entry: upload an inspection report (PDF) and it reads the roof, siding, flooring, shutoff locations, and each device's brand, model, serial number and manufacture year." },
+    { k: "new", zh: "读出来的内容先和你现有的资料对比，分成补空、更正、新增、状况备注，一项一项勾选再保存；和现有资料不一样的「更正」默认不勾，报告里的位置也只提示、不会自动改。", en: "What it reads is compared with your current data and split into fill-ins, corrections, new devices and condition notes. You tick each item before saving; corrections are unticked by default and locations are only shown, never changed automatically." },
+    { k: "better", zh: "PDF 只在本机读文字，不上传；姓名、地址、电话去掉后文字才发给你选的 AI 服务商，不保存。", en: "The PDF is read on your device and never uploaded. Names, addresses and phone numbers are removed before the text goes to your chosen AI provider, and nothing is saved." },
+  ] },
+  { v: "2026-12-02.5", title: { zh: "设备、账单也能填「另一语言名称」，切换语言时显示对应的名字", en: "Equipment and bills can have a name in the other language too" }, items: [
+    { k: "new", zh: "添加 / 编辑设备、编辑账单时，多了选填的「另一语言名称」：名称是中文就填英文（Furnace），反过来也行。", en: "Adding or editing equipment, and editing bills, now has an optional name in the other language: English if the name is Chinese (Furnace), or the reverse." },
+    { k: "better", zh: "界面切到另一种语言时，设备页、账单标题和账单清单显示对应的名字；没填的显示原名。", en: "When you switch language, equipment pages, bill titles and bill lists show the matching name; ones without it show the original." },
+  ] },
+  { v: "2026-12-02.4", title: { zh: "物品可以填「另一语言名称」：中英文切换显示，两种写法都对得上同一件", en: "Items can have a name in the other language: shown per language, both spellings match the same item" }, items: [
+    { k: "new", zh: "添加 / 编辑物品时多了选填的「另一语言名称」：名称是中文就填英文（Milk），反过来也行；填中文名时会按站内字典自动建议。", en: "Add or edit an item and fill in an optional name in the other language: English if the name is Chinese (Milk), or the reverse. The built-in dictionary suggests one as you type." },
+    { k: "better", zh: "界面切到英文显示英文名，切到中文显示中文名；没填的就显示原名。库存、详情、补货、采购等处都一样。", en: "English mode shows the English name and Chinese mode the Chinese one; items without one show their original name. Applies to stock, details, restock, shopping and more." },
+    { k: "better", zh: "防重复更聪明：录 milk 会认出已有的「牛奶」；中英文名字对上同一件后，再录哪一种都不会建成两件（数据库也拦着）。", en: "Smarter duplicate protection: entering “milk” recognises the existing 牛奶, and once both names are linked, neither spelling can create a second item (the database enforces it too)." },
+    { k: "new", zh: "导入线上订单时，每一行会提示相近的已有物品，比如 Dawn dish soap 2-pack → 已有的「洗洁精」；是同一样东西就在「放进库存」里选它，下次直接对上。", en: "When importing online orders, each line now points out similar existing items, e.g. Dawn dish soap 2-pack → your existing dish soap. Pick it under “Add to stock” and it will match directly next time." },
+  ] },
+  { v: "2026-12-02.3", title: { zh: "录入购物：每张小票变成可折叠的标题行，带「已核对」状态", en: "Log a purchase: each receipt is now a collapsible header with a Reviewed status" }, items: [
+    { k: "better", zh: "一次读到多张小票 / 订单时，每张是一行标题：商店、日期、几项、合计，一眼扫完；点标题展开或折叠。超过 3 张时，除第一张外默认折起来。", en: "When several receipts or orders are read at once, each is a header row showing store, date, item count and total; tap to expand or collapse. With more than 3, all but the first start collapsed." },
+    { k: "new", zh: "每张小票有状态标签：未核对 / 已核对 ✓ / 已录入过 / 不录入。核对完点小票底部的「核对完了，收起」才算已核对，并自动带你去下一张；上方显示「已核对 几 / 几 张」，还有「全部展开 / 全部折叠」。", en: "Each receipt has a status tag: Not reviewed / Reviewed ✓ / Already recorded / Skipped. Tap “Done reviewing” at the bottom of a receipt to mark it and jump to the next one; the top shows how many are reviewed, with Expand all / Collapse all." },
+  ] },
+  { v: "2026-12-02.2", title: { zh: "账单「已结束」更醒目：绿色标签 + 一句放心的话", en: "Ended bills stand out: a green tag and a reassuring note" }, items: [
+    { k: "better", zh: "房子卖出、最后一期缴完后，账单卡片和详情顶部的「已结束」变成绿色实心标签（带 ✓），整张卡也换成淡绿底，一眼就知道这笔不用再管了。", en: "Once a home is sold and the last payment is made, “Ended” on the bill card and detail header is now a solid green tag with a ✓, on a soft green card, so it's clear you're done with it." },
+    { k: "new", zh: "卡片里多一句说明：不再提醒、不计入每月预算，并显示最后一次缴费的日期。", en: "The card now says it won't remind you or count toward the monthly budget, and shows the date of the last payment." },
+  ] },
+  { v: "2026-12-02.1", title: { zh: "新增「礼品卡充值」分类：买礼品卡不再算花费", en: "New category “Gift card top-up”: buying a gift card no longer counts as spending" }, items: [
+    { k: "new", zh: "花费分类里多了「转账 · 礼品卡充值」：买 Amazon、饭店、ChatGPT 等礼品卡自用，只是把钱变成预付余额，不算花费、不进预算；等你用这张卡买东西时，那一笔才算。", en: "A new “Transfers · Gift card top-up” spending category: buying a gift card for yourself just turns money into prepaid balance, so it isn't counted as spending or budgeted. The purchase you make with it later is what counts." },
+    { k: "better", zh: "导入线上订单时，名字里带「Gift Card」的商品默认记成「礼品卡充值」；如果是买来送人的，在确认页把花费分类改成「礼物」。", en: "When importing online orders, items with “Gift Card” in the name now default to Gift card top-up; if it's a gift for someone else, change the spending category to Gifts on the review page." },
+  ] },
+  { v: "2026-12-01.25", title: { zh: "缴费记录、保养记录：也可以直接看上一笔、下一笔", en: "Payments and maintenance logs: jump to the previous or next one" }, items: [
+    { k: "new", zh: "从账单的「缴费记录」清单（周期性和一次性账单都一样）或设备的「保养记录」清单点进某一条后，页面右上（手机在屏幕下方）多了「‹ 3 / 12 ›」，一点就能接着看清单里的上一条、下一条，顺序和你进来时的搜索、筛选、排序一致。", en: "After opening a record from a bill Payments list (recurring or one-time) or an equipment Maintenance list, a ‹ 3 / 12 › control appears at the top right (at the bottom of the screen on a phone): tap it to move to the previous or next record in the same searched, filtered, sorted list." }
+  ] },
+  { v: "2026-12-01.24", title: { zh: "车辆页新增「位置与设备」：车上的点位自己设，设备也能放车上", en: "Vehicles get Places and equipment: set your own in-car spots, and keep equipment in the vehicle" }, items: [
+    { k: "new", zh: "车辆页多了「位置与设备」：默认有「车内」「车外 / 车底」两个区域，点位更全（后备箱、后备箱地板下、前 / 中 / 后排座椅下、车底备胎位、车顶、引擎舱……）。可以自己加区域和点位、改名、停用，还能一键补全默认点位。", en: "Vehicles now have Places and equipment: two default areas, Inside the car and Outside / underneath, with more spots (trunk, under the trunk floor, under front / middle / rear seats, spare-tire spot, roof, engine bay…). Add your own areas and spots, rename or turn them off, or add the defaults with one tap." },
+    { k: "new", zh: "设备和工具也能放在车上：添加或编辑设备时，「放在哪里」可以选某辆车，再选车内的点位。这辆车的页面会列出放在车上的设备（比如汽车电瓶）。", en: "Equipment and tools can now be kept in a vehicle: choose a vehicle under Where is it kept, then a spot inside it. The vehicle page lists the equipment kept there (e.g. the car battery)." },
+    { k: "better", zh: "房屋资料的房间清单不再显示车辆，车的位置统一在车辆自己的页面里管理。", en: "House info's room list no longer shows vehicles; a vehicle's places are managed on the vehicle's own page." }
+  ] },
+  { v: "2026-12-01.23", title: { zh: "账单详情：也可以直接看上一张、下一张", en: "Bill details: jump to the previous or next bill" }, items: [
+    { k: "new", zh: "从「账单明细」点进某张账单（周期性或一次性）后，页面右上（手机在屏幕下方）多了「‹ 3 / 28 ›」，一点就能接着看清单里的上一张、下一张，顺序和你进来时的筛选、排序一致；同一张账单在清单里出现好几期，只算一张。", en: "After opening a bill (recurring or one-time) from Bill details, a ‹ 3 / 28 › control appears at the top right (at the bottom of the screen on a phone): tap it to move to the previous or next bill in the same filtered, sorted list. A bill that shows up for several periods counts once." },
+    { k: "fix", zh: "设备列表点「继续加载」或搜索后，分组下的说明文字不再一会儿是整段、一会儿收成 ⓘ，列表高度不再跳。", en: "On the Equipment list, the notes under each group no longer flip between a full paragraph and an ⓘ after Load more or a search, so the list height stops jumping." }
+  ] },
+  { v: "2026-12-01.22", title: { zh: "清理：不再用的「自定义存放位置」彻底删掉", en: "Cleanup: the unused custom storage locations feature is fully removed" }, items: [
+    { k: "better", zh: "位置都改成房间和点位后，旧的「自定义 / 重命名存放位置」数据和读写已经没有用处，从应用里删掉了。不影响你已经放好的物品和设备。", en: "Now that locations are rooms and spots, the old custom / renamed location data and its read-write code are no longer needed and have been removed. Your items and equipment are not affected." }
+  ] },
+  { v: "2026-12-01.21", title: { zh: "房间位置收尾：旧的位置和翻译页删了，点位写房间名，车辆也能选位置", en: "Places wrap-up: old location and translation pages removed, room names in the spot list, vehicles get places too" }, items: [
+    { k: "better", zh: "「我的 → 设置」里旧的「分类与小类」「存放位置」和「自定义名称的翻译」删掉了：分类的英文名在「储藏 → 设置」里填，房间和点位的英文名在房屋资料里填。", en: "The old Categories, Locations and custom-name Translations pages in Me → Settings are gone: category English names are set in Storage → Settings, and room and spot English names in House info." },
+    { k: "better", zh: "「储藏 → 设置」不再有存放位置：物品和设备都改选房间和点位了。点位下拉的第一项直接写房间名（比如「主卧」「地下室」），不再是「整个房间」。", en: "Storage → Settings no longer has Locations: items and equipment now pick a room and spot. The first entry in the spot list is the room name itself (e.g. Primary bedroom, Basement), not Whole room." },
+    { k: "new", zh: "车辆的停放位置也选房间 / 点位了（比如车库）。房屋资料的「房间清单」里每辆车有自己的一栏，「车内」的后备箱、手套箱等点位可以改名、停用、添加。", en: "A vehicle's parking spot is now a room and spot too (e.g. Garage). House info → Rooms now has a section per vehicle where the trunk, glove box and other in-car spots can be renamed, turned off or added." }
+  ] },
+  { v: "2026-12-01.20", title: { zh: "花费、收入明细：也可以直接看上一笔、下一笔", en: "Spending and income details: jump to the previous or next entry" }, items: [
+    { k: "new", zh: "从花费明细或收入明细点进某一笔后，右上（手机在屏幕下方）多了「‹ 3 / 60 ›」，一点就能接着看清单里的上一笔、下一笔，顺序和你进来时的筛选、排序一致；翻到已经加载的最后一笔，还会先帮你读下一页再接着看。", en: "After opening an entry from Spending or Income, a ‹ 3 / 60 › control appears at the top right (at the bottom of the screen on a phone): tap it to move to the previous or next entry in the same filtered, sorted list. At the last loaded entry it loads the next page for you and carries on." }
+  ] },
+  { v: "2026-12-01.19", title: { zh: "设备详情：也可以直接看上一台、下一台", en: "Equipment details: jump to the previous or next unit" }, items: [
+    { k: "new", zh: "从「设备保养」的清单点进某台设备后，页面右上（手机在屏幕下方）多了「‹ 3 / 12 ›」，一点就能接着看清单里的上一台、下一台，顺序和你进来时的筛选、排序一致。", en: "After opening a unit from the Equipment list, a ‹ 3 / 12 › control appears at the top right (at the bottom of the screen on a phone): tap it to move to the previous or next unit in the same filtered, sorted list." }
+  ] },
+  { v: "2026-12-01.18", title: { zh: "物品详情：可以直接看上一件、下一件", en: "Item details: jump to the previous or next item" }, items: [
+    { k: "new", zh: "从库存点进某件物品后，名称右边多了「‹ 3 / 47 ›」，一点就能接着看清单里的上一件、下一件，顺序和你进来时的筛选、排序一致；电脑上还可以按键盘左右键。", en: "After opening an item from Inventory, a ‹ 3 / 47 › control sits beside the name: tap it to move to the previous or next item in the same filtered, sorted list. On a computer you can also use the left and right arrow keys." },
+    { k: "new", zh: "手机上这个控件放在屏幕下方、底部导航上面，单手就能点；退出详情时一次就回到库存清单。", en: "On a phone the control floats just above the bottom bar so one thumb can reach it, and leaving the details takes you back to the inventory list in one step." }
+  ] },
+  { v: "2026-12-01.17", title: { zh: "点进详情再返回，列表不再回到第一页", en: "Going back from a detail page no longer sends the list to the first page" }, items: [
+    { k: "fix", zh: "库存、设备、账单、花费、收入：点进某一条再返回，已经加载的行都还在，不用重新往下翻、重新等加载。", en: "Inventory, equipment, bills, spending and income: after opening a record and going back, the rows you had loaded are still there, with no scrolling and waiting again." },
+    { k: "fix", zh: "花费和收入的详情页返回后，会回到你刚才看的位置；列表比较长、还在加载时，也会等它加载完再回到原位。", en: "Going back from a spending or income record returns you to where you were, and waits for a long list to finish loading before scrolling there." }
+  ] },
+  { v: "2026-12-01.16", title: { zh: "储藏 → 设置 → 存放位置：一行一个位置，可以搜索，英文名跟着填", en: "Storage → Settings → Locations: one row each, searchable, with English names" }, items: [
+    { k: "better", zh: "存放位置搬进「储藏 → 设置」，和分类与小类一样：按房间分成可折叠的面板，每个位置一行，下面小字是英文名和放了几件，右边「⋯」菜单。", en: "Storage locations moved into Storage → Settings and look like Categories: collapsible panels by room, one row each with the English name and item count in small text, and a ⋯ menu." },
+    { k: "new", zh: "新建或重命名位置时可以填英文名；改名后英文名跟着带过去。顶上有搜索框，中文、English 都能搜。", en: "You can now enter an English name when adding or renaming a location, and it follows the new name. A search box on top finds Chinese or English." }
+  ] },
+  { v: "2026-12-01.15", title: { zh: "储藏的目录重新整理：采购、库存、设置各管一摊", en: "Storage menu reorganised: Shopping, Inventory and Settings each hold their own pages" }, items: [
+    { k: "better", zh: "「购买排行」放进「采购」里，「录入购物」放进「库存」里（排最后一个），不再和它们并排；原来的链接、快捷操作照样能用。", en: "Top buys now sits inside Shopping and Scan receipt inside Inventory (as its last page) instead of next to them. Old links and shortcuts still work." },
+    { k: "new", zh: "储藏新增「设置」：里面有「分类与小类」（可以搜索、给自建的分类填英文名）和「菜单」。顶上的目录和路径也同步改了。", en: "Storage has a new Settings area with Categories (searchable, with English names for the ones you made) and Menu. The menu button and the path at the top follow the new layout." }
+  ] },
+  { v: "2026-12-01.14", title: { zh: "设置 → 分类与小类：一行一个分类，可以搜索，英文名跟着填", en: "Settings → Categories: one row per category, searchable, with English names built in" }, items: [
+    { k: "better", zh: "分类按「日常消耗品 / 汽车房屋 / 家居耐用品」分成可折叠的面板，每个分类一行：图标、名字、标签，下面小字是英文名和小类，右边「⋯」菜单。", en: "Categories are grouped into collapsible panels (everyday supplies / car & house / durables), one row each: icon, name, tags, a small line with the English name and subcategories, and a ⋯ menu." },
+    { k: "new", zh: "顶上有搜索框（中文、English 都能搜）和「只看缺英文名的」；自己建的分类和小类，点「翻译 / 英文名」就地填英文，不用再去翻译清单里找。", en: "A search box (Chinese or English) and an Only missing an English name filter sit on top. For categories and subcategories you made, tap Translate / English name to fill in the English right there." }
+  ] },
+  { v: "2026-12-01.13", title: { zh: "设置里的「自定义名称的翻译」不再列房间和点位", en: "Translations of your own names no longer lists rooms and spots" }, items: [
+    { k: "better", zh: "房间和点位现在每行自己有中文名和英文名，所以设置 → 自定义名称的翻译里不再重复列出它们；那里只留自定义存放位置、自建的分类和小类。", en: "Rooms and spots now have their own Chinese and English names, so Settings → Translations of your own names no longer lists them again — it keeps only custom storage locations, categories and subcategories." }
+  ] },
+  { v: "2026-12-01.12", title: { zh: "房间清单：每个分组是一整块面板，层次更清楚", en: "Room list: each group is now one panel, so the levels are easier to read" }, items: [
+    { k: "better", zh: "每个分组现在是一整块浅底面板，标题在面板顶部，房间卡片和点位都放在面板里面，一眼看得出谁包含谁，手机上更明显。", en: "Each group is now one light panel with its title on top, and its rooms and spots sit inside it — it is clear at a glance what contains what, especially on a phone." },
+    { k: "better", zh: "字号分了档：分组标题最大，房间和点位名字次之，小字最小，不再出现下面比标题还大的情况。手机上统计小字放到标题下一行。", en: "Text sizes now step down: group title largest, then room and spot names, then small text — no more rows bigger than their heading. On a phone the summary moves to the line under the title." }
+  ] },
+  { v: "2026-12-01.11", title: { zh: "房间清单：分组可折叠、状态更醒目，添加房间 / 点位改成弹出表单", en: "Room list: collapsible groups, clearer states, and pop-up forms to add rooms and spots" }, items: [
+    { k: "better", zh: "每个分组可以折叠，标题后面小字显示「房间 启用 3/共 5 · 点位 启用 23/共 65」。房间标题同时显示中文名和英文名，英文界面里英文在前。", en: "Each group can be collapsed, with a summary like \"Rooms 3 of 5 on · Spots 23 of 65 on\". Room titles show both the Chinese and English names, English first in the English view." },
+    { k: "better", zh: "展开的房间有浅绿底色，停用的房间是浅灰底加虚线边，一眼分得出。在同一分组里展开一个房间，另一个会自动折叠；折叠前没保存的点位编辑会保留。", en: "An open room has a light green background and a disabled room a light grey one with a dashed border. Opening a room in a group collapses the other one, and unsaved spot edits are kept." },
+    { k: "new", zh: "「添加房间」挪到「更新房间清单」旁边，「添加点位」放在每个房间里，都改成点开弹出表单：中英文名，房间选分组和是否立即启用，点位选「家具 / 家电」或「房屋自带」和所在房间。", en: "Add room now sits next to Update room list, and Add spot is inside each room. Both open a pop-up form: Chinese and English names; for a room, its group and whether to enable it now; for a spot, Furniture / appliance or Built-in and which room." },
+    { k: "better", zh: "房间的中文名、英文名分开保存，改一个不会清掉另一个，系统自带的房间也能填英文名。", en: "A room's Chinese and English names are saved separately, so changing one no longer clears the other — built-in rooms can have an English name too." }
+  ] },
+  { v: "2026-12-01.10", title: { zh: "点位可以调顺序，自建的还能挪到别的房间", en: "Reorder spots, and move ones you added to another room" }, items: [
+    { k: "new", zh: "点位的「⋯」菜单里多了「上移」「下移」，常用的可以排到前面。", en: "The ⋯ menu on a spot now has Move up and Move down, so the ones you use most can go first." },
+    { k: "new", zh: "自己添加的点位可以「移到别的房间」，或者编辑时直接换「所在房间」。系统自带的点位不能挪，免得更新房间清单时又补回来一份。", en: "Spots you added can be moved to another room from the menu, or by changing Room while editing. Built-in spots cannot be moved, so updating the room list will not add a duplicate." }
+  ] },
+  { v: "2026-12-01.9", title: { zh: "房间里的点位改成一行一条，操作收进「⋯」", en: "Spots in a room are now one row each, with actions in a ⋯ menu" }, items: [
+    { k: "better", zh: "点位不再是一排输入框：一行写名字和小标签（房屋自带 / 家具家电 / 自建 / 已停用），下面一行小字是另一种语言的名字，系统的点位也看得到英文名。", en: "Spots are no longer a row of input boxes: one line has the name and small tags (built-in / furniture / custom / disabled), and a small line below shows the name in the other language — built-in spots too." },
+    { k: "new", zh: "每行右边有「⋯」菜单：编辑、启用 / 停用、删除（只有自建的）。手机上长按、电脑上右键也能打开；电脑上鼠标移上去还会露出「编辑」「停用」两个快捷按钮。", en: "Each row has a ⋯ menu: Edit, Enable / Disable, Delete (custom ones only). Long-press on a phone or right-click on a laptop opens it too, and hovering on a laptop shows quick Edit and Disable buttons." },
+    { k: "new", zh: "编辑时这一行就地展开，可以同时改中文名和英文名，系统自带的点位也能改。电脑上点位分两列排。", en: "Editing opens right in the row so you can change both the Chinese and English name, including built-in spots. On a laptop spots are laid out in two columns." }
+  ] },
+  { v: "2026-12-01.8", title: { zh: "自己添加的房间和点位，可以分别填中文名和英文名", en: "Rooms and spots you add can have separate Chinese and English names" }, items: [
+    { k: "new", zh: "自己添加的房间和点位，多了一栏「英文名」：中文界面显示中文名，英文界面显示英文名，不用再二选一。", en: "Rooms and spots you add now have an English name field: the Chinese view shows the Chinese name and the English view shows the English one." },
+    { k: "better", zh: "改自己添加的名字时，不会再把已填的英文名清掉。系统生成的房间和点位不变。", en: "Renaming something you added no longer wipes the English name. Rooms and spots generated by the app work as before." }
+  ] },
+  { v: "2026-12-01.7", title: { zh: "自己添加的房间可以选分组，也能随时改", en: "Pick a group for rooms you add — and change it any time" }, items: [
+    { k: "new", zh: "添加房间时多了一个分组选择：起居、卧室、卫浴与洗衣、储物、室外，不再一律放进「储物」。", en: "Adding a room now lets you pick its group: Living, Bedrooms, Baths & laundry, Storage or Outdoor — no more everything landing in Storage." },
+    { k: "new", zh: "自己添加的房间，打开卡片里有「所属分组」，随时可以换。系统生成的房间分组不变。", en: "Rooms you added have a Group setting in their card you can change any time. Rooms generated by the app keep their group." }
+  ] },
+  { v: "2026-12-01.6", title: { zh: "新增「浴缸」设备卡，热水浴缸改叫「户外 SPA」", en: "New Bathtub device card; Hot tub is now labelled as an outdoor spa" }, items: [
+    { k: "new", zh: "生成设备时多了「浴缸」：浴室里的泡澡缸和带喷嘴的按摩浴缸都记在这里，不用换水加药，只要每年补边缘填缝胶、清地漏。", en: "Generate devices now offers Bathtubs: the bathroom soaking tub and jetted tubs go here — no water changes or chemicals, just yearly caulk and drain care." },
+    { k: "better", zh: "「热水浴缸」改名「热水浴缸（户外 SPA）」，图标换成 ♨️，说明里写清它有加热器、水泵、滤芯，和浴室的普通浴缸不是一回事。", en: "Hot tub is now \"Hot tub (spa)\" with a ♨️ icon, and its note explains it has a heater, pump and filter — not the same as a bathroom tub." }
+  ] },
+  { v: "2026-12-01.5", title: { zh: "阁楼装修成能住人的，也算一层", en: "A finished attic you can live in now counts as a floor" }, items: [
+    { k: "new", zh: "勾了「阁楼」后多一个选择：放东西（不算一层），或装修过、能住人（算一层）。能住人的阁楼会在「每层的房间」表里多一行，卧室、卫生间可以填在阁楼。", en: "Ticking Attic now offers a choice: storage (not a floor) or finished and livable (counts as a floor). A livable attic gets its own row in \"Rooms on each floor\" for bedrooms and bathrooms." },
+    { k: "better", zh: "能住人的阁楼会出现在房间的「楼层」下拉里；阁楼里的房间显示成「阁楼次卧」这样。放东西的阁楼还是一个储物房间，和以前一样。", en: "A livable attic appears in a room's Floor dropdown, and its rooms read like \"Attic bedroom\". A storage attic is still a storage room, as before." }
+  ] },
+  { v: "2026-12-01.4", title: { zh: "地下室可以选「没装修 / 部分装修 / 全装修」，装修的地下室算一层", en: "Basement: unfinished, partly or fully finished — a finished basement counts as a floor" }, items: [
+    { k: "new", zh: "房间构成里，勾了「地下室」设施后多一个「地下室装修情况」：没装修只放东西；部分装修或全装修，地下室就算一层，「每层的房间」表里会多一行，可以填地下室有几间卧室、几个卫生间。", en: "Once the Basement facility is ticked, the room layout has a \"Basement finish\" choice: unfinished is storage only; partly or fully finished makes the basement a floor with its own row in \"Rooms on each floor\" for bedrooms and bathrooms." },
+    { k: "new", zh: "部分装修和全装修的地下室，仍会留一个小的设备储物间，放冷冻柜、工具、杂物。", en: "A partly or fully finished basement still keeps a small utility / storage room for the freezer, tools and clutter." },
+    { k: "better", zh: "房间的「楼层」下拉里，住人的地下室会出现「地下室」；地下室里的房间显示成「地下室客卫」这样，不再是「-1 楼」。只有 1 个地上层加地下室的房子也能填每层的房间。", en: "A finished basement appears as \"Basement\" in a room's Floor dropdown, and its rooms read like \"Basement guest bath\". A one-storey home with a finished basement can also fill in rooms per floor." }
+  ] },
+  { v: "2026-12-01.3", title: { zh: "房间与存放位置：电脑上房间卡片分两列", en: "Rooms & storage spots: room cards in two columns on a laptop" }, items: [
+    { k: "better", zh: "电脑上，房间清单里的房间卡片分两列排，一屏能看到更多房间；点开的那一张占满整行，里面的名称、楼层和点位更好填。", en: "On a laptop the room cards are in two columns so you see more rooms at once; the one you open takes the full row so its name, floor and spots are easier to edit." },
+    { k: "better", zh: "「每层的房间」表格不再拉得过宽，卧室、全卫、半卫三个输入框大小合适。", en: "The \"Rooms per floor\" table is no longer stretched too wide; the bedroom and bathroom boxes are a sensible size." }
+  ] },
+  { v: "2026-12-01.2", title: { zh: "房屋资料页：电脑上不再挤成两条窄栏", en: "House profile: no longer squeezed into two narrow columns on a laptop" }, items: [
+    { k: "better", zh: "电脑上，房屋资料页左边多了「分区目录」，点一下就跳到对应的卡片；右边每个分区的卡片占满整行，内容分两列排，地址、须知这些长内容不再被挤得折行。", en: "On a laptop the house profile now has a section list on the left that jumps to each card; the cards on the right use the full width with details in two columns, so long text like addresses and rules no longer wraps awkwardly." },
+    { k: "better", zh: "这一页在电脑上放宽了一些，顶栏跟着一起放宽，保持对齐。手机上没有变化。", en: "This page is a little wider on a laptop, with the top bar widening together so they stay aligned. Nothing changes on a phone." }
+  ] },
+  { v: "2026-12-01.1", title: { zh: "房间的「楼层」下拉跟着楼层数走", en: "A room's \"Floor\" dropdown now follows your floor count" }, items: [
+    { k: "fix", zh: "房间里的「楼层」选项原来固定列到 5 楼；现在按房间构成里填的楼层数来列，1 层的房子只有 1 楼，6 层的也能选到 6 楼。", en: "The Floor options used to stop at 5; they now follow the number of floors in the layout, so a 1-floor home lists only floor 1 and a 6-floor home reaches floor 6." },
+    { k: "better", zh: "房间已经设好的楼层，就算后来把楼层数改小了，也会保留在下拉里，不会被悄悄清空。", en: "A room's saved floor stays in the dropdown even if you later lower the floor count, so it is never cleared silently." }
+  ] },
+];

@@ -5,7 +5,7 @@
 ## 版本号与发布日志
 - 版本号格式 `YYYY-MM-DD.N`：**N 是当天第几次发布，新的一天从 1 重新开始**；同一天再发就 +1。
 - 不要手改版本号：运行 `node scripts/bump-version.mjs`，它算出下一个版本号，并把 `js/core/version.js`、`index.html`、`sw.js` 里的旧版本号一起换掉。
-- 每次升版本号，都要在 `js/releases-data.js` 最上面加一条**同版本号**的发布日志（标题 + 1–4 条要点，中英文，写给家里人看，不写技术词；k = new 新功能 / better 改进 / fix 修复）。
+- 每次升版本号，都要在 `js/releases/YYYY-MM.js`（当月文件）最上面加一条**同版本号**的发布日志（新的一月先新建文件，并在 `js/releases/index.js` 的 `MONTHS` 最前面加一行）（标题 + 1–4 条要点，中英文，写给家里人看，不写技术词；k = new 新功能 / better 改进 / fix 修复）。
 - `npm run check:dist` 会同时检查 `dist/` 是不是最新、版本号规则（同一天序号连续、换天从 1 开始、发布日志最上面一条 = 当前版本号），推送前必须通过。
 
 ## 每次推送前

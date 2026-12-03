@@ -7,7 +7,7 @@ This English copy is committed to the repo. Broader cross-app rules live one lev
 ## Version number and release notes
 - Version format `YYYY-MM-DD.N`: **N is the Nth release of that day and restarts at 1 each new day**; a second release on the same day is +1.
 - Never edit the version by hand: run `node scripts/bump-version.mjs`. It computes the next version and replaces the old one in `js/core/version.js`, `index.html` and `sw.js` together.
-- Every version bump needs a release-note entry with the **same version number** at the top of `js/releases-data.js` (a title + 1–4 bullets, in Chinese and English, written for family members, no technical terms; k = new feature / better = improvement / fix = bug fix).
+- Every version bump needs a release-note entry with the **same version number** at the top of the current month file `js/releases/YYYY-MM.js` (for a new month, create the file and add a line at the start of `MONTHS` in `js/releases/index.js`) (a title + 1–4 bullets, in Chinese and English, written for family members, no technical terms; k = new feature / better = improvement / fix = bug fix).
 - `npm run check:dist` checks both that `dist/` is up to date and the version rules (same-day numbers are consecutive, a new day starts at 1, the top release note = the current version). It must pass before every push.
 
 ## Before every push

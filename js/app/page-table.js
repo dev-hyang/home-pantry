@@ -1,6 +1,6 @@
 /* 页面表（路由 → 画页面的函数）、哪些页是表单页、手机上哪些页隐藏底部页签、用户自己的操作标记。 */
 import { isFormSection } from "../core/router.js";
-import { loadReleases, releasesReady } from "./releases.js";
+import { loadAllReleasesPage, releasesAll } from "./releases.js";
 import { releasePageHTML } from "../core/releases-ui.js";
 import { state } from "../core/state.js";
 import { t } from "../core/i18n.js";
@@ -35,7 +35,7 @@ export const VIEWS = {
   shopping: () => viewShopping(),
   scan:     () => viewScan(),
   shops:    () => viewShops(),
-  me:       { stats: viewStats, settings: viewSettings, about: viewAbout, releases: () => releasesReady ? releasePageHTML() : (loadReleases(), `<div class="panel empty">${t("加载中…")}</div>`) },
+  me:       { stats: viewStats, settings: viewSettings, about: viewAbout, releases: () => releasesAll ? releasePageHTML() : (loadAllReleasesPage(), `<div class="panel empty">${t("加载中…")}</div>`) },
 };
 // 手机上隐藏底部导航的页面（这里只是渲染前的预判，最终以页面里有没有底部保存栏为准：render.js 的 syncEditing）：只有「真正在编辑的表单」才隐藏（专注填写）；车辆 / 设备 / 账单的概览、详情、保养记录列表、时间表这类只读页保留导航。
 // （FORM_PAGES 另管「后台同步不重画」，范围更宽，不动）
