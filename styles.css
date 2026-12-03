@@ -1278,9 +1278,12 @@ form.one-sec fieldset + fieldset { border-top: 0; padding-top: 0; }
 .scan-row .scan-cat { display: none; }
 .scan-row .scan-spendcat { display: none; }
 .scan-row:has([name="target"] option[value="__skip"]:checked) .scan-spendcat { display: grid; }   /* 只记花费的行：花费分类，放在分类的位置（选了库存物品 / 新建物品的行用物品自己的分类） */
+.scan-row .scan-place { display: none; }
+.scan-row.is-new .scan-place { display: grid; }   /* 存放位置（房间 / 点位）和分类、小类一样，只在「新建物品」的行显示 */
+.scan-row .scan-have { margin: 8px 0 0; font-size: 12.5px; }
 .scan-row.is-new .scan-cat { display: grid; }   /* 分类和小类（.scan-sub）都只在「新建物品」的行显示 */
 .scan-row:has(input[name="inc"]:not(:checked)) .form-grid { opacity: .45; }
-@media (min-width: 720px) { .scan-row .form-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } .scan-row .scan-cat, .scan-row .scan-spendcat { grid-column: span 2; } }
+@media (min-width: 720px) { .scan-row .form-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } .scan-row .scan-cat, .scan-row .scan-spendcat, .scan-row .scan-place { grid-column: span 2; } }
 
 /* 拍照填表 */
 .af-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 0 12px; padding: 10px 12px; border: 1px dashed var(--line); border-radius: var(--r-sm); background: var(--surface); }

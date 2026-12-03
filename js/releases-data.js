@@ -2,6 +2,10 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-02.17", title: { zh: "录入购物：新建物品时直接选放在哪个房间 / 点位", en: "Entering purchases: pick the room and spot when creating a new item" }, items: [
+    { k: "new", zh: "「放进库存」选「新建物品」时，多出「房间」和「点位」两项，和物品页同一份清单；会按分类先猜一个房间，不对就改。", en: "When Put into stock is New item, Room and Spot appear, using the same list as the item page; a room is guessed from the category and can be changed." },
+    { k: "better", zh: "选已有物品时，行下面用灰字写出它现在放在哪里，选错物品一眼就能看出来。", en: "When you pick an existing item, its current place is shown in grey under the row, so a wrong pick is easy to spot." },
+  ] },
   { v: "2026-12-02.16", title: { zh: "录入购物：一张一张核对更顺手", en: "Entering purchases: reviewing one receipt at a time is smoother" }, items: [
     { k: "better", zh: "读到多张小票 / 订单时一次只展开一张：点开下一张，上一张自动收起。", en: "With several receipts or orders, only one is open at a time: opening the next closes the previous one." },
     { k: "better", zh: "点「核对完了，收起」后，页面停在这一张的标题行上，下一张就在它下面，不用再往上找。", en: "After tapping Done, the page stays on that receipt's header with the next one right below it." },

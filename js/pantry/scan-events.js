@@ -15,6 +15,7 @@ import { t } from "../core/i18n.js";
 import { MAX_IMAGES, repaint, resetScan, sc, subGuess } from "./scan-common.js";
 import { rcptAction } from "./scan-rcpt-head.js";
 import "./scan-sub.js";   // 小类下拉的联动
+import { readRowPlace, syncPlace } from "./scan-place.js";   // 新物品的存放位置（房间 / 点位）
 import { addKeyed, markOrderRefs } from "./scan-order.js";
 import { importOrdersFile, importOrdersJson } from "./scan-json.js";
 import { keyOrderRows } from "./scan-order-key.js";
@@ -164,7 +165,7 @@ async function confirm(ctx) {
     return [...box.querySelectorAll(".scan-row")].filter((r) => r.querySelector('[name="inc"]').checked).map((r) => {
       const g = (n) => r.querySelector(`[name="${n}"]`).value;
       const nm = g("name").trim(), same = g("target") === "__new" ? findItem(nm, { spaces: scanSpaces() }) : null;   // 「新建」但库存里已有写法一样的：补到那件，不建第二件
-      return { bi, store, now, pay, spendCat: r.querySelector('[name="scat"]')?.value || sc.result.receipts[+box.dataset.r]?.spendCat || "", name: nm, qty: num(g("qty"), 0), unit: Units.normalize(g("unit")) || "个", amount: g("amount") === "" ? null : Math.round(num(g("amount")) * 100) / 100,   /* 负数 = 退货 / 整单优惠（11-14：以前被截成 0） */ target: same ? same.id : g("target"), cat: g("cat"), sub: r.querySelector('[name="sub"]')?.value || "", fee: r.classList.contains("scan-fee-row") };
+      return { bi, store, now, pay, spendCat: r.querySelector('[name="scat"]')?.value || sc.result.receipts[+box.dataset.r]?.spendCat || "", name: nm, qty: num(g("qty"), 0), unit: Units.normalize(g("unit")) || "个", amount: g("amount") === "" ? null : Math.round(num(g("amount")) * 100) / 100,   /* 负数 = 退货 / 整单优惠（11-14：以前被截成 0） */ target: same ? same.id : g("target"), cat: g("cat"), sub: r.querySelector('[name="sub"]')?.value || "", place: readRowPlace(r), fee: r.classList.contains("scan-fee-row") };
     });
   });
   if (!boxes.length && [...f.querySelectorAll(".scan-rcpt")].some(refSkip)) { sc.error = t("这个订单已经录入过了。要再录一次，勾选订单上方的「这次是新的，仍然录入」。"); return repaint2(); }
@@ -200,7 +201,7 @@ async function confirm(ctx) {
       const at = pastAt(x.now);   // 补录以前的购物：新物品算购买那天建的（几张小票合并时取最早的一天）
       if (ex) { ex.quantity = Math.round((ex.quantity + x.qty) * 100) / 100; if (at && (!ex.created_at || at < ex.created_at)) ex.created_at = at; }
       else newItems.set(key, { name: x.name.slice(0, 60), category: x.cat, subcategory: x.sub || subGuess(x.name, x.cat), unit: x.unit, quantity: Math.round(x.qty * 100) / 100, min_quantity: 0,
-        location: defaultLocation(x.cat) || null, expiry_date: null, lead_days: 0, avg_daily_use: null, notes: null, ...(at ? { created_at: at } : {}) });   // 新物品默认不提醒：少货线、提前天数都是 0（和手动新建一致，要提醒再到物品页打开）
+        location: defaultLocation(x.cat) || null, ...(x.place?.place_id ? x.place : {}), expiry_date: null, lead_days: 0, avg_daily_use: null, notes: null, ...(at ? { created_at: at } : {}) });   // 新物品默认不提醒：少货线、提前天数都是 0（和手动新建一致，要提醒再到物品页打开）
     }
     if (newItems.size) { await Store.addItems([...newItems.values()]); created = newItems.size; }
     for (const x of rows) {
@@ -246,6 +247,7 @@ function syncReceipts() {
       rc.include = box.querySelector('[name="rinc"]')?.checked !== false; rc.refForce = !!box.querySelector('[name="refforce"]')?.checked; rc.store = box.querySelector('[name="store"]').value; rc.date = box.querySelector('[name="date"]').value; rc.pay = box.querySelector('[name="pay"]')?.value ?? rc.pay;
       box.querySelectorAll(".scan-row").forEach((r) => {
         const x = rc.rows[+r.dataset.i], g = (n) => r.querySelector(`[name="${n}"]`).value;
+        syncPlace(r, x);
         Object.assign(x, { include: r.querySelector('[name="inc"]').checked, name: g("name"), qty: num(g("qty"), 0), unit: g("unit"), amount: g("amount") === "" ? null : num(g("amount")), category: g("cat"), sub: r.querySelector('[name="sub"]')?.value ?? x.sub, scat: r.querySelector('[name="scat"]')?.value ?? x.scat, match: g("target") === "__new" ? "" : g("target") === "__skip" ? "skip" : g("target") });
       });
     });

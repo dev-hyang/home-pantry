@@ -15,13 +15,13 @@ import { refreshUnitRows } from "./unit-place.js";
 
 const places = () => state.places || [];
 const mine = (key) => (key.startsWith("p:") ? places().filter((p) => p.property_id === key.slice(2)) : key.startsWith("a:") ? places().filter((p) => p.asset_id === key.slice(2)) : []);
-const roomsOf = (key, keepId = "") => mine(key).filter((p) => p.kind === "room" && (p.enabled !== false || p.id === keepId)).sort((a, b) => (a.sort ?? 0) - (b.sort ?? 0));
+export const roomsOf = (key, keepId = "") => mine(key).filter((p) => p.kind === "room" && (p.enabled !== false || p.id === keepId)).sort((a, b) => (a.sort ?? 0) - (b.sort ?? 0));
 const spotsOf = (roomId, keepId = "") => places().filter((p) => p.parent_id === roomId && (p.enabled !== false || p.id === keepId)).sort((a, b) => (a.sort ?? 0) - (b.sort ?? 0));
 const tr = (s) => t(s);
-const roomOptions = (key, roomId) => `<option value="">${t("未选房间")}</option>${roomsOf(key, roomId).map((r) => `<option value="${r.id}" ${r.id === roomId ? "selected" : ""}>${esc(placePath(r, places(), lang === "en", tr))}</option>`).join("")}`;
-const nameOf = (p) => (lang === "en" ? p.name_en || tr(p.name) : p.name_en ? p.name : tr(p.name));
+export const roomOptions = (key, roomId) => `<option value="">${t("未选房间")}</option>${roomsOf(key, roomId).map((r) => `<option value="${r.id}" ${r.id === roomId ? "selected" : ""}>${esc(placePath(r, places(), lang === "en", tr))}</option>`).join("")}`;
+export const nameOf = (p) => (lang === "en" ? p.name_en || tr(p.name) : p.name_en ? p.name : tr(p.name));
 /** 第一项 = 房间本身（不选具体点位）：直接写房间名，比通用的「整个房间」好懂 */
-const spotOptions = (roomId, spotId) => `<option value="">${esc(roomId ? nameOf(places().find((p) => p.id === roomId) || { name: "—" }) : "—")}</option>${roomId ? spotsOf(roomId, spotId).map((s) => `<option value="${s.id}" ${s.id === spotId ? "selected" : ""}>${esc(nameOf(s))}</option>`).join("") : ""}`;
+export const spotOptions = (roomId, spotId) => `<option value="">${esc(roomId ? nameOf(places().find((p) => p.id === roomId) || { name: "—" }) : "—")}</option>${roomId ? spotsOf(roomId, spotId).map((s) => `<option value="${s.id}" ${s.id === spotId ? "selected" : ""}>${esc(nameOf(s))}</option>`).join("") : ""}`;
 
 /** 表单里的「放在哪里」：opts.fixedOwner = 设备（归属固定为它所在的房产）；opts.preset = 从某套房产 / 车辆的页面点「添加」带来的归属 */
 export function placeFields(v, { preset = "", fixedOwner = null, ownerPick = "" } = {}) {

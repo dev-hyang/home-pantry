@@ -13,6 +13,7 @@ import { t } from "../core/i18n.js";
 import { MAX_IMAGES, sc } from "./scan-common.js";
 import { categoryOptions } from "./meals-sync.js";
 import { spendCatFieldHtml, subFieldHtml } from "./scan-sub.js";
+import { havePlaceHtml, placeFieldHtml } from "./scan-place.js";
 import { hintHtml } from "../core/cat-hints.js";
 import { cardSelectHtml } from "../bills/card-picker.js";
 import { storeDatalist } from "../stats/store-lite.js";
@@ -112,12 +113,13 @@ function rowHtml(x, ri, i, cur) {
           <label class="span-2">${t("名称")}<input name="name" maxlength="60" list="scanItemNames" autocomplete="off" value="${esc(x.name)}"></label>
           <label class="span-2 scan-cat">${t("新物品的分类")}<select name="cat" data-cat-hint>${categoryOptions(x.category)}</select>${hintHtml(x.category)}</label>
           ${subFieldHtml(x)}
+          ${placeFieldHtml(x)}
           ${spendCatFieldHtml(x, sc.result?.receipts[ri]?.spendCat)}
           <label>${t("数量")}<input name="qty" ${numAttrs("qty", { min: null })} value="${esc(fmt(x.qty))}"></label>
           <label>${t("单位")}<input name="unit" list="unitList" maxlength="10" value="${esc(t(x.unit))}"></label>
           <label>${t("金额")}（${esc(cur)}）<input name="amount" ${numAttrs("money", { min: null })} value="${x.amount ?? ""}" ${lockStock ? "disabled" : ""}></label>
         </div>
-        <p class="dup-hint" role="status" hidden></p><p class="cart-hint" role="status" hidden></p><p class="name-hint" role="status" hidden></p>${(() => { const n = noteFor(x.unit, x.qty, x.match); return `<p class="unit-hint${n.warn ? " warn" : ""}" role="status" ${n.text ? "" : "hidden"}>${esc(n.text)}</p>`; })()}</li>`;
+        ${havePlaceHtml(x)}<p class="dup-hint" role="status" hidden></p><p class="cart-hint" role="status" hidden></p><p class="name-hint" role="status" hidden></p>${(() => { const n = noteFor(x.unit, x.qty, x.match); return `<p class="unit-hint${n.warn ? " warn" : ""}" role="status" ${n.text ? "" : "hidden"}>${esc(n.text)}</p>`; })()}</li>`;
 }
 function receiptHtml(r, ri, many, cur) {
   return `<fieldset class="scan-rcpt panel" data-r="${ri}" style="margin:0 0 12px">
