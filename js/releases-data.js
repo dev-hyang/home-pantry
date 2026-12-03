@@ -2,6 +2,10 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-02.18", title: { zh: "录入购物：新物品先选房产 / 车辆，再选房间和点位，并记住上次放哪", en: "Entering purchases: choose home or vehicle first, then room and spot; remembers where it went last time" }, items: [
+    { k: "new", zh: "新建物品的位置多了「放在哪里」：默认是当前查看（或自住）的房产，也可以选车辆，选车辆就直接是车里的点位（后备箱、手套箱……）。只有一套房产又没有车时不显示。", en: "New items get a Where line first: the current (or owner-occupied) home by default, or a vehicle, which lists its own spots (trunk, glove box...). Hidden when you have one home and no vehicle." },
+    { k: "new", zh: "同名的东西下次再新建，位置先预选上次放的地方（记在这台设备上，不对可以改）。", en: "The next time you create an item with the same name, its place is pre-filled with where it went last (kept on this device; you can change it)." },
+  ] },
   { v: "2026-12-02.17", title: { zh: "录入购物：新建物品时直接选放在哪个房间 / 点位", en: "Entering purchases: pick the room and spot when creating a new item" }, items: [
     { k: "new", zh: "「放进库存」选「新建物品」时，多出「房间」和「点位」两项，和物品页同一份清单；会按分类先猜一个房间，不对就改。", en: "When Put into stock is New item, Room and Spot appear, using the same list as the item page; a room is guessed from the category and can be changed." },
     { k: "better", zh: "选已有物品时，行下面用灰字写出它现在放在哪里，选错物品一眼就能看出来。", en: "When you pick an existing item, its current place is shown in grey under the row, so a wrong pick is easy to spot." },

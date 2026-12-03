@@ -15,7 +15,9 @@ import { t } from "../core/i18n.js";
 import { MAX_IMAGES, repaint, resetScan, sc, subGuess } from "./scan-common.js";
 import { rcptAction } from "./scan-rcpt-head.js";
 import "./scan-sub.js";   // 小类下拉的联动
-import { readRowPlace, syncPlace } from "./scan-place.js";   // 新物品的存放位置（房间 / 点位）
+import { readRowPlace, syncPlace } from "./scan-place.js";   // 新物品的存放位置（房产 / 车辆 → 房间 → 点位）
+import "./scan-place-events.js";
+import { rememberPlaces } from "./scan-place-memory.js";
 import { addKeyed, markOrderRefs } from "./scan-order.js";
 import { importOrdersFile, importOrdersJson } from "./scan-json.js";
 import { keyOrderRows } from "./scan-order-key.js";
@@ -203,7 +205,7 @@ async function confirm(ctx) {
       else newItems.set(key, { name: x.name.slice(0, 60), category: x.cat, subcategory: x.sub || subGuess(x.name, x.cat), unit: x.unit, quantity: Math.round(x.qty * 100) / 100, min_quantity: 0,
         location: defaultLocation(x.cat) || null, ...(x.place?.place_id ? x.place : {}), expiry_date: null, lead_days: 0, avg_daily_use: null, notes: null, ...(at ? { created_at: at } : {}) });   // 新物品默认不提醒：少货线、提前天数都是 0（和手动新建一致，要提醒再到物品页打开）
     }
-    if (newItems.size) { await Store.addItems([...newItems.values()]); created = newItems.size; }
+    if (newItems.size) { await Store.addItems([...newItems.values()]); created = newItems.size; rememberPlaces(rows.filter((x) => x.target === "__new" && x.place?.place_id).map((x) => [x.name, x.place.place_id])); }
     for (const x of rows) {
       if (x.replace) {   // 更正那次录的这一笔：库存那次已经加过，这里只改花费
         await Store.updatePurchase(x.replace.id, { name: x.name, quantity: x.qty || null, unit: x.unit || null, amount: x.amount, purchased_at: x.now, ...(x.store ? { store: x.store } : {}), ...x.pay });
