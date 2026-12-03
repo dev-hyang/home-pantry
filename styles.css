@@ -4916,6 +4916,7 @@ body.scan-mask-open { overflow: hidden; }
 .spot-row2:last-child { border-bottom: 1px solid var(--line); }
 .spot-row2.is-off .spot-main { opacity: .55; }
 .spot-main { flex: 1; min-width: 0; }
+.place-use { font-size: 12px; white-space: nowrap; }
 .spot-name { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; }
 .spot-name b { overflow-wrap: anywhere; }
 .spot-sub { display: block; margin-top: 2px; font-size: 12.5px; color: var(--muted, #6b6b6b); overflow-wrap: anywhere; }

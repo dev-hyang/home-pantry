@@ -8,6 +8,7 @@ import { esc } from "../core/util.js";
 import { lang, t } from "../core/i18n.js";
 import { lpAttr } from "../core/long-press.js";
 import { moreMenu } from "../core/more-menu.js";
+import { placeUsage, usageBadge } from "./place-usage.js";
 
 /** 编辑状态：ids = 正在编辑的点位；drafts[id] = { zh, en, kind, room }（改过的字段）。只在本页内存里，换页就清 */
 export const editing = { ids: new Set(), drafts: {}, focus: null };
@@ -58,7 +59,7 @@ export function spotRow(s, pos, rooms = []) {
   const { main, sub } = spotNames(s), on = s.enabled !== false, items = spotMenu(s, pos);
   const kind = (s.key ? "" : badge(t("自建"), "accent")) + (s.asset_id ? "" : badge(t(s.built_in ? "房屋自带" : "家具 / 家电")));   // 车内的点位没有「房屋自带 / 家具家电」之分
   return `<li class="ui-row spot-row2${on ? "" : " is-off"}" data-variant="record" ${lpAttr(items, main)}>
-    <div class="spot-main"><div class="spot-name"><b>${esc(main)}</b>${kind}${on ? "" : badge(t("已停用"), "caution")}</div>${sub ? `<small class="spot-sub">${esc(sub)}</small>` : ""}</div>
+    <div class="spot-main"><div class="spot-name"><b>${esc(main)}</b>${kind}${on ? "" : badge(t("已停用"), "caution")}${usageBadge(placeUsage()(s))}</div>${sub ? `<small class="spot-sub">${esc(sub)}</small>` : ""}</div>
     <span class="spot-quick"><button type="button" class="ui-btn" data-size="sm" data-tone="ghost" data-action="room-spot-edit" data-id="${s.id}">${t("编辑")}</button><button type="button" class="ui-btn" data-size="sm" data-tone="ghost" data-action="room-spot-toggle" data-id="${s.id}">${on ? t("停用") : t("启用")}</button></span>
     ${moreMenu(items, { label: `${main} · ${t("更多操作")}` })}
   </li>`;

@@ -13,6 +13,7 @@ import { shown } from "./room-card.js";
 import { syncVehicle } from "../pantry/place-picker.js";
 import { vehiclePanel } from "./vehicle-places.js";
 import { houseDraft } from "./house-draft.js";
+import { checkDelete, confirmDisable } from "./place-usage.js";
 
 const reload = async () => { state.places = (await Store.listPlaces()) || []; };
 /** 只重画「房间清单」这一块（整页重画会被表单保护拦住，而且会冲掉房间构成里还没保存的改动）；展开的房间卡片和滚动位置保持不变 */
@@ -98,6 +99,7 @@ export async function roomsAction(action, el, { saveForm }) {
   if (action === "room-spot-cancel") { stopEditing(el.dataset.id); return repaint(); }
   if (action === "room-spot-toggle") {
     const p = state.places.find((q) => q.id === el.dataset.id); if (!p) return;
+    if (p.enabled !== false && !(await confirmDisable(p))) return;   // 有物品 / 设备在用：先问一句
     await Store.savePlace({ id: p.id, enabled: p.enabled === false }); await reload(); return repaint();
   }
   if (action === "room-spot-save") {
@@ -111,7 +113,10 @@ export async function roomsAction(action, el, { saveForm }) {
   }
   if (action === "room-del") {
     const p = state.places.find((x) => x.id === el.dataset.id); if (!p || p.key) return;   // 模板来的只能停用，不能删（再生成会补回来）
-    if (!confirmDelete(p.kind === "room" ? t("删除这个房间和里面的点位？放在里面的物品会变成「没有具体位置」。") : t("删除这个点位？"))) return;
+    const use = await checkDelete(p);   // 有物品 / 设备在用：不让直接删，只能改成停用
+    if (use === "cancel") return;
+    if (use === "disable") { await Store.savePlace({ id: p.id, enabled: false }); await reload(); return repaint(); }
+    if (!confirmDelete(p.kind === "room" ? t("删除这个房间和里面的点位？") : t("删除这个点位？"))) return;
     await Store.deletePlace(p.id); await reload(); return repaint();
   }
 }
@@ -125,7 +130,7 @@ export async function roomsChange(e) {
   else if (kind === "name_en") patch.name_en = el.value.trim() || null;
   else if (kind === "floor") patch.floor = el.value === "" ? null : Number(el.value);
   else if (kind === "group" && !p.key) patch.type = CUSTOM_TYPE_OF[el.value] ?? null;   // 只有自建房间能换分组；模板房间的类型由模板定
-  else if (kind === "on") patch.enabled = el.checked;
+  else if (kind === "on") { if (!el.checked && !(await confirmDisable(p))) { el.checked = true; return; } patch.enabled = el.checked; }   // 停用有人在用的房间：先确认，取消就把勾勾回去
   await Store.savePlace(patch);
   Object.assign(p, patch);
   repaint();

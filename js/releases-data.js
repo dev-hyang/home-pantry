@@ -2,6 +2,11 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-02.15", title: { zh: "房间与点位：用到的位置，停用、删除前会提醒", en: "Rooms & spots: warnings before disabling or deleting a place in use" }, items: [
+    { k: "new", zh: "房间和点位旁边显示「n 件在用」，一眼看出哪些位置放着物品或设备。", en: "Each room and spot shows how many items or equipment use it." },
+    { k: "better", zh: "停用一个有物品或设备在用的位置，先告诉你有多少件、问一句再停用；已有的位置不会变，只是新建时选不到。", en: "Disabling a place that is in use now tells you how many and asks first; existing locations stay as they are." },
+    { k: "better", zh: "有物品或设备在用的位置不能直接删除，只能改为停用（或先把东西改放别处）。", en: "A place that is in use can't be deleted outright; disable it instead (or move things elsewhere first)." },
+  ] },
   { v: "2026-12-02.14", title: { zh: "房屋概览：汽车房屋消耗品的卡片和其他卡片一样大", en: "House overview: the supplies card is now the same size as the others" }, items: [
     { k: "better", zh: "「汽车房屋消耗品」不再单独占一整行，紧跟在「花费」后面，和其他卡片排在同一个格子里；所有卡片一样高，每行按屏幕宽度自动排 1 / 2 / 3 个。", en: "The Car & home supplies card no longer takes a full row; it follows Spending in the same grid. All cards are the same height and wrap 1 / 2 / 3 per row depending on screen width." },
   ] },

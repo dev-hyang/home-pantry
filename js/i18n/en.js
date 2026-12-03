@@ -1548,7 +1548,7 @@ export const EN = {
   "先在「地区、房型与用途」里保存一次房屋资料。": "Save the home profile once under “Region, type and use” first.",
   "房间清单已经是最新的。": "The room list is already up to date.",
   "已新增 {r} 个房间、{s} 个点位": "Added {r} rooms and {s} spots",
-  "删除这个房间和里面的点位？放在里面的物品会变成「没有具体位置」。": "Delete this room and its spots? Items kept there will have no specific place.",
+  "删除这个房间和里面的点位？": "Delete this room and its spots?",
   "删除这个点位？": "Delete this spot?",
   "{b} 房 {a} 卫": "{b} bed {a} bath",
   "{n} 个房间 · {m} 个点位": "{n} rooms · {m} spots",
@@ -5152,4 +5152,8 @@ export const EN = {
   "每年或每两年约一次检修（测制冷剂压力、清洗室内盘管、查室外压缩机和电容）。": "Book a tune-up every year or two (refrigerant pressure, indoor coil cleaning, outdoor compressor and capacitor check).", "12–15 年以上、用 R-22 制冷剂、压缩机坏：室外机和室内盘管通常一起换，别只换一半。": "Over 12–15 years, uses R-22, or a failed compressor: replace the outdoor unit and indoor coil together, not just one half.",
   "（旧写法）": " (old format)", "这一处还没有房间清单：先在 房屋资料 → 房间与存放位置 里生成，才能选位置。": "No room list yet — generate one under House profile → Rooms & storage spots before picking a location.",
   "材料设施": "Materials & features", "还没生成房间清单": "No room list yet", "房间、点位和关键位置（总水阀、配电箱等）：物品和设备放哪儿从这里选": "Rooms, spots and key places (main shut-offs, panel…): where items and equipment can be placed", "关键位置已填 {n} / {m}": "Key places filled {n} / {m}", "只读：内容在「应急信息」里维护": "Read-only: maintained under Emergency info",
+  "{n} 件物品": "{n} item(s)", "{n} 台设备": "{n} equipment", "{n} 件在用": "{n} in use",
+  "房间「{name}」（含里面的点位）有{use}在用。": "Room “{name}” (including its spots) has {use} in use. ", "点位「{name}」有{use}在用。": "Spot “{name}” has {use} in use. ",
+  "停用这个位置？": "Disable this place?", "停用后它们的位置保持不变，只是新建物品 / 设备时不再出现在选项里。": "Their location stays as it is; it just won't be offered when adding new items or equipment.", "仍要停用": "Disable anyway",
+  "不能直接删除": "Can't delete directly", "删除会让它们变成「没有具体位置」。可以先停用它，或把这些物品 / 设备改放到别的位置后再删。": "Deleting would leave them with no specific place. Disable it instead, or move these items / equipment elsewhere first.", "改为停用": "Disable instead",
 };

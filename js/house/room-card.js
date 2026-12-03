@@ -8,6 +8,7 @@ import { ROOM_GROUPS, ROOM_TYPES } from "../core/rooms-data.js";
 import { placeLabel } from "../core/rooms-logic.js";
 import { floorName, floorOptions } from "../core/rooms-levels.js";
 import { spotRow } from "./spot-row.js";
+import { placeUsage, usageBadge } from "./place-usage.js";
 
 /** 显示名：房间 / 点位的中文名在 name、英文名在 name_en（每行自己填，系统生成的自带）；没有英文名就用 t() 兜底（站内字典），再没有就原样显示 */
 export const shown = (p, all) => placeLabel({ ...p, name: p.name_en ? p.name : t(p.name) }, all, lang === "en");
@@ -29,7 +30,7 @@ export function roomCard(r, all, spots, L, LV) {
   const zhF = nameF("中文名", "name", r.name), enF = nameF("英文名", "name_en", r.name_en || "", ` placeholder="${esc(t("英文名（选填）"))}"`);
   const rooms = all.map((x) => ({ id: x.id, label: shown(x, all) }));
   return `<details class="room-card ${off ? "is-off" : ""}" data-room="${r.id}"><summary data-action="room-toggle" data-id="${r.id}">
-      <span class="room-title"><b>${esc(main)}</b>${sub ? `<small class="room-sub">${esc(sub)}</small>` : ""}${off ? badge(t("已停用"), "caution") : ""}</span>
+      <span class="room-title"><b>${esc(main)}</b>${sub ? `<small class="room-sub">${esc(sub)}</small>` : ""}${off ? badge(t("已停用"), "caution") : ""}${usageBadge(placeUsage()(r))}</span>
       <span class="muted">${t("{n} 个点位", { n: kids.filter((s) => s.enabled !== false).length })}</span><span class="ui-chev" data-dir="down" aria-hidden="true">▾</span></summary>
     <div class="room-body">
       <div class="form-grid">
