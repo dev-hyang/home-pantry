@@ -2,6 +2,9 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在当月文件最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-04.14", title: { zh: "电脑宽屏：短页面不再一边空", en: "Wide screen: short pages no longer leave one side empty" }, items: [
+    { k: "better", zh: "电脑宽屏上，「我的」页的入口分成两栏；房屋的「交易」页里买入和卖出两块并排放，房子信息仍占整行。手机和窄屏不变。", en: "On a wide screen the Me page entries sit in two columns, and Buy and Sell blocks on a property's Deals page sit side by side. Phones and narrow windows are unchanged." },
+  ] },
   { v: "2026-12-04.13", title: { zh: "电脑宽屏：长列表分两栏，名字和操作离得近", en: "Wide screen: long lists flow into two columns" }, items: [
     { k: "better", zh: "电脑宽屏上，库存物品、全部账单、贷款和资产的列表，窗口够宽时分成两栏，名字和右边的数量、金额、按钮离得近，不用眼睛从屏幕左边扫到右边。窗口不够宽仍是一栏，手机不变。", en: "On a wide screen, the lists of items, bills, loans and assets split into two columns when there is room, so names sit close to their quantities, amounts and buttons. Narrower windows keep one column; phones are unchanged." },
   ] },

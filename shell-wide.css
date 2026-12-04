@@ -64,6 +64,12 @@
   .hv-grid { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
   main .form-page { max-width: 880px; }
 
+  /* ── 短页面：卡片 / 菜单只有三五条，铺满 1500px 宽会左边一点点内容、右边全空 → 分两栏 ──
+     · 菜单页（我的、各类入口）的入口列表分两栏；· 交易页：买入、卖出两块并排（房子信息卡仍占整行）。 */
+  .menu-page > .panel.mlist { display: grid; grid-template-columns: repeat(auto-fill, minmax(500px, 1fr)); column-gap: 32px; }
+  main#main:has(> .deal-sec) { display: grid; grid-template-columns: repeat(auto-fit, minmax(500px, 1fr)); gap: 0 16px; align-items: start; }
+  main#main:has(> .deal-sec) > :not(.deal-sec) { grid-column: 1 / -1; }
+
   /* ── 记录行：宽屏上行很长，名字在最左、数量 / 金额 / 按钮在最右，中间一大片空白，眼睛对不上；
      长列表改成「够宽就分两栏」（每栏至少 500px，窄一点的电脑仍是一栏），每栏里名字和操作离得近，行也稍高一点、悬停有底色。 ── */
   :is(.inv-list, .bill-list, .fa-list) { display: grid; grid-template-columns: repeat(auto-fill, minmax(500px, 1fr)); column-gap: 32px; }
