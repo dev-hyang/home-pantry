@@ -2,6 +2,10 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在当月文件最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-04.7", title: { zh: "电脑宽屏：底部页签换成左侧导航栏", en: "On a wide screen, the bottom tabs become a left sidebar" }, items: [
+    { k: "new", zh: "电脑宽屏（1100px 以上）时，原来的底部页签（今日、储藏、房屋、财务、我的）换成页面左边的固定导航栏，当前区域高亮，储藏的待处理数字还在。", en: "On a wide screen (1100px and up), the bottom tabs (Today, Pantry, Home, Money, Me) become a fixed sidebar on the left. The current area is highlighted and the Pantry count stays." },
+    { k: "better", zh: "顶栏变成通栏：站名在左，语言和应用切换在右；内容在导航栏右边居中，比以前略宽。手机和窄屏完全不变。", en: "The top bar spans the full width: name on the left, language and app switcher on the right. Content is centered next to the sidebar and a little wider. Phones and narrow windows are unchanged." },
+  ] },
   { v: "2026-12-04.6", title: { zh: "房产页的历史房产不再折叠；车辆概览卡和房产概览卡同一个格式", en: "Past homes are no longer folded; the vehicle overview card now looks like the home overview card" }, items: [
     { k: "better", zh: "「历史房产」「历史车辆」直接显示卡片，不用点开；两个分区之间的间距也收紧了。", en: "Past homes and Past vehicles show their cards directly, and the gap between the two sections is tighter." },
     { k: "better", zh: "车辆概览顶部的卡片改成和房产概览一样：名称 + 标签 + 信息行。原来散在上面的「保养逾期」「已过保」「已用几年」收进信息行，保修、车龄各一行，「保养逾期」挂在「下次保养」后面。", en: "The vehicle overview card now matches the home one: name, tags and fact rows. The old scattered tags moved into rows: warranty, age, and an overdue tag next to Next service." },

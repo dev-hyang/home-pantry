@@ -1,0 +1,35 @@
+/* 宽屏外壳（2026-12-04）：≥ 1100px 时，底部页签变成左侧固定导航栏（五个区域 + 待处理数字），顶栏通栏放品牌和工具，
+ * 内容列放在导航栏右边居中；手机和窄屏（< 1100px）完全不受影响（底部页签、「目录」按钮照旧）。
+ * 导航栏就是原来的 <nav class="tabs">（同一份 HTML、同一套点击 / 高亮脚本），这里只改外观，所以不会和窄屏的行为不一致。
+ * --side-w = 导航栏宽，--col-w = 内容列最宽，--topbar-h = 顶栏高度（导航栏从顶栏下面开始）；窄屏时 --side-w 为 0。 */
+:root { --side-w: 0px; --col-w: 920px; --topbar-h: 0px; }
+
+@media (min-width: 1100px) {
+  :root { --side-w: 232px; --col-w: 1040px; --topbar-h: 85px; }
+
+  /* 顶栏：通栏，品牌靠左、工具靠右 */
+  .topbar-inner { max-width: none; padding-left: 24px; padding-right: 24px; }
+
+  /* 内容列：在导航栏右边的空间里居中 */
+  main { max-width: var(--col-w); margin: 0 0 0 calc(var(--side-w) + max(0px, (100vw - var(--side-w) - var(--col-w)) / 2)); padding-bottom: 48px; }
+  body:has(.prof-wide) main { max-width: var(--col-w); }
+
+  /* 导航栏 */
+  .tabs { top: var(--topbar-h); right: auto; bottom: 0; width: var(--side-w); box-sizing: border-box; display: flex; flex-direction: column; justify-content: flex-start; gap: 2px;
+    padding: 16px 12px; overflow-y: auto; overscroll-behavior: contain; background: var(--surface); border-top: 0; border-right: 1px solid var(--line); z-index: 21; }
+  .tabs::before { display: none; }
+  .tabs a { flex-direction: row; justify-content: flex-start; gap: 12px; min-height: 44px; padding: 8px 12px; border-radius: 10px; font-size: 15px; }
+  .tabs a span { width: 24px; font-size: 18px; text-align: center; }
+  .tabs a[aria-current="page"] { background: var(--surface-2); }
+  .tabs a[aria-current="page"] span { transform: none; }
+  .tabs a[aria-current="page"]::after { left: 0; bottom: auto; top: 50%; width: 3px; height: 20px; transform: translateY(-50%); }
+  .tabs a:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
+  .tab-count { position: static; margin-left: auto; }
+
+  /* 原来躲底部页签的悬浮件：不用躲了，并按内容列居中（而不是整个窗口） */
+  .fab { right: max(18px, calc((100vw - var(--side-w) - var(--col-w)) / 2 + 20px)); bottom: 28px; }
+  .bill-fab { right: max(16px, calc((100vw - var(--side-w) - var(--col-w)) / 2 + 20px)); bottom: 28px; }
+  .inv-selbar { left: calc(50% + var(--side-w) / 2); bottom: 24px; }
+  .to-top { left: calc(50% + var(--side-w) / 2); bottom: 28px; }
+  .toast { left: calc(50% + var(--side-w) / 2); bottom: 28px; }
+}
