@@ -5177,4 +5177,13 @@ export const EN = {
   "已卖出、已归还或已归档；档案和保养记录保留，归档的可恢复": "Sold, returned or archived; records and service logs are kept, archived ones can be restored",
   "只有家主可以归档或恢复车辆": "Only the home owner can archive or restore vehicles", "已恢复车辆": "Vehicle restored", "已归档，档案和保养记录都保留；可在「汽车」页的「历史车辆」里恢复": "Archived. Records and service logs are kept; restore it from Past vehicles on the Vehicles page",
   "车龄": "Age",
+  "① 日常结余（收入 − 日常支出）": "① Everyday surplus (income − everyday spending)", "② 资本与资产结余": "② Capital & assets balance", "③ 账面现金变化（① + ②）": "③ Net cash change (① + ②)",
+  "收入 − 日常支出（含税、保险、利息）": "Income − everyday spending (incl. tax, insurance, interest)", "日常结余": "Everyday surplus", "日常结余 + 资本与资产": "Everyday surplus + capital & assets", "日常结余 ÷ 收入": "Everyday surplus ÷ income",
+  "现金流：日常结余、资本与资产结余，合起来是账面现金变化": "Cash flow: everyday surplus and capital & assets balance add up to the net cash change",
+  "花费不分人：选「全家」才会显示消费、结余、储蓄率和投资率。": "Spending isn't tracked per person: choose “Household” to see consumption, surplus, savings rate and investment rate.",
+  "融资还本（贷款本金，不是消费）": "Loan principal repaid (not consumption)", "财务及其他（税、保险、利息、奉献…）": "Financial & other (tax, insurance, interest, giving…)",
+  "账面现金变化": "Net cash change", "资本与资产": "Capital & assets", "资本流入 − 资本性 − 投资 − 融资还本": "Capital inflows − capital spending − investing − loan principal",
+  "其他流出（税、保险、利息、奉献）": "Other outflows (tax, insurance, interest, giving)", "融资还本": "Loan principal repaid", "账面现金变化：结余 / 超支": "Net cash change: surplus / shortfall",
+  "收入 = 认定收入；资本流入 = 卖房卖股的本金、借款、本金返还、从投资账户转回等，不算收入；消费 = 日常 + 住房；其他流出 = 税、保险、利息、奉献（算日常）。日常结余 = 收入 − 消费 − 其他流出；资本与资产 = 资本流入 − 资本性支出 − 投资 − 融资还本（贷款本金）；账面现金变化 = 日常结余 + 资本与资产 = 全部流入 − 全部流出；储蓄率 = 日常结余 ÷ 收入，只看收入。": "Income = recognized income; capital inflows = sale principal, loans, returned principal, money back from investment accounts, etc. (not income); consumption = daily + housing; other outflows = tax, insurance, interest, giving (counted as everyday). Everyday surplus = income − consumption − other outflows; capital & assets = capital inflows − capital spending − investing − loan principal repaid; net cash change = everyday surplus + capital & assets = all inflows − all outflows; savings rate = everyday surplus ÷ income, income only.",
+  "收入 − 消费 − 其他流出 · 储蓄率 {r}": "Income − consumption − other outflows · savings rate {r}", "日常结余 + 资本与资产 {a}": "Everyday surplus + capital & assets {a}", "税、保险、利息、奉献（算日常）": "Tax, insurance, interest, giving (counted as everyday)",
 };

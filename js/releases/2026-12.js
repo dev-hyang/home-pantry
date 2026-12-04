@@ -2,6 +2,10 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在当月文件最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-04.17", title: { zh: "收支总览：一眼看清账上真正结余多少", en: "Income & spending: see at a glance what you really have left" }, items: [
+    { k: "new", zh: "收支总览首屏换成三个数：日常结余（收入 − 日常支出，税、保险、利息也算）、资本与资产（买卖房子股票、借款还本的账）、账面现金变化（两者相加）。规划看第一个，对账看第三个。", en: "The overview now shows three numbers: everyday surplus (income minus everyday spending, including tax, insurance and interest), capital and assets (buying or selling property and stocks, borrowing and repaying), and the net cash change (the two added up). Plan with the first, reconcile with the third." },
+    { k: "better", zh: "还贷款的本金不再当成消费，单独一行；现金流表、收支对比和导出的报告都按这个口径。", en: "Loan principal repayments are no longer counted as consumption and get their own row; the cash-flow table, comparison and exports use the same method." },
+  ] },
   { v: "2026-12-04.16", title: { zh: "卖房到手现金和收入账本联动", en: "Home sale cash now links to the income ledger" }, items: [
     { k: "new", zh: "房屋「交易」页的卖出卡片里，交割后会提示「到手现金 $X 还没记到收入账本」，点「记到收入」就打开预填好的表单；已经记过的显示「已记入收入 · 查看」。", en: "On a property's Deals page, a closed sale now says when the cash to seller has not been added to the income ledger yet, with an Add to income button. Once added it shows Added to income with a link." },
     { k: "better", zh: "记过的卖房所得会记住它来自哪笔交易：Closing statement 页的菜单变成「已记入收入 · 查看」，不会再重复记；收入详情里也能点回这笔交易。", en: "A sale entered in income remembers which deal it came from: the Closing statement menu shows Added to income, so it is not entered twice, and the income detail links back to the deal." },

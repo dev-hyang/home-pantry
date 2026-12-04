@@ -3,7 +3,7 @@
  * 在这里按分类树和统计桶再汇总一遍：概览、分类、商店、账单概览的速览、打印都用这里的结果，不再读 state.purchases。
  * 收入一侧（inc_rollup，迁移 056）和收支总览（householdFlow）也在这里汇总，规则在 js/core/income-taxonomy.js。
  * 这里不碰 DOM、不读 state，方便单独测试。 */
-import { bucketOf, counted, isNode, l1IdOf, l2IdOf, leavesOf, nodeOf } from "../core/taxonomy.js";
+import { bucketOf, counted, effNature, isNode, l1IdOf, l2IdOf, leavesOf, nodeOf } from "../core/taxonomy.js";
 import { splitAmounts } from "../core/income-taxonomy.js";
 
 const r2 = (v) => Math.round(v * 100) / 100;
@@ -15,19 +15,21 @@ export const normRow = (x) => ({ m: x.month, c: canon(x.category), nat: x.nature
 
 const zeroBuckets = () => ({ living: 0, housing: 0, financial: 0, capital: 0, investment: 0 });
 /** 一段月份的汇总：
+ *  fin[m]     = 融资还本（性质 = 融资的流出，已含在 financial 桶里，这里单独记一份）
  *  bucket[m]  = 各统计桶（不受开关影响：日常 / 住房 / 财务 / 资本性 / 投资；转账不在里面）
  *  l2[m], leaf[m] = 按二级分类 / 叶子（受「排除资本性 / 排除投资」开关影响，分类页和预算式的图用）
  *  bills[m]   = 各桶里账单类（bill_*）的部分（算「均摊」用）；liv[m] = 日常生活桶按二级分类
  *  n[m]       = 笔数（不含转账）；xfer = 转账 { n, sum }；otherCur = 其他币种的笔数 */
 export function aggregate(rows, months, { cur = "", exCap = false, exInv = false } = {}) {
-  const set = new Set(months), out = { months, bucket: {}, bills: {}, liv: {}, l2: {}, leaf: {}, n: {}, xfer: { n: 0, sum: 0 }, otherCur: 0, hid: { cap: {}, inv: {} } };
-  for (const m of months) { out.bucket[m] = zeroBuckets(); out.bills[m] = zeroBuckets(); out.liv[m] = {}; out.l2[m] = {}; out.leaf[m] = {}; out.n[m] = 0; }
+  const set = new Set(months), out = { months, bucket: {}, fin: {}, bills: {}, liv: {}, l2: {}, leaf: {}, n: {}, xfer: { n: 0, sum: 0 }, otherCur: 0, hid: { cap: {}, inv: {} } };
+  for (const m of months) { out.bucket[m] = zeroBuckets(); out.fin[m] = 0; out.bills[m] = zeroBuckets(); out.liv[m] = {}; out.l2[m] = {}; out.leaf[m] = {}; out.n[m] = 0; }
   for (const r of rows) {
     if (!set.has(r.m)) continue;
     if (cur && r.cur && r.cur !== cur) { out.otherCur += r.n; continue; }
     const b = bucketOf(r.c, r.nat);
     if (!b) { out.xfer.n += r.n; out.xfer.sum = r2(out.xfer.sum + r.sum); continue; }
     out.bucket[r.m][b] += r.sum; out.n[r.m] += r.n;
+    if (effNature(r.c, r.nat) === "financing") out.fin[r.m] += r.sum;   // 融资还本（贷款本金）：还在「财务及其他」桶里，另记一份，三层结余里单独成一行
     if (String(r.c).startsWith("bill_")) out.bills[r.m][b] += r.sum;
     if (b === "living") { const k = l2IdOf(r.c); out.liv[r.m][k] = (out.liv[r.m][k] || 0) + r.sum; }   // 日常生活按二级分类（概览的构成）
     if (!counted(r.c, r.nat, { exCap, exInv })) {   // 被「排除资本性 / 投资」开关挡掉的：按叶子记下，页面上提示「还有多少没算进来」
@@ -145,24 +147,22 @@ export function incNodeSum(agg, id, m = null) {
   }
   return r2(s);
 }
-/** 收支总览：一段月份里收入（认定）、消费（日常 / 住房）、财务、资本性、投资、资本流入，和由它们算出的指标
- *  净现金流 = 收入 − 消费（日常 + 住房，投资之前）；储蓄率 = 净现金流 ÷ 收入；投资率 = 投资（性质 = 投资的现金流出）÷ 收入；
- *  剩余现金 = 收入 − 日常 − 住房 − 财务及其他 − 资本性支出 − 投资（资本流入不算，单独列出） */
+/** 收支总览：一段月份里收入（认定）、日常支出、资本与资产的流入流出，和由它们算出的三层结余（2026-12-04 口径，用户定）：
+ *  ① 日常结余 surplus = 收入 − 日常生活 − 住房 − 财务及其他（税、保险、利息、奉献…）——规划用的数：每年真正能存多少
+ *  ② 资本与资产结余 capNet = 资本流入 − 资本性支出 − 投资 − 融资还本（贷款本金）——买卖资产、借钱还钱的账，和日常无关
+ *  ③ 账面现金变化 net = ① + ② = 全部流入 − 全部流出（自己账户之间转账不算）；
+ *  储蓄率 = 日常结余 ÷ 收入；投资率 = 投资 ÷ 收入。 */
 /** 资本流入里「从储蓄账户转入」：自己账户之间挪钱，不算进账面净现金流（转出那一边本来就不算支出） */
 export const OWN_XFER = "xfer_savings";
 export function householdFlow(inc, sp, months) {
   const tot = (f) => r2(months.reduce((a, m) => a + (f(m) || 0), 0));
   const income = tot((m) => inc.income[m]), capIn = tot((m) => inc.cap[m]);
   const b = (k) => tot((m) => sp?.bucket[m]?.[k]);
-  const living = b("living"), housing = b("housing"), financial = b("financial"), capital = b("capital"), investment = b("investment");
-  // 2026-11-03 口径（用户定）：
-  //   surplus 日常结余 = 收入 − 日常 − 住房
-  //   incNet  收入结余 = 收入 − 全部流出（日常、住房、财务及其他、资本性、投资）
-  //   net     净现金流（账面）= 全部流入 − 全部流出 = 收入结余 + 资本流入。资本流入（卖房卖股本金、借款、本金返还、从投资账户转回…）不算收入，但账面上钱是进来了。
-  //           「从储蓄账户转入」不算：那是自己账户之间挪钱，转出去时（转账类）也没算支出，只算一边会虚增。
-  //   储蓄率 = 存下来的（含投资）÷ 收入 =（收入 − 消费 − 财务及其他 − 资本性）÷ 收入，只看收入，不看资本流入。
-  const consumption = r2(living + housing), surplus = r2(income - consumption), saved = r2(surplus - financial - capital), incNet = r2(saved - investment);
-  const capOwn = tot((m) => inc.capLeaf?.[m]?.[OWN_XFER] || 0), capBook = r2(capIn - capOwn), net = r2(incNet + capBook);
-  return { income, capIn, capBook, capOwn, living, housing, consumption, financial, capital, investment, surplus, saved, incNet, net, remaining: incNet,
-    savingsRate: income > 0 ? saved / income : null, investRate: income > 0 ? investment / income : null };
+  const living = b("living"), housing = b("housing"), capital = b("capital"), investment = b("investment");
+  const financing = tot((m) => sp?.fin?.[m]), financial = r2(b("financial") - financing);   // 财务及其他里去掉融资还本：税、保险、利息是日常成本，贷款本金不是消费
+  const consumption = r2(living + housing), dailyOut = r2(consumption + financial), surplus = r2(income - dailyOut);
+  const capOwn = tot((m) => inc.capLeaf?.[m]?.[OWN_XFER] || 0), capBook = r2(capIn - capOwn);   // 「从储蓄账户转入」是自己账户之间挪钱，转出去时也没算支出，只算一边会虚增
+  const capNet = r2(capBook - capital - investment - financing), net = r2(surplus + capNet);
+  return { income, capIn, capBook, capOwn, living, housing, consumption, financial, financing, capital, investment, dailyOut, surplus, capNet, net,
+    saved: surplus, incNet: surplus, remaining: surplus, savingsRate: income > 0 ? surplus / income : null, investRate: income > 0 ? investment / income : null };
 }

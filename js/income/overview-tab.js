@@ -14,8 +14,8 @@ import { trendHead, trendPeriods } from "../stats/spend-roll.js";
 import { dq, hitAttrs } from "../stats/spend-drill.js";
 
 /* ───────────── 收支总览（原「概览」）：时间条 → 五个指标 → 现金流瀑布 → 12 个月收支走势 → 收入按一级 → 付款方 / 成员 / 最近到账 ─────────────
- * 收入 = 认定收入（js/core/income-taxonomy.js）；消费 = 日常 / 含住房（和花费页同一口径）；净现金流 = 收入 − 消费（投资之前）；
- * 储蓄率 = 净现金流 ÷ 收入；投资率 = 投资（性质 = 投资的现金流出）÷ 收入；资本流入单列，不算收入。花费不分人：选了某个成员时只看收入。 */
+ * 收入 = 认定收入（js/core/income-taxonomy.js）；消费 = 日常 / 含住房（和花费页同一口径）；日常结余 = 收入 − 日常支出；
+ * 储蓄率 = 日常结余 ÷ 收入；投资率 = 投资（性质 = 投资的现金流出）÷ 收入；资本流入单列，不算收入。花费不分人：选了某个成员时只看收入。 */
 /** 概览 / 类型页共用的时间范围、成员、节点（切标签不丢）；时间范围和花费页同一套：本月 / 近 3·6·9·12 个月 / 今年 / 往年 */
 export const OV = () => {
   const o = (inc().ov ||= { range: "12", person: "all", month: "", node: "" });
@@ -38,25 +38,26 @@ export function ovMonths(O) {
   const now = new Date(), trend = months.length >= 6 ? months : monthsBetween(iso(new Date(now.getFullYear(), now.getMonth() - 11, 1)), todayISO());   // 和花费页一样：6 个月以上画这段，更短看满近 12 个月
   return { w, months, trend, span: spanOfMonths([...months, ...trend]) };
 }
-/** 现金流瀑布：收入 → − 日常 − 住房 = 净现金流 → − 财务及其他 − 资本性 − 投资 = 剩余现金（表格 + 条形，读屏读表格） */
+/** 现金流瀑布（三层）：收入 − 日常支出 = 日常结余 → 资本流入 − 资本性 − 投资 − 融资还本 = 资本与资产结余 → 两层相加 = 账面现金变化（表格 + 条形，读屏读表格） */
 function waterfallHtml(F, drillW, capDrill = "") {
-  const max = Math.max(F.income + F.capBook, F.living + F.housing + F.financial + F.capital + F.investment, 1);
+  const max = Math.max(F.income + F.capBook, F.dailyOut + F.capital + F.investment + F.financing, 1);
   const bar = (v, color) => `<span class="rk-bar wf-bar" aria-hidden="true"><i style="width:${Math.max(0, Math.min(100, Math.round((Math.abs(v) / max) * 100)))}%;background:${color}"></i></span>`;
   const sd = (o) => esc(dq({ ...o, ...drillW }));
   const row = (label, v, color, { sign = "−", total = false, drill = "" } = {}) => `<tr${drill ? ` class="ch-hit-row" data-drill="${drill}" role="link" tabindex="0" aria-label="${esc(label)}"` : ""}><th scope="row">${total ? `<b>${esc(label)}</b>` : esc(label)}</th><td class="${total && v < 0 ? "down" : ""}">${total ? `<b>${fmtMoney(v)}</b>` : `${sign === "+" ? "+" : "−"}${fmtMoney(Math.abs(v))}`}</td><td class="wf-cell">${bar(v, color)}</td></tr>`;
   const B = (id) => BUCKETS.find((b) => b.id === id)?.color || SLATE;
-  return `<div class="panel"><h3 style="margin:0 0 8px">${t("现金流")}</h3><div class="ch-scroll"><table class="store-table ix-tbl wf-tbl"><caption class="sr-only">${t("现金流：收入和资本流入减去各项支出")}</caption>
+  return `<div class="panel"><h3 style="margin:0 0 8px">${t("现金流")}</h3><div class="ch-scroll"><table class="store-table ix-tbl wf-tbl"><caption class="sr-only">${t("现金流：日常结余、资本与资产结余，合起来是账面现金变化")}</caption>
     <thead><tr><th scope="col">${t("项目")}</th><th scope="col">${t("金额")}</th><th scope="col"><span class="sr-only">${t("比例")}</span></th></tr></thead><tbody>
     ${row(t("收入（认定）"), F.income, GREEN, { sign: "+" })}
     ${row(t("日常生活"), F.living, B("living"), { drill: sd({ cat: "living", nat: "operating" }) })}
     ${row(t("住房"), F.housing, B("housing"), { drill: sd({ cat: "housing", nat: "operating" }) })}
-    ${row(t("日常结余（收入 − 消费）"), F.surplus, BLUE, { total: true })}
-    ${F.financial ? row(t("财务及其他（税、保险、利息…）"), F.financial, B("financial")) : ""}
+    ${F.financial ? row(t("财务及其他（税、保险、利息、奉献…）"), F.financial, B("financial")) : ""}
+    ${row(t("① 日常结余（收入 − 日常支出）"), F.surplus, BLUE, { total: true })}
+    ${F.capBook ? row(t("资本流入（卖房卖股本金、借款、本金返还…，不算收入）"), F.capBook, SLATE, { sign: "+", drill: capDrill }) : ""}
     ${F.capital ? row(t("资本性支出（买车、装修、房产交易）"), F.capital, B("capital"), { drill: sd({ nat: "capital" }) }) : ""}
     ${row(t("投资转入"), F.investment, B("investment"), { drill: sd({ nat: "investment" }) })}
-    ${row(t("收入结余（收入 − 全部流出）"), F.incNet, BLUE, { total: true })}
-    ${F.capBook ? row(t("资本流入（卖房卖股本金、借款、本金返还…，不算收入）"), F.capBook, SLATE, { sign: "+", drill: capDrill }) : ""}
-    ${row(t("净现金流（账面：全部流入 − 全部流出）"), F.net, SLATE, { total: true })}</tbody></table></div>
+    ${F.financing ? row(t("融资还本（贷款本金，不是消费）"), F.financing, B("financial")) : ""}
+    ${row(t("② 资本与资产结余"), F.capNet, SLATE, { total: true })}
+    ${row(t("③ 账面现金变化（① + ②）"), F.net, BLUE, { total: true })}</tbody></table></div>
     ${F.capOwn ? `<p class="muted small" style="margin:6px 0 0">${t("从储蓄账户转入的 {a} 没算进来：那是自己账户之间挪钱，转出去时也没算支出。", { a: fmtMoney(F.capOwn) })}</p>` : ""}</div>`;
 }
 export function overviewTab() {
@@ -70,10 +71,12 @@ export function overviewTab() {
   const spW = String(O.range).startsWith("y:") ? { year: String(O.range).slice(2) } : months.length === 1 ? { month: months[0] } : O.range === "all" ? {} : { mlist: months.join(",") };
   const kpis = `<div class="kpis">${kpiS(t("收入（认定）"), fmtMoney(F.income), changeHtml(F.income, before), allDrill)}
     ${all ? `${kpiS(t("消费"), `${t("日常")} ${fmtMoney(F.living, true)} <span class="kpi-sub">/ ${t("含住房")} ${fmtMoney(F.consumption, true)}</span>`, `<small>${t("和花费页同一口径")}</small>`, dq({ cat: "living", nat: "operating", ...spW }))}
-      ${kpiS(t("净现金流（账面）"), `<span class="${F.net < 0 ? "down" : ""}">${fmtMoney(F.net)}</span>`, `<small>${t("全部流入 − 全部流出 · 收入结余 {a}", { a: fmtMoney(F.incNet, true) })}</small>`)}
-      ${kpiS(t("储蓄率"), pctOf(F.savingsRate), `<small>${t("存下来的（含投资）÷ 收入")}</small>`)}
+      ${kpiS(t("日常结余"), `<span class="${F.surplus < 0 ? "down" : ""}">${fmtMoney(F.surplus)}</span>`, `<small>${t("收入 − 日常支出（含税、保险、利息）")}</small>`)}
+      ${kpiS(t("资本与资产"), `<span class="${F.capNet < 0 ? "down" : ""}">${fmtMoney(F.capNet)}</span>`, `<small>${t("资本流入 − 资本性 − 投资 − 融资还本")}</small>`)}
+      ${kpiS(t("账面现金变化"), `<span class="${F.net < 0 ? "down" : ""}">${fmtMoney(F.net)}</span>`, `<small>${t("日常结余 + 资本与资产")}</small>`)}
+      ${kpiS(t("储蓄率"), pctOf(F.savingsRate), `<small>${t("日常结余 ÷ 收入")}</small>`)}
       ${kpiS(t("投资率"), pctOf(F.investRate), `<small>${t("投资 {a} ÷ 收入", { a: fmtMoney(F.investment, true) })}</small>`, dq({ nat: "investment", ...spW }))}` : ""}</div>
-    ${all ? "" : `<p class="muted small" role="status">${t("花费不分人：选「全家」才会显示消费、净现金流、储蓄率和投资率。")}</p>`}`;
+    ${all ? "" : `<p class="muted small" role="status">${t("花费不分人：选「全家」才会显示消费、结余、储蓄率和投资率。")}</p>`}`;
   // 收入按一级（排行条，带占比）；资本流入单列
   const l1Items = INC_L1S.filter((g) => g.income).map((g) => ({ name: `${g.icon} ${t(g.name)}`, color: g.color, value: incNodeSum(IA, g.id), drill: incDrill({ kind: `g:${g.id}`, ...w, person: O.person }) }));
   const breakdown = `<div class="panel chart-panel"><h3>${t("收入构成（{r}）", { r: spanLabel(O.range) })}</h3>${window.Charts ? window.Charts.hbars({ items: l1Items, fmt: fmtMoney, title: t("收入按一级分类"), empty: t("这段时间没有认定收入") }) : ""}
