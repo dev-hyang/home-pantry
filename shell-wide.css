@@ -13,7 +13,7 @@
 
   /* 内容列：在导航栏右边的空间里居中 */
   main { max-width: var(--col-w); margin: 0 0 0 calc(var(--side-w) + max(0px, (100vw - var(--side-w) - var(--col-w)) / 2)); padding-bottom: 48px; }
-  body:has(.prof-wide) main { max-width: var(--col-w); }
+  body:has(.prof-wide) main#main { max-width: var(--col-w); }
 
   /* 导航栏 */
   .tabs { top: var(--topbar-h); right: auto; bottom: 0; width: var(--side-w); box-sizing: border-box; display: flex; flex-direction: column; justify-content: flex-start; gap: 2px;
@@ -47,4 +47,10 @@
   .side-tree .npop-ico { width: 20px; font-size: 15px; }
   .side-tree .npop-ck { display: none; }
   .tabs .side-tree .npop-item[aria-current="page"] { background: var(--surface-2); color: var(--ink); font-weight: 700; }
+  /* 房屋资料 / 车辆资料：分区目录挪到右侧（吸顶的「本页目录」），左边已经有导航栏了；卡片占左边整列 */
+  body:has(.prof-wide) .topbar-inner { max-width: none; }
+  .prof-wide { grid-template-columns: minmax(0, 1fr) 220px; }
+  .prof-wide > .prof-grid { grid-column: 1; grid-row: 1; }
+  .prof-wide > .prof-nav { grid-column: 2; grid-row: 1; top: calc(var(--topbar-h) + 16px); }
+  .prof-card { scroll-margin-top: calc(var(--topbar-h) + 16px); }
 }

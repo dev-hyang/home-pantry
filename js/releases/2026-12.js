@@ -2,6 +2,9 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在当月文件最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-04.9", title: { zh: "房屋资料、车辆资料页：分区目录挪到右侧", en: "Home and vehicle profile pages: the section index moves to the right" }, items: [
+    { k: "better", zh: "电脑宽屏时，房屋资料和车辆资料页的分区目录（含「录入补全」「记保养」「问咩咩」）挪到右边，滚动时跟着页面；左边是全站导航栏，卡片占中间整列，三块不再挤在一起。", en: "On a wide screen, the section index on the home and vehicle profile pages (with Add from report, Log service and Ask Y) sits on the right and follows as you scroll; the left holds the site sidebar and the cards fill the middle." },
+  ] },
   { v: "2026-12-04.8", title: { zh: "电脑宽屏：页面目录直接展开在左侧导航栏里，不再有「目录」按钮", en: "On a wide screen, the page tree opens right in the left sidebar; no more Index button" }, items: [
     { k: "better", zh: "电脑宽屏时，当前区域下面直接展开它的页面目录（房屋有房产、汽车、买卖计划、注意事项，财务、储藏、我的也一样），当前页高亮，点就能去。", en: "On a wide screen, the current area opens its page tree under it in the sidebar (Home: homes, vehicles, plans, alerts; likewise Money, Pantry and Me). The current page is highlighted." },
     { k: "better", zh: "页面标题行的「目录」按钮在宽屏上去掉了（财务页因为里面还有打印、导出，保留）。手机和窄屏不变。", en: "The Index button in page headers is gone on a wide screen (kept on Money pages, where it also holds print and export). Phones and narrow windows are unchanged." },
