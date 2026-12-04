@@ -12,12 +12,23 @@ function place(box) {
   box.hidden = !box.innerHTML || !cur;
   if (cur) { if (cur.nextElementSibling !== box) cur.after(box); } else if (box.parentNode !== tabs) tabs?.append(box);
 }
+/** 宽屏上页头只剩「页面名」当标题：页面里紧跟着的第一个标题（h2 / h3）如果就是同一个名字，就把页头藏起来，免得同一个名字出现两遍 */
+function dedupeHead() {
+  const head = document.querySelector("#main .sec-head"); if (!head) return;
+  const title = head.querySelector(".sec-path")?.textContent.replace(/\s+/g, " ").replace(/^[\s/]+/, "").trim();
+  const h = [...document.querySelectorAll("#main h2, #main h3")].find((x) => !head.contains(x));
+  if (!h || !title) { head.removeAttribute("data-dup"); return; }
+  const c = h.cloneNode(true); c.querySelectorAll(".ui-hint, small").forEach((x) => x.remove());
+  const last = title.split("/").pop().trim(), same = c.textContent.replace(/\s+/g, " ").replace(/^[^\p{L}\p{N}]+/u, "").trim() === last;
+  if (same) head.setAttribute("data-dup", ""); else head.removeAttribute("data-dup");
+}
 export function syncSideTree() {
   const tabs = tabsEl(); if (!tabs) return;
   let box = document.getElementById("sideTree");
   if (!box) { box = document.createElement("div"); box.id = "sideTree"; box.className = "side-tree"; box.hidden = true; }
   box.innerHTML = sideTreeHtml();
   place(box);
+  dedupeHead();
 }
 if (typeof document !== "undefined") {
   window.addEventListener("sidetree", syncSideTree);

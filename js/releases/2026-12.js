@@ -2,6 +2,10 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在当月文件最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-04.11", title: { zh: "电脑宽屏：页面顶上不再重复整条路径", en: "Wide screen: pages no longer repeat the whole path at the top" }, items: [
+    { k: "better", zh: "左侧导航栏已经显示「在哪一页」，所以宽屏上财务、采购页顶上的路径行去掉了；房屋、储藏、我的的页面只留当前页的名字当标题。", en: "The sidebar already shows where you are, so on a wide screen the path row is gone on Money and Shopping pages, and Home, Pantry and Me pages keep just the page name as the title." },
+    { k: "better", zh: "更深一层的页面（设备详情、表单、保养记录等）仍保留面包屑，字号缩小，用来返回上一级。手机和窄屏不变。", en: "Deeper pages (equipment details, forms, service logs) keep their breadcrumb in a smaller size for going back. Phones and narrow windows are unchanged." },
+  ] },
   { v: "2026-12-04.10", title: { zh: "电脑宽屏：左侧导航栏字号和宽度调整，内容铺满整个窗口", en: "Wide screen: sidebar type and width tuned; content fills the whole window" }, items: [
     { k: "better", zh: "左侧导航栏加宽，区域名（今日、储藏…）用大一号加粗，页面目录用小一号常规字，当前页只用底色和颜色标出来，不再比别的大；名字也不容易换行了。", en: "The sidebar is wider. Area names are larger and bold, the page list is smaller and regular, and the current page is marked by color only. Names wrap less." },
     { k: "better", zh: "宽屏上内容不再挤在中间一小条：铺满导航栏右边的整个窗口，卡片多排几列；表单仍保持适合填写的宽度。手机和窄屏不变。", en: "On a wide screen the content no longer sits in a narrow strip: it fills the window beside the sidebar and cards flow into more columns. Forms keep a comfortable width. Phones and narrow windows are unchanged." },

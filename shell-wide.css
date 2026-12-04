@@ -57,6 +57,21 @@
   .hv-grid { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
   main .form-page { max-width: 880px; }
 
+  /* ── 面包屑：侧栏已经展开了「在哪一页」，页面顶上不再重复整条路径 ──
+     · 财务 / 采购各页：路径行去掉（下面的标题行就是页面名）；
+     · 房屋 / 储藏 / 我的的页头（原来只有路径）：只留最后一层当页面标题，大一点；
+     · 页面自己已有标题或分区标题的（房屋 / 汽车 / 房屋资料）：整条去掉；
+     · 更深一层的页面（设备详情、表单、保养记录…）：侧栏表达不了，面包屑保留，字号缩小当「返回路径」。 */
+  .fin-path { display: none; }
+  .sec-head { margin: -6px -32px 8px; padding: 2px 32px; }
+  .sec-head .sec-path { font-size: 22px; }
+  .sec-head .sec-path:has(a) { font-size: 0; }   /* 有上级链接的：藏起上级和「 / 」，只留最后一层 */
+  .sec-head[data-dup] { display: none; }   /* 页面自己的标题和页头同名（js/app/side-tree.js 标的）：藏页头 */
+  .sec-head .sec-path a { display: none; }
+  .sec-head .sec-path b { font-size: 22px; }
+  body:has(.prof-wide) .sec-head, body:has(.hv-list) .sec-head { display: none; }
+  .crumb { font-size: 13px; margin-bottom: 12px; }
+
   /* 房屋资料 / 车辆资料：分区目录挪到右侧（吸顶的「本页目录」），左边已经有导航栏了；卡片占左边整列 */
   body:has(.prof-wide) .topbar-inner { max-width: none; }
   .prof-wide { grid-template-columns: minmax(0, 1fr) 220px; }
