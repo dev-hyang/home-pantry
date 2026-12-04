@@ -1,4 +1,5 @@
 /* 设备详情的枢纽页和车辆概览：分区、统计、交易行、摘要。 */
+import { vehicleChips, vehicleFactRows } from "./info-card.js";
 import { ASSET_SECTIONS, supplyRows, vehBillsStat } from "./asset-supplies.js";
 import { vehicleSpotsStat } from "./vehicle-places.js";
 import { vehicleFacts } from "./asset-facts.js";
@@ -68,9 +69,6 @@ export function vehicleOverview(a, root) {
   const pcts = vehSections().map((s) => st[s.id]().pct).filter((x) => x != null), pct = pcts.length ? Math.round(pcts.reduce((x, y) => x + y, 0) / pcts.length) : 0;
   const tile = (url, icon, title, stat, desc, bar = null) => `<a class="hv-card hn-tile" href="${esc(url)}"><span class="hv-ico" aria-hidden="true">${icon}</span>
       <span class="hv-txt"><b>${esc(title)}</b>${stat ? `<small class="hn-stat">${esc(stat)}</small>` : ""}<small>${esc(desc)}</small>${bar != null ? `<span class="mprog"><i style="width:${bar}%"></i></span>` : ""}</span></a>`;
-  const fact = (k, val) => (val ? `<div class="fact wide"><dt>${k}</dt><dd>${val}</dd></div>` : "");
-  const facts = [fact(t("车牌"), v.plate ? esc(v.plate) : ""), fact(t("里程"), a.nowMiles != null ? t("约 {n} {u}", { n: fmt(a.nowMiles), u: distUnit() }) : ""),
-    fact(t("牌照到期"), v.registration_due ? fmtDate(v.registration_due) : ""), fact(t("车险"), ins.provider ? esc([ins.provider, ins.to ? t("到期 {d}", { d: fmtDate(ins.to) }) : ""].filter(Boolean).join(" · ")) : "")].join("");
   const mine = state.enriched.filter(inSpace("house")).filter((x) => x.owner_asset_id === a.id), low = mine.filter((x) => x.status !== "ok").length;
   const d = openVehicleDeal(a.id), dts = d ? dealTasks(d).filter((x) => !x.skipped) : [];
   const nFix = C().fixesOf(a.type).length;
@@ -79,9 +77,10 @@ export function vehicleOverview(a, root) {
     <div class="house-card">
       <div class="house-head"><span class="house-ico" aria-hidden="true">${pt?.icon || "🚗"}</span><div class="grow"><h2 class="house-name">${esc(assetName(a))}</h2></div>
         <span class="head-acts">${moreMenu([{ label: t("详情"), href: `${base}?sec=profile`, first: true }, { label: t("记保养"), href: `${base}?log=1` }, { label: t("问咩咩"), href: `${href("house", "fix")}?asset=${a.id}` }, { label: t("删除"), action: "asset-delete", danger: true }])}</span></div>
-      ${assetSummary(a)}
+      <div class="status-line in-card">${vehicleChips(a)}</div>
+      ${assetSummary(a, true)}
       <p class="muted house-sub">${esc([a.manufacture_year, a.brand, a.model].filter(Boolean).join(" "))}</p>
-      ${facts ? `<dl class="fact-grid one">${facts}</dl>` : ""}
+      <dl class="fact-grid one">${vehicleFactRows(a)}</dl>
     </div>
     <div class="hv-grid hn-grid" style="margin-top:14px">
       ${tile(`${base}?sec=profile`, "🚘", t("车辆资料"), t("完成度 {p}%", { p: pct }), t("基本信息、车牌与里程、证照、车险、年份、备注"), pct)}
@@ -124,10 +123,10 @@ function vehDealRow(a) {
   else desc = t("要卖车时从这里开始：估价、收款、拆车牌、已售通知") + (hist ? ` · ${t("{n} 笔历史交易", { n: hist })}` : "");
   return hubRow({ href: `${href("house", "deal")}?asset=${a.id}`, icon: "🤝", title: t("买卖 / 归还"), desc, badge });
 }
-function assetSummary(a) {
+function assetSummary(a, skipStatus = false) {
   const sb = SERVICE_BADGE[a.service], wb = WARRANTY_BADGE[a.warranty];
   const bits = [
-    isVehicle(a) && vehStatusBadge(a),
+    isVehicle(a) && !skipStatus && vehStatusBadge(a),
     a.followUp && `<span class="badge b-out">${t("检查：{r}", { r: t(C().RESULTS[a.followUp.result]) })}</span>`,
     sb.label && (!isVehicle(a) || V().inService(a)) && `<span class="badge ${sb.cls}">${t(sb.label)}${a.next && a.service !== "unknown" ? t(" · 下次 {d}", { d: fmtDate(a.next) }) : ""}</span>`,
     wb.label && `<span class="badge ${wb.cls}">${t(wb.label)}${a.warranty_until ? ` · ${fmtDate(a.warranty_until)}` : ""}</span>`,

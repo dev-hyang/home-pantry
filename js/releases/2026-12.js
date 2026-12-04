@@ -2,6 +2,10 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在当月文件最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-03.6", title: { zh: "车辆概览、房产页、汽车页的卡片和房屋首页统一", en: "Vehicle overview, Homes and Vehicles pages now use the same cards as the house home" }, items: [
+    { k: "better", zh: "车辆概览顶部的信息卡补上状态、动力和「下次保养」，格式和房屋信息卡一致。", en: "The vehicle overview card now shows status, powertrain and next service, in the same layout as the home card." },
+    { k: "better", zh: "「房产」「汽车」两页里现有的房产和车辆，也用和房屋首页一样的卡片：电脑上信息完整，手机上精简一行。", en: "The Homes and Vehicles pages use the same cards as the house home: full details on a computer, one compact line on a phone." },
+  ] },
   { v: "2026-12-03.5", title: { zh: "房屋首页：每套房产、每辆车一张信息卡", en: "House home: an info card for every home and vehicle" }, items: [
     { k: "new", zh: "房屋首页顶部多了「房产与车辆」：每套房产、每辆车一张卡，电脑上能直接看到保险、牌照、保养等关键信息，点一下进概览。", en: "The house home now starts with Homes and vehicles: one card each, showing insurance, registration, service and more on a computer. Tap to open the overview." },
     { k: "new", zh: "车辆卡和房产卡格式一致，并排时大小相近；手机上收成一行的精简卡，不占地方。", en: "Vehicle and home cards share one layout so they line up; on a phone they shrink to a compact one-line card." },

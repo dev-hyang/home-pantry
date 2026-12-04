@@ -94,7 +94,8 @@ export function viewPropertyList() {
 export function viewHouseProps() {
   const { props, houseCard, archivedCard, addCard, ended, archived } = kit();
   return sec(`<section class="hv-sec" aria-label="${esc(t("房产"))}"><div class="section-head"><h3>${t("房产")}</h3><p>${t("点一套房产进入它的概览")}</p></div>
-    <div class="hv-grid">${props.map(houseCard).join("")}${state.editProperty === "new" || !canManageHome() ? "" : addCard(`href="${esc(href("house", "profile"))}?sec=type&newprop=1"`, t("添加房产"), t("自住、出租或租住的房子都可以"))}</div>
+    ${props.length ? `<div class="info-grid">${props.map(propertyInfoCard).join("")}</div>` : ""}
+    <div class="hv-grid">${state.editProperty === "new" || !canManageHome() ? "" : addCard(`href="${esc(href("house", "profile"))}?sec=type&newprop=1"`, t("添加房产"), t("自住、出租或租住的房子都可以"))}</div>
     ${ended.length ? `<details class="asset-ended"><summary>${t("已结束的房产")} <small>${t("{n} 套，已卖出或已退租；档案、账单和记录保留", { n: ended.length })}</small></summary><div class="hv-grid">${ended.map(houseCard).join("")}</div></details>` : ""}
     ${archived.length ? `<details class="asset-ended"><summary>${t("已归档的房产")} <small>${t("{n} 套，不再持有或租住；资料、账单、设备都保留，可随时恢复", { n: archived.length })}</small></summary><div class="hv-grid">${archived.map(archivedCard).join("")}</div></details>` : ""}</section>`);
 }
@@ -102,7 +103,8 @@ export function viewHouseProps() {
 export function viewHouseCars() {
   const { vehicles, vCard, addCard } = kit();
   return sec(`<section class="hv-sec" aria-label="${esc(t("汽车"))}"><div class="section-head"><h3>🚗 ${t("汽车")}</h3></div>
-    <div class="hv-grid">${vehicles.map(vCard).join("")}${addCard(`href="${esc(href("asset", "new"))}?type=vehicle_gas&wiz=1"`, t("添加车辆"), t("记下你已经有的车：油车、混动、纯电都可以"))}</div>
+    ${vehicles.length ? `<div class="info-grid">${vehicles.map(vehicleInfoCard).join("")}</div>` : ""}
+    <div class="hv-grid">${addCard(`href="${esc(href("asset", "new"))}?type=vehicle_gas&wiz=1"`, t("添加车辆"), t("记下你已经有的车：油车、混动、纯电都可以"))}</div>
     ${pastVehiclesSection(pastVehicles())}</section>`);
 }
 /** 注意事项页（#/house/alerts）：各房产和车辆要处理的事，按类别看（原房屋首页的待办面板） */

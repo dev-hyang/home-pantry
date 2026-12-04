@@ -56,20 +56,32 @@ export function propertyInfoCard(p) {
     flag: flags[0] ? (flags.length > 1 ? t("{n} 件待处理", { n: flags.length }) : flags[0]) : "" });
 }
 
-/** 车辆卡：状态 / 动力 + 车牌与里程、牌照到期、车险、下次保养 */
-export function vehicleInfoCard(a) {
-  const v = a.vehicle || {}, ins = v.insurance || {}, pt = V().POWERTRAINS?.[a.type], st = V().STATUS?.[vehStatus(a)], deal = openVehicleDeal(a.id);
-  const sub = [a.manufacture_year, a.brand, a.model].filter(Boolean).join(" ");
+/** 车辆的标签行：状态 / 动力（有进行中的买卖再加一个） */
+export function vehicleChips(a) {
+  const pt = V().POWERTRAINS?.[a.type], st = V().STATUS?.[vehStatus(a)], deal = openVehicleDeal(a.id);
+  return [chip(t("状态"), t(st?.name || "")), chip(t("动力"), t(pt?.name || "")), deal ? chip(t("买卖"), t("进行中"), "b-soon") : ""].join("");
+}
+/** 车辆的 4 行信息：[名, HTML]（车牌 / 里程、牌照到期、车险、下次保养） */
+export function vehicleLines(a) {
+  const v = a.vehicle || {}, ins = v.insurance || {};
   const miles = a.nowMiles != null ? t("约 {n} {u}", { n: fmt(a.nowMiles), u: distUnit() }) : "";
   const plateHtml = [v.plate ? esc(v.plate) : "", miles ? esc(miles) : ""].filter(Boolean).join(" · ") || unset();
   const insHtml = ins.provider || ins.to ? [ins.provider ? esc(ins.provider) : "", dueText(ins.to)].filter(Boolean).join(" · ") : unset();
   const next = a.vSoonest ? `${esc(t(a.vSoonest.name))}${a.vSoonest.next ? ` · ${esc(fmtDate(a.vSoonest.next))}` : ""}` : `<span class="muted">${esc(t("记一次保养后开始算"))}</span>`;
+  return [[`🚘 ${t("车牌 / 里程")}`, plateHtml], [`📄 ${t("牌照到期")}`, v.registration_due ? dueText(v.registration_due) : unset()], [`🛡️ ${t("车险")}`, insHtml], [`🛠️ ${t("下次保养")}`, next]];
+}
+/** 车辆概览页的信息行（<dl> 里面的内容） */
+export const vehicleFactRows = (a) => vehicleLines(a).map(([k, v]) => fact(k, v)).join("");
+
+/** 车辆卡：状态 / 动力 + 车牌与里程、牌照到期、车险、下次保养 */
+export function vehicleInfoCard(a) {
+  const v = a.vehicle || {}, ins = v.insurance || {}, pt = V().POWERTRAINS?.[a.type];
+  const sub = [a.manufacture_year, a.brand, a.model].filter(Boolean).join(" ");
   const flags = [];
   if (a.service === "overdue" || a.service === "due") flags.push(a.service === "overdue" ? t("保养已逾期") : t("该保养了"));
   if (dueLevel(v.registration_due)) flags.push(t("牌照快到期"));
   if (dueLevel(ins.to)) flags.push(t("车险快到期"));
   return shell({ kind: "vehicle", icon: pt?.icon || "🚗", name: assetName(a), link: href("asset", a.id), sub,
-    chips: [chip(t("状态"), t(st?.name || "")), chip(t("动力"), t(pt?.name || "")), deal ? chip(t("买卖"), t("进行中"), "b-soon") : ""].join(""),
-    lines: [[`🚘 ${t("车牌 / 里程")}`, plateHtml], [`📄 ${t("牌照到期")}`, v.registration_due ? dueText(v.registration_due) : unset()], [`🛡️ ${t("车险")}`, insHtml], [`🛠️ ${t("下次保养")}`, next]],
+    chips: vehicleChips(a), lines: vehicleLines(a),
     flag: flags[0] ? (flags.length > 1 ? t("{n} 件待处理", { n: flags.length }) : flags[0]) : "" });
 }
