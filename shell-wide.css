@@ -64,6 +64,12 @@
   .hv-grid { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
   main .form-page { max-width: 880px; }
 
+  /* ── 记录行：宽屏上行很长，名字在最左、数量 / 金额 / 按钮在最右，中间一大片空白，眼睛对不上；
+     长列表改成「够宽就分两栏」（每栏至少 500px，窄一点的电脑仍是一栏），每栏里名字和操作离得近，行也稍高一点、悬停有底色。 ── */
+  :is(.inv-list, .bill-list, .fa-list) { display: grid; grid-template-columns: repeat(auto-fill, minmax(500px, 1fr)); column-gap: 32px; }
+  :is(.inv-list, .bill-list, .fa-list) > .ui-row { min-height: 60px; }
+  :is(.bill-list, .fa-list) > .ui-row:hover { background: color-mix(in srgb, var(--surface-2) 60%, var(--surface)); }
+
   /* ── 面包屑：侧栏已经展开了「在哪一页」，页面顶上不再重复整条路径 ──
      · 财务 / 采购各页：路径行去掉（下面的标题行就是页面名）；
      · 房屋 / 储藏 / 我的的页头（原来只有路径）：只留最后一层当页面标题，大一点；

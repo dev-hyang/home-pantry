@@ -2,6 +2,9 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在当月文件最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-04.13", title: { zh: "电脑宽屏：长列表分两栏，名字和操作离得近", en: "Wide screen: long lists flow into two columns" }, items: [
+    { k: "better", zh: "电脑宽屏上，库存物品、全部账单、贷款和资产的列表，窗口够宽时分成两栏，名字和右边的数量、金额、按钮离得近，不用眼睛从屏幕左边扫到右边。窗口不够宽仍是一栏，手机不变。", en: "On a wide screen, the lists of items, bills, loans and assets split into two columns when there is room, so names sit close to their quantities, amounts and buttons. Narrower windows keep one column; phones are unchanged." },
+  ] },
   { v: "2026-12-04.12", title: { zh: "电脑宽屏：右下角的「＋」带上名字", en: "Wide screen: the round + button now says what it does" }, items: [
     { k: "better", zh: "电脑宽屏上，各页右下角的圆形「＋」变成带名字的按钮（添加物品、添加账单、记一笔缴费…），一眼就知道点了会做什么。手机和窄屏仍是圆形「＋」。", en: "On a wide screen the round + button in the corner becomes a labeled button (Add item, Add bill, Log a payment…). Phones and narrow windows keep the round +." },
   ] },
