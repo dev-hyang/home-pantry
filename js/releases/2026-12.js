@@ -2,6 +2,11 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在当月文件最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-03.5", title: { zh: "房屋首页：每套房产、每辆车一张信息卡", en: "House home: an info card for every home and vehicle" }, items: [
+    { k: "new", zh: "房屋首页顶部多了「房产与车辆」：每套房产、每辆车一张卡，电脑上能直接看到保险、牌照、保养等关键信息，点一下进概览。", en: "The house home now starts with Homes and vehicles: one card each, showing insurance, registration, service and more on a computer. Tap to open the overview." },
+    { k: "new", zh: "车辆卡和房产卡格式一致，并排时大小相近；手机上收成一行的精简卡，不占地方。", en: "Vehicle and home cards share one layout so they line up; on a phone they shrink to a compact one-line card." },
+    { k: "better", zh: "下面的房产、汽车、买卖计划、注意事项改成整行入口，一行一个。", en: "Homes, Vehicles, Buy / sell plans and Alerts below are now full-width rows, one per line." },
+  ] },
   { v: "2026-12-03.4", title: { zh: "撤销录入更准：新建的物品也按编号找回", en: "More accurate undo: newly created items are matched exactly" }, items: [
     { k: "better", zh: "撤销一次录入时，新建的物品不再按名字去找，而是直接对应当时建的那一件，不会弄错。", en: "Undoing an entry now targets the exact item that was created, instead of matching by name." },
   ] },

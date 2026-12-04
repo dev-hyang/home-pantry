@@ -5100,3 +5100,32 @@ body:has(.ui-seq[data-variant="bar"]) .to-top { display: none; }
 /* 撤销这次录入弹窗：勾选框和文字同一行 */
 .ask-undo-batch .check-inline { display: flex; flex-direction: row; align-items: flex-start; gap: 10px; min-height: 44px; padding: 6px 0; }
 .ask-undo-batch .check-inline input { flex: none; margin-top: 3px; }
+
+/* 房屋首页（house-menu.js）：信息卡网格 + 整行目录。信息卡外观沿用 .house-card / .house-link-card，宽屏完整、手机精简（同一份 HTML） */
+.hv-info, .hv-entries { margin: 0 0 18px; }
+.hv-info > .section-head, .hv-entries > .section-head { margin: 0 0 10px; }
+.info-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+.info-card { display: flex; flex-direction: column; min-width: 0; }
+.info-card .house-head { align-items: center; }
+.info-card .house-name { font-size: 17px; margin: 0; overflow-wrap: anywhere; }
+.info-card .ic-sub { margin: 2px 0 0; font-size: 13px; overflow-wrap: anywhere; }
+.info-card .ic-flag { flex: none; align-self: flex-start; }
+/* 手机精简：只留 图标 + 名称 + 一行 + 待处理数；整张卡仍是 ≥ 64px 的单击区 */
+@media (max-width: 899px) {
+  .info-card { padding: 10px 14px; min-height: 64px; justify-content: center; }
+  .info-card .ic-chips, .info-card .ic-facts { display: none; }
+  .info-card .house-ico { width: 40px; height: 40px; font-size: 24px; }
+  .info-card .ic-sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }   /* 一行：房产卡和车辆卡一样高 */
+  .hv-row .hv-desc { display: none; }   /* 手机上只留标题和一行统计 */
+}
+@media (min-width: 900px) {
+  .info-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: stretch; }
+  .info-card .ic-facts { margin-top: auto; }
+}
+/* 整行目录：一行一个入口，右边 › */
+.hv-rows { list-style: none; margin: 0; padding: 0 16px; }
+.hv-row > a { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 0; color: inherit; text-decoration: none; }
+.hv-row > a:hover .hv-txt b { color: var(--pine); }
+.hv-row > a:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 8px; }
+.hv-row .hv-ico { width: 40px; height: 40px; font-size: 22px; }
+.hv-row .ui-chev { flex: none; margin-left: auto; }

@@ -5163,4 +5163,8 @@ export const EN = {
   "撤销这次录入": "Undo this entry", "入库 {a} 项，只记花费 {b} 项": "{a} stocked, {b} spend only", "库存扣回（{n} 项）": "Take stock back ({n})", "新建的物品会保留，只是数量扣回；之后手动改过的数量也会按这次的量扣。": "New items are kept, only their quantity is taken back; later manual changes are not accounted for.",
   "删除这次记的花费（{n} 笔）": "Delete the spend recorded ({n})", "购物车里对应的项恢复成待买（{n} 项）": "Put matching cart items back to to-buy ({n})", "这次还更正了之前录的 {n} 笔花费，撤销不会还原它们。": "This entry also corrected {n} earlier spend record(s); undo won't restore them.",
   "至少勾一项。": "Tick at least one.", "已撤销这次录入": "Entry undone", "有 {n} 项没撤成：{msg}。已撤的不会重复，可以再试一次。": "{n} item(s) couldn't be undone: {msg}. Nothing is undone twice; you can try again.", "读取失败：{msg}": "Couldn't load: {msg}", "这条记录已经撤销过了": "This entry was already undone",
+  "房产与车辆": "Homes and vehicles", "点一张卡进入它的概览": "Tap a card to open its overview", "目录": "Directory", "全部房产，添加、已结束 / 已归档": "All homes: add, ended / archived", "全部车辆，添加、不再用的车": "All vehicles: add, retired",
+  "没有 HOA / 物业": "No HOA / management", "已启用": "Enabled", "还没有设备": "No equipment yet", "保险已过期": "Insurance expired", "保险快到期": "Insurance expiring", "{n} 台设备待处理": "{n} equipment need attention",
+  "保养已逾期": "Service overdue", "该保养了": "Service due", "牌照快到期": "Registration expiring", "车险快到期": "Car insurance expiring", "动力": "Powertrain", "买卖": "Deal", "进行中": "In progress",
+  "车牌 / 里程": "Plate / mileage", "牌照到期": "Registration due", "下次保养": "Next service", "记一次保养后开始算": "Starts after your first service entry", "未填到期日": "No expiry date", "设备": "Equipment", "HOA / 物业": "HOA / management",
 };

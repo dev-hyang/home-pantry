@@ -19,6 +19,7 @@ import { PROFILE_SECTIONS, houseDraft, sectionStatus } from "./views.js";
 import { EMERGENCY_FIELDS, emergencyFilled } from "./house-draft.js";
 import { roomsSummary } from "./rooms-ui.js";
 import { myAssets, vehStatus } from "./asset-common.js";
+import { propertyInfoCard, vehicleInfoCard } from "./info-card.js";
 
 /** 「房间与存放位置」块上的小统计：几个房间、几个点位；还没生成就提示 */
 function roomsStat(d) {
@@ -77,14 +78,17 @@ function kit() {
   return { props, vehicles, houseCard, archivedCard, vCard, addCard, ended, archived };
 }
 const sec = (inner) => `<section class="section menu-page house-landing">${houseBar()}${inner}</section>`;
-/** 房屋首页：四个一级目录页的入口（房产 · 汽车 · 买卖计划 · 注意事项），点进去是各自的目录页 */
+/** 房屋首页：上面是每套房产 / 每辆车的信息卡（整张点进概览，宽屏完整、手机精简），下面是四个一级目录页的入口（整行记录：房产 · 汽车 · 买卖计划 · 注意事项） */
 export function viewPropertyList() {
   const { props, vehicles } = kit(), n = houseAlerts().length;
-  const entry = (url, icon, title, stat, desc) => `<a class="hv-card" href="${esc(url)}"><span class="hv-ico" aria-hidden="true">${icon}</span><span class="hv-txt"><b>${esc(title)}</b><small>${esc(stat)}</small><small>${esc(desc)}</small></span></a>`;
-  return sec(`<div class="hv-grid">${entry(href("house", "properties"), "🏠", t("房产"), t("{n} 套", { n: props.length }), t("点一套房产进入它的概览"))}
-    ${entry(href("house", "cars"), "🚗", t("汽车"), t("{n} 辆", { n: vehicles.length }), t("车辆资料、保养、账单、交易"))}
-    ${entry(href("house", "plan"), "🧭", t("买卖计划"), t("买房 / 买车 / 卖房 / 卖车"), t("还没买 / 卖：先看指南、列清单"))}
-    ${entry(href("house", "alerts"), "🔔", t("注意事项"), n ? t("{n} 件待处理", { n }) : t("都处理好了 ✓"), t("设备保养、季节任务、交易、耗材 · HOA · 保险"))}</div>`);
+  const row = (url, icon, title, stat, desc) => `<li class="ui-row hv-row" data-variant="record"><a href="${esc(url)}"><span class="hv-ico" aria-hidden="true">${icon}</span><span class="hv-txt"><b>${esc(title)}</b><small>${esc(stat)}</small><small class="hv-desc">${esc(desc)}</small></span><span class="ui-chev" aria-hidden="true">›</span></a></li>`;
+  const cards = [...props.map(propertyInfoCard), ...vehicles.map(vehicleInfoCard)].join("");
+  return sec(`${cards ? `<section class="hv-info" aria-label="${esc(t("房产与车辆"))}"><div class="section-head"><h3>${t("房产与车辆")}</h3><p>${t("点一张卡进入它的概览")}</p></div><div class="info-grid">${cards}</div></section>` : ""}
+    <section class="hv-entries" aria-label="${esc(t("目录"))}"><div class="section-head"><h3>${t("目录")}</h3></div><ul class="panel hv-rows">
+      ${row(href("house", "properties"), "🏠", t("房产"), t("{n} 套", { n: props.length }), t("全部房产，添加、已结束 / 已归档"))}
+      ${row(href("house", "cars"), "🚗", t("汽车"), t("{n} 辆", { n: vehicles.length }), t("全部车辆，添加、不再用的车"))}
+      ${row(href("house", "plan"), "🧭", t("买卖计划"), t("买房 / 买车 / 卖房 / 卖车"), t("还没买 / 卖：先看指南、列清单"))}
+      ${row(href("house", "alerts"), "🔔", t("注意事项"), n ? t("{n} 件待处理", { n }) : t("都处理好了 ✓"), t("设备保养、季节任务、交易、耗材 · HOA · 保险"))}</ul></section>`);
 }
 /** 房产目录页（#/house/properties）：每套房产一张卡，点进它的概览；已结束 / 已归档的收在下面 */
 export function viewHouseProps() {
