@@ -2,6 +2,10 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在当月文件最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-04.18", title: { zh: "记大额花费时，问清楚是「修」还是「换」", en: "Big purchases now ask: repair or replace?" }, items: [
+    { k: "better", zh: "记较大的家用花费时，会问这是整台更换 / 新装 / 装修改造（算资本性），还是修理、补洞刷墙、换零件滤网、小件更换（算日常）。比如抽油烟机：整台换新算资本性，换滤网或修一修算日常。", en: "When you record a larger home expense you are asked whether it is a whole-unit replacement, new install or renovation (capital), or a repair, patching and painting, parts, filters or a small replacement (everyday). For a range hood: a whole new unit is capital; a filter or a repair is everyday." },
+    { k: "better", zh: "记花费表单里「经济性质」的说明改成了这条规则，一般按分类默认就好。", en: "The help text under Economic nature on the spend form now explains this rule; usually just keep the category default." },
+  ] },
   { v: "2026-12-04.17", title: { zh: "收支总览：一眼看清账上真正结余多少", en: "Income & spending: see at a glance what you really have left" }, items: [
     { k: "new", zh: "收支总览首屏换成三个数：日常结余（收入 − 日常支出，税、保险、利息也算）、资本与资产（买卖房子股票、借款还本的账）、账面现金变化（两者相加）。规划看第一个，对账看第三个。", en: "The overview now shows three numbers: everyday surplus (income minus everyday spending, including tax, insurance and interest), capital and assets (buying or selling property and stocks, borrowing and repaying), and the net cash change (the two added up). Plan with the first, reconcile with the third." },
     { k: "better", zh: "还贷款的本金不再当成消费，单独一行；现金流表、收支对比和导出的报告都按这个口径。", en: "Loan principal repayments are no longer counted as consumption and get their own row; the cash-flow table, comparison and exports use the same method." },

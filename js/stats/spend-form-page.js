@@ -70,7 +70,7 @@ export function spendFormPage(P) {
         <label ${fsec("pay", sec)}>${t("商店 / 收款方")}<input name="store" maxlength="40" list="storeList" value="${esc(src?.store ?? (isEdit ? "" : lastStore()))}"></label>
         <label ${fsec("basic", sec)}>${t("日期")}<input name="date" type="date" max="${today}" value="${esc(day)}"></label>
         ${state.billsEnabled ? `<label ${fsec("pay", sec)}>${t("怎么付的")}${cardSelectHtml("card_id", card)}</label>` : ""}
-        <label ${fsec("kind", sec)}>${t("经济性质")}<select name="nature" data-nosearch title="${esc(t("日常消费 / 资本性 / 投资 / 融资 / 转账：决定算进哪些统计；一般按分类默认就行"))}">${natureOptions(src?.nature || "", { leaf: cat || undefined })}</select><small>${t("决定算进哪些统计；一般按分类默认")}</small></label>
+        <label ${fsec("kind", sec)}>${t("经济性质")}<select name="nature" data-nosearch title="${esc(t("日常消费 / 资本性 / 投资 / 融资 / 转账：决定算进哪些统计；一般按分类默认就行"))}">${natureOptions(src?.nature || "", { leaf: cat || undefined })}</select><small>${t("修理、补洞刷墙、换零件滤网、小件更换算日常；整台更换、新装、装修改造才算资本性。一般按分类默认。")}</small></label>
         ${activeProps().length ? `<label ${fsec("kind", sec)}>${t("关联房产")}<select name="property_id" data-nosearch>${propertyOptions(src?.property_id || "")}</select></label>` : ""}
         ${isEdit ? "" : `<label>${t("行程（旅行）")}<input name="trip" maxlength="30" list="tripList" value="${esc(q?.get("trip") || "")}">${tripDatalist()}</label>
         <label class="check-inline span-2" title="${esc(t("退货退款、报销收回：记成负数，统计里按净额算"))}"><input type="checkbox" name="refund"><span>${t("退款 / 报销")}</span></label>`}
