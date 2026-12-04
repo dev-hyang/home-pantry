@@ -113,7 +113,7 @@ export function vehicleProfile(a, root) {
   const ask = `${href("house", "fix")}?asset=${a.id}`;
   const nav = profNav(secs.map((s) => ({ id: s.id, icon: s.icon, name: t(s.name), sub: sts[s.id].text })), [{ icon: "🔧", label: t("记保养"), href: `${base}?log=1` }, { icon: "💬", label: t("问咩咩"), href: ask }]);
   const menu = [{ label: t("编辑"), href: `${base}?sec=${secs[0].id}` }, { label: t("记保养"), href: `${base}?log=1` }, { label: t("问咩咩"), href: ask }];
-  return `<section class="section menu-page">${assetCrumb(a, root, base, t("车辆资料"))}${profTitle(t("车辆资料"), t("每一块各自编辑、各自保存"), menu)}<div class="prof-wide">${nav}<div class="prof-grid">${cards}</div></div></section>`;
+  return `<section class="section menu-page">${assetCrumb(a, root, base, t("车辆资料"))}${profTitle(t("车辆资料"), t("每一块各自编辑、各自保存"), menu, base)}<div class="prof-wide">${nav}<div class="prof-grid">${cards}</div></div></section>`;
 }
 /** 枢纽里的“交易”入口：进行中显示进度，否则按状态提示能走哪个流程 */
 function vehDealRow(a) {

@@ -5169,4 +5169,6 @@ export const EN = {
   "车牌 / 里程": "Plate / mileage", "牌照到期": "Registration due", "下次保养": "Next service", "记一次保养后开始算": "Starts after your first service entry", "未填到期日": "No expiry date", "设备": "Equipment", "HOA / 物业": "HOA / management",
   "历史房产": "Past homes", "全部房产，添加、历史 / 已归档": "All homes: add, past / archived",
   "录入补全": "Add from report",
+  "{n} 套，已卖出、已退租或已归档；档案、账单和记录保留，归档的可恢复": "{n} homes: sold, ended or archived; records and bills are kept, archived ones can be restored",
+  "已归档，账单和房屋资料都保留；可在「房产」页的「历史房产」里恢复": "Archived. Bills and the profile are kept; restore it from Past homes on the Homes page",
 };

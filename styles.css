@@ -3489,7 +3489,14 @@ span.rem-tag { cursor: default; }
    这一页的顶栏和内容一起放宽到 1120px（底部页签本来就是整条固定栏，居中，不用动）；手机不变（单列卡片，没有目录） */
 .prof-nav { display: none; }
 .prof-title { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 12px; }
-.prof-title h2 { margin: 0; font-size: 20px; font-weight: 700; }
+.prof-title h2 { margin: 0; font-size: 20px; font-weight: 700; margin-right: auto; }
+.prof-back { flex: none; width: 44px; height: 44px; margin-left: -8px; border: 0; border-radius: 50%; background: transparent; color: var(--pine); font: inherit; font-size: 30px; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+.prof-back:hover, .prof-back:active { background: var(--surface-2); }
+.prof-back:focus-visible { outline: 2px solid var(--focus, var(--pine)); outline-offset: 0; }
+.prof-title .prof-more { margin-left: auto; }
+/* 房产 / 汽车页的添加：电脑 = 标题行按钮，手机 = 右下角圆形 ＋ */
+@media (max-width: 899px) { .add-lap { display: none; } }
+@media (min-width: 900px) { .add-fab-m { display: none; } }
 @media (min-width: 1100px) { .prof-more { display: none; }   /* 宽屏时「编辑 / 录入补全」在左侧目录里 */ }
 .prof-card { scroll-margin-top: 84px; }
 @media (min-width: 900px) {

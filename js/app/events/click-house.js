@@ -131,7 +131,7 @@ export async function clickHouse(action, el, id, e) {
         if (!canManageHome()) return toast(t("只有家主可以归档或恢复房产"));
         if (!p.archived && !el.closest(".act-menu") && !armed(el, t("再点一次确认归档"))) return;
         if (!p.archived && !(await freeDefault(p))) return;
-        await Store.saveProperty({ ...p, archived: !p.archived }); toast(p.archived ? t("已恢复房产") : t("已归档，账单和房屋资料都保留；可在房屋首页「已归档的房产」恢复")); await refresh(); if (!p.archived && state.route?.section === "house") go(href("house")); return;
+        await Store.saveProperty({ ...p, archived: !p.archived }); toast(p.archived ? t("已恢复房产") : t("已归档，账单和房屋资料都保留；可在「房产」页的「历史房产」里恢复")); await refresh(); if (!p.archived && state.route?.section === "house") go(href("house")); return;
       }
       case "house-enable":
         state.houseEnabled = true; try { localStorage.setItem("hmh-house-off", "0"); } catch { /* 忽略 */ }

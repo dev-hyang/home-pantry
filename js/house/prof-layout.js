@@ -5,10 +5,11 @@ import { infoTip } from "../core/info-tip.js";
 import { moreMenu } from "../core/more-menu.js";
 import { t } from "../core/i18n.js";
 
-/** 标题行：左边标题 + 紧贴右上角的 ⓘ，右边 ⋮（只在窄屏出现，宽屏时这些操作在左侧目录里） */
-export function profTitle(title, tip, menuItems = []) {
+/** 标题行：左边「‹」返回（默认回上一页，没有上一页就去 backHref）+ 标题 + ⓘ + 紧贴右上角的 ⓘ，右边 ⋮（只在窄屏出现，宽屏时这些操作在左侧目录里） */
+export function profTitle(title, tip, menuItems = [], backHref = "") {
   const menu = moreMenu(menuItems);
-  return `<div class="prof-title"><h2>${esc(title)}${infoTip(tip, { size: "lg", align: "start" })}</h2>${menu ? `<div class="prof-more">${menu}</div>` : ""}</div>`;
+  const back = backHref ? `<button type="button" class="prof-back" data-action="nav-back" data-href="${esc(backHref)}" aria-label="${esc(t("返回"))}">‹</button>` : "";
+  return `<div class="prof-title">${back}<h2>${esc(title)}${infoTip(tip, { size: "lg", align: "start" })}</h2>${menu ? `<div class="prof-more">${menu}</div>` : ""}</div>`;
 }
 
 /** 左侧目录：sections = [{ id, icon, name, sub }]（按钮，滚到 pc-card-<id>）；actions = [{ icon, label, href }]（链接，排在最后） */

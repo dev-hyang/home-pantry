@@ -2,6 +2,11 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在当月文件最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-04.4", title: { zh: "手机上「添加」改成右下角圆形按钮；归档的房产并入历史房产；资料页的返回改成标题前的「‹」", en: "Add is a round button at the bottom right on a phone; archived homes join Past homes; Back is a ‹ before the profile title" }, items: [
+    { k: "better", zh: "房产页、汽车页：手机上「添加房产」「添加车辆」改成右下角的圆形「＋」按钮；电脑上还在标题行右边。", en: "Homes and Vehicles pages: on a phone, Add is a round + button at the bottom right; on a computer it stays in the title row." },
+    { k: "better", zh: "「已归档的房产」不再单独一块，和已卖出、已退租的一起放进「历史房产」，归档的可以在里面恢复。", en: "Archived homes no longer have their own block: they sit in Past homes with sold and ended ones, and can be restored there." },
+    { k: "better", zh: "房屋资料、车辆资料页：底部的「返回房屋概览」去掉，改成标题前面的「‹」按钮，点一下回上一页。", en: "Home and vehicle profile pages: the bottom Back to overview button is gone; a ‹ button before the title goes back one step." },
+  ] },
   { v: "2026-12-04.3", title: { zh: "房屋资料、车辆资料页：标题带说明图标，电脑上左侧目录，手机上多一个「⋯」菜单", en: "Home and vehicle profile pages: title with an info icon, a side index on a computer, a ⋯ menu on a phone" }, items: [
     { k: "better", zh: "标题「房屋资料」右上角加了小 i 图标，原来的小字说明收进里面。", en: "The title now has a small i icon, and the old line of small text moved into it." },
     { k: "better", zh: "「用验房报告更新」改名「录入补全」，电脑上放在左侧目录最后一项；手机上在标题右边的「⋯」菜单里，菜单第一项是「编辑」。", en: "\"Update from inspection report\" is now \"Add from report\": last item of the side index on a computer, in the ⋯ menu on a phone." },

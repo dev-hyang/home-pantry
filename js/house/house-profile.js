@@ -42,10 +42,10 @@ export function viewHouseProfile() {
     </section>`;
   }).join("");
   return `<section class="section menu-page">
-    ${profTitle(t("房屋资料"), first ? t("先选地区和房型，保存后其余分区随时补") : t("每一块各自编辑、各自保存"), first ? [] : [{ label: t("编辑"), href: `${href("house", "profile")}?sec=type` }, { label: report.label, href: report.href }])}
+    ${profTitle(t("房屋资料"), first ? t("先选地区和房型，保存后其余分区随时补") : t("每一块各自编辑、各自保存"), first ? [] : [{ label: t("编辑"), href: `${href("house", "profile")}?sec=type` }, { label: report.label, href: report.href }], href("house", "overview"))}
     <div class="prof-wide">${nav}<div class="prof-grid">${cards}</div></div>
     ${first ? `<p class="hint">${t("房型决定推荐什么耗材、生成哪些设备、每月有什么季节任务；其余分区（地址、保险、HOA、材料）可以之后再补。")}</p>` : ""}
-    <div class="ui-acts" style="margin-top:14px">${state.houseProfile ? `<a class="ui-btn" data-tone="ghost" href="${href("house", "overview")}">${t("返回房屋概览")}</a>` : `<a class="ui-btn" data-tone="primary" href="${href("house", "profile")}?sec=type">${t("开始：选地区和房型")}</a>`}</div>
+    ${first ? `<div class="ui-acts" style="margin-top:14px"><a class="ui-btn" data-tone="primary" href="${href("house", "profile")}?sec=type">${t("开始：选地区和房型")}</a></div>` : ""}
   </section>`;
 }
 /** 资料页每个卡片里的内容：只读摘要（没填的显示「未填」） */
