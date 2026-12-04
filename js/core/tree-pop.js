@@ -39,7 +39,7 @@ const actionRow = (x) => {
 export function treePop(nodes0, { id = "tree", label = t("目录"), actions = [], site = true } = {}) {
   const nodes = site ? siteTree(nodes0) : nodes0;   // 第一层 = 底部导航的 6 个区域（site-tree.js）
   const open = isOpen(id), acts = actions.filter(Boolean);
-  if (site && !sideNodes) sideNodes = nodes0;
+  if (site && !sideNodes) { sideNodes = nodes0; queueMicrotask(() => window.dispatchEvent(new Event("sidetree"))); }   // 页面画完后（同一轮同步代码结束）通知左侧导航栏重画
   return `<div class="fpop npop tpop${acts.length ? " has-acts" : ""}" data-fpop="${esc(id)}"${open ? " data-open" : ""}>
     <button type="button" class="fpop-btn" aria-expanded="${open}" aria-controls="fpop-${esc(id)}" aria-label="${esc(label)}" data-fpop-toggle>${ICON_MENU}<span>${esc(label)}</span></button>
     <div class="fpop-panel" id="fpop-${esc(id)}"${open ? "" : " hidden"}>

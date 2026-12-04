@@ -1,56 +1,72 @@
-/* 宽屏外壳（2026-12-04）：≥ 1100px 时，底部页签变成左侧固定导航栏（五个区域 + 待处理数字），顶栏通栏放品牌和工具，
- * 内容列放在导航栏右边居中；手机和窄屏（< 1100px）完全不受影响（底部页签、「目录」按钮照旧）。
+/* 宽屏外壳（2026-12-04）：≥ 1100px 时，底部页签变成左侧固定导航栏（五个区域 + 当前区域的页面树），顶栏通栏放品牌和工具，
+ * 内容铺满导航栏右边的整个空间（最宽 --col-w，更宽的屏幕在右边居中）；手机和窄屏（< 1100px）完全不受影响（底部页签、「目录」按钮照旧）。
  * 导航栏就是原来的 <nav class="tabs">（同一份 HTML、同一套点击 / 高亮脚本），这里只改外观，所以不会和窄屏的行为不一致。
- * --side-w = 导航栏宽，--col-w = 内容列最宽，--topbar-h = 顶栏高度（导航栏从顶栏下面开始）；窄屏时 --side-w 为 0。 */
+ * --side-w = 导航栏宽，--col-w = 内容最宽，--topbar-h = 顶栏高度（导航栏从顶栏下面开始）；窄屏时 --side-w 为 0。 */
 :root { --side-w: 0px; --col-w: 920px; --topbar-h: 0px; }
 .side-tree { display: none; }   /* 窄屏没有左侧导航栏：页面树只在宽屏里显示 */
 
 @media (min-width: 1100px) {
-  :root { --side-w: 232px; --col-w: 1040px; --topbar-h: 85px; }
+  :root { --side-w: 272px; --col-w: 1560px; --topbar-h: 85px; }
 
   /* 顶栏：通栏，品牌靠左、工具靠右 */
-  .topbar-inner { max-width: none; padding-left: 24px; padding-right: 24px; }
+  .topbar-inner { max-width: none; padding-left: 28px; padding-right: 32px; }
 
-  /* 内容列：在导航栏右边的空间里居中 */
-  main { max-width: var(--col-w); margin: 0 0 0 calc(var(--side-w) + max(0px, (100vw - var(--side-w) - var(--col-w)) / 2)); padding-bottom: 48px; }
+  /* 内容：铺满导航栏右边；比 --col-w 更宽的屏幕才居中 */
+  main { max-width: var(--col-w); margin: 0 0 0 calc(var(--side-w) + max(0px, (100vw - var(--side-w) - var(--col-w)) / 2)); padding: 24px 32px 56px; }
   body:has(.prof-wide) main#main { max-width: var(--col-w); }
 
-  /* 导航栏 */
+  /* ── 左侧导航栏：两级字号——区域 15px 加粗，页面树 14px 常规；当前页只靠底色 + 颜色 + 半粗，不放大 ── */
   .tabs { top: var(--topbar-h); right: auto; bottom: 0; width: var(--side-w); box-sizing: border-box; display: flex; flex-direction: column; justify-content: flex-start; gap: 2px;
-    padding: 16px 12px; overflow-y: auto; overscroll-behavior: contain; background: var(--surface); border-top: 0; border-right: 1px solid var(--line); z-index: 21; }
+    padding: 16px 14px 24px; overflow-y: auto; overscroll-behavior: contain; background: var(--surface); border-top: 0; border-right: 1px solid var(--line); z-index: 21; }
   .tabs::before { display: none; }
-  .tabs > a { flex-direction: row; justify-content: flex-start; gap: 12px; min-height: 44px; padding: 8px 12px; border-radius: 10px; font-size: 15px; }
-  .tabs > a span { width: 24px; font-size: 18px; text-align: center; }
-  .tabs > a[aria-current="page"] { background: var(--surface-2); }
+  .tabs > a { flex-direction: row; justify-content: flex-start; gap: 12px; min-height: 44px; padding: 8px 12px; border-radius: 10px; font-size: 15px; font-weight: 600; color: var(--ink); }
+  .tabs > a span { width: 24px; font-size: 19px; text-align: center; }
+  .tabs > a[aria-current="page"] { background: var(--surface-2); font-weight: 700; }
   .tabs > a[aria-current="page"] span { transform: none; }
   .tabs > a[aria-current="page"]::after { left: 0; bottom: auto; top: 50%; width: 3px; height: 20px; transform: translateY(-50%); }
   .tabs > a:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
   .tab-count { position: static; margin-left: auto; }
 
-  /* 原来躲底部页签的悬浮件：不用躲了，并按内容列居中（而不是整个窗口） */
-  .fab { right: max(18px, calc((100vw - var(--side-w) - var(--col-w)) / 2 + 20px)); bottom: 28px; }
-  .bill-fab { right: max(16px, calc((100vw - var(--side-w) - var(--col-w)) / 2 + 20px)); bottom: 28px; }
+  /* 当前区域下面的页面树（同「目录」按钮里那棵树）；有「本页操作」的目录按钮（财务）仍保留，其余的目录按钮不用了 */
+  .tpop:not(.has-acts) { display: none; }
+  .side-tree { display: block; margin: 2px 0 10px 22px; padding-left: 6px; border-left: 1px solid var(--line); }
+  .side-tree[hidden] { display: none; }
+  .tabs .side-tree .npop-item { flex-direction: row; justify-content: flex-start; align-items: center; gap: 8px; position: static; min-height: 38px; padding: 6px 8px; border-radius: 8px;
+    font-size: 14px; font-weight: 400; line-height: 1.35; color: var(--ink); white-space: normal; }
+  .tabs .side-tree .npop-item:hover { background: var(--surface-2); }
+  .tabs .side-tree a[aria-current="page"]::after { content: none; }
+  .tabs .side-tree .npop-item[aria-current="page"] { background: var(--surface-2); color: var(--pine); font-weight: 600; }
+  .side-tree .tpop-grp .npop-lbl, .side-tree .npop-lbl { font-size: 14px; font-weight: inherit; }
+  .side-tree .tpop-grp { font-weight: 500; }
+  .side-tree .npop-ico { flex: none; width: 20px; font-size: 15px; }
+  .side-tree .npop-ck { display: none; }
+  .side-tree .tpop-tg { width: 32px; min-height: 38px; }
+  .side-tree .tpop-kids { padding-left: 10px; }
+  .side-tree .tpop-kids .tpop-kids { padding-left: 10px; }
+
+  /* 原来躲底部页签的悬浮件：不用躲了，并按内容区居中（而不是整个窗口） */
+  .fab { right: max(24px, calc((100vw - var(--side-w) - var(--col-w)) / 2 + 32px)); bottom: 28px; }
+  .bill-fab { right: max(24px, calc((100vw - var(--side-w) - var(--col-w)) / 2 + 32px)); bottom: 28px; }
   .inv-selbar { left: calc(50% + var(--side-w) / 2); bottom: 24px; }
   .to-top { left: calc(50% + var(--side-w) / 2); bottom: 28px; }
   .toast { left: calc(50% + var(--side-w) / 2); bottom: 28px; }
-  /* 当前区域下面的页面树（同「目录」按钮里那棵树）；有「本页操作」的目录按钮（财务）仍保留，其余的目录按钮不用了 */
-  .tpop:not(.has-acts) { display: none; }
-  .side-tree { display: block; margin: 2px 0 8px 18px; padding-left: 8px; border-left: 1px solid var(--line); }
-  .side-tree[hidden] { display: none; }
-  .tabs .side-tree .npop-item { flex-direction: row; justify-content: flex-start; align-items: center; gap: 8px; position: static; min-height: 40px; padding: 6px 8px; font-size: 14px; font-weight: 500; color: var(--ink); border-radius: 8px; white-space: normal; }
-  .tabs .side-tree a[aria-current="page"]::after { content: none; }
-  .tabs .side-tree .npop-item:hover { background: var(--surface-2); }
-  .side-tree .tpop-grp { font-size: 14px; color: var(--ink); }
-  .side-tree .tpop-grp .npop-lbl { font-weight: 600; }
-  .side-tree .tpop-kids { padding-left: 12px; }
-  .side-tree .tpop-kids .tpop-kids { padding-left: 12px; }
-  .side-tree .npop-ico { width: 20px; font-size: 15px; }
-  .side-tree .npop-ck { display: none; }
-  .tabs .side-tree .npop-item[aria-current="page"] { background: var(--surface-2); color: var(--ink); font-weight: 700; }
+
+  /* ── 版式：铺满宽屏后，卡片网格多排几列，表单不拉成一条 ── */
+  .info-grid { grid-template-columns: repeat(auto-fill, minmax(460px, 1fr)); gap: 16px; }
+  .info-grid[data-one] { grid-template-columns: minmax(0, 1fr); }
+  .hv-grid { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+  main .form-page { max-width: 880px; }
+
   /* 房屋资料 / 车辆资料：分区目录挪到右侧（吸顶的「本页目录」），左边已经有导航栏了；卡片占左边整列 */
   body:has(.prof-wide) .topbar-inner { max-width: none; }
   .prof-wide { grid-template-columns: minmax(0, 1fr) 220px; }
   .prof-wide > .prof-grid { grid-column: 1; grid-row: 1; }
   .prof-wide > .prof-nav { grid-column: 2; grid-row: 1; top: calc(var(--topbar-h) + 16px); }
   .prof-card { scroll-margin-top: calc(var(--topbar-h) + 16px); }
+}
+
+/* 很宽的屏幕：资料页的卡片分两列，卡片里的信息排一列，免得一行信息拉得太长 */
+@media (min-width: 1560px) {
+  .prof-wide > .prof-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .prof-wide .fact-grid.one { grid-template-columns: minmax(0, 1fr); }
 }

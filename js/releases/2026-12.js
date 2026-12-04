@@ -2,6 +2,11 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在当月文件最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-04.10", title: { zh: "电脑宽屏：左侧导航栏字号和宽度调整，内容铺满整个窗口", en: "Wide screen: sidebar type and width tuned; content fills the whole window" }, items: [
+    { k: "better", zh: "左侧导航栏加宽，区域名（今日、储藏…）用大一号加粗，页面目录用小一号常规字，当前页只用底色和颜色标出来，不再比别的大；名字也不容易换行了。", en: "The sidebar is wider. Area names are larger and bold, the page list is smaller and regular, and the current page is marked by color only. Names wrap less." },
+    { k: "better", zh: "宽屏上内容不再挤在中间一小条：铺满导航栏右边的整个窗口，卡片多排几列；表单仍保持适合填写的宽度。手机和窄屏不变。", en: "On a wide screen the content no longer sits in a narrow strip: it fills the window beside the sidebar and cards flow into more columns. Forms keep a comfortable width. Phones and narrow windows are unchanged." },
+    { k: "fix", zh: "宽屏切换区域时，左侧的页面目录偶尔留在上一个区域下面，已修好。", en: "Fixed the sidebar page list sometimes staying under the previous area after switching areas." },
+  ] },
   { v: "2026-12-04.9", title: { zh: "房屋资料、车辆资料页：分区目录挪到右侧", en: "Home and vehicle profile pages: the section index moves to the right" }, items: [
     { k: "better", zh: "电脑宽屏时，房屋资料和车辆资料页的分区目录（含「录入补全」「记保养」「问咩咩」）挪到右边，滚动时跟着页面；左边是全站导航栏，卡片占中间整列，三块不再挤在一起。", en: "On a wide screen, the section index on the home and vehicle profile pages (with Add from report, Log service and Ask Y) sits on the right and follows as you scroll; the left holds the site sidebar and the cards fill the middle." },
   ] },
