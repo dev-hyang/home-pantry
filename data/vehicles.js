@@ -51,7 +51,7 @@
     returned: { name: "已归还", cls: "" },
   };
   const statusOf = (a) => (a?.vehicle?.status && STATUS[a.vehicle.status] ? a.vehicle.status : "owned");
-  const isActive = (a) => !["sold", "returned"].includes(statusOf(a));   // 还在用（含选购中）
+  const isActive = (a) => !["sold", "returned"].includes(statusOf(a)) && !a?.vehicle?.archived;   // 还在用（含选购中）；归档的车（vehicle.archived）也算退出，和房产归档一样
   const inService = (a) => isActive(a) && statusOf(a) !== "looking";      // 真在开：才有保养 / 牌照 / 保险提醒
 
   window.VEHICLES = { POWERTRAINS, SERVICE_ITEMS, itemsFor, serviceItem, REGION_NOTES, STATUS, statusOf, isActive, inService };

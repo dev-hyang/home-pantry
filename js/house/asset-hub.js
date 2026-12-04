@@ -2,6 +2,7 @@
 import { vehicleChips, vehicleFactRows } from "./info-card.js";
 import { ASSET_SECTIONS, supplyRows, vehBillsStat } from "./asset-supplies.js";
 import { vehicleSpotsStat } from "./vehicle-places.js";
+import { canManageHome } from "../settings/members.js";
 import { profNav, profTitle } from "./prof-layout.js";
 import { vehicleFacts } from "./asset-facts.js";
 import { ageText, assetCrumb, assetTrail } from "./asset-list.js";
@@ -77,7 +78,7 @@ export function vehicleOverview(a, root) {
     ${crumbNav([...assetTrail(a, root, base).slice(0, -1), { label: assetName(a), icon: pt?.icon || "🚗" }])}
     <div class="house-card">
       <div class="house-head"><span class="house-ico" aria-hidden="true">${pt?.icon || "🚗"}</span><div class="grow"><h2 class="house-name">${esc(assetName(a))}</h2></div>
-        <span class="head-acts">${moreMenu([{ label: t("详情"), href: `${base}?sec=profile`, first: true }, { label: t("记保养"), href: `${base}?log=1` }, { label: t("问咩咩"), href: `${href("house", "fix")}?asset=${a.id}` }, { label: t("删除"), action: "asset-delete", danger: true }])}</span></div>
+        <span class="head-acts">${moreMenu([{ label: t("详情"), href: `${base}?sec=profile`, first: true }, { label: t("记保养"), href: `${base}?log=1` }, { label: t("问咩咩"), href: `${href("house", "fix")}?asset=${a.id}` }, canManageHome() && { label: t("归档"), action: "vehicle-archive", data: { id: a.id } }, { label: t("删除"), action: "asset-delete", danger: true }])}</span></div>
       <div class="status-line in-card">${vehicleChips(a)}</div>
       ${assetSummary(a, true)}
       <p class="muted house-sub">${esc([a.manufacture_year, a.brand, a.model].filter(Boolean).join(" "))}</p>

@@ -5171,4 +5171,7 @@ export const EN = {
   "录入补全": "Add from report",
   "{n} 套，已卖出、已退租或已归档；档案、账单和记录保留，归档的可恢复": "{n} homes: sold, ended or archived; records and bills are kept, archived ones can be restored",
   "已归档，账单和房屋资料都保留；可在「房产」页的「历史房产」里恢复": "Archived. Bills and the profile are kept; restore it from Past homes on the Homes page",
+  "{n} 个": "{n}", "已卖出、已退租或已归档；档案、账单和记录保留，归档的可恢复": "Sold, ended or archived; records and bills are kept, archived ones can be restored",
+  "已卖出、已归还或已归档；档案和保养记录保留，归档的可恢复": "Sold, returned or archived; records and service logs are kept, archived ones can be restored",
+  "只有家主可以归档或恢复车辆": "Only the home owner can archive or restore vehicles", "已恢复车辆": "Vehicle restored", "已归档，档案和保养记录都保留；可在「汽车」页的「历史车辆」里恢复": "Archived. Records and service logs are kept; restore it from Past vehicles on the Vehicles page",
 };

@@ -2,6 +2,11 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在当月文件最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-04.5", title: { zh: "房产页、汽车页重排：两个分区，历史 / 已归档默认折叠；车辆也能归档了", en: "Homes and Vehicles pages reworked: two sections, history / archived folded by default; vehicles can be archived too" }, items: [
+    { k: "better", zh: "「房产」「汽车」页不再套一个大框：第一块是在用的房产 / 车辆（一张时显示详细卡，两张及以上手机用精简卡），标题行右边是「添加」。", en: "The Homes and Vehicles pages drop the big frame: the first section lists what you use now (a full card for one, compact cards on a phone for two or more), with Add on the title row." },
+    { k: "better", zh: "第二块是「历史房产」「历史车辆」（已卖出、已归还、已归档），带一句说明，默认折叠，卡片规则一样。", en: "The second section is Past homes / Past vehicles (sold, returned, archived), with a short description, folded by default and using the same cards." },
+    { k: "new", zh: "车辆也能归档：车辆概览右上角「⋯」里有「归档」，归档后进「历史车辆」，档案和保养记录都保留，可以恢复。", en: "Vehicles can be archived: use ⋯ on the vehicle overview. Archived vehicles move to Past vehicles with their records and service logs, and can be restored." },
+  ] },
   { v: "2026-12-04.4", title: { zh: "手机上「添加」改成右下角圆形按钮；归档的房产并入历史房产；资料页的返回改成标题前的「‹」", en: "Add is a round button at the bottom right on a phone; archived homes join Past homes; Back is a ‹ before the profile title" }, items: [
     { k: "better", zh: "房产页、汽车页：手机上「添加房产」「添加车辆」改成右下角的圆形「＋」按钮；电脑上还在标题行右边。", en: "Homes and Vehicles pages: on a phone, Add is a round + button at the bottom right; on a computer it stays in the title row." },
     { k: "better", zh: "「已归档的房产」不再单独一块，和已卖出、已退租的一起放进「历史房产」，归档的可以在里面恢复。", en: "Archived homes no longer have their own block: they sit in Past homes with sold and ended ones, and can be restored there." },

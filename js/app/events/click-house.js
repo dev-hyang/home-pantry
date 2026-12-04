@@ -13,7 +13,7 @@ import { state } from "../../core/state.js";
 import { t } from "../../core/i18n.js";
 
 /** 点击动作（房屋：设备、保养、季节任务、交易、房产、买卖计划）：这一组处理的 data-action */
-export const HOUSE_ACTIONS = new Set(["prof-jump","deal-financing","house-new-go","house-new-create","asset-cancel","asset-delete","asset-row-del","maint-del","tasks-prev","tasks-next","tasks-today","season-new","season-edit","season-cancel","season-delete","unit-add","unit-del","property","house-open","property-edit","property-cancel","property-delete","deal-start","deal-delete","deal-cancel","deal-cancel-closed","deal-restore","deal-history","deal-closeout","plan-new","plan-edit","plan-cancel","plan-status","plan-delete","cand-new","cand-edit","cand-delete","cand-win","offer-new","offer-edit","offer-delete","plan-check","plan-open-property","deal-task-skip","deal-task-edit","deal-task-new","deal-task-cancel","deal-due-reset","deal-task-delete","deal-event-new","deal-event-edit","deal-event-cancel","deal-event-delete","deal-ai-run","deal-view","deal-closeout-cancel","property-default","property-archive","house-enable","house-cancel","property-of-bill","deal-filter","tasks-undone"]);
+export const HOUSE_ACTIONS = new Set(["prof-jump","deal-financing","house-new-go","house-new-create","asset-cancel","asset-delete","vehicle-archive","asset-row-del","maint-del","tasks-prev","tasks-next","tasks-today","season-new","season-edit","season-cancel","season-delete","unit-add","unit-del","property","house-open","property-edit","property-cancel","property-delete","deal-start","deal-delete","deal-cancel","deal-cancel-closed","deal-restore","deal-history","deal-closeout","plan-new","plan-edit","plan-cancel","plan-status","plan-delete","cand-new","cand-edit","cand-delete","cand-win","offer-new","offer-edit","offer-delete","plan-check","plan-open-property","deal-task-skip","deal-task-edit","deal-task-new","deal-task-cancel","deal-due-reset","deal-task-delete","deal-event-new","deal-event-edit","deal-event-cancel","deal-event-delete","deal-ai-run","deal-view","deal-closeout-cancel","property-default","property-archive","house-enable","house-cancel","property-of-bill","deal-filter","tasks-undone"]);
 /** 点击动作（房屋：设备、保养、季节任务、交易、房产、买卖计划）：按 data-action 分支；el 是被点的元素，id 是它的 data-id，e 是点击事件 */
 export async function clickHouse(action, el, id, e) {
   switch (action) {
@@ -125,6 +125,17 @@ export async function clickHouse(action, el, id, e) {
         return render();
       case "deal-closeout-cancel": state.closeout = null; state.closeoutDeal = null; return go(href("house", "deal"));
       case "property-default": await Store.setDefaultProperty(id); toast(t("已设为默认房产")); return refresh();
+      case "vehicle-archive": {   // 车辆归档 / 恢复：存在 vehicle.archived，档案、保养记录、花费都保留
+        const a = state.assetsEnriched.find((x) => x.id === id);
+        if (!a) return;
+        if (!canManageHome()) return toast(t("只有家主可以归档或恢复车辆"));
+        const v = a.vehicle || {};
+        if (!v.archived && !el.closest(".act-menu, .act-more") && !armed(el, t("再点一次确认归档"))) return;
+        await Store.saveAsset({ ...a, vehicle: { ...v, archived: !v.archived } });
+        toast(v.archived ? t("已恢复车辆") : t("已归档，档案和保养记录都保留；可在「汽车」页的「历史车辆」里恢复")); await refresh();
+        if (!v.archived) go(href("house", "cars"));
+        return;
+      }
       case "property-archive": {
         const p = state.properties.find((x) => x.id === id);
         if (!p) return;
