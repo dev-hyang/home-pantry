@@ -2,6 +2,9 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在当月文件最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-04.15", title: { zh: "电脑宽屏：筛选条直接摊开", en: "Wide screen: filters are laid out in a row" }, items: [
+    { k: "better", zh: "电脑宽屏上，库存、全部账单等页面顶上的筛选不用再点「筛选」按钮展开，下拉直接排在搜索框后面，改一项马上看到结果。手机和窄屏仍是「筛选 (n)」按钮。", en: "On a wide screen the filters on Inventory, All bills and similar pages are shown right next to the search box instead of behind a Filters button. Phones and narrow windows keep the Filters button." },
+  ] },
   { v: "2026-12-04.14", title: { zh: "电脑宽屏：短页面不再一边空", en: "Wide screen: short pages no longer leave one side empty" }, items: [
     { k: "better", zh: "电脑宽屏上，「我的」页的入口分成两栏；房屋的「交易」页里买入和卖出两块并排放，房子信息仍占整行。手机和窄屏不变。", en: "On a wide screen the Me page entries sit in two columns, and Buy and Sell blocks on a property's Deals page sit side by side. Phones and narrow windows are unchanged." },
   ] },
