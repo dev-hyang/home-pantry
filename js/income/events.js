@@ -57,7 +57,7 @@ export function initIncome({ render, refresh }) {
     if (act === "node") { OV().node = b.dataset.node || ""; return redraw(); }   // 类型页：逐层点进去 / 面包屑回上层
     if (act === "copy") {   // 复制：新记一笔，带上这笔的内容（日期回到今天，不带 id、导入批次、还款记录）
       const src = I.rec.find((r) => r.id === id) || incList.rows.find((r) => r.id === id); if (!src) return;
-      const rec = { ...src }; for (const k of ["id", "household_id", "created_at", "updated_at", "created_by", "updated_by", "import_batch", "received_on", "purchase_id"]) delete rec[k];
+      const rec = { ...src }; for (const k of ["id", "household_id", "created_at", "updated_at", "created_by", "updated_by", "import_batch", "received_on", "purchase_id", "deal_id"]) delete rec[k];
       I.form = { rec }; I.scanOpen = false; location.hash = incFormHref("new"); return;   // 复制：同一个表单页，带上这笔的内容
     }
     if (act === "edit") { location.hash = incFormHref(id); return; }   // 编辑：独立的表单页（detail-page.js）

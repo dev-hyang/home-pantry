@@ -117,6 +117,7 @@ export async function saveRecord(form) {
     fee: g("fee") === "" ? null : num(g("fee")), source_name: name, kind: g("kind") || "other", channel: g("channel") || null, person_id: pid && pid !== "none" ? pid : null, account, account_id: accCard?.id || null, income_amount,
     import_batch: f.rec?.import_batch || null, repay_required: repay, repay_due_on: repay ? g("repay_due_on") || null : null, repay_amount: repay && num(g("repay_amount")) > 0 ? num(g("repay_amount")) : null, notes: g("notes") || null };
   if (fd.has("property_id")) row.property_id = g("property_id") || null;   // 迁移 106
+  if (f.rec?.deal_id !== undefined) row.deal_id = f.rec.deal_id;   // 迁移 129：从卖房交易记过来的（或编辑它）要保留关联
   if (row.kind === "gift") row.gift_donor = g("gift_donor") || null; else if (f.rec?.gift_donor) row.gift_donor = null;   // 只有「个人赠与」才有赠与人；改成别的类型时清掉旧的
   if (row.orig_currency && !/^[A-Z]{3}$/.test(row.orig_currency)) return fail(t("原币种填 3 位字母，如 CNY"));
   const dup = !row.id && similarIncome(row), key = `${row.received_on}|${row.amount}|${skey(name)}`;

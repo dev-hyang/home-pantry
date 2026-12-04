@@ -27,8 +27,12 @@ export const cloudFinance = {
     const row = pick(r, INCOME_FIELDS, { household_id: this.hid });
     if (r.property_id !== undefined) row.property_id = r.property_id;   // 迁移 106：关联房产；没填表单字段时不送这一列
     if (r.gift_donor !== undefined) row.gift_donor = r.gift_donor;   // 迁移 103；只有赠与记录才送这一列（没执行 103 时别的收入照常能存）
-    if (r.id) { this.must(await this.sb.from("income_records").update(row).eq("id", r.id)); return r.id; }
-    return this.must(await this.sb.from("income_records").insert(row).select("id").single()).id;
+    if (r.deal_id !== undefined) row.deal_id = r.deal_id;   // 迁移 129：关联房产交易；没执行 129 时下面会去掉这一列重试（页面退回按卖房所得 + 房产 + 交割日去猜）
+    const write = (x) => (r.id ? this.sb.from("income_records").update(x).eq("id", r.id) : this.sb.from("income_records").insert(x).select("id").single());
+    let res = await write(row);
+    if (res.error && row.deal_id !== undefined && /deal_id/i.test(res.error.message || "")) { delete row.deal_id; res = await write(row); }
+    const out = this.must(res);
+    return r.id || out.id;
   },
   async addIncomeRecords(rows) {   // 银行导入：一批一起写
     for (let i = 0; i < rows.length; i += 200) this.must(await this.sb.from("income_records").insert(rows.slice(i, i + 200).map((r) => ({ ...pick(r, INCOME_FIELDS, { household_id: this.hid }), ...(r.import_key ? { import_key: r.import_key } : {}) }))));   // import_key：对账单导入指纹（迁移 109）

@@ -3021,6 +3021,8 @@ export const EN = {
   "退税": "Tax refund",
   "保险理赔": "Insurance claim",
   "个人赠与": "Personal gift",
+  "已记入收入": "Added to income","到手现金 {a} 还没记到收入账本。": "Cash to seller {a} has not been added to the income ledger yet.", "记到收入": "Add to income",
+  "这笔已经记到收入了，已为你打开。": "This is already in income; opened it for you.", "已记入收入 · 查看": "Added to income · view", "关联交易": "Linked deal", "卖房交易": "Home sale deal",
   "出售所得": "Sale proceeds",
   "返现 / 奖励": "Cashback / rewards",
   "银行转账 / ACH": "Bank transfer / ACH",

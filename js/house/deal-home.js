@@ -4,6 +4,7 @@
  *  · 点一行 / 点进行中 → 交易详情（?deal=<id>，在 deal-page.js）；没有单独的「买入 / 卖出」子页，一律回到这里
  *  纯展示：点击处理在 app/events/click-house.js（deal-start / deal-history / deal-restore / deal-cancel-closed / deal-delete）。 */
 import { D, V, dealHref, dealTasks, isVehDeal, propertyLive, subjectDeals } from "./deal-tasks.js";
+import { incomeNote } from "./deal-income-link.js";
 import { esc, fmtDate, money, num } from "../core/util.js";
 import { followupOpen, inFollowupWindow } from "./deal-followup.js";
 import { state } from "../core/state.js";
@@ -84,10 +85,11 @@ function kindSection(kind, deals, canStart, veh) {
   const feat = open || closed[0], hkey = `${veh?.id || "p"}:${kind}`, histOpen = !!state.dealHistOpen?.[hkey];
   const main = open ? `<div class="mlist deal-kind is-open">${openRow(open, dealHref(open))}</div>` : feat ? `<div class="mlist deal-kind">${lastRow(feat, kind)}</div>` : "";
   const histBtn = closed.length ? `<button type="button" class="ui-btn deal-hist-btn" data-size="sm" data-action="deal-history" data-key="${esc(hkey)}" aria-expanded="${histOpen}">${histOpen ? t("收起历史") : t("查看历史（{n}）", { n: closed.length })}</button>` : "";
+  const note0 = kind === "sell" && !veh && closed.some((d) => d.outcome === "closed") ? incomeNote(closed.find((d) => d.outcome === "closed")) : "";   // 卖房到手现金记到收入了没有
   const start = canStart && !open ? startBtn(kind, veh) : "";
   const acts = histBtn || start ? `<div class="deal-kind-act">${histBtn}${start}</div>` : "";
   const note = !mine.length && !canStart ? `<p class="muted">${t("现在的状态下不能开始这类交易。")}</p>` : "";
-  return `<section class="panel deal-sec"><div class="section-head"><h2>${KIND_ICON[kind] || "📝"} ${esc(head)}</h2></div>${KIND_DESC[kind] ? `<p class="muted deal-desc">${esc(t(KIND_DESC[kind]))}</p>` : ""}${main}${note}${acts}${histOpen ? dealRows(closed, !!open) : ""}</section>`;
+  return `<section class="panel deal-sec"><div class="section-head"><h2>${KIND_ICON[kind] || "📝"} ${esc(head)}</h2></div>${KIND_DESC[kind] ? `<p class="muted deal-desc">${esc(t(KIND_DESC[kind]))}</p>` : ""}${main}${note0}${note}${acts}${histOpen ? dealRows(closed, !!open) : ""}</section>`;
 }
 
 /** 交易首页 */

@@ -4752,6 +4752,10 @@ a.tax-sum { display: flex; align-items: center; gap: 10px; justify-content: spac
 .ui-btn.is-danger { color: var(--out); }
 .deal-kind-act { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }   /* 查看历史靠左，记录…交易靠右 */
 .deal-kind-act > [data-action="deal-start"] { margin-left: auto; }
+/* 卖出卡片里「到手现金记到收入了没有」的提示条：没记 = 橙底 + 按钮，记了 = 绿底一行字 */
+.deal-inc { box-sizing: border-box; margin: 10px 0 0; padding: 10px 12px; border-radius: var(--r-md, 10px); font-size: 14px; line-height: 1.45; }
+.deal-inc.warn { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; background: color-mix(in srgb, var(--soon) 14%, var(--surface)); border: 1px solid color-mix(in srgb, var(--soon) 40%, var(--line)); }
+.deal-inc.ok { background: color-mix(in srgb, var(--ok) 10%, var(--surface)); border: 1px solid color-mix(in srgb, var(--ok) 30%, var(--line)); }
 /* 详情页标题 + 右上角「编辑」：标题再长也不把按钮挤到下一行 */
 .kv-head { flex-wrap: nowrap; align-items: flex-start; }
 .kv-head > :first-child { min-width: 0; flex: 1 1 auto; overflow-wrap: anywhere; }

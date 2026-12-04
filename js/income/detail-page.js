@@ -39,7 +39,8 @@ export function incomeDetailPage(id) {
     dtRow(t("付款方"), esc(r.source_name)), dtRow(t("类型"), `${k.icon} ${esc(kindLabel(r.kind))}`), dtRow(t("收款方式"), chan ? esc(t(chan)) : "")]);
   const prop = r.property_id ? (state.properties || []).find((x) => x.id === r.property_id) : null;
   const owner = dtBlock(t("账户与归属"), ed("acct"), [dtRow(t("这是谁的收入"), esc(who)), dtRow(t("入到哪个账户"), esc(acct || "")),
-    prop ? dtRow(t("关联房产"), `<a href="${href("house", "overview")}?prop=${esc(prop.id)}">🏠 ${esc(prop.name)} ›</a>`) : ""]);
+    prop ? dtRow(t("关联房产"), `<a href="${href("house", "overview")}?prop=${esc(prop.id)}">🏠 ${esc(prop.name)} ›</a>`) : "",
+    r.deal_id && (state.deals || []).some((d) => d.id === r.deal_id) ? dtRow(t("关联交易"), `<a href="${href("house", "deal")}?deal=${esc(r.deal_id)}">🏷️ ${esc(t("卖房交易"))} ›</a>`) : ""]);
   const fx = r.orig_amount || r.fee != null ? dtBlock(t("国际电汇 / 外币"), ed("fx"), [r.orig_amount ? dtRow(t("汇出金额（原币种）"), esc(`${r.orig_amount} ${r.orig_currency || ""}`)) : "", r.fee != null ? dtRow(t("手续费"), fmtMoney(r.fee)) : ""]) : "";
   const repay = s ? dtBlock(t("借款 / 还款"), ed("repay"), repayRows(r, s)) : "";
   const by = r.created_by && r.created_by !== state.user?.id && memberLabel(r.created_by) ? t("{n} 记的", { n: memberLabel(r.created_by) }) : "";

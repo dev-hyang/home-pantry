@@ -2,6 +2,10 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在当月文件最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-04.16", title: { zh: "卖房到手现金和收入账本联动", en: "Home sale cash now links to the income ledger" }, items: [
+    { k: "new", zh: "房屋「交易」页的卖出卡片里，交割后会提示「到手现金 $X 还没记到收入账本」，点「记到收入」就打开预填好的表单；已经记过的显示「已记入收入 · 查看」。", en: "On a property's Deals page, a closed sale now says when the cash to seller has not been added to the income ledger yet, with an Add to income button. Once added it shows Added to income with a link." },
+    { k: "better", zh: "记过的卖房所得会记住它来自哪笔交易：Closing statement 页的菜单变成「已记入收入 · 查看」，不会再重复记；收入详情里也能点回这笔交易。", en: "A sale entered in income remembers which deal it came from: the Closing statement menu shows Added to income, so it is not entered twice, and the income detail links back to the deal." },
+  ] },
   { v: "2026-12-04.15", title: { zh: "电脑宽屏：筛选条直接摊开", en: "Wide screen: filters are laid out in a row" }, items: [
     { k: "better", zh: "电脑宽屏上，库存、全部账单等页面顶上的筛选不用再点「筛选」按钮展开，下拉直接排在搜索框后面，改一项马上看到结果。手机和窄屏仍是「筛选 (n)」按钮。", en: "On a wide screen the filters on Inventory, All bills and similar pages are shown right next to the search box instead of behind a Filters button. Phones and narrow windows keep the Filters button." },
   ] },

@@ -8,6 +8,7 @@ import { moreMenu } from "../core/more-menu.js";
 import { closingUi } from "./closing-data.js";
 import { typeField } from "./deal-closing-help.js";
 import { dealHref } from "./deal-tasks.js";
+import { incomeLinkOf, incomeViewHref } from "./deal-income-link.js";
 import { BUCKETS, CALC_BUCKETS, FORM_TYPES, diffKeys, reconcileState } from "./closing-lib.js";
 
 const NA = `<span class="muted">—</span>`;
@@ -28,10 +29,10 @@ function diffNote(rc) {
 }
 /** 右上角 ⋯：和这笔卖房有关的别处——税务成本基础、收入账本（到手现金）、资产概览、借贷（有房贷 payoff 时）、退出向导（交易还没完成时） */
 function menu(deal, items) {
-  const payoff = items.some((x) => x.side === "seller" && x.bucket === "payoff_loan");
+  const payoff = items.some((x) => x.side === "seller" && x.bucket === "payoff_loan"), L = incomeLinkOf(deal);
   return moreMenu([
     { label: t("税务 → 买卖与成本基础（这套房）"), href: `${href("bills", "tax")}?tab=sales&a=${encodeURIComponent(deal.property_id)}`, first: true },
-    { label: t("把到手现金记到收入账本（卖房所得）"), action: "closing-income", data: { deal: deal.id } },
+    L.st === "linked" ? { label: t("已记入收入 · 查看"), href: incomeViewHref(L.rec.id) } : { label: t("把到手现金记到收入账本（卖房所得）"), action: "closing-income", data: { deal: deal.id } },
     { label: t("资产概览（这套房的卖出价）"), href: href("bills", "assets") },
     payoff ? { label: t("借贷（结清这笔房贷）"), href: href("bills", "debts") } : null,
     !deal.outcome ? { label: t("退出向导（完成交割）"), href: dealHref(deal, "closeout") } : null,
