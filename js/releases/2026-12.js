@@ -2,6 +2,11 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在当月文件最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-04.1", title: { zh: "新增「我的 → 姐妹站点」页，按 homeworks / sideworks 分组", en: "New Me → Sister sites page, grouped as homeworks / sideworks" }, items: [
+    { k: "new", zh: "我的 → 姐妹站点：一个单独的页面，按 homeworks（家庭应用）和 sideworks（个人小工具）两组列出所有站点的链接。", en: "Me → Sister sites: a page of its own listing every site in two groups, homeworks (family apps) and sideworks (side projects)." },
+    { k: "better", zh: "右上角的应用切换里不再有「稻种账本」（它归到 sideworks 了），在姐妹站点页里还能找到。", en: "Rice Seed Ledger no longer appears in the top-right app switcher (it now lives in sideworks); find it on the Sister sites page." },
+    { k: "better", zh: "设置和介绍里的姐妹站点列表，换成一个进入新页面的入口。", en: "The sister-site lists in Settings and About are now a single link to the new page." },
+  ] },
   { v: "2026-12-03.6", title: { zh: "车辆概览、房产页、汽车页的卡片和房屋首页统一", en: "Vehicle overview, Homes and Vehicles pages now use the same cards as the house home" }, items: [
     { k: "better", zh: "车辆概览顶部的信息卡补上状态、动力和「下次保养」，格式和房屋信息卡一致。", en: "The vehicle overview card now shows status, powertrain and next service, in the same layout as the home card." },
     { k: "better", zh: "「房产」「汽车」两页里现有的房产和车辆，也用和房屋首页一样的卡片：电脑上信息完整，手机上精简一行。", en: "The Homes and Vehicles pages use the same cards as the house home: full details on a computer, one compact line on a phone." },

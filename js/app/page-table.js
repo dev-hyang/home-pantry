@@ -8,6 +8,7 @@ import { viewAbout, viewAi, viewAlerts, viewAssetTemplate, viewAssetBills, viewA
 import { viewAllBills } from "../bills/all-views.js";
 import { viewBudget } from "../bills/budget.js";
 import { viewMenu } from "../menu.js";
+import { viewSites } from "../settings/sites-page.js";
 import { viewQuick, viewToday } from "../today.js";
 import { viewIncome } from "./lazy-modules.js";
 import { viewFinGroup } from "../bills/fin-home.js";
@@ -35,7 +36,7 @@ export const VIEWS = {
   shopping: () => viewShopping(),
   scan:     () => viewScan(),
   shops:    () => viewShops(),
-  me:       { stats: viewStats, settings: viewSettings, about: viewAbout, releases: () => releasesAll ? releasePageHTML() : (loadAllReleasesPage(), `<div class="panel empty">${t("加载中…")}</div>`) },
+  me:       { stats: viewStats, settings: viewSettings, about: viewAbout, sites: viewSites, releases: () => releasesAll ? releasePageHTML() : (loadAllReleasesPage(), `<div class="panel empty">${t("加载中…")}</div>`) },
 };
 // 手机上隐藏底部导航的页面（这里只是渲染前的预判，最终以页面里有没有底部保存栏为准：render.js 的 syncEditing）：只有「真正在编辑的表单」才隐藏（专注填写）；车辆 / 设备 / 账单的概览、详情、保养记录列表、时间表这类只读页保留导航。
 // （FORM_PAGES 另管「后台同步不重画」，范围更宽，不动）

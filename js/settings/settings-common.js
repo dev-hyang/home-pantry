@@ -3,6 +3,7 @@ import { amOwner } from "./members.js";
 import { esc, fmtShort } from "../core/util.js";
 import { state } from "../core/state.js";
 import { t } from "../core/i18n.js";
+import { href } from "../core/router.js";
 
 /** 当前用户是否家主（household_members.role = owner） */
 export const isOwner = () => amOwner();
@@ -23,14 +24,8 @@ export function pendingList() {   // 批准时可以同时：关联名册里的�
     <p class="muted small" style="margin:0 0 8px">${t("认识这个人再批准：批准后对方能看到家里的数据（对账单、收入、预算除外，要另外开财务权限）。不认识就拒绝，并重新生成邀请码。")}</p>
     <ul class="member-list">${p.map(row).join("")}</ul></div>`;
 }
-/** 姐妹站点：和顶栏切换器同一份数据（data.js 的 SISTER_APPS） */
+/** 姐妹站点：设置里只放一个入口，点进去是「我的 → 姐妹站点」页（homeworks / sideworks 两组链接） */
 export function sisterAppsPanel() {
-  const list = window.SISTER_APPS || []; if (list.length < 2) return "";
-  return `<div class="panel">
-    <div class="kv"><div><b>${t("姐妹站点")}</b><div class="muted">${t("同一作者的其他小工具；顶栏站名旁的「‹」「›」小胶囊也能切换")}</div></div></div>
-    <ul class="app-list">${list.map((a) => `<li class="${a.id === "home-pantry" ? "current" : ""}">
-      <span class="app-ico" aria-hidden="true">${a.icon}</span>
-      <div class="grow"><b>${esc(t(a.name))}</b><small>${esc(t(a.sub))}</small></div>
-      ${a.id === "home-pantry" ? `<span class="badge b-ok">${t("当前")}</span>` : `<a class="ui-btn" data-size="sm" href="${esc(a.url)}">${t("打开")}</a>`}</li>`).join("")}</ul>
-  </div>`;
+  return `<div class="panel"><div class="kv"><div><b>${t("姐妹站点")}</b><div class="muted">${t("homeworks 和 sideworks 里的其他站点")}</div></div>
+    <a class="ui-btn" data-size="sm" href="${href("me", "sites")}">${t("打开")}</a></div></div>`;
 }

@@ -14,7 +14,7 @@ export const SECTIONS = {
   shopping: { name: "采购",   subs: [["home", "采购"], ["list", "购物车", true], ["add", "加入购物车", true]] },   // #/shopping 看板、#/shopping/list?tab=…、#/shopping/add（2026-11-13）
   scan:     { name: "录入购物", subs: null },
   shops:    { name: "常去的商店", subs: [["list", "常去的商店"], ["find", "找附近的商店", true], ["shop", "商店", true], ["log", "更新记录", true], ["deals", "特价一览", true]] },   // #/shops/list、#/shops/find、#/shops/shop/<id>（迁移 067；底栏高亮「采购」）   // #/scan：拍小票 / 贴线上订单，AI 读成清单后入库（底栏高亮“采购”）
-  me:       { name: "我的",   subs: [["stats", "家里的数字"], ["settings", "设置"], ["about", "介绍"], ["releases", "发布日志"]] },
+  me:       { name: "我的",   subs: [["stats", "家里的数字"], ["settings", "设置"], ["about", "介绍"], ["releases", "发布日志"], ["sites", "姐妹站点"]] },
   item:     { name: "物品",   subs: null },   // #/item/new?cat=xx 或 #/item/<id>
   asset:    { name: "设备",   subs: null },   // #/asset/new?type=xx 或 #/asset/<id>（含保养记录）
   bill:     { name: "账单",   subs: null },   // #/bill/new?category=xx 或 #/bill/<id>（含缴费记录）

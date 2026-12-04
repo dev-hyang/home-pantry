@@ -10,7 +10,6 @@ const panel = (title, body, open = false) => `<details class="about-sec" ${open 
 
 export function viewAbout() {
   const cloud = Store.mode === "cloud";
-  const apps = (window.SISTER_APPS || []).filter((a) => a.id !== "home-pantry");
   const modules = [
     ["🗓️", t("今日"), t("首页。把储藏、房屋、设备、账单、交易、车辆各处要做的事，按“紧急 / 今天 / 尽快 / 留意”四档合在一张注意事项里；可按房产分组、只看要紧的、只看我负责的。勾选框类的事（季节任务、交易清单）直接在首页勾。首页还有“咩咩咩”和常用快捷入口。")],
     ["🗄️", t("储藏"), t("厨房与日用品库存：数量、位置、少货线、保质期；点 −/+ 记消耗，少货和临期自动提醒并进购物车。试过不好吃、暂时不想补的，点“不再提醒”就不会一直出现在注意事项里。家居耐用品（床品、电器、自行车、工具）只记数量和位置。“菜单”可以让 AI 按现有库存配菜，入库越久的越优先用掉。")],
@@ -75,7 +74,7 @@ export function viewAbout() {
         t("家主（创建家庭的人，可多位）可以重置邀请码、改家人称呼、设 / 取消家主、移出误加入的人。"),
       ])}</ul>`)}
 
-      ${apps.length ? panel(t("姐妹站点"), `<p class="muted">${t("同一作者的其他小工具，顶栏站名旁的小胶囊可以直接切换：")}</p><ul class="app-list">${apps.map((a) => `<li><span class="app-ico" aria-hidden="true">${a.icon}</span><div class="grow"><b>${esc(t(a.name))}</b><small>${esc(t(a.sub))}</small></div><a class="ui-btn" data-size="sm" href="${esc(a.url)}">${t("打开")}</a></li>`).join("")}</ul>`) : ""}
+      ${panel(t("姐妹站点"), `<p class="muted">${t("homeworks 和 sideworks 里的其他站点")}</p><a class="ui-btn" data-size="sm" href="${href("me", "sites")}">${t("打开")}</a>`)}
 
       <p class="muted about-foot">${t("更多细节在仓库的 README 和 docs/ 设计文档里。")}
         <a href="https://github.com/dev-hyang/home-pantry" target="_blank" rel="noopener noreferrer">GitHub</a> · <a href="${href("me", "settings")}">${t("设置")}</a></p>

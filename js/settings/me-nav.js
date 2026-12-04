@@ -18,13 +18,14 @@ export function meTree(r) {
     { label: t("家里的数字"), icon: "📊", href: href("me", "stats"), current: sub === "stats" },
     { label: t("设置"), icon: "⚙️", href: href("me", "settings"), current: sub === "settings" && !sec, open: sub === "settings", children: kids },
     { label: t("介绍"), icon: "✎", href: href("me", "about"), current: sub === "about" },
-    { label: t("发布日志"), icon: "📰", href: href("me", "releases"), current: sub === "releases" }];
+    { label: t("发布日志"), icon: "📰", href: href("me", "releases"), current: sub === "releases" },
+    { label: t("姐妹站点"), icon: "🔗", href: href("me", "sites"), current: sub === "sites" }];
 }
 
 /** 页头一行；路径：我的 / 页面（/ 设置分区） */
 export function meHead(r) {
   const sub = r?.sub || "menu", sec = r?.q?.get("sec") || "", root = `<a class="h-root" href="${esc(href("me"))}">${t("我的")}</a>`;
-  const NAME = { stats: "家里的数字", settings: "设置", about: "介绍", releases: "发布日志" };
+  const NAME = { stats: "家里的数字", settings: "设置", about: "介绍", releases: "发布日志", sites: "姐妹站点" };
   const s = sub === "settings" && sec ? SETTING_SECTIONS.find((x) => x.id === sec) : null;
   const q = r?.q, leaf = s?.id === "family" ? (q.get("person") ? personNameOf(q.get("person")) || t("家庭成员") : q.get("member") ? memberCrumbLabel(q.get("member")) : "") : "";   // 家庭成员 / 成员详情：路径多一级人名（不再另画一行面包屑）
   const path = leaf ? `${root} / <a class="h-root" href="${esc(href("me", "settings"))}">${t("设置")}</a> / <a class="h-root" href="${esc(familyHref())}">${esc(t(s.name))}</a> / <b aria-current="page">${esc(leaf)}</b>`

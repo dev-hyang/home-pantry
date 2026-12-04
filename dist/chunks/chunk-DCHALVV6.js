@@ -1,1 +1,0 @@
-import{p as i}from"./chunk-E2HYVSGQ.js";import{a as l}from"./chunk-7KR66TTO.js";import{a as p}from"./chunk-ZKY76BAK.js";import{d as t,l as e}from"./chunk-SU6272PT.js";function n(o){let a=o?.place_id&&(p.places||[]).find(c=>c.id===o.place_id);return a?i(a,p.places,t==="en",c=>e(c)):o?.location?e(o.location):""}var d=o=>!o?.place_id&&l(o?.location)?"":n(o);export{n as a,d as b};
