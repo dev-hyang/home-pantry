@@ -16,7 +16,7 @@ const isStock = (l) => (l.k === "stock" || l.k === "stock_new") && Number(l.add)
 export const undoCounts = (lines) => ({ stock: lines.filter(isStock).length, spend: new Set(lines.map((l) => l.p).filter(Boolean)).size, cart: lines.filter((l) => l.c).length, fix: lines.filter((l) => l.k === "fix").length });
 
 async function rollStock(l, batch) {
-  const it = (l.i && state.items.find((x) => x.id === l.i)) || state.items.find((x) => normName(x.name) === normName(l.n));   // 新建的物品没记 id，按名字找
+  const it = (l.i && state.items.find((x) => x.id === l.i)) || state.items.find((x) => normName(x.name) === normName(l.n));   // 新记录都带物品 id；只有旧记录没有 id 时才按名字找
   if (!it) { l.undone = "item-gone"; return; }
   const add = Number(l.add);
   const log = add > 0 && Store.undoReady?.() !== false ? await Store.findRestockLog(it.id, l.p, batch.created_at) : null;

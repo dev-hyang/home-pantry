@@ -38,8 +38,10 @@ export const demoPantry = {
   async listLogsSince(iso) { const since = new Date(iso).getTime(); return this.db.logs.filter((l) => new Date(l.created_at).getTime() >= since).map((l) => ({ ...l })); },
   async addItems(list) {
     const now = new Date().toISOString();
-    for (const it of list) this.db.items.push({ ...it, id: uid(), created_at: it.created_at || now, updated_at: now });
+    const made = list.map((it) => ({ ...it, id: uid(), created_at: it.created_at || now, updated_at: now }));
+    this.db.items.push(...made);
     this.persist();
+    return made.map((m) => ({ id: m.id, name: m.name }));
   },
   async saveItem(it) {
     const now = new Date().toISOString();

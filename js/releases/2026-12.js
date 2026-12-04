@@ -2,6 +2,9 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在当月文件最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-03.4", title: { zh: "撤销录入更准：新建的物品也按编号找回", en: "More accurate undo: newly created items are matched exactly" }, items: [
+    { k: "better", zh: "撤销一次录入时，新建的物品不再按名字去找，而是直接对应当时建的那一件，不会弄错。", en: "Undoing an entry now targets the exact item that was created, instead of matching by name." },
+  ] },
   { v: "2026-12-03.3", title: { zh: "录入记录可以整次撤销了", en: "A whole entry can now be undone from the log" }, items: [
     { k: "new", zh: "录入错了？在「录入购物」页底部的录入记录里点开那一条，点「撤销这次录入」。", en: "Entered something wrong? Open it in the entry log at the bottom of Enter purchases and tap Undo this entry." },
     { k: "new", zh: "可以分别选：库存扣回、删除这次记的花费、购物车恢复成待买。撤销后记录还在，标成「已撤销」。", en: "Choose what to undo: take stock back, delete the spend, and put cart items back to to-buy. The record stays, marked Undone." },

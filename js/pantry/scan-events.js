@@ -197,7 +197,7 @@ async function confirm(ctx) {
   });
   if (dupRows && !sc.dupAck) { sc.dupAck = true; sc.error = t("有 {n} 行疑似已经记过（见各行下面的提醒）。确认不是重复的，再点一次“确认入库”；是重复的就取消勾选那一行。", { n: dupRows }); return repaint2(); }
   sc.dupAck = false; sc.busy = true; sc.error = ""; repaint2();
-  const batchLines = []; let stocked = 0, spendOnly = 0, created = 0, cartDone = 0, fixed = 0, lumpArchived = null; const madeIds = []; const warns = [], convs = [], newItems = new Map(), doneShop = new Set();
+  const batchLines = [], newIds = new Map(); let stocked = 0, spendOnly = 0, created = 0, cartDone = 0, fixed = 0, lumpArchived = null; const madeIds = []; const warns = [], convs = [], newItems = new Map(), doneShop = new Set();
   try {
     // 先建新物品（同名同分类合并成一条，几张小票的也合并）：这一步失败时还没写任何花费和库存，可以直接重试
     for (const x of rows.filter((r) => r.target === "__new" && !r.replace)) {
@@ -207,7 +207,7 @@ async function confirm(ctx) {
       else newItems.set(key, { name: x.name.slice(0, 60), category: x.cat, subcategory: x.sub || subGuess(x.name, x.cat), unit: x.unit, quantity: Math.round(x.qty * 100) / 100, min_quantity: 0,
         location: defaultLocation(x.cat) || null, ...(x.place?.place_id ? x.place : {}), expiry_date: null, lead_days: 0, avg_daily_use: null, notes: null, ...(at ? { created_at: at } : {}) });   // 新物品默认不提醒：少货线、提前天数都是 0（和手动新建一致，要提醒再到物品页打开）
     }
-    if (newItems.size) { await Store.addItems([...newItems.values()]); created = newItems.size; rememberPlaces(rows.filter((x) => x.target === "__new" && x.place?.place_id).map((x) => [x.name, x.place.place_id])); }
+    if (newItems.size) { for (const m of (await Store.addItems([...newItems.values()])) || []) newIds.set(normName(m.name), m.id); created = newItems.size; rememberPlaces(rows.filter((x) => x.target === "__new" && x.place?.place_id).map((x) => [x.name, x.place.place_id])); }
     for (const x of rows) {
       if (x.replace) {   // 更正那次录的这一笔：库存那次已经加过，这里只改花费
         await Store.updatePurchase(x.replace.id, { name: x.name, quantity: x.qty || null, unit: x.unit || null, amount: x.amount, purchased_at: x.now, ...(x.store ? { store: x.store } : {}), ...x.pay });
@@ -228,7 +228,7 @@ async function confirm(ctx) {
         else if (fit.kind === "convert") convs.push(t("{name} {q1} {u1} → {q2} {u2}", { name: item.name, q1: fmt(x.qty), u1: t(x.unit), q2: fmt(Math.round(add * 100) / 100), u2: t(item.unit) }));
         await Store.adjust(item.id, Math.round(add * 100) / 100, add < 0 ? "adjust" : "restock", purchaseId, pastAt(x.now));   // 退货扣库存（记成「调整」，不算补货）
         stocked++; batchLines.push(lineOf(x, "stock", { item, purchaseId, add: Math.round(add * 100) / 100, cartId: cart?.id }));
-      } else batchLines.push(lineOf(x, "stock_new", { purchaseId, add: x.qty, cartId: cart?.id }));
+      } else batchLines.push(lineOf(x, "stock_new", { item: { id: newIds.get(normName(x.name)) }, purchaseId, add: x.qty, cartId: cart?.id }));
     }
     if (dropIds.length) await Store.deletePurchases(dropIds);
     if (lumpIds.length) {   // 一笔一笔搬进归档，各自记下替换它的那张小票的花费 id

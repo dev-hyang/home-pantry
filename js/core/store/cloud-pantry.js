@@ -52,7 +52,7 @@ export const cloudPantry = {
       if (r.asset_ids == null) delete r.asset_ids;   // 这一列非空、有默认值：没有关联设备时不传，让数据库填 []（传 null 会违反约束）
       return r;
     });
-    this.must(await this.sb.from("items").insert(rows));
+    return this.must(await this.sb.from("items").insert(rows).select("id,name")) || [];   // 返回新建的 [{ id, name }]（录入记录要记下新物品的 id）
   },
   async saveItem(it) {
     const row = { household_id: this.hid, updated_by: state.user.id };
