@@ -2,6 +2,9 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在当月文件最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-04.12", title: { zh: "电脑宽屏：右下角的「＋」带上名字", en: "Wide screen: the round + button now says what it does" }, items: [
+    { k: "better", zh: "电脑宽屏上，各页右下角的圆形「＋」变成带名字的按钮（添加物品、添加账单、记一笔缴费…），一眼就知道点了会做什么。手机和窄屏仍是圆形「＋」。", en: "On a wide screen the round + button in the corner becomes a labeled button (Add item, Add bill, Log a payment…). Phones and narrow windows keep the round +." },
+  ] },
   { v: "2026-12-04.11", title: { zh: "电脑宽屏：页面顶上不再重复整条路径", en: "Wide screen: pages no longer repeat the whole path at the top" }, items: [
     { k: "better", zh: "左侧导航栏已经显示「在哪一页」，所以宽屏上财务、采购页顶上的路径行去掉了；房屋、储藏、我的的页面只留当前页的名字当标题。", en: "The sidebar already shows where you are, so on a wide screen the path row is gone on Money and Shopping pages, and Home, Pantry and Me pages keep just the page name as the title." },
     { k: "better", zh: "更深一层的页面（设备详情、表单、保养记录等）仍保留面包屑，字号缩小，用来返回上一级。手机和窄屏不变。", en: "Deeper pages (equipment details, forms, service logs) keep their breadcrumb in a smaller size for going back. Phones and narrow windows are unchanged." },

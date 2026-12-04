@@ -47,6 +47,13 @@
   /* 原来躲底部页签的悬浮件：不用躲了，并按内容区居中（而不是整个窗口） */
   .fab { right: max(24px, calc((100vw - var(--side-w) - var(--col-w)) / 2 + 32px)); bottom: 28px; }
   .bill-fab { right: max(24px, calc((100vw - var(--side-w) - var(--col-w)) / 2 + 32px)); bottom: 28px; }
+  /* 主操作：圆形 ＋ 在宽屏变成带名字的药丸按钮（名字取自按钮自己的 aria-label，所以各页不用改）；鼠标一眼看得懂是干什么的 */
+  .fab, .bill-fab > summary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: auto; height: 48px; padding: 0 22px 0 16px; border-radius: 24px; white-space: nowrap; font-size: 24px; line-height: 1; }
+  .fab::after, .bill-fab > summary::after { content: attr(aria-label); font-size: 15px; font-weight: 700; letter-spacing: .01em; }
+  .bill-fab[open] > summary { transform: none; }
+  .bill-fab > summary span { display: inline-block; transition: transform .15s; }
+  .bill-fab[open] > summary span { transform: rotate(45deg); }
+  .bill-fab-menu { bottom: 58px; }
   .inv-selbar { left: calc(50% + var(--side-w) / 2); bottom: 24px; }
   .to-top { left: calc(50% + var(--side-w) / 2); bottom: 28px; }
   .toast { left: calc(50% + var(--side-w) / 2); bottom: 28px; }
