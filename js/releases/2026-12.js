@@ -2,6 +2,10 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在当月文件最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-03.3", title: { zh: "录入记录可以整次撤销了", en: "A whole entry can now be undone from the log" }, items: [
+    { k: "new", zh: "录入错了？在「录入购物」页底部的录入记录里点开那一条，点「撤销这次录入」。", en: "Entered something wrong? Open it in the entry log at the bottom of Enter purchases and tap Undo this entry." },
+    { k: "new", zh: "可以分别选：库存扣回、删除这次记的花费、购物车恢复成待买。撤销后记录还在，标成「已撤销」。", en: "Choose what to undo: take stock back, delete the spend, and put cart items back to to-buy. The record stays, marked Undone." },
+  ] },
   { v: "2026-12-03.2", title: { zh: "录入购物有「录入记录」了：谁录了什么，一眼看清", en: "Entering purchases now keeps a log: see who entered what at a glance" }, items: [
     { k: "new", zh: "每次在「录入购物」确认入库，都会留一条记录：谁、哪天、哪家店、花了多少。", en: "Every time you confirm a purchase, a record is kept: who, when, which store, how much." },
     { k: "new", zh: "点开一条记录，能看到每一行是「入库」「新建并入库」还是「只记花费」，全家都能看到，录之前先看一眼就不会重复录。", en: "Open a record to see each line: stocked, new item, or spend-only. Everyone in the family can see it, so you can check before entering again." },

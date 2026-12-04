@@ -26,7 +26,7 @@ function rowHtml(b) {
       <span class="sh-chips">${chips}</span><span class="sh-total">${b.total != null ? money(b.total) : ""}</span></summary>
     <ul class="scan-hist-lines">${lines.map(lineHtml).join("") || `<li class="muted">${esc(t("没有逐行明细"))}</li>`}</ul>
     <p class="muted scan-hist-foot">${esc(t("录入于 {d}", { d: fmtDateTime(b.created_at) }))}</p>
-    <div class="ui-acts" data-hist-acts="${esc(b.id)}"></div>
+    ${undone ? "" : `<div class="ui-acts"><button type="button" class="ui-btn" data-size="sm" data-tone="danger" data-action="scan-hist-undo" data-id="${esc(b.id)}">${esc(t("撤销这次录入"))}</button></div>`}
   </details></li>`;
 }
 export function historyHtml() {

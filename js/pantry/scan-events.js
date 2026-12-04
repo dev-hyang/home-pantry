@@ -20,6 +20,7 @@ import "./scan-place-events.js";
 import { rememberPlaces } from "./scan-place-memory.js";
 import { addKeyed, markOrderRefs } from "./scan-order.js";
 import { lineOf, saveBatch } from "./scan-log.js";
+import { undoFromHistory } from "./scan-history-undo.js";
 import { importOrdersFile, importOrdersJson } from "./scan-json.js";
 import { keyOrderRows } from "./scan-order-key.js";
 import { revealInto } from "../core/reveal.js";
@@ -263,6 +264,7 @@ export function scanAction(action, el, ctx) {
     case "scan-rcpt-toggle": case "scan-rcpt-done": case "scan-rcpt-all": return rcptAction(action, el, syncReceipts, () => { repaint(); updateSum(); });
     case "scan-kind": if (el.dataset.kind === "manual") { startManual(); return repaint(); } sc.kind = el.dataset.kind; sc.error = ""; if (sc.result?.manual) { sc.step = "input"; sc.result = null; } return repaint();
     case "scan-add-row": { if (!sc.result) return; repaint2(); const rc = sc.result.receipts[+el.dataset.r]; if (rc) rc.rows.push(blankRow()); repaint(); updateSum(); const rows = document.querySelectorAll(`.scan-rcpt[data-r="${el.dataset.r}"] .scan-row`); rows[rows.length - 1]?.querySelector('[name="name"]')?.focus(); return; }
+    case "scan-hist-undo": return undoFromHistory(el.dataset.id, ctx);
     case "scan-mode": sc.mode = el.dataset.mode; return repaint();
     case "scan-skip-photo": sc.stage = 4; sc.skipPhoto = true; repaint(); return revealInto(document.querySelector('.scan-page .scan-step[data-step="4"]'));   // 没有照片：直接到文字 + 识别
     case "scan-add-fee": {   // 加一行税费：金额先填成「小票合计 − 现在各行合计」（读到了合计才有），可以改

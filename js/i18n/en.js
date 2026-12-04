@@ -5160,4 +5160,7 @@ export const EN = {
   "还没有录入记录。从现在起，每次确认入库都会留一条。": "No entries yet. From now on, every confirmed entry is logged here.", "读取中…": "Loading…", "录入记录读取失败：{msg}": "Couldn't load the entry log: {msg}",
   "入库": "Stocked", "新建并入库": "New item, stocked", "只记花费": "Spend only", "费用": "Fee", "更正花费": "Spend corrected", "入库 {n}": "Stocked {n}", "只记花费 {n}": "Spend only {n}", "新建物品 {n}": "New items {n}",
   "已撤销": "Undone", "（没写店名）": "(no store)", "家人": "Family", "{n} 张小票": "{n} receipts", "没有逐行明细": "No line details", "录入于 {d}": "Entered {d}",
+  "撤销这次录入": "Undo this entry", "入库 {a} 项，只记花费 {b} 项": "{a} stocked, {b} spend only", "库存扣回（{n} 项）": "Take stock back ({n})", "新建的物品会保留，只是数量扣回；之后手动改过的数量也会按这次的量扣。": "New items are kept, only their quantity is taken back; later manual changes are not accounted for.",
+  "删除这次记的花费（{n} 笔）": "Delete the spend recorded ({n})", "购物车里对应的项恢复成待买（{n} 项）": "Put matching cart items back to to-buy ({n})", "这次还更正了之前录的 {n} 笔花费，撤销不会还原它们。": "This entry also corrected {n} earlier spend record(s); undo won't restore them.",
+  "至少勾一项。": "Tick at least one.", "已撤销这次录入": "Entry undone", "有 {n} 项没撤成：{msg}。已撤的不会重复，可以再试一次。": "{n} item(s) couldn't be undone: {msg}. Nothing is undone twice; you can try again.", "读取失败：{msg}": "Couldn't load: {msg}", "这条记录已经撤销过了": "This entry was already undone",
 };

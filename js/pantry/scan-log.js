@@ -8,7 +8,8 @@ import { forgetHistory } from "./scan-history.js";
 const r2 = (v) => Math.round(v * 100) / 100;
 /** 一行的记录。add = 实际加到库存的量（物品单位，退货为负）；cartId = 顺手标成「已买到」的购物车项 */
 export function lineOf(x, kind, { item = null, purchaseId = null, add = null, cartId = null } = {}) {
-  return { n: x.name, q: x.qty || null, u: x.unit || null, a: x.amount ?? null, s: x.store || null, k: kind, i: item?.id || null, p: purchaseId || null, add, c: cartId || null };
+  const spend = kind === "spend" || kind === "fee";   // 只记花费 / 费用行没有「数量」，不显示
+  return { n: x.name, q: spend ? null : x.qty || null, u: spend ? null : x.unit || null, a: x.amount ?? null, s: x.store || null, k: kind, i: item?.id || null, p: purchaseId || null, add, c: cartId || null };
 }
 /** 汇总成 scan_batches 一行 */
 export function batchRow(lines, { boxes, record, currency }) {
@@ -20,5 +21,6 @@ export function batchRow(lines, { boxes, record, currency }) {
 }
 export async function saveBatch(lines, meta) {
   if (!lines.length) return null;
+  if (meta.record === "stock") lines.forEach((l) => { l.a = null; });   // 只入库没有记花费，金额不显示
   try { const id = await Store.addScanBatch(batchRow(lines, meta)); forgetHistory(); return id; } catch (e) { console.warn("[scan batch]", e.message); return null; }
 }
