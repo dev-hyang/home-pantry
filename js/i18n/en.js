@@ -5188,4 +5188,5 @@ export const EN = {
   "收入 − 消费 − 其他流出 · 储蓄率 {r}": "Income − consumption − other outflows · savings rate {r}", "日常结余 + 资本与资产 {a}": "Everyday surplus + capital & assets {a}", "税、保险、利息、奉献（算日常）": "Tax, insurance, interest, giving (counted as everyday)",
   "金额较大（{a}）。这是整件更换 / 新装 / 装修改造吗？\n点「确定」= 资本性支出（整台更换、新装、装修改造），不算进日常生活成本；点「取消」= 日常（修理、补洞刷墙、换零件滤网、小件更换）。现金流出里都照样有。": "That's a large amount ({a}). Is this a whole-item replacement, a new install or a renovation?\nOK = capital outlay (replacing a whole unit, new install, renovation): not counted in daily living cost. Cancel = everyday (repairs, patching and painting, replacement parts and filters, small replacements). Both still show in cash outflow.",
   "修理、补洞刷墙、换零件滤网、小件更换算日常；整台更换、新装、装修改造才算资本性。一般按分类默认。": "Repairs, patching and painting, parts and filters, and small replacements are everyday; replacing a whole unit, a new install or a renovation is capital. Usually just keep the category default.",
+  "支出退回（冲减日常支出）": "Refunds (netted against everyday spending)",
 };

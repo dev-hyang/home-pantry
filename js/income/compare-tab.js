@@ -15,11 +15,14 @@ import { R2, cur, empty, flowCharts, kindDonut, lineTable } from "./shared.js";
  * 花费不分人，只在选「全家」时有。 */
 export function cashflow({ range, from, to, unit, person, win = null }) {
   const I = inc(), w = win || spanWindow(range), keys = periodKeys(w.from, w.to, unit), zero = () => Object.fromEntries(keys.map((k) => [k, 0]));
-  const income = zero(), capIn = zero(), capBook = zero(), spend = zero(), invest = zero(), other = zero(), capex = zero(), finprin = zero(), repaid = zero(), byKind = {}, spendCats = {};
+  const income = zero(), capIn = zero(), capBook = zero(), own = zero(), refund = zero(), spend = zero(), invest = zero(), other = zero(), capex = zero(), finprin = zero(), repaid = zero(), byKind = {}, spendCats = {};
   const rows = incomeIn(w.from, w.to, person);
   for (const r of rows) {
     const s = splitRecord(r), k = bucketKey(r.received_on, unit);
-    income[k] += s.income; capIn[k] += s.cap; if (s.capLeaf !== OWN_XFER) capBook[k] += s.cap;   // 账面：从储蓄账户转入不算（自己账户之间）
+    income[k] += s.income; capIn[k] += s.cap;
+    if (s.capLeaf === OWN_XFER) own[k] += s.cap;   // 账面：从储蓄账户转入不算（自己账户之间）
+    else if (s.capLeaf === "expense_refund") refund[k] += s.cap;   // 支出退回：冲减当期花费（不算收入，也不算资本流入）
+    else capBook[k] += s.cap;
     if (s.income) { const sk = I.merge ? `g:${s.l1}` : r.kind; byKind[sk] = (byKind[sk] || 0) + s.income; }
   }
   for (const p of I.rep) {
@@ -40,12 +43,12 @@ export function cashflow({ range, from, to, unit, person, win = null }) {
   }
   const hasSpend = person === "all" && !!list, hasRepaid = Object.values(repaid).some((v) => v > 0);
   // 三层（2026-12-04）：saved = incNet = 日常结余 = 收入 − 消费 − 其他流出（税、保险、利息、奉献）；capNet 资本与资产结余 = 资本流入 − 资本性 − 投资 − 融资还本；net 账面现金变化 = 日常结余 + 资本与资产结余
-  const lines = keys.map((k) => { const i = R2(income[k]), s = hasSpend ? R2(spend[k]) : null, o = hasSpend ? R2(other[k]) : null, v = hasSpend ? R2(invest[k]) : null, cx = hasSpend ? R2(capex[k]) : null, fp = hasSpend ? R2(finprin[k]) : null;
+  const lines = keys.map((k) => { const i = R2(income[k]), s = hasSpend ? R2(spend[k] - refund[k]) : null, o = hasSpend ? R2(other[k]) : null, v = hasSpend ? R2(invest[k]) : null, cx = hasSpend ? R2(capex[k]) : null, fp = hasSpend ? R2(finprin[k]) : null;
     const saved = s == null ? null : R2(i - s - o), capNet = s == null ? null : R2(capBook[k] - cx - v - fp);
     return { key: k, label: periodLabel(k, unit), income: i, capIn: R2(capIn[k]), spend: s, invest: v, other: o, capex: cx, finprin: fp, repaid: R2(repaid[k]), saved, incNet: saved, capNet, capBook: R2(capBook[k]), net: s == null ? null : R2(saved + capNet), noSpend: hasSpend && i > 0 && !s && !o && !v && !cx && !fp }; });
   const tsum = (f) => R2(lines.reduce((a, l) => a + (f(l) || 0), 0));
   const tot = { income: tsum((l) => l.income), capIn: tsum((l) => l.capIn), spend: hasSpend ? tsum((l) => l.spend) : null, invest: hasSpend ? tsum((l) => l.invest) : null, other: hasSpend ? tsum((l) => l.other) : null, capex: hasSpend ? tsum((l) => l.capex) : null, finprin: hasSpend ? tsum((l) => l.finprin) : null, repaid: tsum((l) => l.repaid) };
-  tot.saved = tot.spend == null ? null : R2(tot.income - tot.spend - tot.other); tot.incNet = tot.saved; tot.capBook = tsum((l) => l.capBook); tot.capOwn = R2(tot.capIn - tot.capBook);
+  tot.saved = tot.spend == null ? null : R2(tot.income - tot.spend - tot.other); tot.incNet = tot.saved; tot.capBook = tsum((l) => l.capBook); tot.capOwn = R2(Object.values(own).reduce((a, v) => a + v, 0)); tot.refund = R2(Object.values(refund).reduce((a, v) => a + v, 0));
   tot.capNet = tot.spend == null ? null : R2(tot.capBook - tot.capex - tot.invest - tot.finprin); tot.net = tot.spend == null ? null : R2(tot.saved + tot.capNet);   // 还款是钱从账户里出去了，已经算在花费里（记还款时同时记一笔花费，或银行导入）：这里的「还款」只是告诉你其中有多少
   const noSpend = lines.filter((l) => l.noSpend).map((l) => l.label);   // 有收入、却一笔花费都没有：多半是那段对账单还没导入，净现金流会偏高
   return { w, keys, lines, tot, byKind, rows, hasSpend, hasRepaid, spendCats, unit, person, noSpend, loading: person === "all" && !list };

@@ -23,3 +23,11 @@ test("三层结余：日常结余不含资本性 / 投资 / 融资还本；账�
   assert.equal(F.net, F.surplus + F.capNet);
   assert.equal(F.savingsRate, 0.75);
 });
+
+test("支出退回冲减日常支出，不算收入也不算资本流入", () => {
+  const inc2 = { income: { "2026-11": 4000 }, cap: { "2026-11": 600 }, capLeaf: { "2026-11": { expense_refund: 100, sale: 500 } } };
+  const F = householdFlow(inc2, aggregate(rows, M), M);
+  assert.equal(F.refund, 100);
+  assert.equal(F.capBook, 500);
+  assert.equal(F.surplus, 4000 - (1000 - 100));
+});

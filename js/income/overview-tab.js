@@ -50,6 +50,7 @@ function waterfallHtml(F, drillW, capDrill = "") {
     ${row(t("收入（认定）"), F.income, GREEN, { sign: "+" })}
     ${row(t("日常生活"), F.living, B("living"), { drill: sd({ cat: "living", nat: "operating" }) })}
     ${row(t("住房"), F.housing, B("housing"), { drill: sd({ cat: "housing", nat: "operating" }) })}
+    ${F.refund ? row(t("支出退回（冲减日常支出）"), F.refund, GREEN, { sign: "+" }) : ""}
     ${F.financial ? row(t("财务及其他（税、保险、利息、奉献…）"), F.financial, B("financial")) : ""}
     ${row(t("① 日常结余（收入 − 日常支出）"), F.surplus, BLUE, { total: true })}
     ${F.capBook ? row(t("资本流入（卖房卖股本金、借款、本金返还…，不算收入）"), F.capBook, SLATE, { sign: "+", drill: capDrill }) : ""}

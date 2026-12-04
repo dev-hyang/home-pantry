@@ -160,9 +160,10 @@ export function householdFlow(inc, sp, months) {
   const b = (k) => tot((m) => sp?.bucket[m]?.[k]);
   const living = b("living"), housing = b("housing"), capital = b("capital"), investment = b("investment");
   const financing = tot((m) => sp?.fin?.[m]), financial = r2(b("financial") - financing);   // 财务及其他里去掉融资还本：税、保险、利息是日常成本，贷款本金不是消费
-  const consumption = r2(living + housing), dailyOut = r2(consumption + financial), surplus = r2(income - dailyOut);
-  const capOwn = tot((m) => inc.capLeaf?.[m]?.[OWN_XFER] || 0), capBook = r2(capIn - capOwn);   // 「从储蓄账户转入」是自己账户之间挪钱，转出去时也没算支出，只算一边会虚增
+  const refund = tot((m) => inc.capLeaf?.[m]?.expense_refund || 0);   // 支出退回：冲减日常支出，不算收入也不算资本流入
+  const consumption = r2(living + housing - refund), dailyOut = r2(consumption + financial), surplus = r2(income - dailyOut);
+  const capOwn = tot((m) => inc.capLeaf?.[m]?.[OWN_XFER] || 0), capBook = r2(capIn - capOwn - refund);   // 「从储蓄账户转入」是自己账户之间挪钱，转出去时也没算支出，只算一边会虚增
   const capNet = r2(capBook - capital - investment - financing), net = r2(surplus + capNet);
-  return { income, capIn, capBook, capOwn, living, housing, consumption, financial, financing, capital, investment, dailyOut, surplus, capNet, net,
+  return { income, capIn, capBook, capOwn, refund, living, housing, consumption, financial, financing, capital, investment, dailyOut, surplus, capNet, net,
     saved: surplus, incNet: surplus, remaining: surplus, savingsRate: income > 0 ? surplus / income : null, investRate: income > 0 ? investment / income : null };
 }

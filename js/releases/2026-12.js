@@ -2,6 +2,9 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在当月文件最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-04.19", title: { zh: "支出退回冲减花费，不再算成资本流入", en: "Refunds now reduce spending instead of counting as capital inflow" }, items: [
+    { k: "better", zh: "收入里记的「支出退回」（退货、报销收回）不再当成资本流入，而是直接冲减当期日常支出，现金流表里单独一行显示；这样日常结余更接近真实。", en: "Refunds recorded in income (returns, reimbursements) are no longer a capital inflow: they reduce everyday spending for the period and show on their own row in the cash-flow table, so the everyday surplus is closer to reality." },
+  ] },
   { v: "2026-12-04.18", title: { zh: "记大额花费时，问清楚是「修」还是「换」", en: "Big purchases now ask: repair or replace?" }, items: [
     { k: "better", zh: "记较大的家用花费时，会问这是整台更换 / 新装 / 装修改造（算资本性），还是修理、补洞刷墙、换零件滤网、小件更换（算日常）。比如抽油烟机：整台换新算资本性，换滤网或修一修算日常。", en: "When you record a larger home expense you are asked whether it is a whole-unit replacement, new install or renovation (capital), or a repair, patching and painting, parts, filters or a small replacement (everyday). For a range hood: a whole new unit is capital; a filter or a repair is everyday." },
     { k: "better", zh: "记花费表单里「经济性质」的说明改成了这条规则，一般按分类默认就好。", en: "The help text under Economic nature on the spend form now explains this rule; usually just keep the category default." },
