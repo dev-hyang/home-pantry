@@ -2,6 +2,10 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在当月文件最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-03.2", title: { zh: "录入购物有「录入记录」了：谁录了什么，一眼看清", en: "Entering purchases now keeps a log: see who entered what at a glance" }, items: [
+    { k: "new", zh: "每次在「录入购物」确认入库，都会留一条记录：谁、哪天、哪家店、花了多少。", en: "Every time you confirm a purchase, a record is kept: who, when, which store, how much." },
+    { k: "new", zh: "点开一条记录，能看到每一行是「入库」「新建并入库」还是「只记花费」，全家都能看到，录之前先看一眼就不会重复录。", en: "Open a record to see each line: stocked, new item, or spend-only. Everyone in the family can see it, so you can check before entering again." },
+  ] },
   { v: "2026-12-03.1", title: { zh: "发布日志更快打开：只读最近一个月的记录", en: "Release notes open faster: only the latest month is loaded up front" }, items: [
     { k: "better", zh: "今日页的「新版本」提示现在只下载最近一个月的发布日志，打开应用更省流量。", en: "The \"New version\" notice now downloads only the latest month of release notes, so the app uses less data." },
     { k: "better", zh: "「我的 → 发布日志」页进入时才读取全部历史，内容和以前一样。", en: "The full history is loaded only when you open Me → Release notes; it looks the same as before." },

@@ -1,4 +1,5 @@
 /* 录入购物：手动添加（和拍照识别同一张确认表）和页面。 */
+import { historyHtml } from "./scan-history.js";
 import { state } from "../core/state.js";
 import { numAttrs } from "../core/ui-num.js";
 import { $, esc, fmt, fmtShort, num, spaceOf, todayISO } from "../core/util.js";
@@ -85,7 +86,7 @@ function inputHtml() {
         ${sc.error ? `<p class="form-error" role="alert">${esc(sc.error)}</p>` : ""}
         <div class="ui-acts">${runBtn("")}</div>
       </div>
-    </div>`;
+    </div>${historyHtml()}`;
 }
 function targetOptions(row) {
   const man = !!sc.result?.manual, lockSpend = man && sc.record === "spend", lockStock = man && sc.record === "stock", skipSel = row.match === "skip" || lockSpend;   // 手动添加：只记花费 → 一律「只记花费，不入库」；只入库 → 不能选「只记花费」

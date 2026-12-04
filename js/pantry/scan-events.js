@@ -19,6 +19,7 @@ import { readRowPlace, syncPlace } from "./scan-place.js";   // 新物品的存�
 import "./scan-place-events.js";
 import { rememberPlaces } from "./scan-place-memory.js";
 import { addKeyed, markOrderRefs } from "./scan-order.js";
+import { lineOf, saveBatch } from "./scan-log.js";
 import { importOrdersFile, importOrdersJson } from "./scan-json.js";
 import { keyOrderRows } from "./scan-order-key.js";
 import { revealInto } from "../core/reveal.js";
@@ -195,7 +196,7 @@ async function confirm(ctx) {
   });
   if (dupRows && !sc.dupAck) { sc.dupAck = true; sc.error = t("有 {n} 行疑似已经记过（见各行下面的提醒）。确认不是重复的，再点一次“确认入库”；是重复的就取消勾选那一行。", { n: dupRows }); return repaint2(); }
   sc.dupAck = false; sc.busy = true; sc.error = ""; repaint2();
-  let stocked = 0, spendOnly = 0, created = 0, cartDone = 0, fixed = 0, lumpArchived = null; const madeIds = []; const warns = [], convs = [], newItems = new Map(), doneShop = new Set();
+  const batchLines = []; let stocked = 0, spendOnly = 0, created = 0, cartDone = 0, fixed = 0, lumpArchived = null; const madeIds = []; const warns = [], convs = [], newItems = new Map(), doneShop = new Set();
   try {
     // 先建新物品（同名同分类合并成一条，几张小票的也合并）：这一步失败时还没写任何花费和库存，可以直接重试
     for (const x of rows.filter((r) => r.target === "__new" && !r.replace)) {
@@ -209,7 +210,7 @@ async function confirm(ctx) {
     for (const x of rows) {
       if (x.replace) {   // 更正那次录的这一笔：库存那次已经加过，这里只改花费
         await Store.updatePurchase(x.replace.id, { name: x.name, quantity: x.qty || null, unit: x.unit || null, amount: x.amount, purchased_at: x.now, ...(x.store ? { store: x.store } : {}), ...x.pay });
-        fixed++; continue;
+        fixed++; batchLines.push(lineOf(x, "fix", { purchaseId: x.replace.id })); continue;
       }
       if (stockOnly && x.target === "__skip") continue;   // 只入库：选了「只记花费」的行什么都不做
       const item = x.target.startsWith("__") ? null : state.items.find((i) => i.id === x.target);
@@ -218,15 +219,15 @@ async function confirm(ctx) {
       if (purchaseId) { madeIds.push(purchaseId); madeByBox.set(x.bi, [...(madeByBox.get(x.bi) || []), purchaseId]); }
       const cart = x.fee || x.qty < 0 ? null : matchOpenShopping({ name: x.name, item_id: item?.id, at: x.now }, doneShop);   // 购物车里对应的那一项：不管入不入库，买到了就标成已买到
       if (cart) { doneShop.add(cart.id); cartDone++; await Store.saveShopping({ id: cart.id, status: "bought", bought_at: x.now, amount: x.amount, claimed_by_name: cart.claimed_by_name || myName() }); }
-      if (x.target === "__skip") { spendOnly++; continue; }
+      if (x.target === "__skip") { spendOnly++; batchLines.push(lineOf(x, x.fee ? "fee" : "spend", { purchaseId, cartId: cart?.id })); continue; }
       if (item && normName(x.name) !== normName(item.name) && !findItem(x.name)) Store.addItemAlias(item.id, x.name.slice(0, 60)).catch(() => {});   // 学会这个叫法
       if (item) {
         const fit = Units.fit(x.unit, item.unit), add = fit.kind === "mismatch" ? x.qty : x.qty * fit.factor;   // 能换算的换成库存单位；计数单位之间 1:1
         if (fit.kind === "mismatch") warns.push(x.name);
         else if (fit.kind === "convert") convs.push(t("{name} {q1} {u1} → {q2} {u2}", { name: item.name, q1: fmt(x.qty), u1: t(x.unit), q2: fmt(Math.round(add * 100) / 100), u2: t(item.unit) }));
         await Store.adjust(item.id, Math.round(add * 100) / 100, add < 0 ? "adjust" : "restock", purchaseId, pastAt(x.now));   // 退货扣库存（记成「调整」，不算补货）
-        stocked++;
-      }
+        stocked++; batchLines.push(lineOf(x, "stock", { item, purchaseId, add: Math.round(add * 100) / 100, cartId: cart?.id }));
+      } else batchLines.push(lineOf(x, "stock_new", { purchaseId, add: x.qty, cartId: cart?.id }));
     }
     if (dropIds.length) await Store.deletePurchases(dropIds);
     if (lumpIds.length) {   // 一笔一笔搬进归档，各自记下替换它的那张小票的花费 id
@@ -236,6 +237,7 @@ async function confirm(ctx) {
     if (fixed || dropIds.length || lumpIds.length) spendChanged();
     for (const s of new Set(rows.map((x) => x.store).filter(Boolean))) rememberStore(s);
     toast((boxes.length > 1 ? t("已录入 {r} 张小票：", { r: boxes.length }) : t("已录入：")) + t("入库 {a} 项，新建 {b} 项，只记花费 {c} 项", { a: stocked, b: created, c: spendOnly }) + (fixed ? t("；更正了之前录的 {n} 项", { n: fixed }) : "") + (dropIds.length ? t("，删掉 {m} 项", { m: dropIds.length }) : "") + (lumpArchived ? (lumpArchived.archived ? t("；对账单里的 {n} 笔整笔已放进「已被小票替换」，可在 银行导入 → 最近导入 里撤销", { n: lumpArchived.n }) : t("；注意：还没执行迁移 114，对账单里的 {n} 笔整笔已直接删除，不能撤销", { n: lumpArchived.n })) : "") + (cartDone ? t("；购物车 {n} 项已标成已买到", { n: cartDone }) : "") + (convs.length ? t("；已换算单位：{list}", { list: convs.join("、") }) : "") + (warns.length ? t("；{names} 的单位无法换算，按原数字记入了，请核对库存", { names: warns.join("、") }) : ""));
+    await saveBatch(batchLines, { boxes: boxes.map((b) => ({ date: b.querySelector('[name="date"]')?.value })), record: sc.record, currency: cur });   // 录入记录：写不进去也不影响入库
     resetScan(); ctx.go(href("pantry")); ctx.refresh();   // 录入完回储藏概览（最近入库卡片能看到刚入的），不是采购页
   } catch (e) { sc.busy = false; sc.error = t("入库中途失败：{msg}。已写入的部分请回到库存和统计核对，不要直接重复提交。", { msg: e.message }); repaint2(); }
 }

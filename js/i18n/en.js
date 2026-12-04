@@ -5156,4 +5156,8 @@ export const EN = {
   "房间「{name}」（含里面的点位）有{use}在用。": "Room “{name}” (including its spots) has {use} in use. ", "点位「{name}」有{use}在用。": "Spot “{name}” has {use} in use. ",
   "停用这个位置？": "Disable this place?", "停用后它们的位置保持不变，只是新建物品 / 设备时不再出现在选项里。": "Their location stays as it is; it just won't be offered when adding new items or equipment.", "仍要停用": "Disable anyway",
   "不能直接删除": "Can't delete directly", "删除会让它们变成「没有具体位置」。可以先停用它，或把这些物品 / 设备改放到别的位置后再删。": "Deleting would leave them with no specific place. Disable it instead, or move these items / equipment elsewhere first.", "改为停用": "Disable instead",
+  "录入记录": "Entry log", "每次确认入库都会留一条，全家都能看到；录之前先看一眼，免得重复录。": "Every confirmed entry leaves a record everyone in the family can see; check it before entering to avoid duplicates.",
+  "还没有录入记录。从现在起，每次确认入库都会留一条。": "No entries yet. From now on, every confirmed entry is logged here.", "读取中…": "Loading…", "录入记录读取失败：{msg}": "Couldn't load the entry log: {msg}",
+  "入库": "Stocked", "新建并入库": "New item, stocked", "只记花费": "Spend only", "费用": "Fee", "更正花费": "Spend corrected", "入库 {n}": "Stocked {n}", "只记花费 {n}": "Spend only {n}", "新建物品 {n}": "New items {n}",
+  "已撤销": "Undone", "（没写店名）": "(no store)", "家人": "Family", "{n} 张小票": "{n} receipts", "没有逐行明细": "No line details", "录入于 {d}": "Entered {d}",
 };

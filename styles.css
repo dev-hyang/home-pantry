@@ -5071,3 +5071,28 @@ body:has(.ui-seq[data-variant="bar"]) .to-top { display: none; }
 .key-places .prof-head { margin-bottom: 4px; }
 /* 房屋概览 / 车辆概览的导航块：每行 1 / 2 / 3 个随宽度自动排，所有块一样高（按最高的那块；不写死行数） */
 @media (min-width: 640px) { .hn-grid { grid-auto-rows: 1fr; } }   /* 手机单列时各块按自己的内容高 */
+
+/* 录入购物页：录入记录（scan-history.js） */
+.scan-hist-list, .scan-hist-lines { list-style: none; margin: 0; padding: 0; }
+.scan-hist-item { border-bottom: 1px dashed var(--line); }
+.scan-hist-item:last-child { border-bottom: 0; }
+.scan-hist-item summary { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 4px 12px; min-height: 44px; padding: 10px 0; cursor: pointer; }
+.scan-hist-item .sh-main { display: grid; gap: 2px; min-width: 0; }
+.scan-hist-item .sh-main b { overflow-wrap: anywhere; }
+.scan-hist-item .sh-chips { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; }
+.scan-hist-item .sh-total { font-weight: 700; font-variant-numeric: tabular-nums; min-width: 4.5em; text-align: right; }
+.scan-hist-item.is-undone .sh-main b, .scan-hist-item.is-undone .sh-total { text-decoration: line-through; opacity: .6; }
+.scan-hist-lines { padding: 0 0 6px; }
+.scan-hist-line { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; align-items: center; gap: 4px 10px; padding: 8px 0; border-top: 1px solid var(--line); }
+.scan-hist-line .shl-name { overflow-wrap: anywhere; }
+.scan-hist-line .shl-qty { white-space: nowrap; }
+.scan-hist-line .shl-amt { min-width: 4.5em; text-align: right; font-variant-numeric: tabular-nums; }
+.scan-hist-foot { margin: 4px 0 8px; font-size: 12.5px; }
+@media (max-width: 640px) {
+  .scan-hist-item summary { grid-template-columns: minmax(0, 1fr) auto; }
+  .scan-hist-item .sh-chips { grid-column: 1 / -1; grid-row: 2; justify-content: flex-start; }
+  .scan-hist-line { grid-template-columns: minmax(0, 1fr) auto; }
+  .scan-hist-line .shl-qty { grid-column: 1; grid-row: 2; }
+  .scan-hist-line .ui-badge { grid-column: 2; grid-row: 2; justify-self: end; }
+  .scan-hist-line .shl-amt { grid-column: 2; grid-row: 1; }
+}
