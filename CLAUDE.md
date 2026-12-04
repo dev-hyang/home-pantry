@@ -18,6 +18,14 @@
 
 ## 其他约定
 - 保持模块化：单个文件控制在 300 行以内，超出时拆成独立的组件 / Hook / 工具函数；函数 30–50 行以内。
-- 数据库：迁移 SQL 放 `supabase/migrations/`（沿用本文件夹自己的编号），总脚本是 `supabase/schema.sql`；连的是**自己的库**，配置在 `config.js`。迁移文件夹被 `.gitignore` 忽略（只在本机），**SQL 由用户自己在 Supabase 里执行**，不要自己在线上库跑；新增表还要接入备份 / 还原（`js/core/backup.js` 的 `TABLES`）。
+- 数据库：迁移 SQL 放 `supabase/migrations/`（沿用本文件夹自己的编号），总脚本是 `supabase/schema.sql`；连的是**自己的库**（project ref `pjpbnjjhfuyrxqidwcbn`），配置在 `config.js`。迁移文件夹被 `.gitignore` 忽略（只在本机，不提交、不推送）；新增表还要接入备份 / 还原（`js/core/backup.js` 的 `TABLES`）；每个迁移也要合并进 `supabase/schema.sql`。执行方式见下一节。
+
+## SQL 执行规范（用户已授权：非破坏性的自己直接执行）
+- **自己直接执行，不用问**：建表、改表、加列、建索引 / 策略 / 触发器 / 函数、insert、update、select、回填、执行迁移文件。
+- **只有这几类要先让用户审核**：`DROP TABLE`、`DROP COLUMN`、`DROP DATABASE`、`DROP SCHEMA`、`DELETE`、`TRUNCATE`。审核时贴出原语句、会动哪些表 / 多少条、怎么撤回，等用户明确说「执行」再跑。
+- **怎么执行**：`~/.supabase-cli/node_modules/.bin/supabase db query --linked --project-ref pjpbnjjhfuyrxqidwcbn --file supabase/migrations/NNN_x.sql`。**永远不要用 `db push`**（`supabase/.temp` 链接的是 baby-log 的项目，会把所有迁移重放一遍）。只动 home-pantry 自己的库，不碰 baby-log 那一个。
+- **能先看再改**：update / 回填类语句先用 select 看会动多少条；大批量改已有数据先说清楚条数和撤回办法。迁移尽量写成可重复执行（`if not exists`）。
+- **每条执行过的 SQL 都在对话里留日志**：语句（长迁移写文件名 + 一句话说明）、在哪个项目 / 数据库、结果（成功 / 影响行数 / 报错）。日志里不写密码、密钥、连接串。
+- 代码要能容忍「迁移还没执行」：新列只在有值时才写，写失败时退回不带这一列（参考 `deal_id` 的做法），这样先发代码、后执行迁移也不会出错。
 - 后台刷新（同步、定时器）不能冲掉表单里还没保存的输入。
 - 页面加载的是打包后的 `dist/`，忘了 `npm run build` 线上跑的就是旧代码。
