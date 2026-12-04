@@ -76,18 +76,17 @@ export function vehicleOverview(a, root) {
   const nFix = C().fixesOf(a.type).length;
   return `<section class="section">
     ${crumbNav([...assetTrail(a, root, base).slice(0, -1), { label: assetName(a), icon: pt?.icon || "🚗" }])}
-    <div class="house-card">
-      <div class="house-head"><span class="house-ico" aria-hidden="true">${pt?.icon || "🚗"}</span><div class="grow"><h2 class="house-name">${esc(assetName(a))}</h2></div>
+    <div class="house-card house-link-card">
+      <div class="house-head"><span class="house-ico" aria-hidden="true">${pt?.icon || "🚗"}</span><div class="grow"><h2 class="house-name"><a class="prof-link" href="${base}?sec=profile">${esc(assetName(a))}</a></h2></div>
         <span class="head-acts">${moreMenu([{ label: t("详情"), href: `${base}?sec=profile`, first: true }, { label: t("记保养"), href: `${base}?log=1` }, { label: t("问咩咩"), href: `${href("house", "fix")}?asset=${a.id}` }, canManageHome() && { label: t("归档"), action: "vehicle-archive", data: { id: a.id } }, { label: t("删除"), action: "asset-delete", danger: true }])}</span></div>
       <div class="status-line in-card">${vehicleChips(a)}</div>
-      ${assetSummary(a, true)}
       <p class="muted house-sub">${esc([a.manufacture_year, a.brand, a.model].filter(Boolean).join(" "))}</p>
       <dl class="fact-grid one">${vehicleFactRows(a)}</dl>
     </div>
     <div class="hv-grid hn-grid" style="margin-top:14px">
       ${tile(`${base}?sec=profile`, "🚘", t("车辆资料"), t("完成度 {p}%", { p: pct }), t("基本信息、车牌与里程、证照、车险、年份、备注"), pct)}
       ${tile(assetBillsHref(`asset:${a.id}`), "🧾", t("账单"), vehBillsStat(a), t("这辆车的车险、车贷、牌照、维修等账单：本月概览，可切时间范围"))}
-      ${tile(`${base}?sec=log`, "🛠️", t("保养记录"), a.logs.length ? t("{n} 条，最近 {d}", { n: a.logs.length, d: fmtDate(a.logs[0].done_on) }) : t("还没有记录"), t("检查、保养、维修、更换"))}
+      ${tile(`${base}?sec=log`, "🛠️", t("保养记录"), a.logs.length ? [t("{n} 条，最近 {d}", { n: a.logs.length, d: fmtDate(a.logs[0].done_on) }), a.totalCost ? t("共花 {m}", { m: money(a.totalCost) }) : ""].filter(Boolean).join(" · ") : t("还没有记录"), t("检查、保养、维修、更换"))}
       ${tile(`${base}?sec=schedule`, "📋", t("保养时间表"), a.vSoonest ? t("下一项：{name} {d}", { name: t(a.vSoonest.name), d: fmtDate(a.vSoonest.next) }) : t("记一次保养后开始算"), t("按里程和时间提醒"))}
       ${tile(`${href("house", "deal")}?asset=${a.id}`, "🤝", t("买卖 / 归还"), d ? t("进行中 {a} / {b}", { a: dts.filter((x) => x.done).length, b: dts.length }) : t(V().STATUS[vehStatus(a)].name), t("买车、卖车、租赁归还的流程清单"))}
       ${tile(`${base}?sec=spots`, "📍", t("位置与设备"), vehicleSpotsStat(a), t("车内、车外 / 车底的区域和点位，以及放在车上的设备"))}
@@ -114,7 +113,7 @@ export function vehicleProfile(a, root) {
   const ask = `${href("house", "fix")}?asset=${a.id}`;
   const nav = profNav(secs.map((s) => ({ id: s.id, icon: s.icon, name: t(s.name), sub: sts[s.id].text })), [{ icon: "🔧", label: t("记保养"), href: `${base}?log=1` }, { icon: "💬", label: t("问咩咩"), href: ask }]);
   const menu = [{ label: t("编辑"), href: `${base}?sec=${secs[0].id}` }, { label: t("记保养"), href: `${base}?log=1` }, { label: t("问咩咩"), href: ask }];
-  return `<section class="section menu-page">${assetCrumb(a, root, base, t("车辆资料"))}${profTitle(t("车辆资料"), t("每一块各自编辑、各自保存"), menu, base)}<div class="prof-wide">${nav}<div class="prof-grid">${cards}</div></div></section>`;
+  return `<section class="section menu-page">${assetCrumb(a, root, base, t("车辆资料"))}${profTitle(t("车辆资料"), t("每一块各自编辑、各自保存"), menu, base)}<div class="prof-wide">${nav}<div class="prof-grid">${cards}</div></div>${stampText(a) ? `<p class="record-meta">${esc(stampText(a))}</p>` : ""}</section>`;
 }
 /** 枢纽里的“交易”入口：进行中显示进度，否则按状态提示能走哪个流程 */
 function vehDealRow(a) {

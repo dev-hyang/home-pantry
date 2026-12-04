@@ -3597,16 +3597,11 @@ span.rem-tag { cursor: default; }
 
 /* 房屋首页：房屋 / 汽车各放进一个带边框的分区容器，一眼分开 */
 /* 房产 / 汽车目录页（2026-12-04）：两个平铺的分区（在用 + 历史 / 已归档），不套容器 */
-.hv-list { margin: 0 0 22px; }
-.hv-list > .section-head { align-items: center; margin: 0 0 10px; }
-.hv-hist-d > summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; margin: 0 0 10px; }
-.hv-hist-d > summary::-webkit-details-marker { display: none; }
-.hv-hist-d > summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; border-radius: 8px; }
-.hv-hist-t h3 { margin: 0; font-size: 16px; font-weight: 600; }
-.hv-hist-t h3 small { color: var(--muted); font-weight: 400; font-size: 13px; }
-.hv-hist-t p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
-.hv-hist-d > summary .ui-chev { flex: none; color: var(--muted); font-size: 20px; line-height: 1; transition: transform .15s; }
-.hv-hist-d[open] > summary .ui-chev { transform: rotate(90deg); }
+.hv-list { margin: 0 0 14px; }
+.hv-list > .section-head { margin: 0 0 8px; }
+.hv-list > .section-head { align-items: center; }
+.hv-hist > .section-head h3 { font-size: 16px; }
+.hv-hist > .section-head h3 small { color: var(--muted); font-weight: 400; font-size: 13px; }
 .info-card .ic-restore { position: relative; z-index: 2; flex: none; }
 .info-card[data-archived] { background: var(--surface-2); }
 .hn-tile .hv-txt small.hn-stat { color: var(--ink); font-weight: 600; }

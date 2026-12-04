@@ -2,6 +2,11 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在当月文件最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-04.6", title: { zh: "房产页的历史房产不再折叠；车辆概览卡和房产概览卡同一个格式", en: "Past homes are no longer folded; the vehicle overview card now looks like the home overview card" }, items: [
+    { k: "better", zh: "「历史房产」「历史车辆」直接显示卡片，不用点开；两个分区之间的间距也收紧了。", en: "Past homes and Past vehicles show their cards directly, and the gap between the two sections is tighter." },
+    { k: "better", zh: "车辆概览顶部的卡片改成和房产概览一样：名称 + 标签 + 信息行。原来散在上面的「保养逾期」「已过保」「已用几年」收进信息行，保修、车龄各一行，「保养逾期」挂在「下次保养」后面。", en: "The vehicle overview card now matches the home one: name, tags and fact rows. The old scattered tags moved into rows: warranty, age, and an overdue tag next to Next service." },
+    { k: "better", zh: "「共花多少钱」挪到「保养记录」入口里；「添加于 / 更新于」挪到车辆资料页底部。", en: "Total spent moved into the Service log entry; Added / Updated times moved to the bottom of the vehicle profile page." },
+  ] },
   { v: "2026-12-04.5", title: { zh: "房产页、汽车页重排：两个分区，历史 / 已归档默认折叠；车辆也能归档了", en: "Homes and Vehicles pages reworked: two sections, history / archived folded by default; vehicles can be archived too" }, items: [
     { k: "better", zh: "「房产」「汽车」页不再套一个大框：第一块是在用的房产 / 车辆（一张时显示详细卡，两张及以上手机用精简卡），标题行右边是「添加」。", en: "The Homes and Vehicles pages drop the big frame: the first section lists what you use now (a full card for one, compact cards on a phone for two or more), with Add on the title row." },
     { k: "better", zh: "第二块是「历史房产」「历史车辆」（已卖出、已归还、已归档），带一句说明，默认折叠，卡片规则一样。", en: "The second section is Past homes / Past vehicles (sold, returned, archived), with a short description, folded by default and using the same cards." },

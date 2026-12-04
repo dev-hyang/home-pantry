@@ -2,7 +2,8 @@
  * 房产卡和车辆卡用同一套外观和同样的行数（标签行 + 4 行信息），所以并排时大小接近；缺的字段显示「未填」。
  * 同一份 HTML：宽屏（≥ 900px）显示完整卡，手机只显示 图标 + 名称 + 一行 + 待处理数（精简，CSS 切换，见 styles.css「信息卡」）。 */
 import { canManageHome } from "../settings/members.js";
-import { daysUntil, esc, fmt, fmtDate } from "../core/util.js";
+import { daysUntil, esc, fmt, fmtDate, num } from "../core/util.js";
+import { ageText } from "./asset-list.js";
 import { t } from "../core/i18n.js";
 import { href } from "../core/router.js";
 import { state } from "../core/state.js";
@@ -12,7 +13,7 @@ import { insuranceStatus } from "./house-sections.js";
 import { hoaOf } from "./house-fees.js";
 import { assetName, assetsDueCount } from "./assets.js";
 import { isVehicle } from "./assets-logic.js";
-import { H, V, distUnit, vehStatus } from "./asset-common.js";
+import { C, H, SERVICE_BADGE, V, WARRANTY_BADGE, distUnit, vehStatus } from "./asset-common.js";
 
 const chip = (label, value, cls = "") => (value ? `<span class="meta-tag ${cls}"><small>${esc(label)}</small>${esc(value)}</span>` : "");
 const fact = (k, v) => `<div class="fact wide"><dt>${esc(k)}</dt><dd>${v}</dd></div>`;
@@ -70,11 +71,20 @@ export function vehicleLines(a) {
   const miles = a.nowMiles != null ? t("约 {n} {u}", { n: fmt(a.nowMiles), u: distUnit() }) : "";
   const plateHtml = [v.plate ? esc(v.plate) : "", miles ? esc(miles) : ""].filter(Boolean).join(" · ") || unset();
   const insHtml = ins.provider || ins.to ? [ins.provider ? esc(ins.provider) : "", dueText(ins.to)].filter(Boolean).join(" · ") : unset();
-  const next = a.vSoonest ? `${esc(t(a.vSoonest.name))}${a.vSoonest.next ? ` · ${esc(fmtDate(a.vSoonest.next))}` : ""}` : `<span class="muted">${esc(t("记一次保养后开始算"))}</span>`;
+  const sb = SERVICE_BADGE[a.service], sbHtml = sb?.label && V().inService(a) && (a.service === "overdue" || a.service === "due") ? ` <span class="badge ${sb.cls}">${esc(t(sb.label))}</span>` : "";   // 逾期 / 该保养了：直接挂在「下次保养」后面
+  const next = a.vSoonest ? `${esc(t(a.vSoonest.name))}${a.vSoonest.next ? ` · ${esc(fmtDate(a.vSoonest.next))}` : ""}${sbHtml}` : `<span class="muted">${esc(t("记一次保养后开始算"))}</span>`;
   return [[`🚘 ${t("车牌 / 里程")}`, plateHtml], [`📄 ${t("牌照到期")}`, v.registration_due ? dueText(v.registration_due) : unset()], [`🛡️ ${t("车险")}`, insHtml], [`🛠️ ${t("下次保养")}`, next]];
 }
-/** 车辆概览页的信息行（<dl> 里面的内容） */
-export const vehicleFactRows = (a) => vehicleLines(a).map(([k, v]) => fact(k, v)).join("");
+/** 概览页多出来的几行（信息卡上不放）：上次检查结果（有才显示）、保修、车龄；原来散在卡片上方的小标签都收进这里 */
+export function vehicleExtraLines(a) {
+  const wb = WARRANTY_BADGE[a.warranty], rows = [];
+  if (a.followUp) rows.push([`🔎 ${t("检查")}`, `<span class="badge b-out">${esc(t(C().RESULTS[a.followUp.result]))}</span>`]);
+  rows.push([`📅 ${t("保修")}`, a.warranty_until ? `${esc(fmtDate(a.warranty_until))}${wb?.label ? ` <span class="badge ${wb.cls}">${esc(t(wb.label))}</span>` : ""}` : unset()]);
+  rows.push([`⏳ ${t("车龄")}`, a.ageYears != null ? esc(t("已用 {age}", { age: ageText(a) }) + (num(a.expected_life_years) ? t(" / 约 {n} 年", { n: fmt(a.expected_life_years) }) : "")) : unset()]);
+  return rows;
+}
+/** 车辆概览页的信息行（<dl> 里面的内容）：信息卡的 4 行 + 多出来的几行 */
+export const vehicleFactRows = (a) => [...vehicleLines(a), ...vehicleExtraLines(a)].map(([k, v]) => fact(k, v)).join("");
 
 /** 车辆卡：状态 / 动力 + 车牌与里程、牌照到期、车险、下次保养 */
 export function vehicleInfoCard(a) {
