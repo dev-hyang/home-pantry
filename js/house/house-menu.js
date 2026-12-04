@@ -19,7 +19,7 @@ import { PROFILE_SECTIONS, houseDraft, sectionStatus } from "./views.js";
 import { EMERGENCY_FIELDS, emergencyFilled } from "./house-draft.js";
 import { roomsSummary } from "./rooms-ui.js";
 import { myAssets, vehStatus } from "./asset-common.js";
-import { propertyInfoCard, vehicleInfoCard } from "./info-card.js";
+import { infoGrid, propertyInfoCard, vehicleInfoCard } from "./info-card.js";
 
 /** 「房间与存放位置」块上的小统计：几个房间、几个点位；还没生成就提示 */
 function roomsStat(d) {
@@ -77,6 +77,8 @@ function kit() {
   };
   return { props, vehicles, houseCard, archivedCard, vCard, addCard, ended, archived };
 }
+/** 标题行右边的「＋ 添加」按钮（原来在卡片网格里占一格，位置别扭） */
+const addBtn = (url, label) => `<a class="ui-btn" data-size="sm" data-tone="primary" href="${esc(url)}">＋ ${label}</a>`;
 const sec = (inner) => `<section class="section menu-page house-landing">${houseBar()}${inner}</section>`;
 /** 房屋首页：上面是每套房产 / 每辆车的信息卡（整张点进概览，宽屏完整、手机精简），下面是四个一级目录页的入口（整行记录：房产 · 汽车 · 买卖计划 · 注意事项） */
 export function viewPropertyList() {
@@ -85,7 +87,7 @@ export function viewPropertyList() {
   const cards = [...props.map(propertyInfoCard), ...vehicles.map(vehicleInfoCard)].join("");
   return sec(`${cards ? `<section class="hv-info" aria-label="${esc(t("房产与车辆"))}"><div class="section-head"><h3>${t("房产与车辆")}</h3><p>${t("点一张卡进入它的概览")}</p></div><div class="info-grid">${cards}</div></section>` : ""}
     <section class="hv-entries" aria-label="${esc(t("目录"))}"><div class="section-head"><h3>${t("目录")}</h3></div><ul class="panel hv-rows">
-      ${row(href("house", "properties"), "🏠", t("房产"), t("{n} 套", { n: props.length }), t("全部房产，添加、已结束 / 已归档"))}
+      ${row(href("house", "properties"), "🏠", t("房产"), t("{n} 套", { n: props.length }), t("全部房产，添加、历史 / 已归档"))}
       ${row(href("house", "cars"), "🚗", t("汽车"), t("{n} 辆", { n: vehicles.length }), t("全部车辆，添加、不再用的车"))}
       ${row(href("house", "plan"), "🧭", t("买卖计划"), t("买房 / 买车 / 卖房 / 卖车"), t("还没买 / 卖：先看指南、列清单"))}
       ${row(href("house", "alerts"), "🔔", t("注意事项"), n ? t("{n} 件待处理", { n }) : t("都处理好了 ✓"), t("设备保养、季节任务、交易、耗材 · HOA · 保险"))}</ul></section>`);
@@ -93,18 +95,17 @@ export function viewPropertyList() {
 /** 房产目录页（#/house/properties）：每套房产一张卡，点进它的概览；已结束 / 已归档的收在下面 */
 export function viewHouseProps() {
   const { props, houseCard, archivedCard, addCard, ended, archived } = kit();
-  return sec(`<section class="hv-sec" aria-label="${esc(t("房产"))}"><div class="section-head"><h3>${t("房产")}</h3><p>${t("点一套房产进入它的概览")}</p></div>
-    ${props.length ? `<div class="info-grid">${props.map(propertyInfoCard).join("")}</div>` : ""}
-    <div class="hv-grid">${state.editProperty === "new" || !canManageHome() ? "" : addCard(`href="${esc(href("house", "profile"))}?sec=type&newprop=1"`, t("添加房产"), t("自住、出租或租住的房子都可以"))}</div>
-    ${ended.length ? `<details class="asset-ended"><summary>${t("已结束的房产")} <small>${t("{n} 套，已卖出或已退租；档案、账单和记录保留", { n: ended.length })}</small></summary><div class="hv-grid">${ended.map(houseCard).join("")}</div></details>` : ""}
+  const canAdd = state.editProperty !== "new" && canManageHome(), addHref = `${href("house", "profile")}?sec=type&newprop=1`;
+  return sec(`<section class="hv-sec" aria-label="${esc(t("房产"))}"><div class="section-head"><h3>${t("房产")}</h3><div class="head-acts">${canAdd ? addBtn(addHref, t("添加房产")) : ""}</div></div>
+    ${props.length ? infoGrid(props.map(propertyInfoCard), props.length) : canAdd ? `<div class="hv-grid">${addCard(`href="${esc(addHref)}"`, t("添加房产"), t("自住、出租或租住的房子都可以"))}</div>` : ""}
+    ${ended.length ? `<details class="asset-ended"><summary>${t("历史房产")} <small>${t("{n} 套，已卖出或已退租；档案、账单和记录保留", { n: ended.length })}</small></summary><div class="hv-grid">${ended.map(houseCard).join("")}</div></details>` : ""}
     ${archived.length ? `<details class="asset-ended"><summary>${t("已归档的房产")} <small>${t("{n} 套，不再持有或租住；资料、账单、设备都保留，可随时恢复", { n: archived.length })}</small></summary><div class="hv-grid">${archived.map(archivedCard).join("")}</div></details>` : ""}</section>`);
 }
 /** 汽车目录页（#/house/cars）：每辆车一张卡，点进车辆概览；不再用的车收在下面 */
 export function viewHouseCars() {
-  const { vehicles, vCard, addCard } = kit();
-  return sec(`<section class="hv-sec" aria-label="${esc(t("汽车"))}"><div class="section-head"><h3>🚗 ${t("汽车")}</h3></div>
-    ${vehicles.length ? `<div class="info-grid">${vehicles.map(vehicleInfoCard).join("")}</div>` : ""}
-    <div class="hv-grid">${addCard(`href="${esc(href("asset", "new"))}?type=vehicle_gas&wiz=1"`, t("添加车辆"), t("记下你已经有的车：油车、混动、纯电都可以"))}</div>
+  const { vehicles, addCard } = kit(), addHref = `${href("asset", "new")}?type=vehicle_gas&wiz=1`;
+  return sec(`<section class="hv-sec" aria-label="${esc(t("汽车"))}"><div class="section-head"><h3>🚗 ${t("汽车")}</h3><div class="head-acts">${addBtn(addHref, t("添加车辆"))}</div></div>
+    ${vehicles.length ? infoGrid(vehicles.map(vehicleInfoCard), vehicles.length) : `<div class="hv-grid">${addCard(`href="${esc(addHref)}"`, t("添加车辆"), t("记下你已经有的车：油车、混动、纯电都可以"))}</div>`}
     ${pastVehiclesSection(pastVehicles())}</section>`);
 }
 /** 注意事项页（#/house/alerts）：各房产和车辆要处理的事，按类别看（原房屋首页的待办面板） */

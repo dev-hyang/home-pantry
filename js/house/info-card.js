@@ -85,3 +85,6 @@ export function vehicleInfoCard(a) {
     chips: vehicleChips(a), lines: vehicleLines(a),
     flag: flags[0] ? (flags.length > 1 ? t("{n} 件待处理", { n: flags.length }) : flags[0]) : "" });
 }
+
+/** 信息卡网格。n < 2：手机也显示完整卡（data-mobile="full"）；n = 1：宽屏卡占满一行、信息分两列（data-one）；n ≥ 2：宽屏两列，手机用精简卡 */
+export const infoGrid = (cards, n = cards.length) => `<div class="info-grid"${n < 2 ? ' data-mobile="full"' : ""}${n === 1 ? " data-one" : ""}>${cards.join("")}</div>`;

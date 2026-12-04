@@ -2,6 +2,11 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在当月文件最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-04.2", title: { zh: "房产页、汽车页：添加按钮挪到标题行，手机只有一套 / 一辆时显示完整卡", en: "Homes and Vehicles pages: Add moved to the title row; a single home or vehicle shows its full card on a phone" }, items: [
+    { k: "better", zh: "「添加房产」「添加车辆」改成标题行右边的按钮；只有一套房产或一辆车时，卡片占满一行，不再留半边空白。", en: "Add home and Add vehicle are now buttons in the title row; with just one, the card fills the row instead of leaving blank space." },
+    { k: "better", zh: "手机上只有一套房产或一辆车时显示完整信息卡；两套及以上用精简卡。", en: "On a phone, one home or vehicle shows the full card; two or more use the compact card." },
+    { k: "better", zh: "「已结束的房产」改名叫「历史房产」，和「历史车辆」一致。", en: "\"Ended homes\" is now \"Past homes\", matching \"Past vehicles\"." },
+  ] },
   { v: "2026-12-04.1", title: { zh: "新增「我的 → 姐妹站点」页，按 homeworks / sideworks 分组", en: "New Me → Sister sites page, grouped as homeworks / sideworks" }, items: [
     { k: "new", zh: "我的 → 姐妹站点：一个单独的页面，按 homeworks（家庭应用）和 sideworks（个人小工具）两组列出所有站点的链接。", en: "Me → Sister sites: a page of its own listing every site in two groups, homeworks (family apps) and sideworks (side projects)." },
     { k: "better", zh: "右上角的应用切换里不再有「稻种账本」（它归到 sideworks 了），在姐妹站点页里还能找到。", en: "Rice Seed Ledger no longer appears in the top-right app switcher (it now lives in sideworks); find it on the Sister sites page." },

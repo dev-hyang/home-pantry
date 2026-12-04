@@ -5112,15 +5112,17 @@ body:has(.ui-seq[data-variant="bar"]) .to-top { display: none; }
 .info-card .ic-flag { flex: none; align-self: flex-start; }
 /* 手机精简：只留 图标 + 名称 + 一行 + 待处理数；整张卡仍是 ≥ 64px 的单击区 */
 @media (max-width: 899px) {
-  .info-card { padding: 10px 14px; min-height: 64px; justify-content: center; }
-  .info-card .ic-chips, .info-card .ic-facts { display: none; }
-  .info-card .house-ico { width: 40px; height: 40px; font-size: 24px; }
-  .info-card .ic-sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }   /* 一行：房产卡和车辆卡一样高 */
+  .info-grid:not([data-mobile="full"]) .info-card { padding: 10px 14px; min-height: 64px; justify-content: center; }
+  .info-grid:not([data-mobile="full"]) .info-card :is(.ic-chips, .ic-facts) { display: none; }
+  .info-grid:not([data-mobile="full"]) .info-card .house-ico { width: 40px; height: 40px; font-size: 24px; }
+  .info-grid:not([data-mobile="full"]) .info-card .ic-sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }   /* 一行：房产卡和车辆卡一样高 */
   .hv-row .hv-desc { display: none; }   /* 手机上只留标题和一行统计 */
 }
 @media (min-width: 900px) {
   .info-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: stretch; }
   .info-card .ic-facts { margin-top: auto; }
+  .info-grid[data-one] { grid-template-columns: minmax(0, 1fr); }   /* 只有一张：占满一行，信息分两列，不留半边空白 */
+  .info-grid[data-one] .ic-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; }
 }
 /* 整行目录：一行一个入口，右边 › */
 .hv-rows { list-style: none; margin: 0; padding: 0 16px; }
