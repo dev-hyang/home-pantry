@@ -2,6 +2,10 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在当月文件最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-04.8", title: { zh: "电脑宽屏：页面目录直接展开在左侧导航栏里，不再有「目录」按钮", en: "On a wide screen, the page tree opens right in the left sidebar; no more Index button" }, items: [
+    { k: "better", zh: "电脑宽屏时，当前区域下面直接展开它的页面目录（房屋有房产、汽车、买卖计划、注意事项，财务、储藏、我的也一样），当前页高亮，点就能去。", en: "On a wide screen, the current area opens its page tree under it in the sidebar (Home: homes, vehicles, plans, alerts; likewise Money, Pantry and Me). The current page is highlighted." },
+    { k: "better", zh: "页面标题行的「目录」按钮在宽屏上去掉了（财务页因为里面还有打印、导出，保留）。手机和窄屏不变。", en: "The Index button in page headers is gone on a wide screen (kept on Money pages, where it also holds print and export). Phones and narrow windows are unchanged." },
+  ] },
   { v: "2026-12-04.7", title: { zh: "电脑宽屏：底部页签换成左侧导航栏", en: "On a wide screen, the bottom tabs become a left sidebar" }, items: [
     { k: "new", zh: "电脑宽屏（1100px 以上）时，原来的底部页签（今日、储藏、房屋、财务、我的）换成页面左边的固定导航栏，当前区域高亮，储藏的待处理数字还在。", en: "On a wide screen (1100px and up), the bottom tabs (Today, Pantry, Home, Money, Me) become a fixed sidebar on the left. The current area is highlighted and the Pantry count stays." },
     { k: "better", zh: "顶栏变成通栏：站名在左，语言和应用切换在右；内容在导航栏右边居中，比以前略宽。手机和窄屏完全不变。", en: "The top bar spans the full width: name on the left, language and app switcher on the right. Content is centered next to the sidebar and a little wider. Phones and narrow windows are unchanged." },

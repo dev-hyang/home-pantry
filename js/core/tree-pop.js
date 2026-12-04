@@ -21,6 +21,12 @@ const row = (n, lv) => {
   return `<div class="tpop-node" data-lv="${lv}"><div class="tpop-row">${head}</div><div class="tpop-kids"${exp ? "" : " hidden"}>${n.children.map((c) => row(c, lv + 1)).join("")}</div></div>`;
 };
 
+/* 宽屏（≥ 1100px）左侧导航栏里的页面树：就是这一页 treePop 的那棵树（不含「区域」那一层，区域在导航栏本身）。
+ * 每次重画页面前 resetSideTree()，页面里第一次 treePop() 记下树，重画完 sideTreeHtml() 取出来放进导航栏（app/side-tree.js）。 */
+let sideNodes = null;
+export const resetSideTree = () => { sideNodes = null; };
+export const sideTreeHtml = () => (sideNodes ? sideNodes.map((n) => row(n, 0)).join("") : "");
+
 /** 面板最下面「本页操作」：不是去别的页面、而是做一件事（打印、导出…）；items = [{ label, icon?, href? | action + data? }] */
 const actionRow = (x) => {
   const inner = `<span class="npop-ico" aria-hidden="true">${x.icon || ""}</span><span class="npop-lbl">${esc(x.label)}</span>`;
@@ -33,7 +39,8 @@ const actionRow = (x) => {
 export function treePop(nodes0, { id = "tree", label = t("目录"), actions = [], site = true } = {}) {
   const nodes = site ? siteTree(nodes0) : nodes0;   // 第一层 = 底部导航的 6 个区域（site-tree.js）
   const open = isOpen(id), acts = actions.filter(Boolean);
-  return `<div class="fpop npop tpop" data-fpop="${esc(id)}"${open ? " data-open" : ""}>
+  if (site && !sideNodes) sideNodes = nodes0;
+  return `<div class="fpop npop tpop${acts.length ? " has-acts" : ""}" data-fpop="${esc(id)}"${open ? " data-open" : ""}>
     <button type="button" class="fpop-btn" aria-expanded="${open}" aria-controls="fpop-${esc(id)}" aria-label="${esc(label)}" data-fpop-toggle>${ICON_MENU}<span>${esc(label)}</span></button>
     <div class="fpop-panel" id="fpop-${esc(id)}"${open ? "" : " hidden"}>
       <div class="fpop-head"><b>${esc(label)}</b></div>
