@@ -2,6 +2,7 @@
 import { vehicleChips, vehicleFactRows } from "./info-card.js";
 import { ASSET_SECTIONS, supplyRows, vehBillsStat } from "./asset-supplies.js";
 import { vehicleSpotsStat } from "./vehicle-places.js";
+import { profNav, profTitle } from "./prof-layout.js";
 import { vehicleFacts } from "./asset-facts.js";
 import { ageText, assetCrumb, assetTrail } from "./asset-list.js";
 import { assetName, isVehicle, maintFilter } from "./assets-logic.js";
@@ -103,13 +104,16 @@ function vehNotesHtml() {
 }
 /** 车辆资料：每个分区一张卡（完成度 + 摘要 + 编辑），和房屋资料同一种样式 */
 export function vehicleProfile(a, root) {
-  const st = assetStatMap(a), base = href("asset", a.id);
-  const cards = vehSections().map((s) => { const x = st[s.id]();
-    return `<section class="panel prof-card" aria-labelledby="vp-${s.id}"><header class="prof-head"><span class="mi" aria-hidden="true">${s.icon}</span>
-      <div class="prof-t"><h3 id="vp-${s.id}">${t(s.name)}</h3></div>
+  const st = assetStatMap(a), base = href("asset", a.id), secs = vehSections(), sts = Object.fromEntries(secs.map((s) => [s.id, st[s.id]()]));
+  const cards = secs.map((s) => { const x = sts[s.id];
+    return `<section class="panel prof-card" id="pc-card-${s.id}" aria-labelledby="vp-${s.id}"><header class="prof-head"><span class="mi" aria-hidden="true">${s.icon}</span>
+      <div class="prof-t"><h3 id="vp-${s.id}">${t(s.name)}</h3>${x.text ? `<small>${esc(x.text)}</small>` : ""}</div>
       <a class="ui-btn prof-edit" data-size="sm" data-tone="ghost" href="${base}?sec=${s.id}" aria-label="${esc(t("编辑 {name}", { name: t(s.name) }))}">${t("编辑")}</a></header>
       ${x.pct != null ? `<span class="mprog"><i style="width:${x.pct}%"></i></span>` : ""}${vehicleFacts(a, s.id)}</section>`; }).join("");
-  return `<section class="section menu-page">${assetCrumb(a, root, base, t("车辆资料"))}<p class="muted" style="margin:-6px 0 12px;font-size:13px">${t("每一块各自编辑、各自保存")}</p><div class="prof-grid">${cards}</div></section>`;
+  const ask = `${href("house", "fix")}?asset=${a.id}`;
+  const nav = profNav(secs.map((s) => ({ id: s.id, icon: s.icon, name: t(s.name), sub: sts[s.id].text })), [{ icon: "🔧", label: t("记保养"), href: `${base}?log=1` }, { icon: "💬", label: t("问咩咩"), href: ask }]);
+  const menu = [{ label: t("编辑"), href: `${base}?sec=${secs[0].id}` }, { label: t("记保养"), href: `${base}?log=1` }, { label: t("问咩咩"), href: ask }];
+  return `<section class="section menu-page">${assetCrumb(a, root, base, t("车辆资料"))}${profTitle(t("车辆资料"), t("每一块各自编辑、各自保存"), menu)}<div class="prof-wide">${nav}<div class="prof-grid">${cards}</div></div></section>`;
 }
 /** 枢纽里的“交易”入口：进行中显示进度，否则按状态提示能走哪个流程 */
 function vehDealRow(a) {

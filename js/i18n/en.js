@@ -5168,4 +5168,5 @@ export const EN = {
   "保养已逾期": "Service overdue", "该保养了": "Service due", "牌照快到期": "Registration expiring", "车险快到期": "Car insurance expiring", "动力": "Powertrain", "买卖": "Deal", "进行中": "In progress",
   "车牌 / 里程": "Plate / mileage", "牌照到期": "Registration due", "下次保养": "Next service", "记一次保养后开始算": "Starts after your first service entry", "未填到期日": "No expiry date", "设备": "Equipment", "HOA / 物业": "HOA / management",
   "历史房产": "Past homes", "全部房产，添加、历史 / 已归档": "All homes: add, past / archived",
+  "录入补全": "Add from report",
 };

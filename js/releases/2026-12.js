@@ -2,6 +2,11 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在当月文件最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-04.3", title: { zh: "房屋资料、车辆资料页：标题带说明图标，电脑上左侧目录，手机上多一个「⋯」菜单", en: "Home and vehicle profile pages: title with an info icon, a side index on a computer, a ⋯ menu on a phone" }, items: [
+    { k: "better", zh: "标题「房屋资料」右上角加了小 i 图标，原来的小字说明收进里面。", en: "The title now has a small i icon, and the old line of small text moved into it." },
+    { k: "better", zh: "「用验房报告更新」改名「录入补全」，电脑上放在左侧目录最后一项；手机上在标题右边的「⋯」菜单里，菜单第一项是「编辑」。", en: "\"Update from inspection report\" is now \"Add from report\": last item of the side index on a computer, in the ⋯ menu on a phone." },
+    { k: "better", zh: "车辆资料页也一样：电脑上左侧目录 + 整宽卡片（信息分两列），目录末尾是「记保养」「问咩咩」；手机上「⋯」菜单里有编辑、记保养、问咩咩。", en: "The vehicle profile page matches: side index and full-width cards on a computer; edit, log service and ask Y in the ⋯ menu on a phone." },
+  ] },
   { v: "2026-12-04.2", title: { zh: "房产页、汽车页：添加按钮挪到标题行，手机只有一套 / 一辆时显示完整卡", en: "Homes and Vehicles pages: Add moved to the title row; a single home or vehicle shows its full card on a phone" }, items: [
     { k: "better", zh: "「添加房产」「添加车辆」改成标题行右边的按钮；只有一套房产或一辆车时，卡片占满一行，不再留半边空白。", en: "Add home and Add vehicle are now buttons in the title row; with just one, the card fills the row instead of leaving blank space." },
     { k: "better", zh: "手机上只有一套房产或一辆车时显示完整信息卡；两套及以上用精简卡。", en: "On a phone, one home or vehicle shows the full card; two or more use the compact card." },

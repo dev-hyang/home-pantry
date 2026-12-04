@@ -12,6 +12,7 @@ import { href } from "../core/router.js";
 import { lang, t } from "../core/i18n.js";
 import { state } from "../core/state.js";
 import { H } from "./asset-common.js";
+import { profNav, profTitle } from "./prof-layout.js";
 import { viewReportImport } from "./report/report-entry.js";
 import { isNewProp, isReviewing, newBar, newSteps, viewNewReview } from "./house-new.js";
 import { keyPlacesMirror, roomsEditBody, roomsFieldset, roomsSummary } from "./rooms-ui.js";
@@ -28,7 +29,8 @@ export function viewHouseProfile() {
   const listed = PROFILE_SECTIONS.filter((s) => s.id !== "rooms");   // 「房间与存放位置」已单独成卡（房屋概览里），不在资料页里重复
   const sts = Object.fromEntries(listed.map((s) => [s.id, sectionStatus(d, s.id)]));
   // 电脑上左边的分区目录（点一下滚到对应卡片；手机上隐藏）：用按钮不用 #锚点，免得改动路由的 hash
-  const nav = `<nav class="prof-nav" aria-label="${esc(t("分区目录"))}"><ul>${listed.map((s) => `<li><button type="button" class="prof-nav-item" data-action="prof-jump" data-id="${s.id}"><span class="mi" aria-hidden="true">${s.icon}</span><span class="prof-nav-t">${t(s.name)}<small>${first && s.id !== "type" ? t("未填") : esc(sts[s.id].text)}</small></span></button></li>`).join("")}</ul></nav>`;
+  const report = { icon: "📄", label: t("录入补全"), href: `${href("house", "profile")}?sec=report` };
+  const nav = profNav(listed.map((s) => ({ id: s.id, icon: s.icon, name: t(s.name), sub: first && s.id !== "type" ? t("未填") : sts[s.id].text })), first ? [] : [report]);
   const cards = listed.map((s) => {
     const st = sts[s.id], edit = `${href("house", "profile")}?sec=${s.id}`;
     return `<section class="panel prof-card" id="pc-card-${s.id}" aria-labelledby="pc-${s.id}">
@@ -40,8 +42,7 @@ export function viewHouseProfile() {
     </section>`;
   }).join("");
   return `<section class="section menu-page">
-    <p class="muted" style="margin:-6px 0 12px;font-size:13px">${first ? t("先选地区和房型，保存后其余分区随时补") : t("每一块各自编辑、各自保存")}</p>
-    ${first ? "" : `<p class="prof-import"><a class="ui-btn" data-size="sm" data-tone="soft" href="${href("house", "profile")}?sec=report">📄 ${t("用验房报告补全 / 更新")}</a></p>`}
+    ${profTitle(t("房屋资料"), first ? t("先选地区和房型，保存后其余分区随时补") : t("每一块各自编辑、各自保存"), first ? [] : [{ label: t("编辑"), href: `${href("house", "profile")}?sec=type` }, { label: report.label, href: report.href }])}
     <div class="prof-wide">${nav}<div class="prof-grid">${cards}</div></div>
     ${first ? `<p class="hint">${t("房型决定推荐什么耗材、生成哪些设备、每月有什么季节任务；其余分区（地址、保险、HOA、材料）可以之后再补。")}</p>` : ""}
     <div class="ui-acts" style="margin-top:14px">${state.houseProfile ? `<a class="ui-btn" data-tone="ghost" href="${href("house", "overview")}">${t("返回房屋概览")}</a>` : `<a class="ui-btn" data-tone="primary" href="${href("house", "profile")}?sec=type">${t("开始：选地区和房型")}</a>`}</div>
