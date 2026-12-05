@@ -15,6 +15,7 @@ import { ACCT_KINDS, cardHref, giftBalance, holderName, kindIcon, kindName } fro
 import { liveNetWorth } from "./nw-logic.js";
 import { GROUPS, INVEST_SECTIONS, groupOfKind, summarizeRows } from "./acct-groups.js";
 import { giftSection, offSection } from "./cards-page.js";
+import { acctFilterUi, acctFiltered } from "./acct-search.js";
 
 const live = (group) => (state.cards || []).filter((c) => c.active !== false && groupOfKind(c.kind) === group);
 const offOf = (group) => (state.cards || []).filter((c) => c.active === false && groupOfKind(c.kind) === group).sort((a, b) => String(b.inactive_since || "").localeCompare(String(a.inactive_since || "")));
@@ -34,7 +35,7 @@ function acctRow(c, rows) {
 const list = (cards, rows) => (cards.length ? `<div class="panel"><ul class="restock-list card-list">${cards.map((c) => acctRow(c, rows)).join("")}</ul></div>` : "");
 /** 添加账户：右下角圆形 ＋（只有一种就直接是链接，多种弹菜单）；只读时没有 */
 const addFab = (kinds) => (cardsRO() ? "" : fabMenu(kinds.map((k) => ({ label: t(ACCT_KINDS[k][0]), icon: ACCT_KINDS[k][1], href: `${cardHref("new")}&kind=${k}` })), { label: t("添加账户") }));
-const head = (title, tip) => finHead({ label: title, note: tip ? infoTip.classic(tip, { align: "start" }) : "", right: eyeFilter() });
+const head = (title, tip, right = eyeFilter()) => finHead({ label: title, note: tip ? infoTip.classic(tip, { align: "start" }) : "", right });
 const empty = (msg) => `<div class="panel empty"><strong>${esc(msg)}</strong></div>`;
 const needTip = (n) => (n ? t("{n} 个账户该更新余额", { n }) : t("余额都是新的"));
 
@@ -60,35 +61,35 @@ export function viewAccountsHome() {
 
 /** 银行账户：支票 / 储蓄 / 现金 / 借记卡 */
 export function viewBanks() {
-  const rows = nwRows(), cards = live("bank"), s = summarizeRows(rows.filter((r) => r.card && groupOfKind(r.card.kind) === "bank")), off = offOf("bank");
-  return `<section class="section">${head(t("银行账户"), t("支票、储蓄、现金和借记卡：账单从哪扣、收入入到哪。余额在账户页「更新余额」，每月自动存快照。"))}
+  const rows = nwRows(), all = live("bank"), cards = acctFiltered(all), s = summarizeRows(rows.filter((r) => r.card && groupOfKind(r.card.kind) === "bank")), off = offOf("bank");
+  return `<section class="section">${head(t("银行账户"), t("支票、储蓄、现金和借记卡：账单从哪扣、收入入到哪。余额在账户页「更新余额」，每月自动存快照。"), all.length ? acctFilterUi() : eyeFilter())}
     <div class="kpis">${kpi(t("总余额"), mny(s.total))}${kpi(t("账户"), esc(t("{n} 个", { n: s.n })))}${kpi(t("余额状态"), esc(needTip(s.needUpdate)))}</div>
-    ${cards.length ? list(cards, rows) : empty(t("还没有银行账户。点右下角的 ＋ 添加。"))}
+    ${cards.length ? list(cards, rows) : empty(all.length ? t("没有符合搜索的账户") : t("还没有银行账户。点右下角的 ＋ 添加。"))}
     ${addFab(GROUPS.bank.kinds)}
     ${off.length ? offSection(off) : ""}</section>`;
 }
 
 /** 投资账户：按用途分块（退休 / 教育 / 孩子 / 医疗 / 券商 / 加密），每块小计；只记总值 */
 export function viewInvest() {
-  const rows = nwRows(), all = live("invest"), s = summarizeRows(rows.filter((r) => r.card && groupOfKind(r.card.kind) === "invest")), off = offOf("invest");
+  const rows = nwRows(), full = live("invest"), all = acctFiltered(full), s = summarizeRows(rows.filter((r) => r.card && groupOfKind(r.card.kind) === "invest")), off = offOf("invest");
   const blocks = INVEST_SECTIONS.map((sec) => {
     const cs = all.filter((c) => sec.kinds.includes(c.kind)); if (!cs.length) return "";
     const sub = summarizeRows(rows.filter((r) => r.card && sec.kinds.includes(r.card.kind)));
     return `<div class="section-head" style="margin-top:14px"><h2>${sec.icon} ${esc(t(sec.name))}</h2><p>${mny(sub.total)} · ${esc(t("{n} 个账户", { n: cs.length }))}</p></div>${list(cs, rows)}`;
   }).join("");
-  return `<section class="section">${head(t("投资账户"), t("只记总值：在账户页「更新余额」记一笔当前的总额，每月自动存快照看走势；不记持仓和交易。"))}
+  return `<section class="section">${head(t("投资账户"), t("只记总值：在账户页「更新余额」记一笔当前的总额，每月自动存快照看走势；不记持仓和交易。"), full.length ? acctFilterUi() : eyeFilter())}
     <div class="kpis">${kpi(t("总值"), mny(s.total))}${kpi(t("账户"), esc(t("{n} 个", { n: s.n })))}${kpi(t("余额状态"), esc(needTip(s.needUpdate)))}</div>
-    ${blocks || empty(t("还没有投资账户。点右下角的 ＋ 添加。"))}
+    ${blocks || empty(full.length ? t("没有符合搜索的账户") : t("还没有投资账户。点右下角的 ＋ 添加。"))}
     ${addFab(GROUPS.invest.kinds)}
     ${off.length ? offSection(off) : ""}</section>`;
 }
 
 /** 电子钱包与礼品卡：两个区 */
 export function viewWallets() {
-  const rows = nwRows(), wallets = live("wallet").filter((c) => c.kind === "wallet"), gifts = live("wallet").filter((c) => c.kind === "gift"), off = offOf("wallet");
-  return `<section class="section">${head(t("电子钱包与礼品卡"), t("电子钱包：PayPal、Venmo、Zelle、Ventra（交通卡）等；礼品卡：Amazon、Target 等，余额 = 面值 − 记在这张卡上的花费。"))}
+  const rows = nwRows(), allW = live("wallet"), wallets = acctFiltered(allW).filter((c) => c.kind === "wallet"), gifts = acctFiltered(allW).filter((c) => c.kind === "gift"), off = offOf("wallet");
+  return `<section class="section">${head(t("电子钱包与礼品卡"), t("电子钱包：PayPal、Venmo、Zelle、Ventra（交通卡）等；礼品卡：Amazon、Target 等，余额 = 面值 − 记在这张卡上的花费。"), allW.length ? acctFilterUi() : eyeFilter())}
     <div class="section-head"><h2>📱 ${t("电子钱包")}</h2><p>${esc(t("{n} 个", { n: wallets.length }))}</p></div>
-    ${wallets.length ? list(wallets, rows) : empty(t("还没有电子钱包。"))}
+    ${wallets.length ? list(wallets, rows) : empty(allW.length ? t("没有符合搜索的账户") : t("还没有电子钱包。"))}
     ${gifts.length ? giftSection(gifts) : `<div class="section-head" style="margin-top:14px"><h2>🎁 ${t("礼品卡")}</h2></div>${empty(t("还没有礼品卡。"))}`}
     ${addFab(GROUPS.wallet.kinds)}
     ${off.length ? offSection(off) : ""}</section>`;

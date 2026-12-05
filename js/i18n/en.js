@@ -5192,4 +5192,5 @@ export const EN = {
   "账单名称、服务商、收款方": "Bill name, provider, payee", "搜索账单": "Search bills", "没有符合筛选的账单": "No bills match the filter",
   "换个状态或清掉搜索词试试；已结束的账单在状态里选「已结束」或「全部」。": "Try another status or clear the search; ended bills show under Ended or All.",
   "（共 {n} 张，其余被筛选隐藏）": " (of {n}; the rest are hidden by the filter)",
+  "账户名称、机构、末四位": "Account name, institution, last 4 digits", "搜索账户": "Search accounts", "没有符合搜索的账户": "No accounts match the search",
 };

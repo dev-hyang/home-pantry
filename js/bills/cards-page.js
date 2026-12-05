@@ -16,20 +16,21 @@ import { t } from "../core/i18n.js";
 import { D, catalogAge, d, roStop } from "./card-common.js";
 import { lpAttr } from "../core/long-press.js";
 import { groupOfKind } from "./acct-groups.js";
+import { acctFilterUi, acctFiltered } from "./acct-search.js";
 
 /* ───────────── 页面 ───────────── */
 export function viewCards() {
   const id = state.route.q.get("card"), ro = cardsRO();
   if (id && !(ro && id === "new")) return cardForm(id, ro, { deleteHtml: state.cardDelete && !ro ? deleteConfirmHtml(state.cardDelete) : "" });   // 只读：能打开看，不能新建
-  const live = state.cards.filter((c) => c.active !== false && groupOfKind(c.kind) === "credit"), cards = live;   // 信用卡页只留信用卡；银行 / 投资 / 钱包 / 礼品卡在各自的页（财务 → 账户）
+  const live = state.cards.filter((c) => c.active !== false && groupOfKind(c.kind) === "credit"), cards = acctFiltered(live);   // 信用卡页只留信用卡；银行 / 投资 / 钱包 / 礼品卡在各自的页（财务 → 账户）
   // 停用的：最近停用的在前（没有停用日期的老记录按最后修改时间）
   const off = state.cards.filter((c) => c.active === false && groupOfKind(c.kind) === "credit").sort((a, b) => String(b.inactive_since || "").localeCompare(String(a.inactive_since || "")) || String(b.updated_at || "").localeCompare(String(a.updated_at || "")));
   return `<section class="section">
-    ${finHead({ label: t("信用卡"), note: infoTip.classic(t("按场景比返现：该刷哪张、为什么；到期、年费、轮换类别、开卡奖励按时提醒。"), { align: "start" }), right: `${ro ? `<span class="badge" style="background:var(--surface-2)">${t("只读")}</span>` : ""}${eyeFilter()}` })}
+    ${finHead({ label: t("信用卡"), note: infoTip.classic(t("按场景比返现：该刷哪张、为什么；到期、年费、轮换类别、开卡奖励按时提醒。"), { align: "start" }), right: `${ro ? `<span class="badge" style="background:var(--surface-2)">${t("只读")}</span>` : ""}${live.length ? acctFilterUi() : eyeFilter()}` })}
     ${ro ? `<p class="muted" style="margin:0 0 10px;font-size:13px">${t("你可以查看卡和推荐；添加、修改、停用、删除要家主在「设置 → 家庭与成员」里给你开财务权限。")}</p>` : ""}
     ${state.cardDelete && !ro ? deleteConfirmHtml(state.cardDelete) : ""}
     ${cards.length ? `<div class="section-head" ><h2>${t("我的卡")}</h2><p>${t("{n} 张在用", { n: cards.length })}${catalogAge() > 90 ? ` · <span class="bank-dup">${t("目录更新于 {d}，可能过期，返现规则以发卡行为准", { d: D().AS_OF })}</span>` : ""}</p></div>
-      <div class="panel"><ul class="restock-list card-list">${cards.map(cardRow).join("")}</ul></div>` : live.length ? "" : emptyHtml()}
+      <div class="panel"><ul class="restock-list card-list">${cards.map(cardRow).join("")}</ul></div>` : live.length ? `<div class="panel empty"><strong>${t("没有符合搜索的账户")}</strong></div>` : emptyHtml()}
     ${attentionPanel(["card"], { title: t("要处理"), sub: t("到期、年费、轮换类别、开卡奖励") })}
     ${cards.length ? pickPanel() : ""}
     ${cards.length ? reviewHtml() : ""}

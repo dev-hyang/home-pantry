@@ -1424,8 +1424,10 @@ input.af-guess, select.af-guess, textarea.af-guess { background: var(--low-bg); 
 
 /* 图表钻取：色块、图例、占比行、名称、数字卡片都能点（也能用键盘 Enter / 空格），点了跳到“明细”并套上对应筛选。手机上色块小，图例和占比行是 ≥ 44px 的主要点击区 */
 .ch-hit { cursor: pointer; }
-.ch-hit:hover { opacity: .85; stroke: var(--ink); stroke-width: 1.5; }
-.ch-hit:focus-visible { outline: none; stroke: var(--focus); stroke-width: 3; }
+/* 悬停 / 键盘聚焦只改透明度和阴影，不改 stroke / stroke-width：环形图只有一项时是 stroke 很粗的圆环（stroke-width 属性画出圆环宽度），
+   hover 时把 stroke-width 改成 1.5 会让圆环瞬间变细 → 鼠标不在图形上了 → 取消悬停 → 又变粗……来回狂闪（2026-12-04） */
+.ch-hit:hover { opacity: .82; filter: drop-shadow(0 0 2px color-mix(in srgb, var(--ink) 55%, transparent)); }
+.ch-hit:focus-visible { outline: none; filter: drop-shadow(0 0 3px var(--focus)) drop-shadow(0 0 1px var(--focus)); }
 .ch-hit-row { cursor: pointer; border-radius: 8px; }
 .ch-hit-row:hover { background: var(--surface-2); }
 .ch-hit-row:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }

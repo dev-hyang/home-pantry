@@ -23,6 +23,7 @@ export const FD = {
   incSend: { person: "all", sq: "", skind: "all" },   // 付款方汇总
   debtP: { q: "", dir: "all", st: "all" },   // 借贷 → 个人借贷
   debtA: { q: "", st: "all", cat: "all" },   // 借贷 → 资产融资的贷款列表
+  acctQ: { q: "" },   // 账户列表页的搜索
   abf: { q: "", st: "active" },   // 房屋 / 车辆 / 周期性账单页：搜索 + 状态（进行中 / 已结束 / 全部）
   stmt: { range: "3", dir: "all", q: "" },   // 全部流水
   gift: { issuer: "all", used: false },   // 卡与账户：礼品卡

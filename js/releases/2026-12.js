@@ -2,6 +2,10 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在当月文件最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-04.23", title: { zh: "图表悬停不再闪烁；账户页能搜索了", en: "Charts no longer flicker on hover; accounts can be searched" }, items: [
+    { k: "fix", zh: "鼠标移到环形图（饼图）上会来回狂闪的问题修好了：悬停和键盘聚焦现在只变淡、加一圈柔光，不再改图形的粗细。其他能点开明细的图表同样受益。", en: "Fixed the donut (pie) chart flickering when the mouse is over it: hover and keyboard focus now only dim and glow instead of changing the shape's thickness. Other clickable charts benefit too." },
+    { k: "new", zh: "信用卡、银行账户、投资账户、电子钱包与礼品卡页加了搜索：按名称、机构、末四位找；宽屏上搜索框直接摊在页头右边。", en: "Credit cards, bank, investment and wallet pages now have a search by name, institution or last 4 digits; on a wide screen the search box sits in the page header." },
+  ] },
   { v: "2026-12-04.22", title: { zh: "「筛选」名副其实：宽屏直接摊开，只有眼睛的页面改成眼睛按钮", en: "Filters made honest: laid out on wide screens, eye-only pages get an eye button" }, items: [
     { k: "better", zh: "电脑宽屏上，账单概览、周期性账单、借贷、收入、花费等页面的筛选（搜索、状态、时间范围…）直接摊在页头右边，改一项马上看到结果，不用再点「筛选」按钮。手机仍是「筛选」按钮。", en: "On a wide screen the filters on Bills overview, Recurring bills, Loans, Income and Spending (search, status, time range…) sit right in the page header, so there is no Filters button to open. Phones keep the Filters button." },
     { k: "better", zh: "只有「金额显示」没有别的筛选项的页面（账户、信用卡等），原来的「筛选」按钮换成一个眼睛按钮，名字和用途一致；手机和宽屏都是。", en: "Pages that only had the Show amounts switch (Accounts, Cards…) now show an eye button instead of a Filters button, on phones and wide screens." },
