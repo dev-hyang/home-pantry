@@ -71,12 +71,12 @@
   .fw-more-btn:focus-visible, .fw-chip:focus-visible, .fw-chips-clear:focus-visible { outline: 3px solid var(--focus, #1f6feb); outline-offset: 2px; }
   .fw-count { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: var(--ink, #1e3a32); color: var(--bg, #fff); font-size: 12px; font-weight: 700; }
   .fw-count[hidden] { display: none; }
-  .fw-more-pop { position: absolute; top: calc(100% + 6px); right: 0; z-index: 15; display: grid; grid-template-columns: repeat(2, var(--fc-w)); gap: 10px; padding: 12px; background: var(--surface, #fff); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 12px 28px rgba(0, 0, 0, .16); }
+  .fw-more-pop { position: absolute; top: calc(100% + 6px); right: 0; z-index: var(--z-pop); display: grid; grid-template-columns: repeat(2, var(--fc-w)); gap: 10px; padding: 12px; background: var(--surface, #fff); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow-pop); }
   .fw-more-pop[hidden] { display: none; }
   .fw-more-pop > .tb-field, .fw-more-pop > .tb-dates { grid-column: 1 / -1; }
   .fw-chips { order: 200; flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
   .fw-chips-t { font-size: 13px; font-weight: 600; color: var(--muted); }
-  .fw-chip { display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 10px 0 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface-2, var(--bg)); color: var(--ink); font: inherit; font-size: 13.5px; cursor: pointer; }
+  .fw-chip { display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 10px 0 12px; border: 1px solid var(--line); border-radius: var(--r-pill); background: var(--surface-2, var(--bg)); color: var(--ink); font: inherit; font-size: 14px; cursor: pointer; }
   .fw-chip:hover { border-color: var(--pine, var(--ink)); }
   .fw-chip i { font-style: normal; font-size: 11px; color: var(--muted); }
   .fw-chip:hover i { color: var(--ink); }

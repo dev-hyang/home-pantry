@@ -2,6 +2,10 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在当月文件最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-05.3", title: { zh: "界面打底整理：字号、圆角、阴影、层级统一了", en: "Groundwork tidy-up: type sizes, corners, shadows and layering unified" }, items: [
+    { k: "better", zh: "全站的半像素字号（12.5 / 13.5 等）统一成整数字号，圆角、阴影、浮层的前后顺序也统一了，菜单、弹层、悬浮按钮的外观更一致。", en: "Half-pixel text sizes are now whole numbers, and corner, shadow and layering values are shared, so menus, pop-ups and floating buttons look more alike." },
+    { k: "fix", zh: "清掉了几处重复的样式（页头按钮间距、表单标签、时间线圆点等），页面外观不变，只是更稳。", en: "Removed several duplicated style rules (header button spacing, form labels, timeline dots); pages look the same but are steadier." },
+  ] },
   { v: "2026-12-05.2", title: { zh: "宽屏筛选条补齐：税务的搜索条也对齐了", en: "Wide-screen filter bars: the tax search bar now lines up too" }, items: [
     { k: "better", zh: "电脑宽屏上，税务页里带搜索的筛选条，下拉框和其他页面一样宽、一样整齐。", en: "On a wide screen, the filter bar with search on the tax pages now has dropdowns of the same width as everywhere else." },
   ] },
