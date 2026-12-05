@@ -3,7 +3,9 @@
  *
  *  · 尺寸：搜索框、下拉、日期 / 金额框、按钮一律 40px 高、圆角 12px、15px 字；下拉统一 --fc-w 宽，换行后也一列一列对齐。
  *  · 搜索框：独占最前面，至少 280px、最宽 640px，不再窄窄一条。
- *  · 清除筛选：叠在搜索框右端（有筛选才出现，不占位置、不挤动后面的下拉）。
+ *  · 清除筛选：已筛选的条件显示成一行标签（js/core/filters-wide.js），末尾「清除全部」；标签行只往下展开，不挤动上面的控件。
+ *    （脚本没接管的工具条，清除按钮仍叠在搜索框右端。）
+ *  · 更多筛选：常用的 3 个留在行上，其余收进「更多筛选 (n)」浮层。
  *  · 眼睛：只留一个图标，放页头右上角（js/core/toolbar-eye.js 加的 .tb-eye-head），筛选条里不再有眼睛和小字。
  *  · 自定义日期 / 金额：「从 [ ] 到 [ ]」「最低 [ ] 最高 [ ]」紧跟在它的下拉后面，同一行展开，不再撑出一整行。
  * 放在 shell-wide.css 之后加载：选择器和 styles.css / shell-wide.css 里的老规则同级，靠顺序取胜。 */
@@ -37,7 +39,8 @@
   /* 清除筛选：叠在搜索框右端（搜索框后面紧跟它，负外边距挪回搜索框里面）；没有搜索框的工具条仍排在最后 */
   #main .toolbar .clear-filters { order: 99; }
   #main .toolbar.toolbar:has(input[type="search"]) .clear-filters { order: -1; position: relative; z-index: 2; flex: 0 0 100px; width: 100px; height: 28px; min-height: 28px; margin-left: -116px; padding: 0 8px; justify-content: center; align-self: center; font-size: 13px; background: var(--surface-2, var(--bg)); }
-  #main .toolbar:has(.clear-filters:not([hidden])) input[type="search"] { padding-right: 118px; }
+  #main .toolbar:not([data-fw]):has(.clear-filters:not([hidden])) input[type="search"] { padding-right: 118px; }
+  #main .toolbar[data-fw] .clear-filters { display: none !important; }   /* js/core/filters-wide.js 接管：清除放进「已筛选」标签行的「清除全部」 */
 
   /* 眼睛：页头有一只（toolbar-eye.js 加的）就不在筛选条里再放；没有页头可放的页面，仍排在筛选条最后，只留图标 */
   #main .toolbar.tb-on .tb-panel > .tb-eye, #main .toolbar .tb-eye { order: 100; flex: none; grid-column: auto; min-height: 0; margin: 0; padding: 0; border: 0; }
@@ -57,4 +60,27 @@
 
   /* ── 各页自己写的搜索条（不是 .toolbar）：搜索框同样撑开 ── */
   .st-tools input[type="search"], .tax-fbar input[type="search"] { flex: 1 1 360px; min-width: 280px; max-width: 640px; }
+
+  /* ── 更多筛选浮层 + 已筛选标签行（js/core/filters-wide.js） ── */
+  .fw-more { position: relative; flex: none; }
+  .fw-more-btn { display: inline-flex; align-items: center; gap: 8px; box-sizing: border-box; height: var(--ctl-h, 40px); padding: 0 14px; border: 1px solid var(--line); border-radius: var(--ctl-r, 12px); background: var(--surface); color: inherit; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+  .fw-more-btn::before { content: ""; flex: none; width: 18px; height: 18px; background: currentColor; -webkit-mask: var(--ico-filter) center / contain no-repeat; mask: var(--ico-filter) center / contain no-repeat; }
+  .fw-more-btn[aria-expanded="true"] { background: var(--surface-2, var(--bg)); }
+  .fw-more-btn:focus-visible, .fw-chip:focus-visible, .fw-chips-clear:focus-visible { outline: 3px solid var(--focus, #1f6feb); outline-offset: 2px; }
+  .fw-count { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: var(--ink, #1e3a32); color: var(--bg, #fff); font-size: 12px; font-weight: 700; }
+  .fw-count[hidden] { display: none; }
+  .fw-more-pop { position: absolute; top: calc(100% + 6px); right: 0; z-index: 15; display: grid; grid-template-columns: repeat(2, var(--fc-w)); gap: 10px; padding: 12px; background: var(--surface, #fff); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 12px 28px rgba(0, 0, 0, .16); }
+  .fw-more-pop[hidden] { display: none; }
+  .fw-more-pop > .tb-field, .fw-more-pop > .tb-dates { grid-column: 1 / -1; }
+  .fw-chips { order: 200; flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .fw-chips-t { font-size: 13px; font-weight: 600; color: var(--muted); }
+  .fw-chip { display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 10px 0 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface-2, var(--bg)); color: var(--ink); font: inherit; font-size: 13.5px; cursor: pointer; }
+  .fw-chip:hover { border-color: var(--pine, var(--ink)); }
+  .fw-chip i { font-style: normal; font-size: 11px; color: var(--muted); }
+  .fw-chip:hover i { color: var(--ink); }
+  .fw-chips-clear { height: 30px; padding: 0 8px; border: 0; background: none; color: var(--pine); font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; }
+  .fw-chips-clear:hover { text-decoration: underline; }
+  /* 花费明细自己的「当前筛选」行：日期那一项和上面的标签重复，宽屏藏掉；只剩它一项时整行藏掉 */
+  #main .filter-chips .fchip[data-k="days"] { display: none; }
+  #main .filter-chips:not(:has(.fchip:not([data-k="days"]))) { display: none; }
 }

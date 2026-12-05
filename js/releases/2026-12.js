@@ -2,6 +2,10 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在当月文件最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-05.1", title: { zh: "宽屏筛选更清爽：常用筛选留在行上，其余收进「更多筛选」", en: "Cleaner filters on wide screens: common ones stay in the row, the rest go under More filters" }, items: [
+    { k: "better", zh: "电脑宽屏上，列表页的筛选条只留搜索框和最常用的三个筛选，其余收进「更多筛选」，一行就放得下；收进去的筛选改了会显示个数。", en: "On a wide screen the filter bar keeps search and the three most-used filters in one row; the rest sit under More filters, with a count when any is on." },
+    { k: "new", zh: "筛选后，搜索框下面出现一行「当前筛选」标签：搜了什么、选了什么一眼看清，点标签就去掉那一项，点「清除全部」一次清空。", en: "Once you filter, a Current filters row appears under the search box. Click a tag to drop that one, or Clear all to reset." },
+  ] },
   { v: "2026-12-04.24", title: { zh: "宽屏筛选条整理：搜索框加宽、下拉对齐、眼睛归位", en: "Wide-screen filter bars tidied: wider search, aligned dropdowns, eye in the header" }, items: [
     { k: "better", zh: "电脑宽屏上，所有列表页的搜索框更宽，下拉框一样宽、一样高，换行后也排得整整齐齐。", en: "On a wide screen, search boxes are wider and every dropdown has the same width and height, even when they wrap onto a second row." },
     { k: "better", zh: "「清除筛选」叠在搜索框右端，有筛选才出现，不再把后面的下拉挤来挤去。", en: "Clear filters now sits at the end of the search box and only appears when a filter is on, so nothing shifts around." },

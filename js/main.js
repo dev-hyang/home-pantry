@@ -6,6 +6,7 @@ import { $, toast } from "./core/util.js";
 import { debounce } from "./core/pager.js";
 import { renderAllList } from "./bills/all-views.js";
 import { initCompactFilters, watchStick } from "../shared/compact-filters.js";
+import { initFiltersWide } from "./core/filters-wide.js";
 import { miniBarEl } from "./minibar.js";
 import "./core/long-press.js";
 import { initDotsAuto } from "./core/dots-auto.js";
@@ -61,6 +62,7 @@ let editingQueued = false;
 new MutationObserver(() => { if (editingQueued) return; editingQueued = true; requestAnimationFrame(() => { editingQueued = false; syncEditing(); }); }).observe(main, { childList: true, subtree: true });
 // 手机：列表页的“搜索 + 一排下拉框”收成一行（搜索框 + 筛选按钮），滑动时固定在顶栏 / 路径下面；路径条（面包屑）也固定
 initCompactFilters({ root: main, ui: uiKind });
+initFiltersWide();   // 宽屏：常用筛选留在行上、其余收进「更多筛选」，已筛选条件显示成标签（js/core/filters-wide.js）
 miniBarEl();
    // 手机上滚动后固定的站名窄条（js/minibar.js）
 document.addEventListener("toggle", (e) => { const d = e.target; if (d?.matches?.("details.pv-card[data-fold]")) setFold(d.dataset.fold, d.open); }, true);
