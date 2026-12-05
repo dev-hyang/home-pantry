@@ -2,6 +2,12 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在当月文件最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-04.24", title: { zh: "宽屏筛选条整理：搜索框加宽、下拉对齐、眼睛归位", en: "Wide-screen filter bars tidied: wider search, aligned dropdowns, eye in the header" }, items: [
+    { k: "better", zh: "电脑宽屏上，所有列表页的搜索框更宽，下拉框一样宽、一样高，换行后也排得整整齐齐。", en: "On a wide screen, search boxes are wider and every dropdown has the same width and height, even when they wrap onto a second row." },
+    { k: "better", zh: "「清除筛选」叠在搜索框右端，有筛选才出现，不再把后面的下拉挤来挤去。", en: "Clear filters now sits at the end of the search box and only appears when a filter is on, so nothing shifts around." },
+    { k: "better", zh: "「金额显示」眼睛统一放在页面右上角，只留一个图标，不再带小字、也不挤在筛选那一行。", en: "The show-amounts eye now sits in the top right of the page as a plain icon, with no small print." },
+    { k: "better", zh: "自选日期、自选金额紧跟在它的下拉后面，同一行展开，不再多占一整行。", en: "Custom date and amount boxes open on the same row, right after their dropdown." },
+  ] },
   { v: "2026-12-04.23", title: { zh: "图表悬停不再闪烁；账户页能搜索了", en: "Charts no longer flicker on hover; accounts can be searched" }, items: [
     { k: "fix", zh: "鼠标移到环形图（饼图）上会来回狂闪的问题修好了：悬停和键盘聚焦现在只变淡、加一圈柔光，不再改图形的粗细。其他能点开明细的图表同样受益。", en: "Fixed the donut (pie) chart flickering when the mouse is over it: hover and keyboard focus now only dim and glow instead of changing the shape's thickness. Other clickable charts benefit too." },
     { k: "new", zh: "信用卡、银行账户、投资账户、电子钱包与礼品卡页加了搜索：按名称、机构、末四位找；宽屏上搜索框直接摊在页头右边。", en: "Credit cards, bank, investment and wallet pages now have a search by name, institution or last 4 digits; on a wide screen the search box sits in the page header." },

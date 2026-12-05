@@ -1,0 +1,60 @@
+/* 宽屏筛选条统一样式（2026-12-04，≥ 1100px）：列表页工具条（.toolbar）、页头右边摊开的筛选（.fpop）、各页自己写的搜索条，
+ * 在电脑宽屏上用同一套尺寸和排法。手机和窄屏（< 1100px）完全不受影响（照旧收成「筛选」按钮 + 面板）。
+ *
+ *  · 尺寸：搜索框、下拉、日期 / 金额框、按钮一律 40px 高、圆角 12px、15px 字；下拉统一 --fc-w 宽，换行后也一列一列对齐。
+ *  · 搜索框：独占最前面，至少 280px、最宽 640px，不再窄窄一条。
+ *  · 清除筛选：叠在搜索框右端（有筛选才出现，不占位置、不挤动后面的下拉）。
+ *  · 眼睛：只留一个图标，放页头右上角（js/core/toolbar-eye.js 加的 .tb-eye-head），筛选条里不再有眼睛和小字。
+ *  · 自定义日期 / 金额：「从 [ ] 到 [ ]」「最低 [ ] 最高 [ ]」紧跟在它的下拉后面，同一行展开，不再撑出一整行。
+ * 放在 shell-wide.css 之后加载：选择器和 styles.css / shell-wide.css 里的老规则同级，靠顺序取胜。 */
+.tb-eye-head { display: none; }   /* 窄屏没有页头眼睛：眼睛在筛选面板里 */
+
+@media (min-width: 1100px) {
+  :root { --fc-w: 196px; }
+
+  /* ── 工具条通用（A 自动收起型 / B 铺开型 / E 各页自写的 .toolbar） ── */
+  #main .toolbar { align-items: center; gap: 10px; }
+  #main .toolbar.tb-on .tb-head { display: contents; }   /* 手机面板的标题行：宽屏不要，只留里面的清除按钮 */
+  #main .toolbar.tb-on .tb-head-t { display: none; }
+
+  /* 搜索框 */
+  #main .toolbar > :is(input[type="search"], label:has(> input[type="search"]), .shop-q, .shops-q, .pay-q),
+  #main .toolbar.tb-on > input[type="search"] { order: -2; flex: 1 1 360px; min-width: 280px; max-width: 640px; width: auto; }
+
+  /* 下拉（原生 + 可搜索的）：同宽、同内边距；换行后一列一列对齐 */
+  #main .toolbar :is(select:not(.ssel-native), .ssel),
+  #main .toolbar.tb-on :is(select:not(.ssel-native), .ssel) { flex: 0 0 var(--fc-w); width: var(--fc-w); min-width: 0; max-width: none; box-sizing: border-box; }
+  #main .toolbar.tb-on .tb-panel select, #main .toolbar.tb-on .tb-panel .ssel { flex: 0 0 var(--fc-w); width: var(--fc-w); min-width: 0; }   /* 压过 styles.css 里面板的「100% 宽」 */
+  #main .toolbar select:not(.ssel-native) { padding-left: 12px; padding-right: 34px; text-align: left; text-align-last: left; text-overflow: ellipsis; }
+
+  /* 自定义日期 / 金额 / 月份：紧跟下拉，同一行。.tb-dates 是花费明细自选日期的外壳，拆开让两个框各自排 */
+  #main .toolbar .tb-dates { display: contents; }
+  #main .toolbar .tb-field, #main .toolbar .tb-dates .tb-field { display: inline-flex; flex-direction: row; align-items: center; gap: 6px; flex: none; min-width: 0; font-size: 14px; font-weight: 600; color: var(--muted); }
+  #main .toolbar .tb-field select, #main .toolbar.tb-on .tb-field select { flex: none; width: 132px; }
+  #main .toolbar .tb-field input { box-sizing: border-box; height: var(--ctl-h, 40px); width: 120px; padding: 0 12px; border-radius: var(--ctl-r, 12px); font-size: 15px; }
+  #main .toolbar .tb-field input[type="date"] { width: 150px; }
+
+  /* 清除筛选：叠在搜索框右端（搜索框后面紧跟它，负外边距挪回搜索框里面）；没有搜索框的工具条仍排在最后 */
+  #main .toolbar .clear-filters { order: 99; }
+  #main .toolbar.toolbar:has(input[type="search"]) .clear-filters { order: -1; position: relative; z-index: 2; flex: 0 0 100px; width: 100px; height: 28px; min-height: 28px; margin-left: -116px; padding: 0 8px; justify-content: center; align-self: center; font-size: 13px; background: var(--surface-2, var(--bg)); }
+  #main .toolbar:has(.clear-filters:not([hidden])) input[type="search"] { padding-right: 118px; }
+
+  /* 眼睛：页头有一只（toolbar-eye.js 加的）就不在筛选条里再放；没有页头可放的页面，仍排在筛选条最后，只留图标 */
+  #main .toolbar.tb-on .tb-panel > .tb-eye, #main .toolbar .tb-eye { order: 100; flex: none; grid-column: auto; min-height: 0; margin: 0; padding: 0; border: 0; }
+  #main .toolbar .tb-eye .tb-eye-t, #main .toolbar.tb-on .tb-panel > .tb-eye .tb-eye-t { display: none; }
+  #main .toolbar .tb-eye .money-eye { width: var(--ctl-h, 40px); height: var(--ctl-h, 40px); border-radius: var(--ctl-r, 12px); }
+  #main:has(.tb-eye-head) .toolbar .tb-eye { display: none; }
+  .fpop.tb-eye-head { display: flex; margin: 0; }
+  .fpop-eyeonly .money-eye, .fpop .fpop-eye .money-eye { width: var(--ctl-h, 40px); height: var(--ctl-h, 40px); border-radius: var(--ctl-r, 12px); }
+
+  /* ── 页头右边摊开的筛选（C 类，shell-wide.css 摊开的那一批）：控件同高同宽，底边对齐 ── */
+  .fpop:not(.npop):not(.tpop):not(.fpop-eyeonly) .fpop-fields .tb-field select,
+  .fpop:not(.npop):not(.tpop):not(.fpop-eyeonly) .fpop-fields select.range-sel,
+  .fpop:not(.npop):not(.tpop):not(.fpop-eyeonly) .fpop-fields .tb-field .ssel,
+  .fpop:not(.npop):not(.tpop):not(.fpop-eyeonly) .fpop-fields .tb-field .ssel-btn { flex: none; width: var(--fc-w); min-width: 0; max-width: none; height: var(--ctl-h, 40px); min-height: var(--ctl-h, 40px); box-sizing: border-box; }
+  .fpop:not(.npop):not(.tpop):not(.fpop-eyeonly) .fpop-fields .tb-q input { width: 320px; height: var(--ctl-h, 40px); min-height: var(--ctl-h, 40px); padding: 0 12px; font-size: 15px; box-sizing: border-box; border-radius: var(--ctl-r, 12px); }
+  .fpop:not(.npop):not(.tpop):not(.fpop-eyeonly) .fpop-fields .check-inline { min-height: var(--ctl-h, 40px); }
+
+  /* ── 各页自己写的搜索条（不是 .toolbar）：搜索框同样撑开 ── */
+  .st-tools input[type="search"], .tax-fbar input[type="search"] { flex: 1 1 360px; min-width: 280px; max-width: 640px; }
+}

@@ -12,6 +12,9 @@ function merge() {
     const panel = box.parentElement.querySelector(":scope > .tb-panel");
     if (panel) panel.appendChild(box);
   });
+  // 宽屏（≥1100px）：眼睛放页头右上角、只留图标（filters-wide.css 在宽屏藏筛选条里的那一只，窄屏藏这一只）
+  const acts = document.querySelector("#main .fin-head .head-acts");
+  if (acts && !acts.querySelector("[data-moneyeye]") && document.querySelector("#main .toolbar .tb-eye")) acts.insertAdjacentHTML("beforeend", `<div class="fpop fpop-eyeonly tb-eye-head">${moneyEye()}</div>`);
   document.querySelectorAll(".toolbar.tb-on > .tb-eye").forEach((eye) => {
     const panel = eye.parentElement.querySelector(":scope > .tb-panel");
     if (panel) panel.appendChild(eye);
