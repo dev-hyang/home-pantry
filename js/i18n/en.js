@@ -5189,4 +5189,7 @@ export const EN = {
   "金额较大（{a}）。这是整件更换 / 新装 / 装修改造吗？\n点「确定」= 资本性支出（整台更换、新装、装修改造），不算进日常生活成本；点「取消」= 日常（修理、补洞刷墙、换零件滤网、小件更换）。现金流出里都照样有。": "That's a large amount ({a}). Is this a whole-item replacement, a new install or a renovation?\nOK = capital outlay (replacing a whole unit, new install, renovation): not counted in daily living cost. Cancel = everyday (repairs, patching and painting, replacement parts and filters, small replacements). Both still show in cash outflow.",
   "修理、补洞刷墙、换零件滤网、小件更换算日常；整台更换、新装、装修改造才算资本性。一般按分类默认。": "Repairs, patching and painting, parts and filters, and small replacements are everyday; replacing a whole unit, a new install or a renovation is capital. Usually just keep the category default.",
   "支出退回（冲减日常支出）": "Refunds (netted against everyday spending)",
+  "账单名称、服务商、收款方": "Bill name, provider, payee", "搜索账单": "Search bills", "没有符合筛选的账单": "No bills match the filter",
+  "换个状态或清掉搜索词试试；已结束的账单在状态里选「已结束」或「全部」。": "Try another status or clear the search; ended bills show under Ended or All.",
+  "（共 {n} 张，其余被筛选隐藏）": " (of {n}; the rest are hidden by the filter)",
 };

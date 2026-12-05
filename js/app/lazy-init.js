@@ -6,6 +6,7 @@ import { hooks as incomeRollupHooks } from "../income/rollup.js";
 
 LZ.bankImport.onLoad((m) => m.initBankImport({ refresh }));
 LZ.statements.onLoad((m) => m.initStatements({ render }));
+LZ.assetBills.onLoad((m) => m.initAssetBills({ render }));
 LZ.debts.onLoad((m) => m.initDebts({ render, refresh }));
 LZ.netWorth.onLoad((m) => m.initNetWorth({ render }));
 LZ.incomeViews.onLoad((m) => m.initIncome({ render, refresh }));

@@ -2,6 +2,9 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在当月文件最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-04.21", title: { zh: "周期性账单：已结束的收起来，能搜索了", en: "Recurring bills: ended ones are tucked away, and you can search" }, items: [
+    { k: "new", zh: "周期性账单、房屋和车辆的账单页，筛选里多了「搜索」和「状态」：默认只看「进行中」，已停用 / 已结束 / 已付清的账单收起来，选「已结束」或「全部」才看到。", en: "Recurring bills and each property or vehicle's bills page now have Search and Status in the filter. By default only Active bills show; stopped, ended or paid-off ones are tucked away until you pick Ended or All." },
+  ] },
   { v: "2026-12-04.20", title: { zh: "电脑宽屏：今日页和账单卡片不再一屏一张", en: "Wide screen: Today and bill cards are no longer one per screen" }, items: [
     { k: "better", zh: "电脑宽屏上，今日页的卡片摊开成网格一眼看完：「快捷操作」变成横条放在「问咩咩」后面，待办和家里一览并排，「钱」占整行；不用再左右滑，也没有短划线了。", en: "On a wide screen the Today cards are laid out together: Quick actions becomes a bar under Ask, To-do and Home sit side by side, and Money takes the full row. No swiping and no dashes." },
     { k: "better", zh: "周期性账单、房屋和车辆的账单页，宽屏上每行两张卡，往下滚就能看完，不用一张张点箭头。手机仍是左右滑。", en: "On the recurring bills page and each property or vehicle's bills page, cards sit two per row on a wide screen and you just scroll. Phones still swipe." },

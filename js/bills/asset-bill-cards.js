@@ -29,3 +29,12 @@ export function assetBillCards(key, recurring = [], onetime = []) {
   const rank = (x) => (isSettled(x.b, x.kind) ? 1 : 0);
   return all.sort((x, y) => rank(x) - rank(y) || (dateOf(x.b, x.kind) || "9999").localeCompare(dateOf(y.b, y.kind) || "9999") || String(x.b.name || x.b.provider || "").localeCompare(String(y.b.name || y.b.provider || "")));
 }
+
+/** 一张卡里能搜到的文字：名称、服务商、收款方、备注…（所有较短的文字字段） */
+const textOf = (b) => Object.values(b || {}).filter((v) => typeof v === "string" && v.length < 160).join(" ").toLowerCase();
+
+/** 按状态和搜索词筛出要显示的卡（顺序不变：asset-bill-cards 已经把进行中的排在前面） */
+export function filterCards(cards, f) {
+  const q = String(f.q || "").trim().toLowerCase();
+  return cards.filter((x) => (f.st === "all" || (f.st === "inactive") === isSettled(x.b, x.kind)) && (!q || textOf(x.b).includes(q)));
+}
