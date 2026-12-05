@@ -125,3 +125,26 @@
   /* 账单卡：每行两张，一张卡里的信息按两列排，免得一行拉得太长 */
   .tcarousel[data-carousel^="assetbills"] .tslide > * { width: 100%; min-width: 0; }
 }
+
+/* 宽屏：「筛选」按钮不用点开——真有筛选项的面板（搜索、状态、时间范围…）直接摊在页头右边一行；
+ * 只有「金额显示」的页面是一个眼睛图标按钮（不叫筛选）。手机和窄屏照旧（点「筛选」展开面板）。目录 / 导航面板（.npop .tpop）不变。 */
+@media (min-width: 1100px) {
+  .fpop:not(.npop):not(.tpop):not(.fpop-eyeonly) { flex: 1 1 auto; min-width: 0; }
+  .fpop:not(.npop):not(.tpop):not(.fpop-eyeonly) > .fpop-btn { display: none; }
+  .fpop:not(.npop):not(.tpop):not(.fpop-eyeonly) > .fpop-panel, .fpop:not(.npop):not(.tpop):not(.fpop-eyeonly) > .fpop-panel[hidden] {
+    display: flex; flex-direction: row-reverse; flex-wrap: wrap; align-items: flex-end; justify-content: flex-start; gap: 10px 14px;
+    position: static; width: auto; max-width: none; padding: 0; border: 0; box-shadow: none; background: none; }
+  .fpop:not(.npop):not(.tpop):not(.fpop-eyeonly) .fpop-head { min-height: 0; padding: 0; border: 0; }
+  .fpop:not(.npop):not(.tpop):not(.fpop-eyeonly) .fpop-head b { display: none; }
+  .fpop:not(.npop):not(.tpop):not(.fpop-eyeonly) .fpop-body { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 14px; }
+  .fpop:not(.npop):not(.tpop):not(.fpop-eyeonly) .fpop-fields { flex-direction: row; flex-wrap: wrap; align-items: flex-end; gap: 10px 14px; padding: 0; }
+  .fpop:not(.npop):not(.tpop):not(.fpop-eyeonly) .fpop-fields .tb-field { flex-direction: column; justify-content: flex-start; align-items: flex-start; gap: 4px; font-size: 13px; }
+  .fpop:not(.npop):not(.tpop):not(.fpop-eyeonly) .fpop-fields .tb-field > span { color: var(--muted); }
+  .fpop:not(.npop):not(.tpop):not(.fpop-eyeonly) .fpop-fields .tb-field select, .fpop:not(.npop):not(.tpop):not(.fpop-eyeonly) .fpop-fields select.range-sel { width: auto; flex: none; min-width: 150px; max-width: 240px; }
+  .fpop:not(.npop):not(.tpop):not(.fpop-eyeonly) .fpop-fields .tb-q input { width: 260px; flex: none; }
+  .fpop:not(.npop):not(.tpop):not(.fpop-eyeonly) .fpop-fields .tb-field .ssel, .fpop:not(.npop):not(.tpop):not(.fpop-eyeonly) .fpop-fields .tb-field .ssel-btn { flex: none; width: auto; min-width: 150px; max-width: 240px; }
+  .fpop:not(.npop):not(.tpop):not(.fpop-eyeonly) .fpop-eye { margin: 0; padding: 0; border: 0; min-height: 0; }
+  .fpop:not(.npop):not(.tpop):not(.fpop-eyeonly) .fpop-eye-t { display: none; }
+}
+/* 眼睛按钮（没有别的筛选项的页面）：和输入框同高的方形按钮，手机和宽屏一样 */
+.fpop-eyeonly .money-eye { width: 44px; height: 44px; border-radius: 12px; border-color: var(--line); }

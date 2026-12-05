@@ -2,6 +2,10 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在当月文件最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-04.22", title: { zh: "「筛选」名副其实：宽屏直接摊开，只有眼睛的页面改成眼睛按钮", en: "Filters made honest: laid out on wide screens, eye-only pages get an eye button" }, items: [
+    { k: "better", zh: "电脑宽屏上，账单概览、周期性账单、借贷、收入、花费等页面的筛选（搜索、状态、时间范围…）直接摊在页头右边，改一项马上看到结果，不用再点「筛选」按钮。手机仍是「筛选」按钮。", en: "On a wide screen the filters on Bills overview, Recurring bills, Loans, Income and Spending (search, status, time range…) sit right in the page header, so there is no Filters button to open. Phones keep the Filters button." },
+    { k: "better", zh: "只有「金额显示」没有别的筛选项的页面（账户、信用卡等），原来的「筛选」按钮换成一个眼睛按钮，名字和用途一致；手机和宽屏都是。", en: "Pages that only had the Show amounts switch (Accounts, Cards…) now show an eye button instead of a Filters button, on phones and wide screens." },
+  ] },
   { v: "2026-12-04.21", title: { zh: "周期性账单：已结束的收起来，能搜索了", en: "Recurring bills: ended ones are tucked away, and you can search" }, items: [
     { k: "new", zh: "周期性账单、房屋和车辆的账单页，筛选里多了「搜索」和「状态」：默认只看「进行中」，已停用 / 已结束 / 已付清的账单收起来，选「已结束」或「全部」才看到。", en: "Recurring bills and each property or vehicle's bills page now have Search and Status in the filter. By default only Active bills show; stopped, ended or paid-off ones are tucked away until you pick Ended or All." },
   ] },
