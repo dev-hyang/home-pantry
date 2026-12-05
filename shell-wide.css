@@ -109,3 +109,19 @@
   .prof-wide > .prof-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .prof-wide .fact-grid.one { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* 宽屏：滑动卡片（js/core/carousel.js）不再一屏一张——卡片摊成网格一眼看完（手机 / 窄屏仍是左右滑）。
+ * 只用 CSS：隐藏循环用的副本和控制行（短划线 / 箭头 / ⚙），轨道改成网格；脚本不用动。 */
+@media (min-width: 1100px) {
+  .tcarousel .tc-ctrl, .tcarousel .tslide[data-clone] { display: none; }
+  .tcarousel .ttrack { display: grid; overflow: visible; scroll-snap-type: none; gap: 14px; border-radius: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tcarousel .tslide { flex: none; scroll-snap-align: none; }
+  /* 今日：快捷操作变成横条放在最上面（「问咩咩」后面），其余卡片两列；「钱」卡占整行 */
+  .tcarousel[data-carousel="today"] .tslide:has(.tcard-quick) { order: -1; grid-column: 1 / -1; }
+  .tcarousel[data-carousel="today"] .tslide:has(#tc-money) { grid-column: 1 / -1; }
+  .tcarousel[data-carousel="today"] .tslide > .tcard { min-height: 0; }
+  .tcarousel[data-carousel="today"] .tcard-quick .tcard-scroll { max-height: none; }
+  .tcarousel[data-carousel="today"] .tslide .tcard-quick .tcard-rows { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+  /* 账单卡：每行两张，一张卡里的信息按两列排，免得一行拉得太长 */
+  .tcarousel[data-carousel^="assetbills"] .tslide > * { width: 100%; min-width: 0; }
+}

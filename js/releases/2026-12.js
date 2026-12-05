@@ -2,6 +2,10 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在当月文件最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-04.20", title: { zh: "电脑宽屏：今日页和账单卡片不再一屏一张", en: "Wide screen: Today and bill cards are no longer one per screen" }, items: [
+    { k: "better", zh: "电脑宽屏上，今日页的卡片摊开成网格一眼看完：「快捷操作」变成横条放在「问咩咩」后面，待办和家里一览并排，「钱」占整行；不用再左右滑，也没有短划线了。", en: "On a wide screen the Today cards are laid out together: Quick actions becomes a bar under Ask, To-do and Home sit side by side, and Money takes the full row. No swiping and no dashes." },
+    { k: "better", zh: "周期性账单、房屋和车辆的账单页，宽屏上每行两张卡，往下滚就能看完，不用一张张点箭头。手机仍是左右滑。", en: "On the recurring bills page and each property or vehicle's bills page, cards sit two per row on a wide screen and you just scroll. Phones still swipe." },
+  ] },
   { v: "2026-12-04.19", title: { zh: "支出退回冲减花费，不再算成资本流入", en: "Refunds now reduce spending instead of counting as capital inflow" }, items: [
     { k: "better", zh: "收入里记的「支出退回」（退货、报销收回）不再当成资本流入，而是直接冲减当期日常支出，现金流表里单独一行显示；这样日常结余更接近真实。", en: "Refunds recorded in income (returns, reimbursements) are no longer a capital inflow: they reduce everyday spending for the period and show on their own row in the cash-flow table, so the everyday surplus is closer to reality." },
   ] },
