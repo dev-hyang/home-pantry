@@ -60,6 +60,8 @@
 
   /* ── 各页自己写的搜索条（不是 .toolbar）：搜索框同样撑开 ── */
   .st-tools input[type="search"], .tax-fbar input[type="search"] { flex: 1 1 360px; min-width: 280px; max-width: 640px; }
+  .tax-fbar { gap: 10px; }
+  .tax-fbar select { flex: 0 0 var(--fc-w); width: var(--fc-w); }
 
   /* ── 更多筛选浮层 + 已筛选标签行（js/core/filters-wide.js） ── */
   .fw-more { position: relative; flex: none; }

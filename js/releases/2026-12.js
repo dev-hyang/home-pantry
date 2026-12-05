@@ -2,6 +2,9 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在当月文件最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-05.2", title: { zh: "宽屏筛选条补齐：税务的搜索条也对齐了", en: "Wide-screen filter bars: the tax search bar now lines up too" }, items: [
+    { k: "better", zh: "电脑宽屏上，税务页里带搜索的筛选条，下拉框和其他页面一样宽、一样整齐。", en: "On a wide screen, the filter bar with search on the tax pages now has dropdowns of the same width as everywhere else." },
+  ] },
   { v: "2026-12-05.1", title: { zh: "宽屏筛选更清爽：常用筛选留在行上，其余收进「更多筛选」", en: "Cleaner filters on wide screens: common ones stay in the row, the rest go under More filters" }, items: [
     { k: "better", zh: "电脑宽屏上，列表页的筛选条只留搜索框和最常用的三个筛选，其余收进「更多筛选」，一行就放得下；收进去的筛选改了会显示个数。", en: "On a wide screen the filter bar keeps search and the three most-used filters in one row; the rest sit under More filters, with a count when any is on." },
     { k: "new", zh: "筛选后，搜索框下面出现一行「当前筛选」标签：搜了什么、选了什么一眼看清，点标签就去掉那一项，点「清除全部」一次清空。", en: "Once you filter, a Current filters row appears under the search box. Click a tag to drop that one, or Clear all to reset." },

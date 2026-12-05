@@ -166,6 +166,18 @@
 | `navPop(items, { id, label })` | `items = [{ href, icon, label, current }]` |
 | `treePop(nodes, { id, label, actions })` | `nodes = [{ label, icon, href, badge, current, open, children }]` |
 
+### 宽屏筛选条（≥ 1100px，2026-12-04.24 / 12-05.1 起）· `filters-wide.css`、`js/core/filters-wide.js`、`js/core/toolbar-eye.js`
+列表页的 `.toolbar`（搜索框 + 下拉）在电脑宽屏上用同一套排法；手机和窄屏照旧（收成「筛选」按钮 + 面板），脚本在窄屏会把改动还原。
+- **尺寸**：搜索框、下拉、日期 / 金额框、按钮一律 40px 高、圆角 12px、15px 字；下拉统一 `--fc-w`（196px）宽，换行后一列一列对齐。
+- **搜索框**：排在最前面，至少 280px、最宽 640px。
+- **常用的 3 个筛选留在行上，其余收进「更多筛选 (n)」**：`filters-wide.js` 在运行时处理，下拉仍是原来的 `<select>`（各页的 id、change 事件不用改）。排序 / 周期这类显示方式（id 含 sort / order，或带 `data-nocount`）不算筛选，留在行上。页面想把某个筛选留在行上，把它排在前面；想改留几个，改 `filters-wide.js` 的 `PIN`。
+- **当前筛选标签行**：搜索词、每个改过的下拉各一个标签（带 `aria-label`），点标签去掉那一项；「清除全部」点的是页面原来的 `.clear-filters` 按钮（没有就逐个重置）。下拉的「改过」判定和手机一致：不是第一项，或和 `data-default` 不同。
+- **自定义日期 / 金额**（`.tb-field` / `.tb-dates`）：紧跟它的下拉、同一行展开；收进「更多筛选」时跟着它的下拉一起走。
+- **眼睛**：页头右上角一只图标（`toolbar-eye.js` 在页头 `.head-acts` 里补的 `.tb-eye-head`，窄屏隐藏）；筛选条里不再有眼睛和小字。
+- **页头右边摊开的筛选**（`filterPop`，shell-wide.css 摊开的那批）：下拉 / 搜索框同样 40px 高，底边对齐，眼睛只留图标。
+- **新页面**：用 `.toolbar` + `input[type=search]` + `select` 就自动套用，不用写页面自己的 CSS。不要再写 `.xxx-toolbar` 各自的宽度；确实要特殊处理的，写在 `filters-wide.css` 里。
+- **注意**：`filters-wide.js` 的 MutationObserver 里，任何会改 DOM 的更新都要「内容没变就不写」，否则会自己触发自己，页面卡死（2026-12-05 踩过）。
+
 ### 上一个 / 下一个 · `ui-seq` · `shared/ui-seq.js`（2026-12-01.18 起）
 - 用在「清单 → 详情页」：在详情页里接着看清单的前一条 / 后一条，不用退回清单再找；顺序就是进来时清单的筛选和排序。
 - 用法：进详情的那一刻 `seqSave(key, 清单完整的 id 列表)`（要存**完整**结果，不是「继续加载」截断后画出来的；顺序要和清单画出来的一致）；详情页 `seqNav(seqLoad(key), id)` → `seqHTML(nav, {prev, next, group}, "card" | "bar", hashOf)`；全站只绑一次 `seqBind(网址 => go(网址, {replace:true}))`（在 `js/app/route.js`）。
