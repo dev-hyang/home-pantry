@@ -178,6 +178,27 @@
 - **新页面**：用 `.toolbar` + `input[type=search]` + `select` 就自动套用，不用写页面自己的 CSS。不要再写 `.xxx-toolbar` 各自的宽度；确实要特殊处理的，写在 `filters-wide.css` 里。
 - **注意**：`filters-wide.js` 的 MutationObserver 里，任何会改 DOM 的更新都要「内容没变就不写」，否则会自己触发自己，页面卡死（2026-12-05 踩过）。
 
+### 窄屏筛选条（< 1100px，2026-12-05.4 起）· `filters-narrow.css`、`js/core/filters-sheet.js`、`js/core/filters-wide.js`
+和宽屏那一节配成一对：同一个 `.toolbar`、同一份 DOM，宽屏摊开、窄屏收起。
+- **一行**：搜索框（撑满）+「筛选 (n)」按钮 + 眼睛图标（最右端，只留图标，不再进面板）。页面有 ≥ 2 个下拉才收（`shared/compact-filters.js`；≥ 441px 的收法写在 `styles.css`「搜索框 + 筛选按钮统一」一节）。
+- **当前筛选标签行**：筛选改过的条件显示成标签，一行放不下就左右滑，点标签去掉那一项，末尾「清除全部」；窄屏不放搜索词标签（它就写在搜索框里）。和宽屏共用 `filters-wide.js` 的 `chipsOf` / `refresh`，视觉 34px、点按区域靠 `::after` 延伸到 ≥ 44px。
+- **面板**：手机（≤ 640px）是**底部弹窗**——遮罩（`.fs-back`）、圆角顶、底部「完成」按钮（工具条面板的 `.tb-foot` 由 `filters-sheet.js` 补，页头筛选的 `.fpop-foot` 由 `filterPop()` 直接生成）；点遮罩 / 完成 / Esc 收起。平板（641–1099px）仍是贴着按钮的下拉。目录面板（`navPop` / `treePop`）不变。
+- **层级**：弹窗出现时，外面带层级的祖先（粘性工具条、页头）会被临时加上 `.fs-lift`（抬到 `--z-sheet`），否则弹窗被关在祖先的层级里，会被底部导航和顶栏盖住。
+- **从标签行点「清除全部」**：`filters-wide.js` 的 `clearAll` 点页面原来的 `.clear-filters`，点之前先摘掉 `.tb-head` 类——否则共享的 `compact-filters.js` 会让重画后的面板保持打开，窄屏就弹出底部弹窗。
+- **还没并进来**：`filterPop` 页面（页头右边的筛选）只统一了弹窗外观，没有标签行；手写的搜索条（`.tax-fbar`、`.st-tools`、`.bank-acct-bar`、`.inv-filters`、`.debt-pf`、`.src-dd`）还没迁到 `.toolbar`。
+
+### 设计刻度 · `styles.css` 的 `:root`（2026-12-05.3 起）
+新样式只许用这些，不要再写字面值（`styles.css` 里原来的字面值已全部换过）：
+
+| 类别 | 变量 | 说明 |
+|---|---|---|
+| 内容宽度 | `--page-w` | 920px，内容列和悬浮按钮的位置都读它 |
+| 圆角 | `--r-lg` / `--r-md` / `--r-sm`、`--r-pill` | 14 / 10 / 8px；药丸和圆形徽标用 `--r-pill`（不再写 99px / 999px） |
+| 字号 | `--fs-xs` 12 · `--fs-sm` 13 · `--fs-md` 14 · `--fs-base` 15 · `--fs-lg` 16 | 不用半像素（12.5 / 13.5 / 11.5 已全部收成整数） |
+| 阴影 | `--shadow-float` / `--shadow-pop` / `--shadow-modal` | 悬浮按钮、菜单和下拉面板、对话框和提示条；弹窗外观另见 `--sheet-shadow` |
+| 层级 | `--z-filter` 14 · `--z-pop` 15 · `--z-crumb` 16 · `--z-topbar` 20 · `--z-minibar` 22 · `--z-fab` 25 · `--z-selbar` 26 · `--z-totop` 28 · `--z-menu` / `--z-nav` 30 · `--z-toast` 50 · `--z-sheet-back` 60 · `--z-sheet` 61 · `--z-scan` 400 | 数值大的盖在上面；卡片内部的局部叠放（1 / 2 / 3）不用变量 |
+| 固定色 | `--del-bg` / `--del-bg-ready`（滑动删除）、`--gold`、`--series-1/2/3`（已发 / 待收 / 已收这类三色系列） | 深浅模式都不变；其余颜色一律读语义变量（`--ok`、`--out`…） |
+
 ### 上一个 / 下一个 · `ui-seq` · `shared/ui-seq.js`（2026-12-01.18 起）
 - 用在「清单 → 详情页」：在详情页里接着看清单的前一条 / 后一条，不用退回清单再找；顺序就是进来时清单的筛选和排序。
 - 用法：进详情的那一刻 `seqSave(key, 清单完整的 id 列表)`（要存**完整**结果，不是「继续加载」截断后画出来的；顺序要和清单画出来的一致）；详情页 `seqNav(seqLoad(key), id)` → `seqHTML(nav, {prev, next, group}, "card" | "bar", hashOf)`；全站只绑一次 `seqBind(网址 => go(网址, {replace:true}))`（在 `js/app/route.js`）。

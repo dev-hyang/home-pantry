@@ -42,6 +42,7 @@ export function filterPop(inner, { id = "fp", count = 0, clear = "", cls = "", e
     <div class="fpop-panel" id="fpop-${esc(id)}"${open ? "" : " hidden"}>
       <div class="fpop-head"><b>${t("筛选")}</b>${clear}</div>
       <div class="fpop-body">${inner}${eye ? eyeRow() : ""}</div>
+      <div class="fpop-foot"><button type="button" class="ui-btn tb-done" data-tone="primary" data-fpop-toggle>${t("完成")}</button></div>
     </div></div>`;
 }
 

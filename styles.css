@@ -4238,12 +4238,7 @@ body:has(.inv-selbar) .to-top, body:has(.lp-sheet) .to-top { display: none; }
 .fpop-eye-t, .tb-eye-t { display: flex; flex-direction: column; min-width: 0; font-size: 15px; }
 .fpop-eye-t small, .tb-eye-t small { color: var(--muted); font-size: 12px; line-height: 1.3; }
 .fpop-eye .money-eye, .tb-eye .money-eye { width: 44px; height: 44px; }
-.tb-eye-t { display: none; }   /* 电脑：筛选条那一行只放眼睛；手机进了面板才有文字 */
-@media (max-width: 440px) {   /* 只有手机的筛选面板里才显示「金额显示」文字；电脑上面板是 display: contents，不限宽的话文字会摊在筛选条那一行 */
-  .tb-panel > .tb-eye { grid-column: 1 / -1; margin-top: 4px; }
-  .tb-panel > .tb-eye .tb-eye-t { display: flex; }
-}
-@media (min-width: 441px) { .toolbar .tb-eye { flex: none; } }
+.tb-eye-t { display: none; }   /* 筛选条里的眼睛一律只留图标（宽屏 filters-wide.css、窄屏 filters-narrow.css）；文字只在 filterPop 面板里的 .fpop-eye 才有 */
 .fpop-ico { flex: none; display: block; }
 /* 列表页手机上的「筛选」按钮（shared/compact-filters.js 的 .tb-toggle）也带上同一个小图标：两条横线各一个圆 */
 :root { --ico-filter: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M2 6h2.8M9.2 6H18M2 14h8.8M15.2 14H18'/%3E%3Ccircle cx='7' cy='6' r='2.2'/%3E%3Ccircle cx='13' cy='14' r='2.2'/%3E%3C/svg%3E"); }
@@ -4866,8 +4861,6 @@ a.tax-sum { display: flex; align-items: center; gap: 10px; justify-content: spac
  * 手机（≤ 440px）：一列，每个下拉 / 金额显示一整行；≥ 441px：两列，每个下拉半宽，「金额显示」和标题行占整行。
  * 原生下拉和可搜索下拉（.ssel）用同一个盒子：高 40、左内边距 12、右 34（给箭头）、文字靠左，不再有的居中有的靠左。 */
 #main .toolbar.tb-on .tb-panel > select, #main .toolbar.tb-on .tb-panel .ssel-btn { padding-left: 12px; padding-right: 34px; text-align: left; text-align-last: left; text-overflow: ellipsis; }
-#main .toolbar.tb-on .tb-panel > .tb-eye { grid-column: 1 / -1; margin-top: 4px; padding-top: 8px; border-top: 1px solid var(--line-soft, var(--line)); }
-#main .toolbar.tb-on .tb-panel > .tb-eye .tb-eye-t { display: flex; }
 
 /* 花费明细的自选日期（stats/spend-days.js）：并成一块进筛选面板，占整行、两个日期框各半 */
 .tb-dates { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }

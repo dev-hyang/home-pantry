@@ -1,6 +1,7 @@
-/* 宽屏筛选条（≥ 1100px）的两处补充，手机和窄屏完全不动（窄屏时会把改动还原）：
- *  ① 常用的 3 个筛选留在行上，其余收进「更多筛选 (n)」浮层（排序、周期这类显示方式不算筛选，仍留在行上）；
- *  ② 已经筛选的条件显示成一行标签：搜索词、每个改过的下拉各一个，点标签去掉那一项，末尾「清除全部」。
+/* 筛选条的两处补充（宽屏和窄屏用同一份脚本，样式分别在 filters-wide.css / filters-narrow.css）：
+ *  ① 仅宽屏（≥ 1100px）：常用的 3 个筛选留在行上，其余收进「更多筛选 (n)」浮层（排序、周期这类显示方式不算筛选，仍留在行上）；窄屏时会把改动还原；
+ *  ② 宽屏和窄屏都有：已经筛选的条件显示成一行标签，点标签去掉那一项，末尾「清除全部」。宽屏标签里有搜索词；
+ *     窄屏搜索词就写在搜索框里，不重复放标签，只放收进「筛选」面板里的那些，免得点开面板才知道筛了什么。
  * 做法：运行时处理 #main 里的 .toolbar（先于它的 shared/compact-filters.js 收好下拉），页面重画由 MutationObserver 重新处理；
  * 下拉还是原来的 <select>，各页原有的 change / input 事件、id 都不受影响。样式在 filters-wide.css。 */
 import { t } from "./i18n.js";
@@ -47,16 +48,16 @@ const labelOf = (s) => {
   return pre && pre.length <= 6 && !txt.includes(pre) ? `${pre}：${txt}` : txt;
 };
 
-function chipsOf(tb) {
+function chipsOf(tb, withSearch = true) {
   const list = [], q = tb.querySelector('input[type="search"]');
-  if (q && q.value.trim()) list.push({ label: `${t("搜索")}：${q.value.trim()}`, reset: () => { q.value = ""; fire(q, "input"); fire(q, "change"); } });
+  if (withSearch && q && q.value.trim()) list.push({ label: `${t("搜索")}：${q.value.trim()}`, reset: () => { q.value = ""; fire(q, "input"); fire(q, "change"); } });
   tb.querySelectorAll("select").forEach((s) => { if (!isSort(s) && isChanged(s)) list.push({ label: labelOf(s), reset: () => { s.value = defVal(s); fire(s, "change"); } }); });
   return list;
 }
 
 /** 更新「更多筛选」上的个数、已筛选标签行；内容没变就不动（避免和 MutationObserver 互相触发） */
 function refresh(tb) {
-  const chips = chipsOf(tb), clear = tb.querySelector(".clear-filters"), clearOn = !!clear && !clear.hidden;
+  const wide = mq.matches, chips = chipsOf(tb, wide), clear = tb.querySelector(".clear-filters"), clearOn = wide && !!clear && !clear.hidden;
   const n = tb.querySelectorAll(".fw-more-pop select").length ? [...tb.querySelectorAll(".fw-more-pop select")].filter((s) => !isSort(s) && isChanged(s)).length : 0;
   const c = tb.querySelector(".fw-count"); if (c) { if (c.textContent !== String(n)) c.textContent = n; c.hidden = !n; }   // 文字没变就不写：写了会触发 MutationObserver，又回来 refresh，死循环
   const sig = JSON.stringify([chips.map((x) => x.label), clearOn]);
@@ -70,10 +71,18 @@ function refresh(tb) {
 }
 
 function setup(tb) {
-  if (!mq.matches) return;
-  tb.dataset.fw = "1"; addMore(tb); refresh(tb);
+  tb.dataset.fw = "1"; if (mq.matches) addMore(tb); refresh(tb);
 }
 function teardown(tb) { removeMore(tb); tb.querySelector(":scope > .fw-chips")?.remove(); delete tb.dataset.fwSig; delete tb.dataset.fw; }
+/** 「清除全部」：点页面原来的 .clear-filters；没有就逐个重置。
+ *  shared/compact-filters.js 看到「面板头里的清除被点了」会让重画后的面板保持打开（本意是在面板里点清除）；
+ *  这里是从标签行代点，面板本来没开，点之前先摘掉 .tb-head 这个类，免得窄屏上清除完弹出底部面板。 */
+function clearAll(tb) {
+  const clr = tb.querySelector(".clear-filters");
+  if (!clr) { (tb._fwChips || []).forEach((x) => x.reset()); return; }
+  const head = clr.closest(".tb-head");
+  head?.classList.remove("tb-head"); clr.click(); head?.classList.add("tb-head");
+}
 const scan = () => document.querySelectorAll("#main .toolbar").forEach((tb) => { if (!tb.dataset.fw) setup(tb); else refresh(tb); });
 const closeAll = (except) => document.querySelectorAll(".fw-more-pop:not([hidden])").forEach((p) => { if (p !== except) { p.hidden = true; p.previousElementSibling.setAttribute("aria-expanded", "false"); } });
 
@@ -91,7 +100,7 @@ export function initFiltersWide() {
     if (btn) { const pop = btn.nextElementSibling, on = pop.hidden; closeAll(pop); pop.hidden = !on; btn.setAttribute("aria-expanded", String(on)); return; }
     const chip = e.target.closest?.("[data-fw-chip]"), tb = e.target.closest?.(".toolbar");
     if (chip && tb) { tb._fwChips?.[+chip.dataset.fwChip]?.reset(); return; }
-    if (e.target.closest?.("[data-fw-clear]") && tb) { const clr = tb.querySelector(".clear-filters"); if (clr) clr.click(); else (tb._fwChips || []).forEach((x) => x.reset()); return; }
+    if (e.target.closest?.("[data-fw-clear]") && tb) { clearAll(tb); return; }
     if (!e.target.closest?.(".fw-more")) closeAll();   // 点浮层外：收起
   });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeAll(); });
