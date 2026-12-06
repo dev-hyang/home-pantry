@@ -2,6 +2,10 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在当月文件最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-06.13", title: { zh: "电脑上房屋、信用卡页面排得更满", en: "House and card pages use the wide screen better" }, items: [
+    { k: "better", zh: "电脑宽屏下，房屋首页的房产卡和车辆卡各占一半宽，右边不再空一块；下面的目录分两列。", en: "On wide screens, the property and vehicle cards on the House page each take half the width, and the directory below uses two columns." },
+    { k: "better", zh: "信用卡列表里每张卡的额度进度条不再拉满整行。", en: "The credit-limit bar in the card list is no longer stretched across the whole row." },
+  ] },
   { v: "2026-12-06.12", title: { zh: "电脑上账单详情不再「一头一尾」", en: "Bill pages are tidier on wide screens" }, items: [
     { k: "better", zh: "电脑宽屏下，账单详情里「服务商」「付款」等分区并排放，「记已付」按钮不再拉满整行。", en: "On wide screens, the sections of a bill sit side by side and the Mark paid button is no longer full-width." },
     { k: "better", zh: "一次性账单（看病、旅行等）的明细，名称和内容紧挨着，不再一个在最左、一个在最右。", en: "On one-time bills, each label now sits next to its value instead of at the opposite edge." },

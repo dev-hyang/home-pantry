@@ -59,7 +59,9 @@
   .toast { left: calc(50% + var(--side-w) / 2); bottom: 28px; }
 
   /* ── 版式：铺满宽屏后，卡片网格多排几列，表单不拉成一条 ── */
-  .info-grid { grid-template-columns: repeat(auto-fill, minmax(460px, 1fr)); gap: 16px; }
+  .info-grid { grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 16px; }   /* auto-fit：只有两张卡就各占一半，不再空出第三列 */
+  .hv-rows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 40px; }   /* 目录入口两列，箭头不再隔着整屏 */
+  .card-list .card-bars { max-width: 640px; }   /* 卡片列表的额度进度条别拉满整行 */
   .info-grid[data-one] { grid-template-columns: minmax(0, 1fr); }
   .hv-grid { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
   main .form-page { max-width: 880px; }
