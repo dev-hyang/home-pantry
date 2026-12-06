@@ -2,6 +2,11 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在当月文件最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-06.2", title: { zh: "库存位置多选的几处小毛病，手机上的分类层级也恢复了", en: "Location multi-select fixes; category levels are back on phones" }, items: [
+    { k: "fix", zh: "库存的位置多选：没有「全部…」的房间不再被缩进到上一个房间下面，点「全部『车内』」选中的就是车内这一组。", en: "Location multi-select: rooms without an All row are no longer indented under the previous room." },
+    { k: "better", zh: "房间本身（没指到具体位置）在组里改叫「未指定」，不再出现「厨房 → 厨房」。", en: "A room with no specific spot is now called Unspecified instead of repeating the room name." },
+    { k: "fix", zh: "手机上花费明细、收入明细等下拉里，大类 › 小类的层级缩进恢复，不再被压成一排。", en: "On phones, spending and income dropdowns show their category levels again instead of a flat list." },
+  ] },
   { v: "2026-12-06.1", title: { zh: "库存的「位置」筛选可以多选，点房间名就选中整个房间", en: "Stock location filter is multi-select; tap a room to pick all its spots" }, items: [
     { k: "new", zh: "库存筛选里的「全部位置」改成多选：可以同时看厨房和车库；点「全部『厨房』」一下，厨房里的所有位置一起选上。", en: "The location filter is now multi-select; tap a room's All row to pick every spot in it." },
   ] },

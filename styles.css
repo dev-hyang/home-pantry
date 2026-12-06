@@ -5152,7 +5152,14 @@ body:has(.ui-seq[data-variant="bar"]) .to-top { display: none; }
 .hv-row .hv-ico { width: 40px; height: 40px; font-size: 22px; }
 .hv-row .ui-chev { flex: none; margin-left: auto; }
 
-/* 分组多选下拉（库存筛选：位置 / 大类 / 小类，js/pantry/multi-groups.js）：分组头选项 value 以 g: 开头 → 加粗；组里的选项 value 以 i: 开头且带分组头 → 缩进。电脑面板和触屏面板共用 */
+/* 分组多选下拉（库存筛选：位置 / 大类 / 小类，js/pantry/multi-groups.js）：分组头选项 value 以 g: 开头 → 加粗；有分组头那一组里的选项 value 以 c: 开头 → 缩进；单项的组（i:）不缩进。电脑面板和触屏面板共用 */
 .msel-opt:has(input[value^="g:"]) { font-weight: 600; }
-.msel-opt:has(input[value^="g:"]) ~ .msel-opt:has(input[value^="i:"]) { padding-left: 28px; }
-.msel-opt:has(input[value^="g:"]) ~ .msel-opt:has(input[value^="g:"]) ~ .msel-opt:has(input[value^="i:"]) { padding-left: 28px; }
+.msel-opt:has(input[value^="c:"]) { padding-left: 28px; }
+/* 单选下拉的层级：optgroup 里的选项（in-grp）和花费明细那种 一级 › 二级 › 叶子（data-depth，shared/ui-select.js 给选项加 d0 / d1 / d2）。
+   触屏面板的 .sel-sheet-list .ssel-opt 原来把左内边距压回 14px，层级就被压平了；这里按面板单独把缩进写回来 */
+.ssel-opt.d0 { font-weight: 600; }
+.ssel-list .ssel-opt.d1 { padding-left: 26px; }
+.ssel-list .ssel-opt.d2 { padding-left: 44px; }
+.sel-sheet-list .ssel-opt.in-grp { padding-left: 30px; }
+.sel-sheet-list .ssel-opt.d1 { padding-left: 30px; }
+.sel-sheet-list .ssel-opt.d2 { padding-left: 50px; }

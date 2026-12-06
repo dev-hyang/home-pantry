@@ -217,9 +217,9 @@ export function spendOptions(selected, { withOther = true } = {}) {
     return leaves.length ? `<optgroup label="${esc(`${t(l1.name)} · ${t(l2.name)}`)}">${leaves.map(opt).join("")}</optgroup>` : "";
   }).join("")).join("");
 }
-/** 筛选下拉（明细页）：一级、二级、用到的叶子，缩进表示层级；used = 有记录的叶子 id 集合（没给就列全部） */
+/** 筛选下拉（明细页）：一级、二级、用到的叶子，缩进表示层级（原生下拉靠全角空格，自制下拉 / 触屏面板靠 data-depth，见 shared/ui-select.js）；used = 有记录的叶子 id 集合（没给就列全部） */
 export function treeOptions(selected, used = null) {
-  const o = (id, label, depth) => `<option value="${esc(id)}" ${id === selected ? "selected" : ""}>${"　".repeat(depth)}${esc(label)}</option>`;
+  const o = (id, label, depth) => `<option value="${esc(id)}" data-depth="${depth}" ${id === selected ? "selected" : ""}>${"　".repeat(depth)}${esc(label)}</option>`;
   return L1S.map((l1) => o(l1.id, `${l1.icon} ${t(l1.name)}`, 0) + l2List(l1.id).map((l2) => {
     const leaves = childrenOf(l2.id).filter((c) => !used || used.has(c.id) || c.id === selected);
     if (used && !leaves.length && l2.id !== selected) return "";
