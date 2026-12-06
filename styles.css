@@ -406,8 +406,8 @@ input[type="checkbox"]:disabled, input[type="radio"]:disabled { opacity: .5; cur
 .shop-qty input { width: 58px; min-height: 26px; padding: 2px 4px; font-size: 13px; font-weight: 700; text-align: center; border-radius: 8px; -moz-appearance: textfield; }
 .shop-qty input::-webkit-outer-spin-button, .shop-qty input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 .shop-qty small { color: var(--muted); font-size: 12px; }
-.shop-qty input.unit-in { width: 46px; min-height: 26px; padding: 2px 4px; font-size: 12px; text-align: center; color: var(--muted); border-radius: 8px; }
-@media (max-width: 640px) { .shop-qty input { font-size: 16px; width: 64px; } .shop-qty input.unit-in { width: 56px; } }
+.shop-qty input.unit-in { width: 62px; min-height: 26px; padding: 2px 20px 2px 8px; font-size: 12px; text-align: left; color: var(--muted); border-radius: 8px; text-overflow: ellipsis; }   /* 右边留给浏览器自带的下拉箭头，字不压在箭头上 */
+@media (max-width: 640px) { .shop-qty input { font-size: 16px; width: 64px; } .shop-qty input.unit-in { width: 56px; padding: 2px 4px; text-align: center; } }
 .shop-item .acts { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
 .shop-item .swipe-alt-src { display: none; }   /* 右滑「已买到」的替身按钮：只给手势点（.click() 对隐藏的按钮也有效），看得见的「已买到」照旧 */
 @media (max-width: 640px) { .shop-item .acts [data-action="shop-bought"] { display: none; } .shop-item .acts:not(:has(> :not([data-action="shop-bought"]))) { display: none; } }   /* 手机：右滑就是已买到，不再放按钮 */
@@ -4784,6 +4784,12 @@ a.tax-sum { display: flex; align-items: center; gap: 10px; justify-content: spac
 @media (max-width: 640px), (pointer: coarse) {
   #main .toolbar input[type="search"], #main .toolbar select, #main .toolbar .ssel-in, .tax-fbar input[type="search"], .tax-fbar select, .shop-toolbar .shop-q input, .shop-toolbar select, .st-tools input[type="search"], .src-dd select { font-size: 16px; }
   .fpop-btn::after, #main .toolbar.tb-on .tb-toggle::after, #main .toolbar .clear-filters::after { content: ""; position: absolute; inset: -2px 0; }
+}
+/* 宽屏筛选栏里的自制下拉（shared/ui-select.js 的 setSelectFilterScope）：和搜索框同高同圆角；只能点选的（选项少）输入框只读，光标保持手型 */
+@media (min-width: 641px) {
+  :is(.toolbar, .tax-fbar, .shop-toolbar, .shops-bar, .shops-toolbar, .dv-toolbar, .pay-bar, .st-tools, .src-dd, .ix-toolbar, .ix-stoolbar, .inv-filters, .ix-filter, .chart-head) .ssel { flex: 0 1 auto; width: auto; min-width: 160px; }
+  :is(.toolbar, .tax-fbar, .shop-toolbar, .shops-bar, .shops-toolbar, .dv-toolbar, .pay-bar, .st-tools, .src-dd, .ix-toolbar, .ix-stoolbar, .inv-filters, .ix-filter, .chart-head, .tb-panel, .fpop-panel, .time-bar, .sort-dd) .ssel-in { height: var(--ctl-h); min-height: var(--ctl-h); padding-top: 0; padding-bottom: 0; box-sizing: border-box; border-radius: var(--ctl-r); font-size: 15px; }
+  .ssel.is-pick .ssel-in, .ssel.is-pick.is-open .ssel-in { cursor: pointer; caret-color: transparent; }
 }
 @media (min-width: 441px) {
   #main .toolbar.tb-on { position: relative; align-items: center; }

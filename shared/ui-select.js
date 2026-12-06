@@ -16,7 +16,14 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
 /* 触屏（手机 / 平板）不替换：原生下拉在手机上本来就好用（系统滚轮 / 列表）；自制列表在弹键盘、页面滚动的时候，
    手指落下的位置可能已经换成了别的选项（选「通行费」结果填成「餐饮」）。有鼠标的宽屏才换成可搜索的下拉 */
 export const touch = () => { try { return matchMedia("(pointer: coarse)").matches && !matchMedia("(any-pointer: fine)").matches; } catch (e) { return false; } };
-const want = (sel) => sel.matches("select") && !touch() && sel.dataset.nosearch === undefined && !sel.dataset.sselReady && !sel.multiple && (sel.dataset.search !== undefined || sel.options.length >= minOf(sel));
+/* 筛选栏范围（可选）：站点入口调 setSelectFilterScope("选择器")，落在这些容器里的 select 在宽屏上不管几个选项都换成同款自制下拉
+   （选项少、或带 data-nosearch 的：输入框只读，只能点选，不能打字）。不调就没有这一类。 */
+let filterScope = "";
+export const setSelectFilterScope = (css) => { filterScope = css || ""; };
+const isNarrow = () => { try { return matchMedia("(max-width: 640px)").matches; } catch (e) { return false; } };
+const inFilterScope = (sel) => !!filterScope && !isNarrow() && !!sel.closest(filterScope);
+const want = (sel) => sel.matches("select") && !touch() && !sel.dataset.sselReady && !sel.multiple
+  && (inFilterScope(sel) || (sel.dataset.nosearch === undefined && (sel.dataset.search !== undefined || sel.options.length >= minOf(sel))));
 /* 触屏上带 data-search 的长下拉（物品表单的大类 / 小类 / 存放位置）：点了从底部弹出一个面板——上面一个搜索框、下面整张清单，
    打字只筛选面板里的清单，页面本身不动，所以不会出现上面说的「手指落下时选项换了」。没打字也能直接滑着点。（2026-11-14） */
 /* 2026-12-05：窄屏（≤ 640px，含手机浏览器模拟）和触屏一样用底部面板；筛选面板里的下拉（.tb-panel / .fpop-panel）不管几个选项也一律用——
@@ -39,6 +46,7 @@ function enhance(sel) {
   sel.classList.add("ssel-native"); sel.tabIndex = -1; sel.removeAttribute("aria-hidden");
   sel.after(box); box._sel = sel; sel._ssel = box;
   const inp = box.querySelector(".ssel-in"); inp.value = label(sel); inp.disabled = sel.disabled;
+  if (!sheetSearch(sel)) { inp.readOnly = true; box.classList.add("is-pick"); }   // 选项少 / 不要搜索：只能点选，不能打字
   new MutationObserver(() => { if (!box.classList.contains("is-open")) inp.value = label(sel); }).observe(sel, { childList: true, subtree: true });   // 选项被重建：显示的文字跟着变
   if (sel.required) inp.setAttribute("aria-required", "true");
   sel.addEventListener("focus", () => { if (!inp.disabled) inp.focus(); });
@@ -103,7 +111,7 @@ function open(box) {
   if (openBox && openBox !== box) close(openBox);
   const inp = box.querySelector(".ssel-in"), list = box.querySelector(".ssel-list");
   build(box); delete box.dataset.typed;
-  inp.placeholder = label(box._sel) || t("输入几个字筛选…"); inp.value = "";   // 当前选项变成灰色占位，直接打字就是筛选
+  if (!inp.readOnly) { inp.placeholder = label(box._sel) || t("输入几个字筛选…"); inp.value = ""; }   // 当前选项变成灰色占位，直接打字就是筛选（只读的不清空）
   box.classList.add("is-open"); list.hidden = false; inp.setAttribute("aria-expanded", "true"); openBox = box;
   filter(box);
   // 只滚列表本身：scrollIntoView 会连整页一起滚，列表在鼠标 / 手指下面跳走

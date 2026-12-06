@@ -17,7 +17,8 @@ import { initDotsAuto } from "./core/dots-auto.js";
 import "./core/back-to-top.js";
 import { initSwipeRows } from "./swipe-rows.js";
 import { initQuickDrag } from "./quick-drag.js";
-import { initSelectSearch, setSelectT } from "../shared/ui-select.js";
+import { initSelectSearch, setSelectT, setSelectFilterScope } from "../shared/ui-select.js";
+const FILTER_SCOPE = ".toolbar, .tax-fbar, .shop-toolbar, .shops-bar, .shops-toolbar, .dv-toolbar, .pay-bar, .st-tools, .src-dd, .ix-toolbar, .ix-stoolbar, .tb-panel, .fpop-panel, .inv-filters, .ix-filter, .time-bar, .sort-dd, .chart-head";
 import { initSelectMulti } from "../shared/ui-select-multi.js";
 import { initInputSuggest } from "../shared/ui-suggest.js";
 import "./bills/cards.js";
@@ -84,6 +85,7 @@ initPrivacy({ toast });
  setPrivacyRoute(() => state.route);
    // 金额遮挡：外出 / 在家两种模式；表格 / 图表局部重画时按当前页面再标   // 我的 → 家里的数字：近一年日志读完后重画
 setSelectT(t);
+setSelectFilterScope(FILTER_SCOPE);   // 筛选栏里的下拉在宽屏上也用「全部分类」那种自制下拉
 initSelectSearch();
 initSelectMulti();
 initInputSuggest();

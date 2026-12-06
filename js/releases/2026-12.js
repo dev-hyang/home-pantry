@@ -2,6 +2,10 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在当月文件最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-05.16", title: { zh: "电脑上所有筛选下拉，长得和购物车的「全部分类」一样", en: "On desktop, every filter dropdown now looks like the cart's All categories" }, items: [
+    { k: "better", zh: "电脑宽屏下，各页筛选栏里的下拉都换成和「全部分类」同款的样子：同样的高度、圆角、字体和点开后的选项列表。", en: "On wide screens, the dropdowns in every filter bar now share the All categories look: same height, corners, font and option list." },
+    { k: "fix", zh: "购物车里数量旁的单位，文字不再压到下拉小箭头上。", en: "The unit next to the quantity in the cart no longer overlaps its dropdown arrow." },
+  ] },
   { v: "2026-12-05.15", title: { zh: "手机上的筛选下拉不再超出屏幕，每页都有「筛选」二字", en: "Filter dropdowns fit the phone screen; every Filter button says Filter" }, items: [
     { k: "fix", zh: "手机上筛选里的下拉选项，改成从底部弹出的面板：选项少就矮、选项多就封顶，超出的在面板里上下滑，不再超出屏幕或看不全。", en: "On phones, dropdowns inside Filters now open as a bottom panel that fits its options and scrolls when long, instead of running off the screen." },
     { k: "fix", zh: "收支总览等页面的「筛选」按钮原来在手机上只剩图标，现在所有页面都带「筛选」两个字。", en: "The Filter button on pages like Household finances no longer shrinks to an icon on phones; it always says Filter." },
