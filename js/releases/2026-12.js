@@ -2,6 +2,11 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在当月文件最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-05.7", title: { zh: "表格更整齐：数字对齐，手机上往右滑时第一列留在左边", en: "Tidier tables: aligned numbers, and on phones the first column stays put as you scroll" }, items: [
+    { k: "better", zh: "各页的数据表用同样的间距和表头样式，数字等宽对齐，竖着比大小更容易。", en: "Data tables share the same spacing and header style, with evenly spaced digits so numbers line up." },
+    { k: "better", zh: "手机上表格太宽要左右滑时，第一列固定在左边，滑到哪都知道这一行是什么。", en: "On phones, when a wide table scrolls sideways its first column stays on the left so you always know which row you are on." },
+    { k: "better", zh: "居中弹窗和底部弹窗的圆角、边线统一。", en: "Centered pop-ups and bottom sheets now share the same corners and outline." },
+  ] },
   { v: "2026-12-05.6", title: { zh: "卡片、进度条、徽标的大小和圆角统一了", en: "Cards, progress bars and badges now share sizes and corners" }, items: [
     { k: "better", zh: "各页的卡片圆角和边线统一，能点的卡片悬停时边线变绿；各种进度条只剩细、标准、粗三种高度，颜色和圆角一致。", en: "Cards share the same corners and outline, clickable ones turn green on hover, and progress bars come in just three heights with matching colours and corners." },
     { k: "better", zh: "旧的小标签和徽标大小对齐，并排出现时不再一高一矮；进度条也能被读屏软件读出当前百分比。", en: "Old small tags now match badge size so they no longer sit at different heights, and screen readers can announce a progress bar's percentage." },

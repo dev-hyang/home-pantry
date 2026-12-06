@@ -1,0 +1,25 @@
+/* 表格 · 横向滚动容器 · 弹窗外壳的统一（2026-12-05.7）。放在 styles.css 之后加载。
+ *
+ *  · 滚动容器：.table-scroll / .ch-scroll / .scroll-x 是同一个东西 —— 横向滚、手机上顺滑、键盘聚焦有框。
+ *  · 数据表（.store-table 紧凑 13px · .dd-tbl 常规 14px）：同样的单元格内边距、表头样式（灰色小粗体、不换行）、
+ *    数字等宽对齐、行线一律 --line。手机上，放在滚动容器里的表第一列固定在左边，往右滑时还知道这行是谁。
+ *  · 弹窗：居中弹窗（.ask-dlg）和底部弹窗（.fam-sheet）用同一个圆角（--sheet-r）和边线。 */
+
+.table-scroll, .ch-scroll, .scroll-x { overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; }
+.ch-scroll:focus-visible, .scroll-x:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+.store-table, .dd-tbl { font-variant-numeric: tabular-nums; }
+.store-table th, .store-table td { padding: 8px 10px; }
+.store-table thead th, .dd-tbl thead th { color: var(--muted); font-weight: 700; white-space: nowrap; }
+.ch-table th, .ch-table td { padding: 8px 10px; }
+.store-table thead th { font-size: 12px; }
+.store-table tbody tr:last-child td, .store-table tbody tr:last-child th { border-bottom: 0; }
+
+@media (max-width: 640px) {
+  .table-scroll > table th:first-child, .table-scroll > table td:first-child,
+  .ch-scroll > table th:first-child, .ch-scroll > table td:first-child {
+    position: sticky; left: 0; z-index: 1; background: var(--surface); box-shadow: 1px 0 0 var(--line-soft);
+  }
+}
+
+.ask-dlg { border-radius: var(--sheet-r); border-color: var(--line-soft); }
