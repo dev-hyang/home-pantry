@@ -2,6 +2,10 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在当月文件最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-05.5", title: { zh: "手机上的小按钮更好点：药丸、加减、铅笔、链接、勾选", en: "Easier tapping on phones: pills, plus/minus, pencils, links and checkboxes" }, items: [
+    { k: "better", zh: "手机上，筛选药丸、数量加减、编辑铅笔、文字链接这些小按钮，看起来大小不变，但手指能点到的范围都扩到了足够大，不容易点偏。", en: "On phones, filter pills, quantity plus/minus buttons, edit pencils and text links look the same but now have a big enough tap area, so they are harder to miss." },
+    { k: "better", zh: "勾选和开关整行都能点，不用对准那个小方框；价格、账户清单、交易复核等偏矮的输入框，手机上也和别的表单一样高。", en: "Checkboxes and switches can be tapped anywhere on the row, and the shorter input boxes (prices, account lists, deal review) are now the same height as other forms on phones." },
+  ] },
   { v: "2026-12-05.4", title: { zh: "手机筛选条统一：筛选了什么一眼看清，面板从底部弹出", en: "Unified phone filter bar: see what's filtered at a glance, panel slides up from the bottom" }, items: [
     { k: "new", zh: "手机和平板上，列表页筛选后，搜索框下面出现一行「当前筛选」标签：选了什么一眼看清，点标签去掉那一项，点「清除全部」一次清空，不用再点开「筛选」才知道筛了什么。", en: "On phones and tablets, once you filter a list a row of tags appears under the search box. Tap a tag to drop that one, or Clear all to reset, with no need to open Filters first." },
     { k: "better", zh: "手机上点「筛选」，面板改成从屏幕底部弹出，背后变暗，底部有「完成」按钮；页头右边的筛选也是同样的样子。", en: "On phones, Filters now slides up from the bottom with the page dimmed behind it and a Done button; the filters in the page header look the same." },

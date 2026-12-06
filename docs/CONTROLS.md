@@ -187,6 +187,15 @@
 - **从标签行点「清除全部」**：`filters-wide.js` 的 `clearAll` 点页面原来的 `.clear-filters`，点之前先摘掉 `.tb-head` 类——否则共享的 `compact-filters.js` 会让重画后的面板保持打开，窄屏就弹出底部弹窗。
 - **还没并进来**：`filterPop` 页面（页头右边的筛选）只统一了弹窗外观，没有标签行；手写的搜索条（`.tax-fbar`、`.st-tools`、`.bank-acct-bar`、`.inv-filters`、`.debt-pf`、`.src-dd`）还没迁到 `.toolbar`。
 
+### 点按区域 · `touch-targets.css`（2026-12-05.5 起，手机 ≤ 640px 和触屏）
+小控件视觉大小不变，点按区域一律 ≥ 44px；新写的小控件照这个做，不要自己再量一遍：
+- 药丸选择 `.chip` / `.chip-check` / `.fchip`、数量步进 `.qty` / `.shop-qty` 的 +/−、编辑铅笔 `.task-edit`、链接按钮 `.link-btn` / `.linkbtn` / `.link-name`：用 `::after { position: absolute; inset: -Npx }` 向外延伸（和 `ui-btn`、`.qdel` 同一个做法；元素要 `position: relative`，且父级没有 `overflow: hidden` 裁掉它）。
+- **例外：滚动行里的药丸**。`.chips` 是 `overflow-x: auto`，浏览器会把 `overflow-y` 一并算成 `auto`，里面的 `::after` 会被裁掉，所以 `.chips .chip` / `.chips .chip-check span` 直接 `min-height: 44px`（视觉就是 44px）。以后凡是带 `overflow: auto / hidden` 的容器里的小控件都一样，不能靠 `::after`。
+- 勾选 / 开关一行 `.check` / `.check-inline` / `.switch`：整行 `min-height: 44px`。
+- 输入框：手机上一律不低于 `--control-h`（44px）；`.shop-qty` 里和 +/− 并排的两个框 40px。
+- 已经达标、不用再加的：`.qdel`（× 删除，自带 `::after`）、`.act-more` 的 ⋯（44px 圆形）、`ui-btn`。
+- 三个链接按钮类（`.link-btn` 松针绿带下划线、`.linkbtn` 粗体墨色、`.link-name` 粗体名字）外观有意不同，只统一了点按区域。
+
 ### 设计刻度 · `styles.css` 的 `:root`（2026-12-05.3 起）
 新样式只许用这些，不要再写字面值（`styles.css` 里原来的字面值已全部换过）：
 

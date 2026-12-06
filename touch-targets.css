@@ -1,0 +1,24 @@
+/* 手机 / 触屏的点按区域统一（2026-12-05.5）：小控件视觉大小不变，点按区域一律 ≥ 44px。
+ *
+ *  · 药丸选择（.chip / .chip-check / .fchip）、数量步进（.qty / .shop-qty 的 +/−）、编辑铅笔（.task-edit）、链接按钮
+ *    （.link-btn / .linkbtn / .link-name）：靠 ::after 向外延伸，和 ui-btn、.qdel 是同一个做法，不改版面。
+ *  · 勾选 / 开关一行（.check / .check-inline / .switch）：整行至少 44px 高，点说明文字也能勾。
+ *  · 偏矮的输入框（价格行、银行清单、交易复核、找商品…）：抬到 --control-h（44px），同一张表单里不再 34 / 36 / 38 混着。
+ * 放在 styles.css 之后加载：选择器和老规则同级，靠顺序取胜。 */
+@media (max-width: 640px), (pointer: coarse) {
+  .chip, .fchip, .qty button, .shop-qty button, .task-edit, .link-btn, .linkbtn, .link-name, .chip-check span { position: relative; }
+  .chip::after, .chip-check span::after { content: ""; position: absolute; inset: -8px 0; }       /* ≈ 30px → 46px */
+  .fchip::after { content: ""; position: absolute; inset: -4px 0; }                                /* 36px → 44px */
+  .qty button::after { content: ""; position: absolute; inset: -5px; }                             /* 34px → 44px */
+  .shop-qty button::after { content: ""; position: absolute; inset: -9px; }                        /* 26px → 44px */
+  .task-edit::after { content: ""; position: absolute; inset: -4px; }                              /* 36px → 44px */
+  .link-btn::after, .linkbtn::after, .link-name::after { content: ""; position: absolute; inset: -12px -4px; }   /* 一行字高 → 44px 以上 */
+  /* .chips 是 overflow-x: auto 的滚动行（浏览器会把 overflow-y 一并算成 auto），里面的 ::after 会被裁掉：这里的药丸直接做到 44px 高 */
+  .chips .chip, .chips .chip-check span { box-sizing: border-box; min-height: 44px; display: inline-flex; align-items: center; }
+
+  .check, .check-inline, .switch { min-height: 44px; }
+
+  .price-in select, .price-in input, .price-in .ssel-in, .bank-list li select, .deal-rv input, .deal-pick select,
+  .find-mi input, .amt-row input[type="number"] { min-height: var(--control-h, 44px); }
+  .shop-qty input, .shop-qty input.unit-in { min-height: 40px; }   /* 和 26px 的 +/− 按钮并排，不用顶到 44px */
+}
