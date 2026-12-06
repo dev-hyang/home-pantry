@@ -1,4 +1,5 @@
 /* 收入的导出（CSV：收入 / 花费 / 合并）、打印，和 AI 分析（只发汇总，付款方 / 成员默认打码）。 */
+import { loadingHtml } from "../core/ui-states.js";
 import { CHANNELS, UNITS, bucketKey, groupOf, groupSum, inc, incSumOf, kindLabel, loadIncome, openRepayments, personName, recognized, repayState, skey, spanWindow, statKinds, sumOf } from "./logic.js";
 import { R, controlsHtml, sMainKind } from "./senders-tab.js";
 import { addDay, iso, rerender } from "./rollup.js";
@@ -37,7 +38,7 @@ export function exportTab() {
 export function incomeExportHtml() {
   const I = inc();
   if (!I.loaded && !I.loading) { I.loading = true; loadIncome().finally(() => { I.loading = false; rerender(); }); }
-  return I.loaded ? exportTab() : `<div class="panel empty"><strong>${t("加载中…")}</strong></div>`;
+  return I.loaded ? exportTab() : loadingHtml();
 }
 /** 收支对比的花费一侧还在读时，等它读完（导出 / 打印用） */
 async function cashflowReady(r) {

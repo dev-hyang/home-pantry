@@ -1,4 +1,5 @@
 /* 渲染：render()、mountView()（页面函数返回 Promise 时先放「加载中…」）、renderBody()。 */
+import { loadingHtml } from "../core/ui-states.js";
 import { $, listRoute, spaceOf, toast } from "../core/util.js";
 import { APP_NAME, applyChrome } from "./chrome.js";
 import { FORM_PAGES, TABS_HIDDEN, VIEWS, offPanel, userActing } from "./page-table.js";
@@ -66,7 +67,7 @@ export function syncEditing() { document.body.classList.toggle("editing", !!docu
 function mountView(pre, out) {
   if (!out || typeof out.then !== "function") { $("#main").innerHTML = (String(out).includes("fin-head") ? "" : pre) + out; return true; }   // 带财务页头（路径在页头里）的页面：不再画上面那条面包屑
   const key = location.hash;
-  $("#main").innerHTML = pre + `<div class="panel empty" role="status">${t("加载中…")}</div>`;
+  $("#main").innerHTML = pre + loadingHtml();
   out.then(() => { if (location.hash === key && state.enriched) { render(true); focusEntry(state.route); } }, (e) => {   // 懒加载完才有表单：这时才能把光标放进去
     if (location.hash !== key) return;
     $("#main").innerHTML = pre + `<div class="panel empty" role="alert"><strong>${t("页面加载失败")}</strong><p>${t("可能是网络不稳，或者页面有了新版本，没能下载这个页面。点「重试」刷新一下。")}</p><p><button type="button" class="ui-btn" data-tone="primary" data-action="reload-page">${t("重试")}</button></p></div>`;

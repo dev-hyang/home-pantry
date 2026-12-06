@@ -1,4 +1,5 @@
 import { numAttrs } from "../core/ui-num.js";
+import { loadingHtml } from "../core/ui-states.js";
 import { state } from "../core/state.js";
 import { Store } from "../core/store.js";
 import { esc, fmtDate, num, toast, todayISO, confirmDelete } from "../core/util.js";
@@ -101,7 +102,7 @@ function growth(points) {
   const td = (v, cls = "") => `<td class="${cls} ${v != null && v < 0 ? "down" : ""}">${v == null ? "—" : signed(v)}</td>`;
   return `<div class="panel"><h3>${t("财富增长 vs 消费")}</h3>
     <p class="muted small">${t("两个问题：家里的钱是在变多吗（净资产变化）？日子过得怎么样（消费）？储蓄 = 收入 − 消费；其他变化 = 净资产变化 − 储蓄（市值涨跌、估值更新、没记账的钱）。")}</p>
-    ${sr && ir ? "" : `<p class="muted" role="status">${t("加载中…")}</p>`}
+    ${sr && ir ? "" : loadingHtml({ inline: true })}
     <div class="ch-scroll" role="region" aria-label="${esc(t("财富增长 vs 消费"))}" tabindex="0"><table class="store-table nw-tbl"><thead><tr><th scope="col">${t("月份")}</th><th scope="col">${t("净资产变化")}</th><th scope="col">${t("收入")}</th><th scope="col">${t("消费")}</th><th scope="col">${t("储蓄额")}</th><th scope="col" class="nw-opt">${t("其他变化")}</th></tr></thead>
     <tbody>${rows.map((x) => `<tr><th scope="row">${esc(monthLabel(x.month))}</th>${td(x.delta)}<td>${x.income == null ? "—" : mny(x.income)}</td><td>${x.consumption == null ? "—" : mny(x.consumption)}</td>${td(x.savings)}${td(x.other, "nw-opt")}</tr>`).join("")}</tbody></table></div>
     <p class="muted small">${t("净资产变化和上个月的快照比；上个月没有快照显示「—」。")}</p></div>`;

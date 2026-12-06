@@ -25,3 +25,10 @@ a.kpi:hover, a.tcard:hover, .shop-card:hover, .qtile:hover { border-color: var(-
 /* ---------- 表单：必填星号 · 校验没过的红框（js/core/required-marks.js） ---------- */
 .req-star { margin-left: 2px; color: var(--out); font-style: normal; font-weight: 700; }
 input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="true"], .ssel:has(> [aria-invalid="true"]) { border-color: var(--out); box-shadow: 0 0 0 1px var(--out); }
+
+/* ---------- 加载中（js/core/ui-states.js） ---------- */
+.ui-loading { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 44px; padding: 24px 16px; color: var(--muted); }
+.ui-spin { flex: none; width: 18px; height: 18px; border: 2px solid var(--line); border-top-color: var(--pine); border-radius: 50%; animation: ui-spin .8s linear infinite; }
+@keyframes ui-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .ui-spin { animation-duration: 2.4s; } }
+.empty-act { margin-top: 12px; display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }

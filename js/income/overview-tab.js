@@ -1,4 +1,5 @@
 /* 收入 → 收支总览：时间条、五个指标、现金流瀑布、12 个月走势、收入按一级、付款方 / 成员 / 最近到账。 */
+import { loadingHtml } from "../core/ui-states.js";
 import { BUCKETS } from "../core/taxonomy.js";
 import { INCOME_TABS } from "../core/tabs.js";
 import { INC_L1S } from "../core/income-taxonomy.js";
@@ -66,7 +67,7 @@ export function overviewTab() {
   if (!I.rec.length) return empty();
   const { w, months, trend, span } = ovMonths(O), all = O.person === "all";
   const ir = roll("inc", span.from, span.to), sr = all ? roll("spend", span.from, span.to) : [];
-  if (!ir || !sr) return `${ovBar(O)}<p class="muted" role="status">${t("加载中…")}</p>`;
+  if (!ir || !sr) return `${ovBar(O)}${loadingHtml({ inline: true })}`;
   const IA = incAggregate(ir, months, { cur: cur(), person: O.person }), SA = all ? aggregate(sr, months, { cur: cur() }) : null, F = householdFlow(IA, SA, months);
   const pw = spanPrev(O.range), before = pw ? incSumOf(incomeIn(pw.from, pw.to, O.person)) : 0, allDrill = incDrill({ ...w, person: O.person, ex: 1 });
   const spW = String(O.range).startsWith("y:") ? { year: String(O.range).slice(2) } : months.length === 1 ? { month: months[0] } : O.range === "all" ? {} : { mlist: months.join(",") };

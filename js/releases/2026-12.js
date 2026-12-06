@@ -2,6 +2,9 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在当月文件最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-05.14", title: { zh: "「加载中」有了转圈提示", en: "Loading screens now show a spinner" }, items: [
+    { k: "better", zh: "页面、收入、净资产等地方的「加载中…」前面加了转圈图标，一眼看出是在等数据，不是卡住了；读屏软件也会念出来。", en: "The Loading… messages on pages, income and net worth now have a spinner so you can tell the app is waiting for data and not stuck; screen readers announce them too." },
+  ] },
   { v: "2026-12-05.13", title: { zh: "深色模式下绿底、红底标签上的字看得清了", en: "Text on green and red badges is readable in dark mode" }, items: [
     { k: "fix", zh: "深色模式下，银行卡标签、附件数、报税步骤号、已结束标签这些实心色块上的白字，原来在浅色底上很难看清，现在字色自动变深。", en: "In dark mode, the white text on solid badges (bank card tag, attachment count, tax step number, ended tag) was hard to read on the lighter fill; it now switches to dark text." },
   ] },
