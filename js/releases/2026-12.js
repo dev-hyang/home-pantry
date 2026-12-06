@@ -2,6 +2,10 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在当月文件最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-05.15", title: { zh: "手机上的筛选下拉不再超出屏幕，每页都有「筛选」二字", en: "Filter dropdowns fit the phone screen; every Filter button says Filter" }, items: [
+    { k: "fix", zh: "手机上筛选里的下拉选项，改成从底部弹出的面板：选项少就矮、选项多就封顶，超出的在面板里上下滑，不再超出屏幕或看不全。", en: "On phones, dropdowns inside Filters now open as a bottom panel that fits its options and scrolls when long, instead of running off the screen." },
+    { k: "fix", zh: "收支总览等页面的「筛选」按钮原来在手机上只剩图标，现在所有页面都带「筛选」两个字。", en: "The Filter button on pages like Household finances no longer shrinks to an icon on phones; it always says Filter." },
+  ] },
   { v: "2026-12-05.14", title: { zh: "「加载中」有了转圈提示", en: "Loading screens now show a spinner" }, items: [
     { k: "better", zh: "页面、收入、净资产等地方的「加载中…」前面加了转圈图标，一眼看出是在等数据，不是卡住了；读屏软件也会念出来。", en: "The Loading… messages on pages, income and net worth now have a spinner so you can tell the app is waiting for data and not stuck; screen readers announce them too." },
   ] },

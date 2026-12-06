@@ -175,14 +175,14 @@ input[data-num] { font-variant-numeric: tabular-nums; }
 .ssel-btn:focus-visible { outline: 3px solid var(--focus, #2f6f4e); outline-offset: 2px; }
 .sel-sheet .ask-form { gap: 8px; }
 .sel-sheet-q { box-sizing: border-box; width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid var(--line, #ddd8cc); border-radius: 10px; font-size: 16px; background: var(--surface, #fff); color: var(--ink, #222); }
-.sel-sheet-list { position: static !important; display: block !important; max-height: none !important; flex: 1 1 auto; min-height: 120px; overflow-y: auto; border: 1px solid var(--line-soft, #e8e4da); border-radius: 10px; box-shadow: none !important; }
+.sel-sheet-list { position: static !important; display: block !important; max-height: none !important; flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; border: 1px solid var(--line-soft, #e8e4da); border-radius: 10px; box-shadow: none !important; }
 .sel-sheet-list .ssel-opt { min-height: 44px; display: flex; align-items: center; padding: 6px 14px; }
 .sel-sheet-list .ssel-opt.is-cur { font-weight: 700; background: color-mix(in srgb, var(--sel-accent) 10%, var(--surface, #fff)); }
 .sel-sheet-list .ssel-grp { padding: 8px 14px 4px; }
 .sel-sheet-list .ssel-opt[hidden], .sel-sheet-list .ssel-grp[hidden] { display: none; }
 .sel-sheet { overflow: hidden; }
-.sel-sheet .ask-form { height: min(80vh, 640px); overflow: hidden; }
-@media (max-width: 640px) { .sel-sheet .ask-form { height: min(80vh, 640px); } }
+.sel-sheet .ask-form { height: auto; max-height: min(78vh, 640px); overflow: hidden; }   /* 高度跟着选项走：选项少就矮，多了封顶后清单里面滚动（.ask-form 本身是纵向 flex） */
+.sel-sheet .ask-form > h3, .sel-sheet .ask-form > .sel-sheet-q, .sel-sheet .ask-form > .ask-acts { flex: none; }
 /* 多选下拉（shared/ui-select-multi.js）：外壳和单选可搜索下拉同一套（.ssel / .ssel-in / .ssel-list），面板里是勾选行 + 底部「清除 / 完成」 */
 .msel .ssel-in { padding-right: 62px; }
 .msel .ssel-in.is-empty { color: var(--muted, #6b6b63); }

@@ -19,7 +19,12 @@ export const touch = () => { try { return matchMedia("(pointer: coarse)").matche
 const want = (sel) => sel.matches("select") && !touch() && sel.dataset.nosearch === undefined && !sel.dataset.sselReady && !sel.multiple && (sel.dataset.search !== undefined || sel.options.length >= minOf(sel));
 /* 触屏上带 data-search 的长下拉（物品表单的大类 / 小类 / 存放位置）：点了从底部弹出一个面板——上面一个搜索框、下面整张清单，
    打字只筛选面板里的清单，页面本身不动，所以不会出现上面说的「手指落下时选项换了」。没打字也能直接滑着点。（2026-11-14） */
-const wantSheet = (sel) => sel.matches("select") && touch() && sel.dataset.search !== undefined && !sel.dataset.sselReady && !sel.multiple;
+/* 2026-12-05：窄屏（≤ 640px，含手机浏览器模拟）和触屏一样用底部面板；筛选面板里的下拉（.tb-panel / .fpop-panel）不管几个选项也一律用——
+   原来的原生下拉、贴着框的自制列表在筛选弹窗里会被裁掉或伸出屏幕。面板高度跟着选项走（短的矮、长的封顶后里面滚动），不固定高、不越界 */
+const narrow = () => { try { return matchMedia("(max-width: 640px)").matches; } catch (e) { return false; } };
+const inFilter = (sel) => !!sel.closest(".tb-panel, .fpop-panel");
+const wantSheet = (sel) => sel.matches("select") && (touch() || narrow()) && (sel.dataset.search !== undefined || inFilter(sel)) && !sel.dataset.sselReady && !sel.multiple;
+const sheetSearch = (sel) => sel.dataset.nosearch === undefined && (sel.dataset.search !== undefined || sel.options.length >= minOf(sel));   // 面板里要不要搜索框：选项少就不要
 let openBox = null;
 
 const label = (sel) => { const o = sel.selectedOptions[0]; return o ? o.textContent.trim() : ""; };
@@ -148,7 +153,7 @@ function openSheet(sel, title, show) {
   const dlg = document.createElement("dialog");
   dlg.className = "ask-dlg sel-sheet";
   dlg.innerHTML = `<div class="ask-form"><h3>${esc(title)}</h3>
-    <input type="search" class="sel-sheet-q" placeholder="${esc(t("输入几个字筛选…"))}" aria-label="${esc(t("筛选"))}" autocomplete="off" spellcheck="false">
+    ${sheetSearch(sel) ? `<input type="search" class="sel-sheet-q" placeholder="${esc(t("输入几个字筛选…"))}" aria-label="${esc(t("筛选"))}" autocomplete="off" spellcheck="false">` : ""}
     <div class="ssel-list sel-sheet-list" role="listbox" aria-label="${esc(title)}"></div>
     <div class="ui-acts ask-acts"><button type="button" class="ui-btn" data-tone="ghost" data-x>${esc(t("取消"))}</button></div></div>`;
   document.body.appendChild(dlg);
@@ -156,7 +161,7 @@ function openSheet(sel, title, show) {
   build(box);
   const list = dlg.querySelector(".sel-sheet-list"), q = dlg.querySelector(".sel-sheet-q");
   const done = () => { dlg.close(); dlg.remove(); sel._sheetBtn?.focus(); };
-  q.addEventListener("input", () => { box.dataset.typed = q.value ? "1" : ""; if (!q.value) delete box.dataset.typed; filter(box); });
+  q?.addEventListener("input", () => { box.dataset.typed = q.value ? "1" : ""; if (!q.value) delete box.dataset.typed; filter(box); });
   list.addEventListener("click", (e) => {
     const row = e.target.closest(".ssel-opt"); if (!row || row.classList.contains("is-off")) return;
     if (sel.value !== row.dataset.v) { sel.value = row.dataset.v; sel.dispatchEvent(new Event("change", { bubbles: true })); }
