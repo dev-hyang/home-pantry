@@ -93,8 +93,8 @@ export async function clickPantry(action, el, id, e) {
       case "undo-restock": { if (await openUndoRestock(el.dataset.log)) return refresh(); return; }   // 物品详情页「库存记录」：撤销一次入库（pantry/undo-restock.js）
       case "consume": el.disabled = true; await Store.adjust(id, -storedStep(state.items.find((x) => x.id === id)?.unit), "consume"); return refresh();
       case "restock": el.disabled = true; await Store.adjust(id, storedStep(state.items.find((x) => x.id === id)?.unit), "restock"); return refresh();
-      case "inv-sub": state.filter.sub = el.dataset.sub; return render();
-      case "cat": state.filter.cat = el.dataset.cat; state.filter.sub = "all"; state.catSort = false; state.catForm = null; return render();
+      case "inv-sub": Object.assign(state.filter, { sub: el.dataset.sub, cats: [], subs: [] }); return render();
+      case "cat": Object.assign(state.filter, { cat: el.dataset.cat, sub: "all", cats: [], subs: [] }); state.catSort = false; state.catForm = null; return render();
       case "cat-new": state.catForm = { space: el.dataset.space || state.filter.space }; render(); $("#catForm input[name=name]")?.focus(); return;
       case "cat-edit": { const c = CATEGORIES.find((x) => x.id === el.dataset.cat); if (c) state.catForm = catFormOf(c, t); render(); $("#catForm")?.scrollIntoView({ block: "start" }); return; }
       case "cat-cancel": state.catForm = null; return render();
@@ -111,7 +111,7 @@ export async function clickPantry(action, el, id, e) {
         else await Store.saveCategory({ id: c.dbId, key: c.id, space: c.space, name: changed ? c.name : null, icon: changed ? c.icon : null, color: changed ? c.color : null, loc: null, subs: changed ? c.subs : [], hidden: on, sort: 0 });
         state.catForm = null; if (on && state.filter.cat === c.id) state.filter.cat = "all"; toast(on ? t("已隐藏分类") : t("已重新显示")); return refresh();
       }
-      case "inv-clear": Object.assign(state.filter, { q: "", status: "all", loc: "all", owner: "all", ownerScope: false }); return render();
+      case "inv-clear": Object.assign(state.filter, { q: "", status: "all", locs: [], cats: [], subs: [], owner: "all", ownerScope: false }); return render();
       case "cat-delete": {
         const c = CATEGORIES.find((x) => x.id === el.dataset.cat); if (!c?.custom) return;
         if (state.items.some((i) => i.category === c.id)) return toast(t("这个分类下还有物品，先把它们改到别的分类"));

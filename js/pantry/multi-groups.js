@@ -5,13 +5,16 @@
  * 样式：styles.css 里按 value 前缀（g: 分组头加粗 / c: 组内选项缩进；i: 单项不缩进），电脑面板和触屏面板共用。 */
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));   // 不引用站内模块，测试里能直接 import
 
-const optH = (value, label, short, on, g = "") => `<option value="${esc(value)}"${g ? ` data-g="${esc(g)}"` : ""} data-label="${esc(short)}"${on ? " selected" : ""}>${esc(label)}</option>`;
+const optH = (value, label, short, on, g = "", kw = "") => `<option value="${esc(value)}"${g ? ` data-g="${esc(g)}"` : ""}${kw ? ` data-kw="${esc(kw)}"` : ""} data-label="${esc(short)}"${on ? " selected" : ""}>${esc(label)}</option>`;
 
-/** groups = [{ id, head, items: [{ value, label, short? }] }]；head = 分组头文字；selected = 已选叶子值的集合。只有一项的组不加分组头 */
+/** 这一组要不要分组头：2 项以上，或调用方说一定要（force：只有 1 个点位的房间也显示房间名，以后存了东西用得上） */
+export const hasHead = (g) => g.items.length > 1 || !!g.force;
+
+/** groups = [{ id, head, force?, items: [{ value, label, short? }] }]；head = 分组头文字；selected = 已选叶子值的集合。没有分组头的组（只有 1 项）选项直接平铺 */
 export function groupedMultiOptions(groups, selected) {
   return groups.map((g) => {
-    const grouped = g.items.length > 1, items = g.items.map((i) => optH(`${grouped ? "c" : "i"}:${i.value}`, i.label, i.short || i.label, selected.has(i.value), grouped ? g.id : ""));
-    if (g.items.length < 2) return items.join("");
+    const grouped = hasHead(g), items = g.items.map((i) => optH(`${grouped ? "c" : "i"}:${i.value}`, i.label, i.short || i.label, selected.has(i.value), grouped ? g.id : "", i.kw));
+    if (!grouped) return items.join("");
     const all = g.items.every((i) => selected.has(i.value));
     return optH(`g:${g.id}`, g.head, g.head, all) + items.join("");
   }).join("");
@@ -58,7 +61,7 @@ export function syncGrouped(sel, picked) {
 export function groupSummary(groups, picked = []) {
   const on = new Set(picked), parts = [];
   for (const g of groups) {
-    if (g.items.length > 1 && g.items.every((i) => on.has(i.value))) parts.push(g.head);
+    if (hasHead(g) && g.items.every((i) => on.has(i.value))) parts.push(g.head);
     else for (const i of g.items) if (on.has(i.value)) parts.push(i.short || i.label);
   }
   return parts.join("、");

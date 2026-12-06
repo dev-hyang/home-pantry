@@ -4,7 +4,7 @@ import { $, catOf, esc, fmt, fmtShort, inSpace, isGear, num, spaceOf, stampText,
 import { FD, changed, clearFiltersBtn } from "../core/clear-filters.js";
 import { STATUS, state } from "../core/state.js";
 import { Store } from "../core/store.js";
-import { catFilter, subFilter } from "./inventory-filters.js";
+import { catChipHtml, catFilter, subFilter } from "./inventory-filters.js";
 import { addedFilter, addedRule, catDashboard, catSelOpts, chipGroups, grpName, isPhone, locationFilter, spaceFilter } from "./inventory.js";
 import { t } from "../core/i18n.js";
 import { discardBtn, shelfGrid } from "./restock.js";
@@ -17,7 +17,7 @@ import { secNeed, selBarText, visibleItemIds } from "./inv-sync.js";
 import { VIEW_KEY, invSorter, invSpaces, rowMatch } from "./inv-sync-common.js";
 import { orderedCats } from "./inventory-sync-common.js";
 import { catFormHtml } from "./inventory-sync.js";
-import { groupedCats, matchItem } from "./inventory-match.js";
+import { catSel, groupedCats, matchItem } from "./inventory-match.js";
 import { lpAttr } from "../core/long-press.js";
 import { addedActive, stockStamp } from "./stocked.js";
 import { audienceFilter, audienceLabel } from "./item-audience.js";
@@ -39,9 +39,8 @@ export const fab = (space, label) => (String(space).includes("&cat=")
 
 function viewInvRows(space) {
   const f = state.filter;
-  if (f.space !== space) Object.assign(f, { space, cat: "all", sub: "all" });
+  if (f.space !== space) Object.assign(f, { space, cat: "all", sub: "all", cats: [], subs: [] });
   const all = state.enriched.filter((x) => (space === "all" ? invSpaces().some((s) => inSpace(s)(x)) : inSpace(space)(x)));   // 范围下拉：全部组别（默认）或某一个组别
-  const cur = f.cat !== "all" ? catOf(f.cat) : null;
   return `<section class="section inv-rows-page">
       <div class="section-head"><h2>${t("库存")}</h2><div class="head-acts">
         ${viewSeg("rows")}</div></div>
@@ -59,7 +58,7 @@ function viewInvRows(space) {
         <select id="invSort" aria-label="${t("排序")}">${INV_SORTS.map(([v, l]) => `<option value="${v}" ${(f.sort || "default") === v ? "selected" : ""}>${t(l)}</option>`).join("")}</select>
         ${clearFiltersBtn("inv", changed(f, FD.inv))}
       </div>
-      ${cur ? `<div class="chips inv-catchip"><button type="button" class="chip" data-action="cat" data-cat="all" aria-pressed="true" aria-label="${esc(t("清除分类：{c}", { c: t(cur.name) }))}">${cur.icon} ${esc(t(cur.name))} <span aria-hidden="true">✕</span></button></div>` : ""}
+      <div id="invCatChip">${catChipHtml(f)}</div>
       <div id="invRows" class="${state.invSel ? "sel-mode" : ""}"></div>
       ${state.invSel ? selBar() : fab(addSpace(), t("添加物品"))}
     </section>`;
@@ -78,10 +77,10 @@ function selBar() {
 }
 /** 物品视图的两个容器（折叠状态和概览大卡片共用一份本机记录） */
 function renderInvRows(host) {
-  const f = state.filter, cur = f.cat !== "all" ? catOf(f.cat) : null;
+  const f = state.filter, pickCats = catSel(f).cats;
   const fold = (() => { try { return JSON.parse(localStorage.getItem("hmh-pv-fold") || "{}"); } catch { return {}; } })();
   const sec = (space, icon, title) => {
-    if (cur && spaceOf(cur.id) !== space) return "";   // 按分类看：只留这个分类所在的容器
+    if (pickCats.length && !pickCats.some((id) => spaceOf(id) === space)) return "";   // 按分类看：只留所选分类所在的容器
     const mine = state.enriched.filter(inSpace(space)), list = mine.filter(rowMatch).sort(invSorter(f.sort)), need = space === "gear" ? [] : secNeed(space);
     const lim = pageLimit(`inv-${space}`, JSON.stringify(f)), part = list.slice(0, lim);
     const body = list.length ? `<ul class="inv-list">${part.map(itemRow).join("")}</ul>${pageMoreBtn(`inv-${space}`, list.length, lim)}`
@@ -138,7 +137,7 @@ export function itemRow(it) {
 export function viewInventory(space = "all") {
   if (invView() === "rows") return viewInvRows(space);
   if (space === "all") space = "pantry";   // 分类视图一次看一个组别：全部组别时先看日常消耗品
-  if (state.filter.space !== space) Object.assign(state.filter, { space, cat: "all", q: "", status: state.filter.status, loc: "all" });
+  if (state.filter.space !== space) Object.assign(state.filter, { space, cat: "all", q: "", status: state.filter.status, locs: [], cats: [], subs: [] });
   const f = state.filter;
   const house = space === "house", gear = space === "gear";
   if (gear) f.status = "all";   // 家居耐用品没有库存状态

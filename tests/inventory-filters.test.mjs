@@ -1,14 +1,29 @@
-// 物品视图的大类 / 小类筛选下拉：选小类时带上它的大类（2026-11-29）
+// 物品视图的大类 / 小类多选下拉：选中规则（js/pantry/inventory-filters.js 的 catPatch、inventory-match.js 的 catSel / catMatch）
 import "./_dom-stub.mjs";
 import "./_win-stub.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
-import { invFilterPatch } from "../js/pantry/inventory-filters.js";
+import { catPatch } from "../js/pantry/inventory-filters.js";
+import { catMatch, catSel } from "../js/pantry/inventory-match.js";
 
-test("换大类：小类回到全部", () => assert.deepEqual(invFilterPatch("invCatF", "health"), { cat: "health", sub: "all" }));
-test("大类是全部时选小类：值是 大类/小类，同时选上大类", () => assert.deepEqual(invFilterPatch("invSubF", "health/保健品"), { cat: "health", sub: "保健品" }));
-test("已选大类时选小类：只换小类", () => assert.deepEqual(invFilterPatch("invSubF", "保健品"), { sub: "保健品" }));
-test("小类选回全部；别的下拉不处理", () => {
-  assert.deepEqual(invFilterPatch("invSubF", "all"), { sub: "all" });
-  assert.equal(invFilterPatch("invLoc", "x"), null);
+const none = { cats: [], subs: [] };
+test("选一个大类：镜像到 f.cat，小类回到全部", () => assert.deepEqual(catPatch("cat", ["health"], none), { cat: "health", sub: "all", cats: [], subs: [] }));
+test("选多个大类：放进数组，f.cat 是全部", () => assert.deepEqual(catPatch("cat", ["health", "food"], none), { cat: "all", sub: "all", cats: ["health", "food"], subs: [] }));
+test("没选大类时选小类：同时选上它的大类", () => assert.deepEqual(catPatch("sub", ["health/保健品"], none), { cat: "health", sub: "保健品", cats: [], subs: [] }));
+test("两个大类各选小类：大类都带上", () => assert.deepEqual(catPatch("sub", ["health/保健品", "food/水果"], none), { cat: "all", sub: "all", cats: ["health", "food"], subs: ["health/保健品", "food/水果"] }));
+test("去掉大类：它的小类一起去掉；全去掉 = 全部", () => {
+  assert.deepEqual(catPatch("cat", ["food"], { cats: ["health", "food"], subs: ["health/保健品", "food/水果"] }), { cat: "food", sub: "水果", cats: [], subs: [] });
+  assert.deepEqual(catPatch("cat", [], { cats: ["health"], subs: ["health/保健品"] }), { cat: "all", sub: "all", cats: [], subs: [] });
+});
+test("catSel：f.cat 不是全部时以它为准，否则读数组", () => {
+  assert.deepEqual(catSel({ cat: "health", sub: "保健品", cats: ["x"], subs: [] }), { cats: ["health"], subs: ["health/保健品"] });
+  assert.deepEqual(catSel({ cat: "all", cats: ["a", "b"], subs: ["a/1"] }), { cats: ["a", "b"], subs: ["a/1"] });
+});
+test("catMatch：选了小类的大类只留那几个小类，没选小类的大类整个放行", () => {
+  const f = { cat: "all", cats: ["a", "b"], subs: ["a/1"] };
+  assert.equal(catMatch({ category: "a", subcategory: "1" }, f), true);
+  assert.equal(catMatch({ category: "a", subcategory: "2" }, f), false);
+  assert.equal(catMatch({ category: "b", subcategory: "9" }, f), true);
+  assert.equal(catMatch({ category: "c", subcategory: "1" }, f), false);
+  assert.equal(catMatch({ category: "c" }, { cat: "all", cats: [], subs: [] }), true);
 });

@@ -2,6 +2,11 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在当月文件最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-06.3", title: { zh: "库存的「大类」「小类」也能多选了，位置里只有一个点位的房间也显示房间名", en: "Stock Category and Sub-category filters are multi-select too" }, items: [
+    { k: "new", zh: "库存筛选里的「大类」「小类」改成多选：可以同时看几个大类；点分组头（例如「全部『食品杂货』」）一次选中这一组。", en: "Category and Sub-category filters are now multi-select; tap a group row to pick the whole group." },
+    { k: "better", zh: "选了小类会自动带上它所属的大类；小类列表只列已选大类里的小类。大类里仍然可以打「体温计」这类词找到分类。", en: "Picking a sub-category also picks its category; typing an example item still finds the category." },
+    { k: "better", zh: "位置筛选里，只有一个点位的房间（例如「车外 / 车底」）也会显示房间名，以后存了东西可以直接选整个房间。", en: "Rooms with a single spot now show the room name in the location filter too." },
+  ] },
   { v: "2026-12-06.2", title: { zh: "库存位置多选的几处小毛病，手机上的分类层级也恢复了", en: "Location multi-select fixes; category levels are back on phones" }, items: [
     { k: "fix", zh: "库存的位置多选：没有「全部…」的房间不再被缩进到上一个房间下面，点「全部『车内』」选中的就是车内这一组。", en: "Location multi-select: rooms without an All row are no longer indented under the previous room." },
     { k: "better", zh: "房间本身（没指到具体位置）在组里改叫「未指定」，不再出现「厨房 → 厨房」。", en: "A room with no specific spot is now called Unspecified instead of repeating the room name." },

@@ -52,7 +52,7 @@ export function locationFilter(mine, f) {
   // 位置文字是「房间 · 点位」：按房间分组，房间下有 2 项以上时多一个「全部 房间」分组头，点它 = 这个房间的位置全选（多选，见 multi-groups.js）
   const byRoom = new Map(), show = (n) => n.split(" · ").map((x) => t(x)).join(" · ");
   for (const n of [...used].sort((a, b) => a.localeCompare(b, "zh"))) { const room = n.split(" · ")[0]; (byRoom.get(room) || byRoom.set(room, []).get(room)).push(n); }
-  const groups = [...byRoom].map(([room, names]) => ({ id: room, head: t("全部「{g}」", { g: t(room) }), items: names.map((n) => (n === room && names.length > 1 ? { value: n, label: t("未指定"), short: `${show(n)} · ${t("未指定")}` } : { value: n, label: show(n), short: show(n) })) }));   // 房间本身（没指到具体点位）在组里叫「未指定」，免得出现「厨房 → 厨房」
+  const groups = [...byRoom].map(([room, names]) => ({ id: room, head: t("全部「{g}」", { g: t(room) }), force: names.some((n) => n !== room), items: names.map((n) => (n === room && names.some((x) => x !== room) ? { value: n, label: t("未指定"), short: `${show(n)} · ${t("未指定")}` } : { value: n, label: show(n), short: show(n) })) }));   // 房间本身（没指到具体点位）在组里叫「未指定」，免得出现「厨房 → 厨房」
   return `<select multiple id="invLoc" data-ms-label="" data-search data-empty="${esc(t("全部位置"))}" data-summary="${esc(locSummary(groups, f.locs))}" aria-label="${t("按位置筛选")}">${groupedMultiOptions(groups, new Set(f.locs))}</select>`;
 }
 /** 入库时间筛选：不限 / 近 7·30·90 天；选了范围后多一个「新物品 / 补货入库」下拉（口径见 stocked.js） */
