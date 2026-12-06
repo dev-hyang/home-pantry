@@ -2478,7 +2478,7 @@ html.force-phone .today-layout { grid-template-columns: minmax(0, 1fr); }
 .ds-bar { display: block; height: 10px; border-radius: 5px; background: var(--surface-2); overflow: hidden; }
 .ds-bar i { display: block; height: 100%; border-radius: 5px; background: var(--series-1); }
 .ds-bar.recv i { background: var(--series-3); }
-.ds-bar.done i { background: #2c6a57; }
+.ds-bar.done i { background: var(--pine); }
 .ds-bar.o-a i { background: var(--series-1); } .ds-bar.o-p i { background: var(--series-2); } .ds-bar.o-r i { background: var(--series-3); }
 .ds-pnums { display: flex; flex-wrap: wrap; gap: 2px 14px; margin-top: 6px; font-size: 13px; font-variant-numeric: tabular-nums; }
 .ds-left { color: var(--out); font-weight: 700; }

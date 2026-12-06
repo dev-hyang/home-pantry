@@ -2,6 +2,10 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在当月文件最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-05.6", title: { zh: "卡片、进度条、徽标的大小和圆角统一了", en: "Cards, progress bars and badges now share sizes and corners" }, items: [
+    { k: "better", zh: "各页的卡片圆角和边线统一，能点的卡片悬停时边线变绿；各种进度条只剩细、标准、粗三种高度，颜色和圆角一致。", en: "Cards share the same corners and outline, clickable ones turn green on hover, and progress bars come in just three heights with matching colours and corners." },
+    { k: "better", zh: "旧的小标签和徽标大小对齐，并排出现时不再一高一矮；进度条也能被读屏软件读出当前百分比。", en: "Old small tags now match badge size so they no longer sit at different heights, and screen readers can announce a progress bar's percentage." },
+  ] },
   { v: "2026-12-05.5", title: { zh: "手机上的小按钮更好点：药丸、加减、铅笔、链接、勾选", en: "Easier tapping on phones: pills, plus/minus, pencils, links and checkboxes" }, items: [
     { k: "better", zh: "手机上，筛选药丸、数量加减、编辑铅笔、文字链接这些小按钮，看起来大小不变，但手指能点到的范围都扩到了足够大，不容易点偏。", en: "On phones, filter pills, quantity plus/minus buttons, edit pencils and text links look the same but now have a big enough tap area, so they are harder to miss." },
     { k: "better", zh: "勾选和开关整行都能点，不用对准那个小方框；价格、账户清单、交易复核等偏矮的输入框，手机上也和别的表单一样高。", en: "Checkboxes and switches can be tapped anywhere on the row, and the shorter input boxes (prices, account lists, deal review) are now the same height as other forms on phones." },

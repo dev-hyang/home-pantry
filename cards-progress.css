@@ -1,0 +1,26 @@
+/* 卡片 · 进度条 · 徽标的统一刻度（2026-12-05.6）。放在 styles.css 之后加载，同级选择器靠顺序取胜。
+ *
+ *  · 卡片：容器一律 --r-lg 圆角、--line-soft 细边；能点的卡片悬停时描边变 --pine（和 .ov-card / .hv-card 一致）。
+ *  · 进度条：轨道一律药丸圆角 + --surface-2；高度只有三档：细 6px · 标准 10px · 粗 14px。
+ *  · 徽标：旧的 .tag 系列和 .badge 同字号、同内边距、同粗细，并排放不再一高一矮。 */
+
+/* ---------- 卡片 ---------- */
+.kpi, .house-card { border-color: var(--line-soft); }
+.kpi, .qtile, .ov-card, .tile, .dash-sum { border-radius: var(--r-lg); }
+.qtile { border-color: var(--line-soft); }
+a.kpi:hover, a.tcard:hover, .shop-card:hover, .qtile:hover { border-color: var(--pine); }
+
+/* ---------- 进度条：轨道 ---------- */
+.mprog, .life-bar, .prog-bar, .wz-bar, .ba-bar, .bud-bar, .ds-bar, .usage-bar { border-radius: var(--r-pill); background: var(--surface-2); }
+.mprog i, .life-bar i, .prog-bar b, .wz-bar > i, .ba-bar i, .bud-bar i, .ds-bar i, .usage-bar > i { border-radius: inherit; }
+/* 细 6px */
+.mprog, .life-bar, .prog-bar, .wz-bar, .ba-bar { height: 6px; }
+/* 标准 10px */
+.life-bar.big, .bud-bar, .ds-bar { height: 10px; }
+.pc-prog .ds-bar { height: 8px; }
+/* 粗 14px（用量条，里面可以放字） */
+.usage-bar { height: 14px; }
+.hb-bar { border-radius: var(--r-pill); }
+
+/* ---------- 徽标：旧 .tag 系列对齐 .badge ---------- */
+.tag, .tag-soft, .tag-ok, .tag-hot, .tag-warn { display: inline-flex; align-items: center; gap: 3px; font-size: 12px; font-weight: 700; padding: 1px 8px; white-space: nowrap; }

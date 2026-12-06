@@ -8,6 +8,7 @@ import { renderAllList } from "./bills/all-views.js";
 import { initCompactFilters, watchStick } from "../shared/compact-filters.js";
 import { initFiltersWide } from "./core/filters-wide.js";
 import { initFiltersSheet } from "./core/filters-sheet.js";
+import { initProgressA11y } from "./core/progress-a11y.js";
 import { miniBarEl } from "./minibar.js";
 import "./core/long-press.js";
 import { initDotsAuto } from "./core/dots-auto.js";
@@ -64,6 +65,7 @@ new MutationObserver(() => { if (editingQueued) return; editingQueued = true; re
 // 手机：列表页的“搜索 + 一排下拉框”收成一行（搜索框 + 筛选按钮），滑动时固定在顶栏 / 路径下面；路径条（面包屑）也固定
 initCompactFilters({ root: main, ui: uiKind });
 initFiltersWide();   // 宽屏：常用筛选留在行上、其余收进「更多筛选」；宽屏和窄屏都把已筛选条件显示成标签（js/core/filters-wide.js）
+initProgressA11y();
 initFiltersSheet();   // 手机：筛选面板变底部弹窗（遮罩 + 「完成」按钮，js/core/filters-sheet.js）
 miniBarEl();
    // 手机上滚动后固定的站名窄条（js/minibar.js）
