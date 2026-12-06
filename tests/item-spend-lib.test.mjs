@@ -1,0 +1,33 @@
+// 物品详情「关联花费」的汇总：node --test tests/
+import test from "node:test";
+import assert from "node:assert/strict";
+const { spendSummary, unitPrice } = await import("../js/pantry/item-spend-lib.js");
+
+test("单价：金额和数量都 > 0 才算", () => {
+  assert.equal(unitPrice({ amount: 12, quantity: 4 }), 3);
+  assert.equal(unitPrice({ amount: 10, quantity: 3 }), 3.33);
+  assert.equal(unitPrice({ amount: 12, quantity: null }), null);
+  assert.equal(unitPrice({ amount: -5, quantity: 1 }), null);
+  assert.equal(unitPrice({ amount: 5, quantity: 0 }), null);
+});
+
+test("汇总：次数、净花费（退款扣掉）、件数、平均单价", () => {
+  const [s] = spendSummary([
+    { amount: 10, quantity: 2, currency: "USD" },
+    { amount: 20, quantity: 2, currency: "USD" },
+    { amount: -5, quantity: 1, currency: "USD" },   // 退款：扣金额，不算一次购买，不加件数
+    { amount: 6, quantity: null, currency: "USD" },  // 没填数量：算一次、不进单价
+  ]);
+  assert.deepEqual(s, { currency: "USD", n: 3, sum: 31, qty: 4, avg: 7.5 });
+});
+
+test("汇总：不同币种分开，次数多的排前；没金额的笔不计", () => {
+  const out = spendSummary([
+    { amount: 3, quantity: 1, currency: "CNY" },
+    { amount: 4, quantity: 1, currency: "USD" }, { amount: 5, quantity: 1, currency: "USD" },
+    { amount: null, quantity: 1, currency: "USD" },
+  ]);
+  assert.deepEqual(out.map((x) => [x.currency, x.n, x.sum]), [["USD", 2, 9], ["CNY", 1, 3]]);
+  assert.deepEqual(spendSummary([]), []);
+  assert.deepEqual(spendSummary(null), []);
+});

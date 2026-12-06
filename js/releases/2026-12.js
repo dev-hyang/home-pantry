@@ -2,6 +2,10 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在当月文件最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-06.9", title: { zh: "物品详情页新增「关联花费」", en: "Item pages now show their spending" }, items: [
+    { k: "new", zh: "打开物品详情，多了「关联花费」：这件东西什么时候、在哪家店、买了几件、花了多少钱，一目了然。", en: "Item pages have a new Spending section: when, where, how many and how much you paid." },
+    { k: "new", zh: "顶上有汇总：买过几次、一共花了多少、一共买了几件、平均单价；退款会扣掉，不同币种分开算。", en: "A summary on top shows times bought, total spent, quantity and average price; refunds are deducted and currencies are kept apart." },
+  ] },
   { v: "2026-12-06.8", title: { zh: "位置只认房间 / 点位，不再有旧的位置文字", en: "Locations come only from rooms and spots now" }, items: [
     { k: "better", zh: "物品和设备的位置现在完全按房间 / 点位来：改名、换楼层、换语言后到处都一致，不会再冒出旧的位置文字。", en: "Item and device locations now come only from rooms and spots, so renames, floors and language changes show up everywhere." },
     { k: "better", zh: "新建物品 / 设备不再另存一份位置文字；没选房间就是没有位置。", en: "New items and devices no longer store a separate location text; with no room picked there is simply no location." },

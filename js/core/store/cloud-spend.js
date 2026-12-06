@@ -42,6 +42,11 @@ export const cloudSpend = {
   async cardTotals(tz) { return this.must(await this.sb.rpc("card_totals", { p_household: this.hid, p_tz: tz })) || []; },
   /** 一笔花费（编辑缴费 / 保养记录时读它的付款方式、收款方） */
   async getPurchase(id) { const r = this.must(await this.sb.from("purchases").select("*").eq("id", id).maybeSingle()); return r ? { ...r, category: canonCat(r.category) } : null; },
+  /** 一件物品名下的花费（item_id 精确对上的，新 → 旧，最多 limit 笔；走 purchases_item_idx）：物品详情的「关联花费」 */
+  async itemPurchases(itemId, limit = 200) {
+    return this.must(await this.sb.from("purchases").select("id,purchased_at,store,quantity,unit,amount,currency").eq("household_id", this.hid).eq("item_id", itemId)
+      .order("purchased_at", { ascending: false }).order("id").limit(limit)) || [];
+  },
   /** 删除卡：名下花费改成文字付款方式 / 一起删；返回几笔 */
   async detachCardPurchases(cardId, label) { return (this.must(await this.sb.from("purchases").update({ card_id: null, method: label }).eq("household_id", this.hid).eq("card_id", cardId).select("id")) || []).length; },
   async deleteCardPurchases(cardId) { return (this.must(await this.sb.from("purchases").delete().eq("household_id", this.hid).eq("card_id", cardId).select("id")) || []).length; },

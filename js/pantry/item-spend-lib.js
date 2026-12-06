@@ -1,0 +1,31 @@
+/* 物品详情「关联花费」的纯计算（不碰页面，方便测试）：
+ * rows = 这件物品名下的花费（purchases，item_id 精确对上的）；金额可以是负数（退款），数量可以为空。 */
+
+const num = (v) => (v == null || v === "" ? null : Number(v));
+const r2 = (v) => Math.round(v * 100) / 100;
+
+/** 一笔的单价：只算金额 > 0 且数量 > 0 的（退款、没填数量的不算） */
+export function unitPrice(p) {
+  const a = num(p.amount), q = num(p.quantity);
+  return a != null && q != null && a > 0 && q > 0 ? r2(a / q) : null;
+}
+
+/** 汇总，按币种分开（不混加）：
+ *  [{ currency, n（买了几次，只数金额 > 0 的）, sum（净花费，退款扣掉）, qty（买了几件，只加正数笔）, avg（平均单价 = 有数量的几笔的金额合计 ÷ 数量合计，没有则 null） }]
+ *  次数最多的币种排前。没有任何金额的笔数不计入。 */
+export function spendSummary(rows) {
+  const by = new Map();
+  for (const p of rows || []) {
+    const a = num(p.amount); if (a == null) continue;
+    const cur = p.currency || "";
+    const r = by.get(cur) || { currency: cur, n: 0, sum: 0, qty: 0, pricedAmt: 0, pricedQty: 0 };
+    r.sum = r2(r.sum + a);
+    if (a > 0) {
+      r.n++;
+      const q = num(p.quantity);
+      if (q != null && q > 0) { r.qty = r2(r.qty + q); r.pricedAmt = r2(r.pricedAmt + a); r.pricedQty = r2(r.pricedQty + q); }
+    }
+    by.set(cur, r);
+  }
+  return [...by.values()].sort((x, y) => y.n - x.n).map(({ pricedAmt, pricedQty, ...r }) => ({ ...r, avg: pricedQty > 0 ? r2(pricedAmt / pricedQty) : null }));
+}

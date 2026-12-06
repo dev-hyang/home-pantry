@@ -45,6 +45,10 @@ export const demoSpend = {
   async cardSpend(from, to) { return cardSpend(this.db, from, to); },
   async cardTotals() { return cardTotals(this.db); },
   async getPurchase(id) { const p = this.db.purchases.find((x) => x.id === id); return p ? { ...p, category: canonCat(p.category) } : null; },
+  async itemPurchases(itemId, limit = 200) {
+    return this.db.purchases.filter((p) => p.item_id === itemId).sort((a, b) => String(b.purchased_at).localeCompare(String(a.purchased_at)) || String(a.id).localeCompare(String(b.id)))
+      .slice(0, limit).map(({ id, purchased_at, store, quantity, unit, amount, currency }) => ({ id, purchased_at, store, quantity, unit, amount, currency }));
+  },
   async detachCardPurchases(cardId, label) { let n = 0; for (const p of this.db.purchases) if (p.card_id === cardId) { p.card_id = null; p.method = label; n++; } this.persist(); return n; },
   async deleteCardPurchases(cardId) { const n = this.db.purchases.filter((x) => x.card_id === cardId).length; this.db.purchases = this.db.purchases.filter((x) => x.card_id !== cardId); this.persist(); return n; },
   async listPurchasesRange(from, to) {

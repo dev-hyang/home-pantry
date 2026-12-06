@@ -4873,6 +4873,29 @@ a.tax-sum { display: flex; align-items: center; gap: 10px; justify-content: spac
 .stock-log .sl-qty { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
 @media (max-width: 440px) { .stock-log .sl-row { grid-template-columns: minmax(0, 1fr) auto; } .stock-log .sl-when { grid-column: 1 / -1; } .stock-log .sl-row .ui-btn { grid-column: 1 / -1; justify-self: end; } }
 
+/* 物品详情的「关联花费」：汇总一行 + 明细（电脑四列：日期 / 商店 / 数量 / 金额；手机两行：商店 + 金额，下面日期 · 数量） */
+.item-spend .isp-sum { display: grid; gap: 8px; margin: 0 0 6px; }
+.item-spend .isp-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; margin: 0; }
+.item-spend .isp-kpis > div { background: var(--surface-2); border-radius: 10px; padding: 8px 12px; min-width: 0; }
+.item-spend .isp-kpis dt { color: var(--muted); font-size: 13px; }
+.item-spend .isp-kpis dd { margin: 2px 0 0; font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.item-spend .isp-list { list-style: none; margin: 0; padding: 0; }
+.item-spend .isp-row { display: grid; grid-template-columns: 7.5em minmax(0, 1fr) 6em 7.5em; gap: 4px 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line-soft, var(--line)); font-size: 14px; }
+.item-spend .isp-when { color: var(--muted); font-size: 13px; }
+.item-spend .isp-what { overflow-wrap: anywhere; }
+.item-spend .isp-qty { color: var(--muted); text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.item-spend .isp-amt { display: grid; justify-items: end; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.item-spend .isp-amt small { font-size: 12px; }
+.item-spend .isp-row.is-refund .isp-amt b { color: var(--ok, inherit); }
+.item-spend .isp-more { margin-top: 2px; }
+.item-spend .isp-more summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--pine); font-size: 14px; }
+.item-spend .isp-more summary:focus-visible { outline: 2px solid var(--focus, var(--pine)); outline-offset: 2px; border-radius: 6px; }
+.item-spend .isp-note { margin: 6px 0 0; font-size: 13px; }
+@media (max-width: 560px) {
+  .item-spend .isp-row { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "what amt" "when qty"; }
+  .item-spend .isp-what { grid-area: what; } .item-spend .isp-amt { grid-area: amt; } .item-spend .isp-when { grid-area: when; } .item-spend .isp-qty { grid-area: qty; }
+}
+
 /* 录入购物：截图遮盖（全屏层，拖框涂黑） */
 .scan-thumbbox { display: grid; gap: 6px; justify-items: stretch; width: 84px; }
 .scan-mask { position: fixed; inset: 0; z-index: var(--z-scan); display: flex; flex-direction: column; gap: 10px; padding: 14px 16px calc(14px + env(safe-area-inset-bottom)); background: var(--bg, #fff); }
