@@ -4915,6 +4915,18 @@ a.tax-sum { display: flex; align-items: center; gap: 10px; justify-content: spac
 }
 @media (min-width: 1500px) { .detail-split .ds-main .fact-grid.one { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; } }
 
+/* 账单详情（周期性 / 一次性）的电脑布局：整宽一张卡时，分区并排两列、明细行分两列，付款按钮不再拉满整行（只在详情页，今日 / 概览里的账单卡不动） */
+@media (min-width: 1100px) {
+  .section > .bill-head { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; align-content: start; }
+  .section > .bill-head > :not(.bh-sec) { grid-column: 1 / -1; }
+  .section > .bill-head .bh-pay { width: auto; justify-self: start; min-width: 280px; padding-inline: 24px; }
+  .section > .bill-head .oh-lines { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; }
+  .section > .bill-head .ot-stats { grid-template-columns: repeat(3, minmax(0, 260px)); }
+  .section > .bill-head .oh-line { justify-content: flex-start; gap: 16px; }   /* 标签和值紧挨着，不再一头一尾隔着一大片空白 */
+  .section > .bill-head .oh-line > span:first-child { flex: 0 0 5em; }
+  .section > .bill-head .oh-val, .section > .bill-head .oh-val.dots.r { text-align: left; justify-content: flex-start; }
+}
+
 /* 录入购物：截图遮盖（全屏层，拖框涂黑） */
 .scan-thumbbox { display: grid; gap: 6px; justify-items: stretch; width: 84px; }
 .scan-mask { position: fixed; inset: 0; z-index: var(--z-scan); display: flex; flex-direction: column; gap: 10px; padding: 14px 16px calc(14px + env(safe-area-inset-bottom)); background: var(--bg, #fff); }
