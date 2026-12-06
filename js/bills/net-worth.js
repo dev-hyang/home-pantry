@@ -58,7 +58,7 @@ export function valuationPanel(kind, item, { fallback = null } = {}) {
 /* ───────────── 净资产页 ───────────── */
 function freshness(r) {
   const out = [];
-  if (r.stale.length) out.push(`<li><span class="badge b-soon">${t("需要更新")}</span> ${t("超过 {n} 天没更新余额：", { n: STALE_DAYS })}${r.stale.map((a) => `<a href="${esc(cardHref(a.card.id))}">${esc(a.card.name)}</a> <small class="muted">(${esc(fmtDate(a.as_of))})</small>`).join("、")}</li>`);
+  if (r.stale.length) out.push(`<li><span class="ui-badge b-soon">${t("需要更新")}</span> ${t("超过 {n} 天没更新余额：", { n: STALE_DAYS })}${r.stale.map((a) => `<a href="${esc(cardHref(a.card.id))}">${esc(a.card.name)}</a> <small class="muted">(${esc(fmtDate(a.as_of))})</small>`).join("、")}</li>`);
   if (r.missing.length) out.push(`<li>${t("还没记过余额（不算进去）：")}${r.missing.map((a) => `<a href="${esc(cardHref(a.card.id))}">${esc(a.card.name)}</a>`).join("、")}</li>`);
   if (r.byPurchase) out.push(`<li>${t("{n} 处房产没有估值，按购入价算", { n: r.byPurchase })} · <a href="${href("bills", "assets")}">${t("去资产页更新估值")}</a></li>`);
   if (r.unvalued) out.push(`<li>${t("{n} 处资产没有估值（不算进去）", { n: r.unvalued })} · <a href="${href("bills", "assets")}">${t("去资产页更新估值")}</a></li>`);

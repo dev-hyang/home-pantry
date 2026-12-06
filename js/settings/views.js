@@ -17,7 +17,7 @@ function propertiesPanel() {
         <button class="ui-btn" data-size="sm" data-tone="danger" type="submit">${t("确认彻底删除")}</button>
         <button class="ui-btn" data-size="sm" data-tone="ghost" type="button" data-action="property-delete-cancel">${t("取消")}</button></div></form>`;
   const rows = state.properties.map((p) => state.editProperty === p.id ? `<li>${form(p)}</li>` : state.deleteProperty === p.id ? `<li>${del(p)}</li>` : `<li class="${p.archived ? "inactive" : ""}">
-      <div class="grow"><b>${esc(p.name)}</b>${p.is_default ? ` <span class="badge b-ok">${t("默认")}</span>` : ""} <span class="badge" style="background:var(--surface-2)">${t(window.DEALS.PROPERTY_STATUS[p.status] || "持有")}</span>${p.archived ? ` <span class="badge" style="background:var(--surface-2)">${t("已归档")}</span>` : ""}
+      <div class="grow"><b>${esc(p.name)}</b>${p.is_default ? ` <span class="ui-badge b-ok">${t("默认")}</span>` : ""} <span class="ui-badge">${t(window.DEALS.PROPERTY_STATUS[p.status] || "持有")}</span>${p.archived ? ` <span class="ui-badge">${t("已归档")}</span>` : ""}
         <small>${[t(B.PROPERTY_KINDS[p.kind] || ""), t(B.PROPERTY_ROLES[p.role] || ""), p.address].filter(Boolean).map(esc).join(" · ")}</small></div>
       <span class="head-acts">
         <button type="button" class="ui-btn" data-size="sm" data-tone="ghost" data-action="property-edit" data-id="${p.id}">${t("编辑")}</button>

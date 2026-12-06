@@ -37,7 +37,7 @@ export function viewAssetTemplate() {
               <input type="checkbox" name="tpl" value="${esc(r.id)}" ${exists ? "disabled" : r.optional ? "" : "checked"}>
               <span class="grow"><b>${r.icon} ${esc(t(r.name))}</b><small>${r.life ? t("常见寿命约 {n} 年", { n: r.life }) : t("寿命不固定")}${r.interval ? t("，建议每 {n} 个月保养", { n: r.interval }) : ""}${o ? t("，通常由{who}负责", { who: t(o.name) }) : ""}</small>
                 ${r.tip ? `<small class="note">${esc(t(r.tip))}</small>` : ""}</span>
-              ${exists ? `<span class="badge b-ok">${t("已有")}</span>` : ""}
+              ${exists ? `<span class="ui-badge b-ok">${t("已有")}</span>` : ""}
             </label>`;
           }).join("")}
         </fieldset>`).join("")}

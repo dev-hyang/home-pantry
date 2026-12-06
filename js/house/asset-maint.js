@@ -69,7 +69,7 @@ function maintLogsHtml(a) {
   const menu = (l) => [{ label: t("详情"), href: maintViewHref(a, l.id), first: true }, { label: t("编辑"), href: maintEditHref(a, l.id) }, { label: t("复制"), href: `${base}?log=1&copy=${l.id}` }, { label: t("删除"), action: "maint-del", data: { id: l.id }, danger: true }, bulkMenuItem("maint", l.id)];
   const row = (l) => `<li class="maint-row${pick ? " is-pick" : ""}" ${pick ? "data-row-chk" : `data-swipe-del="maint" ${lpAttr(menu(l), fmtDate(l.done_on))}`}>
       ${pick ? bulkCheck("maint", l.id) : `<a class="log-hit" href="${maintViewHref(a, l.id)}" aria-label="${t("详情")}"></a>`}
-      <span class="badge ${l.kind === "repair" ? "b-low" : l.kind === "replace" ? "b-exp" : l.result && l.result !== "ok" ? "b-out" : "b-ok"}">${t(K[l.kind] || l.kind)}${l.result ? ` · ${t(R[l.result] || l.result)}` : ""}</span>
+      <span class="ui-badge ${l.kind === "repair" ? "b-low" : l.kind === "replace" ? "b-exp" : l.result && l.result !== "ok" ? "b-out" : "b-ok"}">${t(K[l.kind] || l.kind)}${l.result ? ` · ${t(R[l.result] || l.result)}` : ""}</span>
       <div class="grow"><span class="name">${esc(fmtDate(l.done_on))}${l.service_item ? ` · ${esc(t(V().serviceItem(l.service_item)?.name || l.service_item))}` : ""}</span>
         <small>${joinList([l.odometer != null ? `${fmt(l.odometer)} ${distUnit()}` : null, l.vendor ? t("收款方：{who}", { who: l.vendor }) : null, l.diy ? t("自己做的") : null, l.cost != null ? t("花费 {m}", { m: Units.money(num(l.cost), l.currency || Units.region.currency) }) : null, l.notes,
           l.created_at && t("{d} 记录", { d: fmtShort(l.created_at) })].filter(Boolean).map(esc))}</small></div>

@@ -42,7 +42,7 @@ export function taskRow(x, year, month) {
   const attrs = Object.entries(taskAttrs(x, year, month)).map(([k, v]) => `${k}="${esc(v)}"`).join(" ");
   const sAsk = seasonAsk(task, x.pid || x.property_id || state.propertyId, month);
   const card = task.custom ? "" : careCard(task.card || task.key, { ask: sAsk });   // 有检查卡的任务，行下带“怎么查、什么时候叫人”，卡里还能问咩咩
-  const badge = task.custom ? ` <span class="badge" style="background:var(--surface-2)">${task.once ? t("一次性") : t("自定义")}</span>` : "";
+  const badge = task.custom ? ` <span class="ui-badge">${task.once ? t("一次性") : t("自定义")}</span>` : "";
   const overdue = task.once && !done && task.rec.due_on < todayISO();
   const editing = task.custom && state.seasonForm?.id === task.rec.id;
   return `<li class="ui-row task-row ${done ? "done" : ""} ${overdue ? "overdue" : ""} ${editing ? "editing" : ""}">

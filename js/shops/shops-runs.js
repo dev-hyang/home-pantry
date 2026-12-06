@@ -11,7 +11,7 @@ import { DOW, shopHref, ui } from "./shops-common.js";
 
 /* ───────────── 更新记录（迁移 068）：什么时候、怎么录的、哪几家、加了几条、失败原因 ───────────── */
 const RUN_SRC = { auto: ["🤖", "每周自动更新"], claude: ["🧩", "Claude 整理导入"], photo: ["📷", "拍广告 / 截图"], paste: ["📋", "粘贴文字"], manual: ["✍️", "手动"] };
-const RUN_ST = { ok: ["tag-ok", "成功"], partial: ["tag-warn", "部分失败"], failed: ["tag-hot", "失败"] };
+const RUN_ST = { ok: ["b-ok", "成功"], partial: ["b-soon", "部分失败"], failed: ["b-low", "失败"] };
 export function viewRuns() {
   const u = ui(), lf = (u.log ||= { src: "", shop: "" });
   const runs = (state.dealRuns || []).filter((r) => (!lf.src || r.source === lf.src) && (!lf.shop || (r.stores || []).some((x) => x.shop_id === lf.shop)));
@@ -32,7 +32,7 @@ export function viewRuns() {
     </div>
     ${runs.length ? `<ul class="run-list">${runs.map((r) => {
       const [ic, sl] = RUN_SRC[r.source] || ["•", r.source], [cls, stl] = RUN_ST[r.status] || RUN_ST.ok;
-      return `<li class="panel run-row"><div class="run-top"><b>${ic} ${t(sl)}</b><span class="tag ${cls}">${t(stl)}</span><span class="muted run-at">${fmtWhen(r.run_at)}</span></div>
+      return `<li class="panel run-row"><div class="run-top"><b>${ic} ${t(sl)}</b><span class="ui-badge ${cls}">${t(stl)}</span><span class="muted run-at">${fmtWhen(r.run_at)}</span></div>
         <ul class="run-stores">${(r.stores || []).map((x) => `<li>${x.shop_id && shopById(x.shop_id) ? `<a href="${shopHref(shopById(x.shop_id))}">${esc(x.name)}</a>` : esc(x.name || "?")}
           ${x.error ? `<span class="run-err">✕ ${esc(x.error)}</span>` : `<span class="muted">${t("加了 {n} 条", { n: x.added ?? 0 })}${x.replaced ? ` · ${t("替换 {m} 条", { m: x.replaced })}` : ""}</span>`}</li>`).join("")}</ul>
         ${r.note ? `<p class="muted run-note">${esc(r.note)}</p>` : ""}</li>`;

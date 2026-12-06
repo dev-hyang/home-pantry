@@ -65,11 +65,11 @@ function shopCard(s) {
   return `<article class="shop-card ${s.archived ? "is-off" : ""}${pick ? " is-pick" : ""}" ${pick ? "data-row-chk" : `data-swipe-del="store" ${lpAttr([{ label: t("打开"), href: shopHref(s), first: true }, s.archived ? { label: t("加回常去"), action: "shops-unarchive", data: { id: s.id } } : { label: t("本周广告"), href: adUrl(s), external: true }, s.archived ? null : { label: t("更新特价"), href: `${shopHref(s)}?update=1` }, { label: t("删除"), action: "shops-del", data: { id: s.id }, danger: true }, bulkMenuItem("shops", s.id)], s.name)}`}>${pick ? `<label class="shop-chk">${bulkCheck("shops", s.id)}</label>` : ""}
     <${pick ? "span" : "a"} class="shop-main"${pick ? "" : ` href="${shopHref(s)}"`}><span class="shop-ico" aria-hidden="true">${icon}</span>
       <span class="shop-txt"><b>${esc(s.name)}</b><small>${d != null ? `${t("{n} 英里", { n: d.toFixed(1) })} · ` : ""}${esc(s.address || t("没填地址"))}</small></span><span class="ui-chev" aria-hidden="true">›</span></${pick ? "span" : "a"}>
-    <div class="shop-meta"><span class="tag">${esc(t(cn))}</span>${s.refresh === "weekly"
-        ? `<span class="tag"${s.auto_update ? ` title="${esc(t("换广告那天由 Claude 定时任务自动更新"))}"` : ""}>${s.auto_update ? `🤖 ` : ""}${t("每{d}换广告", { d: t(DOW[s.refresh_dow ?? 3]) })}</span>`
+    <div class="shop-meta"><span class="ui-badge b-dark">${esc(t(cn))}</span>${s.refresh === "weekly"
+        ? `<span class="ui-badge b-dark"${s.auto_update ? ` title="${esc(t("换广告那天由 Claude 定时任务自动更新"))}"` : ""}>${s.auto_update ? `🤖 ` : ""}${t("每{d}换广告", { d: t(DOW[s.refresh_dow ?? 3]) })}</span>`
         : ""}
-      ${deals.length ? `<span class="tag tag-ok">${t("特价 {n} 项", { n: deals.length })}</span>` : ""}${hits ? `<span class="tag tag-hot">${t("对上清单 {n}", { n: hits })}</span>` : ""}
-      ${due ? `<span class="tag tag-warn">${t("本周待更新")}</span>` : `<span class="muted">${upd}</span>`}</div>
+      ${deals.length ? `<span class="ui-badge b-ok">${t("特价 {n} 项", { n: deals.length })}</span>` : ""}${hits ? `<span class="ui-badge b-low">${t("对上清单 {n}", { n: hits })}</span>` : ""}
+      ${due ? `<span class="ui-badge b-soon">${t("本周待更新")}</span>` : `<span class="muted">${upd}</span>`}</div>
     <div class="shop-acts">${s.archived
       ? `<button type="button" class="ui-btn" data-size="sm" data-tone="primary" data-action="shops-unarchive" data-id="${s.id}">${t("加回常去")}</button><button type="button" class="ui-btn" data-size="sm" data-tone="ghost" data-action="shops-del" data-id="${s.id}">${t("删除")}</button>`
       : `<a class="ui-btn" data-size="sm" data-tone="ghost" href="${esc(adUrl(s))}" target="_blank" rel="noopener">${t("本周广告")} ↗</a><a class="ui-btn" data-size="sm" href="${shopHref(s)}?update=1">${t("更新特价")}</a>`}

@@ -120,10 +120,10 @@ const LIKELY = { high: ["很可能", "b-out"], medium: ["可能", "b-soon"], low
 function resultHtml(r, a) {
   const fixCard = (x, i) => `<article class="panel fix-plan">
     <div class="fix-plan-head"><h3>${i + 1}. ${esc(x.title)}</h3><div class="asset-badges">
-      <span class="badge ${x.diy ? "b-ok" : "b-soon"}">${x.diy ? t("自己能做") : t("一般要叫人")}</span>
-      ${x.difficulty ? `<span class="badge" style="background:var(--surface-2)">${t({ easy: "简单", medium: "中等", hard: "有难度" }[x.difficulty])}</span>` : ""}
-      ${x.mins ? `<span class="badge" style="background:var(--surface-2)">⏱ ${t("约 {n} 分钟", { n: x.mins })}</span>` : ""}
-      ${x.cost ? `<span class="badge" style="background:var(--surface-2)">💲 ${esc(x.cost)}</span>` : ""}</div></div>
+      <span class="ui-badge ${x.diy ? "b-ok" : "b-soon"}">${x.diy ? t("自己能做") : t("一般要叫人")}</span>
+      ${x.difficulty ? `<span class="ui-badge">${t({ easy: "简单", medium: "中等", hard: "有难度" }[x.difficulty])}</span>` : ""}
+      ${x.mins ? `<span class="ui-badge">⏱ ${t("约 {n} 分钟", { n: x.mins })}</span>` : ""}
+      ${x.cost ? `<span class="ui-badge">💲 ${esc(x.cost)}</span>` : ""}</div></div>
     ${x.steps.length ? `<ol class="tips fix-steps">${x.steps.map((s) => `<li>${esc(s)}</li>`).join("")}</ol>` : ""}
     ${x.tools.length ? `<p class="care-meta"><b>${t("工具")}</b>${esc(x.tools.join(" · "))}</p>` : ""}
     ${x.parts.length ? `<div class="fix-parts-wrap"><div class="section-head" style="margin:6px 0 2px"><h4 style="margin:0;font-size:13.5px">${t("要买的配件")}</h4>${x.parts.length > 1 ? `<button type="button" class="ui-btn" data-size="sm" data-tone="ghost" data-action="fix-parts-all" data-fix="${i}">${t("全部加入采购")}</button>` : ""}</div>
@@ -135,13 +135,13 @@ function resultHtml(r, a) {
       <button type="button" class="ui-btn" data-size="sm" data-tone="ghost" data-action="fix-copy-answer">${t("复制")}</button><button type="button" class="ui-btn" data-size="sm" data-tone="ghost" data-action="fix-more">${t("追问")}</button></div>
       ${r.summary ? `<p class="fix-summary">${esc(r.summary)}</p>` : ""}
       ${r.urgent ? `<p class="care-urgent fix-urgent"><b>⚠️ ${t("马上处理")}</b>${esc(r.urgent)}</p>` : ""}
-      ${r.causes.length ? `<h4>${t("可能原因")}</h4><ul class="tips fix-causes">${r.causes.map((c) => `<li>${c.likelihood ? `<span class="badge ${LIKELY[c.likelihood][1]}">${t(LIKELY[c.likelihood][0])}</span> ` : ""}${esc(c.cause)}${c.check ? `<small class="muted"> — ${t("怎么确认")}：${esc(c.check)}</small>` : ""}</li>`).join("")}</ul>` : ""}
+      ${r.causes.length ? `<h4>${t("可能原因")}</h4><ul class="tips fix-causes">${r.causes.map((c) => `<li>${c.likelihood ? `<span class="ui-badge ${LIKELY[c.likelihood][1]}">${t(LIKELY[c.likelihood][0])}</span> ` : ""}${esc(c.cause)}${c.check ? `<small class="muted"> — ${t("怎么确认")}：${esc(c.check)}</small>` : ""}</li>`).join("")}</ul>` : ""}
       ${r.replace ? `<p class="care-meta"><b>${t("修还是换")}</b>${esc(r.replace)}</p>` : ""}
     </div>
     ${r.fixes.map(fixCard).join("")}
     ${r.pro && (r.pro.when || r.pro.who) ? `<div class="panel fix-pro"><h4>☎ ${t("什么时候叫人")}</h4>${r.pro.when ? `<p>${esc(r.pro.when)}</p>` : ""}<p class="muted">${[r.pro.who ? t("找：{who}", { who: r.pro.who }) : "", r.pro.cost ? t("常见费用：{c}", { c: r.pro.cost }) : ""].filter(Boolean).join(" · ")}</p></div>` : ""}
     <div class="ui-acts">
-      ${a && !isVehicle(a) ? (fx().logged ? `<span class="badge b-ok">${t("已记到保养记录（待处理）")}</span>` : `<button type="button" class="ui-btn" data-size="sm" data-action="fix-log">${t("记到保养记录：待处理")}</button>`) : ""}
+      ${a && !isVehicle(a) ? (fx().logged ? `<span class="ui-badge b-ok">${t("已记到保养记录（待处理）")}</span>` : `<button type="button" class="ui-btn" data-size="sm" data-action="fix-log">${t("记到保养记录：待处理")}</button>`) : ""}
       ${a ? `<a class="ui-btn" data-size="sm" data-tone="ghost" href="${href("asset", a.id)}?log=1">${t("修好了，记一笔维修")}</a>` : ""}
     </div>
     <p class="disclaimer">${t("AI 回答仅供参考；价格是估计、链接只是搜索入口，不是比价结果。涉及燃气、电、结构、法律、医疗请找专业人士。")}</p>

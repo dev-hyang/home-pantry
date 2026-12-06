@@ -30,9 +30,9 @@ export function spendDetailPage({ id }) {
   const xfer = p.is_xfer ?? isTransfer(p.category, p.nature), nat = p.nature || defaultNature(p.category);
   const prop = p.property_id ? state.properties.find((x) => x.id === p.property_id)?.name : "";
   const amount = p.amount != null ? esc(Units.money(num(p.amount), p.currency || Units.region.currency)) : `<span class="muted">${t("未填金额")}</span>`;
-  const basic = block(t("基本信息"), edit("basic"), [row(t("名称"), esc(p.name)), row(t("日期"), esc(fmtDay(p.purchased_at))), row(t("金额"), `${num(p.amount) < 0 ? `<span class="badge b-ok">${t("退款")}</span> ` : ""}${amount}`), row(t("分类"), esc(leafLabel(p.category))), p.quantity ? row(t("数量"), esc(showQty(p.quantity, p.unit || ""))) : ""].filter(Boolean));
+  const basic = block(t("基本信息"), edit("basic"), [row(t("名称"), esc(p.name)), row(t("日期"), esc(fmtDay(p.purchased_at))), row(t("金额"), `${num(p.amount) < 0 ? `<span class="ui-badge b-ok">${t("退款")}</span> ` : ""}${amount}`), row(t("分类"), esc(leafLabel(p.category))), p.quantity ? row(t("数量"), esc(showQty(p.quantity, p.unit || ""))) : ""].filter(Boolean));
   const pay = block(t("付款与收款方"), edit("pay"), [row(t("商店 / 收款方"), esc(storeOf(p))), row(t("怎么付的"), esc(paymentPayLabel(p) || "")), p.created_by && state.members.length > 1 ? row(t("记录人"), esc(memberName(p.created_by) || "")) : ""].filter(Boolean));
-  const kind = block(t("统计口径"), edit("kind"), [row(t("经济性质"), esc(t(natureName(nat))) + (xfer ? ` <span class="badge xfer-badge">${t("转账 · 不算花费")}</span>` : "")), state.properties.length > 1 || prop ? row(t("关联房产"), esc(prop || "")) : ""].filter(Boolean));
+  const kind = block(t("统计口径"), edit("kind"), [row(t("经济性质"), esc(t(natureName(nat))) + (xfer ? ` <span class="ui-badge xfer-badge">${t("转账 · 不算花费")}</span>` : "")), state.properties.length > 1 || prop ? row(t("关联房产"), esc(prop || "")) : ""].filter(Boolean));
   const link = bill ? block(t("关联的账单缴费"), edit("link"), [row(t("账单"), `<a href="${href("bill", bill.id)}">${esc(bill.name)}</a>`), row(t("缴费记录"), `<a href="${href("bill", bill.id)}?sec=pay&edit=${encodeURIComponent(p.pay_id)}">${t("打开这条缴费记录")}</a>`)])
     : p.virtual === "medical" ? block(t("关联的医疗账单"), "", [row(t("医疗账单"), `<a href="${href("otbill", p.bill_id)}">${t("到医疗账单里看 / 改")}</a>`)]) : "";
   const seq = p.virtual ? { card: "", bar: "" } : listSeqHTML("spend", p.id);   // 上一笔 / 下一笔（从花费明细点进来才有）

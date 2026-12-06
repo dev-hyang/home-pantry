@@ -88,7 +88,7 @@ function suppliesTile() {
   const mine = scopedHouseItems(supplyScope()), n = alertsOf(mine).length;
   const stat = n ? t("{n} 项要补货", { n }) : mine.length ? t("{n} 种", { n: mine.length }) : t("还没有记录");
   return `<a class="hv-card hn-tile" href="${href("house", "supplies")}"><span class="hv-ico" aria-hidden="true">🧰</span>
-    <span class="hv-txt"><b>${t("汽车房屋消耗品")}</b><small class="hn-stat">${esc(stat)}</small><small>${t("滤网、电池、融雪盐等")}</small></span>${n ? `<span class="badge b-soon mcount">${n}</span>` : ""}</a>`;
+    <span class="hv-txt"><b>${t("汽车房屋消耗品")}</b><small class="hn-stat">${esc(stat)}</small><small>${t("滤网、电池、融雪盐等")}</small></span>${n ? `<span class="ui-badge b-soon mcount">${n}</span>` : ""}</a>`;
 }
 /** 房屋 / 消耗品页：始终是一页。多套房产 / 有车时只显示这一处自己的（含全家共用）；顶上「手动添加」「按房屋设备资料推荐」随时都在，右下角 ＋ 也能选 */
 export function viewHouseSupplies() {

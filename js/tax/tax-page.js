@@ -33,7 +33,7 @@ const FLAGS = [["stocks", "买卖股票 / 加密货币"], ["gifts", "收到境�
 
 /* ── 家庭情况：首页只放一张摘要卡（点进去改），完整设置在「家庭情况」页 ── */
 function householdSummary(s, y) {
-  const on_ = FLAGS.filter(([k]) => s.flags[k]).map(([, n]) => `<span class="tag">${esc(t(n))}</span>`).join("");
+  const on_ = FLAGS.filter(([k]) => s.flags[k]).map(([, n]) => `<span class="ui-badge b-dark">${esc(t(n))}</span>`).join("");
   return `<a class="panel dt-block tax-sum" href="${tabHref("household", y)}"><div class="tax-sum-body"><h3>${t("家庭情况")}</h3>
     <p class="muted">${t("{y} 年", { y })} · ${t("合并报税")} · ${s.spouseItin ? t("配偶用 ITIN") : t("配偶用 SSN")} · ${t("{n} 个孩子", { n: s.kids })}</p><div class="tax-chips">${on_ || `<span class="muted">${t("还没打开任何提醒")}</span>`}</div></div><span class="ui-chev" aria-hidden="true">›</span></a>`;
 }
@@ -54,7 +54,7 @@ function householdTab(s, y) {
 function calendarCard(y) {
   const today = todayISO(), rows = relevantDeadlines(y).map((d) => {
     const left = daysUntil(d.date, today), cls = left < 0 ? "" : left <= 14 ? "b-out" : left <= 45 ? "b-soon" : "b-ok";
-    return `<div data-variant="detail" class="ui-row dt-row"><dt>${esc(d.date)}</dt><dd>${esc(tx(d.title))} ${left >= 0 ? `<span class="badge ${cls}">${t("还有 {n} 天", { n: left })}</span>` : `<span class="muted">${t("已过")}</span>`}</dd></div>`;
+    return `<div data-variant="detail" class="ui-row dt-row"><dt>${esc(d.date)}</dt><dd>${esc(tx(d.title))} ${left >= 0 ? `<span class="ui-badge ${cls}">${t("还有 {n} 天", { n: left })}</span>` : `<span class="muted">${t("已过")}</span>`}</dd></div>`;
   }).join("");
   return `<section class="panel dt-block"><div class="dt-head"><h3>${t("{y} 年的税务日历", { y })}</h3></div><dl class="dt-list">${rows}</dl>
     <p class="hint">${t("周末顺延；法定假日以 IRS / 伊利诺伊税务局公告为准。")}</p></section>`;
@@ -82,7 +82,7 @@ function accountsTab() {
   const fsaCard = fsas.length ? `<section class="panel dt-block"><div class="dt-head"><h3>${t("你的 FSA / 通勤福利账户")}</h3></div><div class="form-grid">${fsas.map((c) => `<label>${esc(c.name)}<select data-tax-fsa="${esc(c.id)}">${types(acctOf(c.id).fsaType || "")}</select></label>`).join("")}</div></section>` : "";
   const foreignCard = setupFor(activeTaxYear()).flags.foreign ? `<section class="panel dt-block"><div class="dt-head"><h3>🌏 ${t("哪些是境外账户")}</h3></div><p class="muted tax-wrap">${t("给境外的银行 / 投资账户打勾；「汇总」里会用它们的年内最高余额预判 FBAR。")}</p><div class="tax-flags">${cards.filter((c) => c.active !== false).map((c) => `<label class="check-inline"><input type="checkbox" data-tax-foreign="${esc(c.id)}" ${acctOf(c.id).foreign ? "checked" : ""}><span>${esc(c.name)}</span></label>`).join("") || `<span class="muted">${t("还没有账户")}</span>`}</div></section>` : "";
   const rows = checks.length ? checks.map((c) => `<div class="tax-tip"><b>${c.level === "warn" ? "⚠️" : "ℹ️"} ${esc(tx(c.title))}</b><p>${esc(tx(c.body))}</p></div>`).join("") : `<p class="muted">${t("目前没有需要你确认的冲突。加了 HSA / FSA / 529 / 孩子账户后，这里会自动检查。")}</p>`;
-  const guides = [...GUIDES].sort((a, b) => have(b.kind) - have(a.kind)).map((g) => `<details class="panel tax-event" ${have(g.kind) ? "open" : ""}><summary><b>${g.icon} ${esc(tx(g.title))}</b>${have(g.kind) ? ` <span class="badge b-ok">${t("你已有 {n} 个", { n: have(g.kind) })}</span>` : ""}</summary>
+  const guides = [...GUIDES].sort((a, b) => have(b.kind) - have(a.kind)).map((g) => `<details class="panel tax-event" ${have(g.kind) ? "open" : ""}><summary><b>${g.icon} ${esc(tx(g.title))}</b>${have(g.kind) ? ` <span class="ui-badge b-ok">${t("你已有 {n} 个", { n: have(g.kind) })}</span>` : ""}</summary>
     <h4>${t("开户前先决定")}</h4>${list(g.ask)}<h4>${t("税务上怎么算")}</h4>${list(g.effects)}<h4>${t("容易踩的坑")}</h4>${list(g.watch)}<p class="hint"><a href="${esc(g.source)}" target="_blank" rel="noopener">${t("官方说明")} ↗</a></p></details>`).join("");
   return `<section class="panel dt-block"><div class="dt-head"><h3>${t("需要你确认的")}</h3></div>${rows}</section>${fsaCard}${foreignCard}<h3 class="tax-sub">${t("开户前先看（按账户类型）")}</h3>${guides}`;
 }

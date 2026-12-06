@@ -128,12 +128,12 @@ export function viewDeal() {
     const next = live.filter((x) => !x.done && x.due).sort((a, b) => a.due.localeCompare(b.due))[0];
     const desc = n === 0 ? t("这一阶段的事项都已跳过") : allDone ? t("全部完成") : [next ? t("下一项 {date}：{name}", { date: fmtDate(next.due), name: t(next.name) }) : null, must ? t("{n} 项必须", { n: must }) : null].filter(Boolean).join(" · ") || t("还有 {n} 项", { n: n - d });
     // 科目后面的统计：2/2 ✔ 表示做完，⊘ 1 表示跳过了 1 项；逾期另有红色徽章
-    const badge = `<span class="mbadges">` + (late ? `<span class="badge b-out mcount">${t("逾期 {n}", { n: late })}</span>` : "")
-      + (n ? `<span class="badge mcount ${allDone ? "b-ok" : ""}" ${allDone ? "" : 'style="background:var(--surface-2)"'}>${d}/${n}${allDone ? " ✔" : ""}</span>` : "")
-      + (s ? `<span class="badge mcount skipb" title="${esc(t("已跳过 {n} 项（不适用）", { n: s }))}">⊘ ${s}</span>` : "") + `</span>`;
+    const badge = `<span class="mbadges">` + (late ? `<span class="ui-badge b-out mcount">${t("逾期 {n}", { n: late })}</span>` : "")
+      + (n ? `<span class="ui-badge mcount ${allDone ? "b-ok" : ""}">${d}/${n}${allDone ? " ✔" : ""}</span>` : "")
+      + (s ? `<span class="ui-badge mcount skipb" title="${esc(t("已跳过 {n} 项（不适用）", { n: s }))}">⊘ ${s}</span>` : "") + `</span>`;
     return row(link(`stage:${g.k}`), allDone ? "✅" : n === 0 ? "⊘" : "☐", t(g.n), esc(desc), n ? Math.round((d / n) * 100) : 100, badge);
   }).join("");
-  const infoRow = row(link("info"), "📝", t("交易信息"), veh ? (infoN ? t("日期、价格、贷款行 / 租赁公司、对方联系方式") : t("先填{a}和{b}，清单日期按它们推算", { a: t(dateLabels(deal)[0]), b: t(dateLabels(deal)[1]) })) : infoN ? t("合同日、交割日、价格、律师、贷款行、经纪人等") : t("先填合同日和交割日，清单截止日按它们推算"), Math.round((infoN / INFO_FIELDS.length) * 100), `<span class="badge mcount" style="background:var(--surface-2)">${infoN}/${INFO_FIELDS.length}</span>`);
+  const infoRow = row(link("info"), "📝", t("交易信息"), veh ? (infoN ? t("日期、价格、贷款行 / 租赁公司、对方联系方式") : t("先填{a}和{b}，清单日期按它们推算", { a: t(dateLabels(deal)[0]), b: t(dateLabels(deal)[1]) })) : infoN ? t("合同日、交割日、价格、律师、贷款行、经纪人等") : t("先填合同日和交割日，清单截止日按它们推算"), Math.round((infoN / INFO_FIELDS.length) * 100), `<span class="ui-badge mcount">${infoN}/${INFO_FIELDS.length}</span>`);
   const addRow = addTaskCard(deal, "special");
   // 买入 / 买车填了贷款行：交割那一步提供「创建贷款」（预填贷款方、成交价 − 定金、房产 / 车辆 id）；已经有挂在这处资产上的贷款就不再提示
   const subjectId = veh ? veh.id : p?.id, hasLoan = state.debtsOk && allDebts().some((x) => (veh ? x.asset_id === subjectId : x.property_id === subjectId) && x.direction === "payable");
@@ -181,7 +181,7 @@ function propertyCard(p) {
   const live = propertyLive(p);
   return `<section class="section"><div class="house-card">
       <span class="house-ico" aria-hidden="true">🏠</span>
-      <div class="grow"><h2>${esc(p.name)}<span class="badge ${live ? "b-ok" : ""}" style="${live ? "" : "background:var(--surface-2)"}">${statusText(p)}</span></h2>
+      <div class="grow"><h2>${esc(p.name)}<span class="ui-badge ${live ? "b-ok" : ""}" style="${live ? "" : "background:var(--surface-2)"}">${statusText(p)}</span></h2>
         <p class="muted">${[t(B.PROPERTY_KINDS[p.kind] || ""), t(B.PROPERTY_ROLES[p.role] || ""), p.acquired_on ? t("{d} 买入", { d: fmtDate(p.acquired_on) }) : null, priceOrNull(p.purchase_price) ? money(num(p.purchase_price)) : null,
           p.sold_on ? t("{d} 卖出", { d: fmtDate(p.sold_on) }) : null, priceOrNull(p.sale_price) ? money(num(p.sale_price)) : null].filter(Boolean).map(esc).join(" · ")}</p></div>
     </div></section>`;
@@ -194,7 +194,7 @@ function vehicleCard(a) {
     v.disposed_on ? `${V().statusOf(a) === "returned" ? t("{d} 归还", { d: fmtDate(v.disposed_on) }) : t("{d} 卖出", { d: fmtDate(v.disposed_on) })}` : null, priceOrNull(v.sale_price) ? money(num(v.sale_price)) : null].filter(Boolean);
   return `<section class="section"><div class="house-card">
       <span class="house-ico" aria-hidden="true">${pt?.icon || "🚗"}</span>
-      <div class="grow"><h2><a class="asset-name" href="${href("asset", a.id)}">${esc(assetName(a))}</a><span class="badge ${st.cls}" style="${st.cls ? "" : "background:var(--surface-2)"}">${t(st.name)}</span></h2>
+      <div class="grow"><h2><a class="asset-name" href="${href("asset", a.id)}">${esc(assetName(a))}</a><span class="ui-badge ${st.cls}" style="${st.cls ? "" : "background:var(--surface-2)"}">${t(st.name)}</span></h2>
         <p class="muted">${meta.map(esc).join(" · ")}</p></div>
     </div></section>`;
 }
@@ -254,7 +254,7 @@ function closeoutPanel(p, deal) {
     <h3 style="font-size:15px;margin:14px 0 6px">${t("这套房产的账单（{n} 条）", { n: bills.length })}</h3>
     <p class="muted" style="font-size:13px;margin:0 0 8px">${t("结束日期之后不再提醒；水电气网默认多留 2–6 周等最后一期账单。自动扣款的请在清单里按“取消自动扣款”任务逐条去取消。")}</p>
     ${bills.length ? `<ul class="bill-list">${bills.map((b) => `<li class="ui-row bill-row" data-variant="record">
-        <div class="grow"><b>${esc(b.name)}</b>${b.autopay ? ` <span class="badge b-soon">${t("自动扣款")}</span>` : ""}<small>${esc(b.payee || "")}</small></div>
+        <div class="grow"><b>${esc(b.name)}</b>${b.autopay ? ` <span class="ui-badge b-soon">${t("自动扣款")}</span>` : ""}<small>${esc(b.payee || "")}</small></div>
         <label>${t("结束于")}<input name="end_${b.id}" type="date" value="${esc(addDays(closing, END_LAG[b.category] ?? 0))}"></label></li>`).join("")}</ul>` : `<p class="muted">${t("没有挂在这套房产的账单。")}</p>`}
     <label class="check-inline" style="margin-top:10px"><input type="checkbox" name="archive" checked><span>${t("归档房产（从切换条隐藏，资料和记录保留只读）")}</span></label>
     <p class="muted" style="font-size:12px">${t("不会删除任何数据。以后在设置里可以恢复，或在归档后彻底删除。")}</p>

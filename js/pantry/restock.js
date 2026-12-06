@@ -22,7 +22,7 @@ export function restockPanel(alerts, limit = 8) {
       ? `data-swipe-del="rs" data-swipe-alt="rs" data-swipe-alt-label="${esc(t("移出购物车"))}" data-swipe-alt-go="${esc(t("松手移出"))}"`
       : `data-swipe-del="rs" data-swipe-left-label="${esc(t("加入购物车"))}" data-swipe-left-go="${esc(t("松手加入"))}"`;
     return `<li class="rs-row ${inList ? "rs-in" : ""}" ${swipe} ${lpAttr([{ label: t("编辑"), action: "edit", data: { id: it.id }, first: true }, inList ? { label: t("移出购物车"), action: "shop-remove-item", data: { id: it.id } } : { label: t("加入购物车"), action: "shop-add-item", data: { id: it.id } }], it.name)}>
-      <span class="badge ${STATUS[it.status].cls}">${t(STATUS[it.status].label)}</span>
+      <span class="ui-badge ${STATUS[it.status].cls}">${t(STATUS[it.status].label)}</span>
       <div class="grow"><span class="rs-name"><button type="button" class="link-name" data-action="edit" data-id="${it.id}">${esc(it.name)}</button>${rsTag(it, inList)}</span>
         <small>${t("剩 {q} {u}", { q: fmt(it.dqty), u: esc(t(it.du)) })}${it.daysLeft != null && it.qty > 0 ? t("，约够 {d} 天", { d: Math.max(0, Math.floor(it.daysLeft)) }) : ""}${inList ? "" : t("，建议买 {q} {u}", { q: fmt(it.dsuggest), u: esc(t(it.du)) })}</small></div>
       ${inList ? `<button type="button" class="swipe-alt-src" data-action="shop-remove-item" data-id="${it.id}">${t("移出购物车")}</button>`

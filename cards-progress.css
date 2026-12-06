@@ -2,7 +2,7 @@
  *
  *  · 卡片：容器一律 --r-lg 圆角、--line-soft 细边；能点的卡片悬停时描边变 --pine（和 .ov-card / .hv-card 一致）。
  *  · 进度条：轨道一律药丸圆角 + --surface-2；高度只有三档：细 6px · 标准 10px · 粗 14px。
- *  · 徽标：旧的 .tag 系列和 .badge 同字号、同内边距、同粗细，并排放不再一高一矮。 */
+ *  · 徽标：旧的 .badge / .tag 已全部换成共享的 ui-badge（语气类 b-ok / b-low / b-soon / b-out / b-dark 在 styles.css）。 */
 
 /* ---------- 卡片 ---------- */
 .kpi, .house-card { border-color: var(--line-soft); }
@@ -21,6 +21,3 @@ a.kpi:hover, a.tcard:hover, .shop-card:hover, .qtile:hover { border-color: var(-
 /* 粗 14px（用量条，里面可以放字） */
 .usage-bar { height: 14px; }
 .hb-bar { border-radius: var(--r-pill); }
-
-/* ---------- 徽标：旧 .tag 系列对齐 .badge ---------- */
-.tag, .tag-soft, .tag-ok, .tag-hot, .tag-warn { display: inline-flex; align-items: center; gap: 3px; font-size: 12px; font-weight: 700; padding: 1px 8px; white-space: nowrap; }

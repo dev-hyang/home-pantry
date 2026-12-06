@@ -22,8 +22,8 @@ const unset = () => `<span class="muted">${esc(t("未填"))}</span>`;
 function dueText(iso) {
   if (!iso) return "";
   const d = daysUntil(iso);
-  if (d < 0) return `${esc(fmtDate(iso))} <span class="badge b-out">${esc(t("已过期"))}</span>`;
-  if (d <= 30) return `${esc(fmtDate(iso))} <span class="badge b-soon">${esc(t("{d} 天后到期", { d }))}</span>`;
+  if (d < 0) return `${esc(fmtDate(iso))} <span class="ui-badge b-out">${esc(t("已过期"))}</span>`;
+  if (d <= 30) return `${esc(fmtDate(iso))} <span class="ui-badge b-soon">${esc(t("{d} 天后到期", { d }))}</span>`;
   return esc(fmtDate(iso));
 }
 const dueLevel = (iso) => (iso ? (daysUntil(iso) < 0 ? 2 : daysUntil(iso) <= 30 ? 1 : 0) : 0);
@@ -35,7 +35,7 @@ function shell({ kind, icon, name, link, sub, chips, lines, flag, arch }) {
   return `<article class="house-card ${link ? "house-link-card " : ""}info-card" data-kind="${kind}"${arch ? " data-archived" : ""}>
     <div class="house-head"><span class="house-ico" aria-hidden="true">${icon}</span>
       <div class="grow"><h3 class="house-name">${title}</h3>${sub ? `<p class="muted ic-sub">${esc(sub)}</p>` : ""}</div>
-      ${arch ? `<span class="badge ic-flag">${esc(t("已归档"))}</span>` : flag ? `<span class="badge b-soon ic-flag">${esc(flag)}</span>` : ""}${restore}</div>
+      ${arch ? `<span class="ui-badge ic-flag">${esc(t("已归档"))}</span>` : flag ? `<span class="ui-badge b-soon ic-flag">${esc(flag)}</span>` : ""}${restore}</div>
     <div class="status-line in-card ic-chips">${chips}</div>
     <dl class="fact-grid one ic-facts">${lines.map(([k, v]) => fact(k, v)).join("")}</dl>
   </article>`;
@@ -71,15 +71,15 @@ export function vehicleLines(a) {
   const miles = a.nowMiles != null ? t("约 {n} {u}", { n: fmt(a.nowMiles), u: distUnit() }) : "";
   const plateHtml = [v.plate ? esc(v.plate) : "", miles ? esc(miles) : ""].filter(Boolean).join(" · ") || unset();
   const insHtml = ins.provider || ins.to ? [ins.provider ? esc(ins.provider) : "", dueText(ins.to)].filter(Boolean).join(" · ") : unset();
-  const sb = SERVICE_BADGE[a.service], sbHtml = sb?.label && V().inService(a) && (a.service === "overdue" || a.service === "due") ? ` <span class="badge ${sb.cls}">${esc(t(sb.label))}</span>` : "";   // 逾期 / 该保养了：直接挂在「下次保养」后面
+  const sb = SERVICE_BADGE[a.service], sbHtml = sb?.label && V().inService(a) && (a.service === "overdue" || a.service === "due") ? ` <span class="ui-badge ${sb.cls}">${esc(t(sb.label))}</span>` : "";   // 逾期 / 该保养了：直接挂在「下次保养」后面
   const next = a.vSoonest ? `${esc(t(a.vSoonest.name))}${a.vSoonest.next ? ` · ${esc(fmtDate(a.vSoonest.next))}` : ""}${sbHtml}` : `<span class="muted">${esc(t("记一次保养后开始算"))}</span>`;
   return [[`🚘 ${t("车牌 / 里程")}`, plateHtml], [`📄 ${t("牌照到期")}`, v.registration_due ? dueText(v.registration_due) : unset()], [`🛡️ ${t("车险")}`, insHtml], [`🛠️ ${t("下次保养")}`, next]];
 }
 /** 概览页多出来的几行（信息卡上不放）：上次检查结果（有才显示）、保修、车龄；原来散在卡片上方的小标签都收进这里 */
 export function vehicleExtraLines(a) {
   const wb = WARRANTY_BADGE[a.warranty], rows = [];
-  if (a.followUp) rows.push([`🔎 ${t("检查")}`, `<span class="badge b-out">${esc(t(C().RESULTS[a.followUp.result]))}</span>`]);
-  rows.push([`📅 ${t("保修")}`, a.warranty_until ? `${esc(fmtDate(a.warranty_until))}${wb?.label ? ` <span class="badge ${wb.cls}">${esc(t(wb.label))}</span>` : ""}` : unset()]);
+  if (a.followUp) rows.push([`🔎 ${t("检查")}`, `<span class="ui-badge b-out">${esc(t(C().RESULTS[a.followUp.result]))}</span>`]);
+  rows.push([`📅 ${t("保修")}`, a.warranty_until ? `${esc(fmtDate(a.warranty_until))}${wb?.label ? ` <span class="ui-badge ${wb.cls}">${esc(t(wb.label))}</span>` : ""}` : unset()]);
   rows.push([`⏳ ${t("车龄")}`, a.ageYears != null ? esc(t("已用 {age}", { age: ageText(a) }) + (num(a.expected_life_years) ? t(" / 约 {n} 年", { n: fmt(a.expected_life_years) }) : "")) : unset()]);
   return rows;
 }

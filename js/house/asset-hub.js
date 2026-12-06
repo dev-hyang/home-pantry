@@ -35,20 +35,20 @@ function assetStatMap(a) {
     life: () => { const n = filledCount([a.expected_life_years, a.service_interval_months]); return { text: [a.expected_life_years ? t("约 {n} 年", { n: fmt(a.expected_life_years) }) : null, a.service_interval_months ? t("每 {n} 个月保养", { n: a.service_interval_months }) : null].filter(Boolean).join(" · ") || t("未填"), ...pct(n, 2) }; },
     cost: () => { const pp = priceOrNull(a.purchase_price), n = filledCount([pp, veh ? null : a.owner]); return { text: [pp != null ? money(num(pp)) : null, !veh && a.owner ? t("负责：{who}", { who: t(H().OWNERS[a.owner]?.name || "") }) : null].filter(Boolean).join(" · ") || t("未填"), ...pct(n, veh ? 1 : 2) }; },
     notes: () => ({ text: a.notes ? a.notes.slice(0, 60) : t("无"), pct: null, badge: "" }),
-    units: () => { const u = unitsOf(a); return { text: u.length ? unitsText(a, 6) : t("还没写：有几处、各在哪"), pct: null, badge: u.length ? `<span class="badge mcount" style="background:var(--surface-2)">${unitsCount(a)}</span>` : "" }; },
+    units: () => { const u = unitsOf(a); return { text: u.length ? unitsText(a, 6) : t("还没写：有几处、各在哪"), pct: null, badge: u.length ? `<span class="ui-badge mcount">${unitsCount(a)}</span>` : "" }; },
   };
 }
 export function assetHub(a, root) {
   const veh = isVehicle(a);
   const base = href("asset", a.id);
   const more = [
-    hubRow({ href: `${base}?sec=log`, icon: "🛠️", title: t("保养记录"), desc: a.logs.length ? t("{n} 条，最近 {d}", { n: a.logs.length, d: fmtDate(a.logs[0].done_on) }) : t("还没有记录"), badge: a.followUp ? `<span class="badge b-out mcount">${t(C().RESULTS[a.followUp.result])}</span>` : a.service === "overdue" || a.service === "due" ? `<span class="badge b-soon mcount">${t(SERVICE_BADGE[a.service].label)}</span>` : "" }),
+    hubRow({ href: `${base}?sec=log`, icon: "🛠️", title: t("保养记录"), desc: a.logs.length ? t("{n} 条，最近 {d}", { n: a.logs.length, d: fmtDate(a.logs[0].done_on) }) : t("还没有记录"), badge: a.followUp ? `<span class="ui-badge b-out mcount">${t(C().RESULTS[a.followUp.result])}</span>` : a.service === "overdue" || a.service === "due" ? `<span class="ui-badge b-soon mcount">${t(SERVICE_BADGE[a.service].label)}</span>` : "" }),
     veh ? hubRow({ href: `${base}?sec=schedule`, icon: "📋", title: t("保养时间表"), desc: a.vSoonest ? t("下一项：{name} {d}", { name: t(a.vSoonest.name), d: fmtDate(a.vSoonest.next) }) : t("记一次保养后开始算") }) : "",
     veh ? vehDealRow(a) : "",
     veh ? (() => { const mine = state.enriched.filter(inSpace("house")).filter((x) => x.owner_asset_id === a.id), low = mine.filter((x) => x.status !== "ok").length;
-      return hubRow({ href: `${href("house", "supplies")}?veh=${a.id}`, icon: "🧰", title: t("汽车房屋消耗品"), desc: mine.length ? t("{n} 种", { n: mine.length }) : t("还没有记录"), badge: low ? `<span class="badge b-soon mcount">${t("{n} 项要补", { n: low })}</span>` : "" }); })() : "",
+      return hubRow({ href: `${href("house", "supplies")}?veh=${a.id}`, icon: "🧰", title: t("汽车房屋消耗品"), desc: mine.length ? t("{n} 种", { n: mine.length }) : t("还没有记录"), badge: low ? `<span class="ui-badge b-soon mcount">${t("{n} 项要补", { n: low })}</span>` : "" }); })() : "",
     !veh && supplyRows(a).length ? (() => { const rs = supplyRows(a), have = rs.filter((r) => r.item), low = have.filter((r) => r.item.status !== "ok").length;
-      return hubRow({ href: `${base}?sec=supplies`, icon: "🧰", title: t("相关耗材"), desc: t("{n} / {m} 项已在库存", { n: have.length, m: rs.length }), badge: low ? `<span class="badge b-soon mcount">${t("{n} 项要补", { n: low })}</span>` : "" }); })() : "",
+      return hubRow({ href: `${base}?sec=supplies`, icon: "🧰", title: t("相关耗材"), desc: t("{n} / {m} 项已在库存", { n: have.length, m: rs.length }), badge: low ? `<span class="ui-badge b-soon mcount">${t("{n} 项要补", { n: low })}</span>` : "" }); })() : "",
     !veh && C().cardOf(a.type) ? hubRow({ href: `${base}?sec=care`, icon: "🔍", title: t("检查卡"), desc: t("怎么查、什么时候叫人") }) : "",
     // 出了问题：常见小毛病（离线）+ 咩咩诊断（可拍照）+ 配件加采购；车辆也能用（保养项以外的毛病）
     (() => { const n = C().fixesOf(a.type).length; return hubRow({ href: `${href("house", "fix")}?asset=${a.id}`, icon: "🩺", title: t("出了问题？"), desc: n ? t("{n} 个常见小毛病先看；描述毛病让咩咩分析原因、给方案，配件直接加采购", { n }) : t("描述毛病（可拍照），咩咩分析原因、给方案，配件直接加采购") }); })(),
@@ -120,7 +120,7 @@ function vehDealRow(a) {
   const d = openVehicleDeal(a.id), K = window.DEALS.KINDS, st = vehStatus(a), v = a.vehicle || {};
   const hist = state.deals.filter((x) => x.asset_id === a.id && x.outcome).length;
   let desc, badge = "";
-  if (d) { const tasks = dealTasks(d).filter((x) => !x.skipped), done = tasks.filter((x) => x.done).length, late = tasks.filter((x) => !x.done && x.overdue).length; desc = t("{kind}进行中 · 已完成 {a} / {b}", { kind: t(K[d.kind]), a: done, b: tasks.length }); badge = late ? `<span class="badge b-out mcount">${t("逾期 {n}", { n: late })}</span>` : `<span class="badge b-soon mcount">${done}/${tasks.length}</span>`; }
+  if (d) { const tasks = dealTasks(d).filter((x) => !x.skipped), done = tasks.filter((x) => x.done).length, late = tasks.filter((x) => !x.done && x.overdue).length; desc = t("{kind}进行中 · 已完成 {a} / {b}", { kind: t(K[d.kind]), a: done, b: tasks.length }); badge = late ? `<span class="ui-badge b-out mcount">${t("逾期 {n}", { n: late })}</span>` : `<span class="ui-badge b-soon mcount">${done}/${tasks.length}</span>`; }
   else if (st === "looking") desc = t("选购中：开始买车流程，按步骤办产权、上牌、保险");
   else if (st === "leased") desc = t("租赁{d}：到期前走归还流程", { d: v.lease_end ? ` ${fmtDate(v.lease_end)} ${t("到期")}` : "" });
   else if (st === "sold" || st === "returned") desc = [t(V().STATUS[st].name), v.disposed_on ? fmtDate(v.disposed_on) : null, priceOrNull(v.sale_price) != null ? money(num(v.sale_price)) : null].filter(Boolean).join(" · ") + (hist ? ` · ${t("{n} 笔历史交易", { n: hist })}` : "");
@@ -131,11 +131,11 @@ function assetSummary(a, skipStatus = false) {
   const sb = SERVICE_BADGE[a.service], wb = WARRANTY_BADGE[a.warranty];
   const bits = [
     isVehicle(a) && !skipStatus && vehStatusBadge(a),
-    a.followUp && `<span class="badge b-out">${t("检查：{r}", { r: t(C().RESULTS[a.followUp.result]) })}</span>`,
-    sb.label && (!isVehicle(a) || V().inService(a)) && `<span class="badge ${sb.cls}">${t(sb.label)}${a.next && a.service !== "unknown" ? t(" · 下次 {d}", { d: fmtDate(a.next) }) : ""}</span>`,
-    wb.label && `<span class="badge ${wb.cls}">${t(wb.label)}${a.warranty_until ? ` · ${fmtDate(a.warranty_until)}` : ""}</span>`,
-    a.ageYears != null && `<span class="badge" style="background:var(--surface-2)">${t("已用 {age}", { age: ageText(a) })}${num(a.expected_life_years) ? t(" / 约 {n} 年", { n: fmt(a.expected_life_years) }) : ""}</span>`,
-    a.logs.length && `<span class="badge" style="background:var(--surface-2)">${t("{n} 条记录", { n: a.logs.length })}${a.totalCost ? t("，共花 {m}", { m: money(a.totalCost) }) : ""}</span>`,
+    a.followUp && `<span class="ui-badge b-out">${t("检查：{r}", { r: t(C().RESULTS[a.followUp.result]) })}</span>`,
+    sb.label && (!isVehicle(a) || V().inService(a)) && `<span class="ui-badge ${sb.cls}">${t(sb.label)}${a.next && a.service !== "unknown" ? t(" · 下次 {d}", { d: fmtDate(a.next) }) : ""}</span>`,
+    wb.label && `<span class="ui-badge ${wb.cls}">${t(wb.label)}${a.warranty_until ? ` · ${fmtDate(a.warranty_until)}` : ""}</span>`,
+    a.ageYears != null && `<span class="ui-badge">${t("已用 {age}", { age: ageText(a) })}${num(a.expected_life_years) ? t(" / 约 {n} 年", { n: fmt(a.expected_life_years) }) : ""}</span>`,
+    a.logs.length && `<span class="ui-badge">${t("{n} 条记录", { n: a.logs.length })}${a.totalCost ? t("，共花 {m}", { m: money(a.totalCost) }) : ""}</span>`,
   ].filter(Boolean).join("");
   return `<div class="asset-badges" style="margin-bottom:12px">${bits}</div>${stampText(a) ? `<p class="record-meta" style="margin:-6px 0 12px">${esc(stampText(a))}</p>` : ""}`;
 }

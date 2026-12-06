@@ -32,7 +32,7 @@ function rowHtml(b, r, multi) {
   const edit = r.pay ? `${href("bill", b.id)}?sec=pay&edit=${encodeURIComponent(r.pay.id)}` : null;
   const items = [...paidRowItems(b, r), { label: t("查看这笔摊派"), href: `${href("bill", b.id)}?sec=assess&focus=${encodeURIComponent(r.assessment_id)}` }];
   const meta = [multi ? r.aName : null, r.due_on ? t("应缴日 {d}", { d: fmtDate(r.due_on) }) : null, r.payment_id ? null : t("已缴（无缴费记录）"), r.pay?.confirmation_ref ? t("确认号 {ref}", { ref: r.pay.confirmation_ref }) : null].filter(Boolean).map(esc);
-  const badge = `<span class="badge ${r.kind === "payoff" ? "b-soon" : "b-ok"}">${esc(kindText(r.kind))}</span>`;
+  const badge = `<span class="ui-badge ${r.kind === "payoff" ? "b-soon" : "b-ok"}">${esc(kindText(r.kind))}</span>`;
   return payRowHtml({ edit, hitTitle: t("查看这笔缴费"), body: payBody({ date: fmtDate(r.date), badge, meta }), total: `<b class="pay-total">${mny(r.amount, b.currency)}</b>`, items, lpTitle: fmtDate(r.date) });
 }
 function listHtml(b, which) {

@@ -40,7 +40,7 @@ export const unitsText = (a, max = 4) => {
 };
 /** 车辆拥有状态（选购中 / 持有 / 贷款中 / 租赁 / 已卖出 / 已归还）与徽章 */
 export const vehStatus = (a) => V().statusOf(a);
-export const vehStatusBadge = (a) => { const st = V().STATUS[vehStatus(a)]; return `<span class="badge ${st.cls}" ${st.cls ? "" : 'style="background:var(--surface-2)"'}>${t(st.name)}</span>`; };
+export const vehStatusBadge = (a) => { const st = V().STATUS[vehStatus(a)]; return `<span class="ui-badge ${st.cls}">${t(st.name)}</span>`; };
 /** 里程单位：美制英里，其余公里（模板里的数字按用户单位理解） */
 export const distUnit = () => (Units.region.system === "us" ? t("英里") : t("公里"));
 export const SERVICE_BADGE = {

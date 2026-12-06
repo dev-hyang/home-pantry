@@ -114,7 +114,7 @@ function vehicleSchedule(a) {
   const cycle = (s) => [s.months ? t("{n} 个月", { n: s.months }) : "", s.miles ? `${fmt(s.miles)} ${distUnit()}` : ""].filter(Boolean).join(" / ") || "—";
   const row = (s) => {
     const cls = s.days == null ? "" : s.days < 0 ? "late" : s.days <= 30 ? "soon" : "";
-    const badge = s.days == null ? "" : `<span class="badge ${cls === "late" ? "b-out" : cls === "soon" ? "b-soon" : "b-ok"}">${s.days < 0 ? t("逾期 {d} 天", { d: -s.days }) : t("{d} 天后", { d: s.days })}</span>`;
+    const badge = s.days == null ? "" : `<span class="ui-badge ${cls === "late" ? "b-out" : cls === "soon" ? "b-soon" : "b-ok"}">${s.days < 0 ? t("逾期 {d} 天", { d: -s.days }) : t("{d} 天后", { d: s.days })}</span>`;
     const last = s.last ? `${fmtDate(s.last.done_on)}${s.last.odometer != null ? ` · ${fmt(s.last.odometer)} ${distUnit()}` : ""}` : "—";
     const next = s.next ? `<b>${fmtDate(s.next)}</b>${s.nextMiles != null ? ` · ${fmt(s.nextMiles)} ${distUnit()}` : ""}` : `<span class="muted">${t("记一次后开始算")}</span>`;
     return `<li class="sched-row ${cls}">

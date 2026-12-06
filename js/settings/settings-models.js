@@ -215,7 +215,7 @@ export function viewSettings() {
     ${sw("gearToggle", state.gearEnabled, t("家居耐用品模块"), t("床品、电器、自行车、工具等耐用品，只记数量和位置；关闭后储藏里不再显示“家居耐用品”，数据不会删除"))}`,
     data: () => `
     <div class="panel"><div class="kv"><div><b>${t("浏览器通知")}</b><div class="muted">${t("打开网页时，若有新的缺货或少货会弹出提醒")}</div></div>
-      ${notif === "granted" ? `<span class="badge b-ok">${t("已开启")}</span>` : notif === "unsupported" ? `<span class="muted">${t("此浏览器不支持")}</span>` : `<button type="button" class="ui-btn" data-size="sm" data-action="notif">${t("开启通知")}</button>`}</div></div>
+      ${notif === "granted" ? `<span class="ui-badge b-ok">${t("已开启")}</span>` : notif === "unsupported" ? `<span class="muted">${t("此浏览器不支持")}</span>` : `<button type="button" class="ui-btn" data-size="sm" data-action="notif">${t("开启通知")}</button>`}</div></div>
     `,
     backup: () => (financeOk() ? backupPanel() : `<div class="panel"><p style="margin:0">${t("备份里有全家的收入、预算和对账单，只有家主和有财务权限的家人能备份、恢复。数据本身已经实时存在云端。")}</p></div>`),
     usage: () => `<p class="muted" style="margin:0 0 10px">${t("看看数据占了 Supabase 免费空间的多少，快满之前会变黄、变红提醒你。")}</p>${usageHTML()}`,

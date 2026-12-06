@@ -22,7 +22,7 @@ export function assessListPage(b, crumb) {
   const focus = state.route?.q?.get("focus") || null;   // 从账单页点某一笔摊派进来：展开它的「待缴」，并滚到它
   const base = href("bill", b.id), list = assessmentsOf(b.id, state.assess, state.assessItems), cur = b.currency;
   const payDate = (x) => paidOn(x, b.pays);
-  const rowLi = (x) => `<li><span class="badge ${isPaid(x) ? "b-ok" : ""}">${isPaid(x) ? t("已缴") : t("待缴")}</span>
+  const rowLi = (x) => `<li><span class="ui-badge ${isPaid(x) ? "b-ok" : ""}">${isPaid(x) ? t("已缴") : t("待缴")}</span>
         <div class="grow">${esc(fmtDate(x.due_on))}<small>${[kindName(x.kind), x.payment_id ? t("{d} 缴", { d: fmtDate(payDate(x)) || "—" }) : x.settled_on ? t("已缴（无缴费记录）") : null].filter(Boolean).map(esc).join(" · ")}</small></div><b>${mny(x.amount, cur)}</b>${isPaid(x) ? moreMenu(paidRowItems(b, x), { label: t("更多操作") }) : ""}</li>`;
   const sec = (cls, title, rows, open, more = "") => `<details class="as-sec ${cls}" ${open ? "open" : ""}><summary>${title}<span class="ui-chev" aria-hidden="true">›</span></summary><ul class="restock-list as-items">${rows.map(rowLi).join("")}</ul>${more}</details>`;
   const cards = list.map((a) => {
@@ -35,7 +35,7 @@ export function assessListPage(b, crumb) {
     return `<section class="panel prof-card as-card" id="as-${esc(a.id)}" ${isFocus ? "data-as-focus" : ""} ${lpAttr(items, a.name)}>
       <header class="prof-head"><span class="mi" aria-hidden="true">📣</span>
         <div class="prof-t"><h3>${esc(a.name)}${a.notes ? ` ${infoTip.classic(a.notes)}` : ""}</h3>
-          <small>${a.done ? `<span class="badge b-ok">${t("已缴清")}</span> ` : a.status === "closed" ? `<span class="badge">${t("已关闭")}</span> ` : ""}${esc(t("共 {total}", { total: mny(a.total, cur) }))}</small>
+          <small>${a.done ? `<span class="ui-badge b-ok">${t("已缴清")}</span> ` : a.status === "closed" ? `<span class="ui-badge">${t("已关闭")}</span> ` : ""}${esc(t("共 {total}", { total: mny(a.total, cur) }))}</small>
           ${lines.map((x) => `<small class="as-desc">${esc(x)}</small>`).join("")}</div>
         ${moreMenu(items, { label: `${a.name} · ${t("更多操作")}` })}</header>
       ${todo.length ? sec("as-todo", t("待缴 {n} 期 · {m}", { n: todo.length, m: mny(a.remaining, cur) }), todo, isFocus) : `<p class="muted as-none">${t("没有待缴的期了")}</p>`}
@@ -63,7 +63,7 @@ const menuItems = (a, base) => [{ label: t("编辑"), href: `${base}?sec=assess&
 const rowHtml = (x = {}, paid = false) => {
   if (paid) return `<li data-variant="card" class="ui-row as-row is-paid" data-id="${esc(x.id || "")}">   <!-- 已关联缴费：锁定，只读显示；隐藏域让保存时仍能读到这一期 -->
     <input type="hidden" name="as_due" value="${esc(x.due_on || "")}"><input type="hidden" name="as_amt" value="${num(x.amount).toFixed(2)}"><input type="hidden" name="as_kind" value="${esc(x.kind || "installment")}">
-    <div class="as-line"><b class="as-date">${esc(fmtDate(x.due_on))}</b><span class="as-kindtxt">${esc(kindName(x.kind))}</span><b class="as-money">${mny(x.amount)}</b><span class="badge b-ok">${t("已缴")}</span></div></li>`;
+    <div class="as-line"><b class="as-date">${esc(fmtDate(x.due_on))}</b><span class="as-kindtxt">${esc(kindName(x.kind))}</span><b class="as-money">${mny(x.amount)}</b><span class="ui-badge b-ok">${t("已缴")}</span></div></li>`;
   return `<li data-variant="card" class="ui-row as-row" data-id="${esc(x.id || "")}">
     <div class="as-line"><select name="as_kind" aria-label="${esc(t("类型"))}">${KINDS.map(([k, n]) => `<option value="${k}" ${x.kind === k ? "selected" : ""}>${esc(t(n))}</option>`).join("")}</select>
       <button type="button" class="ui-btn as-del" data-tone="ghost" data-as-del aria-label="${esc(t("删除这一期"))}" title="${esc(t("删除这一期"))}">✕</button></div>

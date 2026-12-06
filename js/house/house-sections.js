@@ -77,7 +77,7 @@ export function insuranceFact(p) {
   const period = p.insurance_from || p.insurance_to ? `${p.insurance_from ? fmtDate(p.insurance_from) : "…"} – ${p.insurance_to ? fmtDate(p.insurance_to) : "…"}` : "";
   const bits = [];
   if (p.insurance_provider) bits.push(`<b>${esc(p.insurance_provider)}</b>`);
-  bits.push(`<span class="badge ${cls}">${t(label)}${s.kind === "expiring" ? ` · ${t("{d} 天", { d: s.days })}` : ""}</span>`);
+  bits.push(`<span class="ui-badge ${cls}">${t(label)}${s.kind === "expiring" ? ` · ${t("{d} 天", { d: s.days })}` : ""}</span>`);
   if (period) bits.push(esc(period));
   if (p.insurance_policy) bits.push(`${t("保单号")} ${esc(p.insurance_policy)}`);
   if (p.insurance_coverage) bits.push(esc(p.insurance_coverage));
@@ -93,7 +93,7 @@ export function insuranceRows(p) {
   const prem = insurancePremium(curPid(), p);   // 年保费：保险账单是唯一来源
   const agent = agentValue(p).replace(/^[^：:]*[：:]/, "");
   return [
-    [t("保险状态"), `<span class="badge ${cls}">${t(label)}${s.kind === "expiring" ? ` · ${t("{d} 天", { d: s.days })}` : ""}</span>${period ? ` ${esc(period)}` : ""}`],
+    [t("保险状态"), `<span class="ui-badge ${cls}">${t(label)}${s.kind === "expiring" ? ` · ${t("{d} 天", { d: s.days })}` : ""}</span>${period ? ` ${esc(period)}` : ""}`],
     [t("保险公司"), p.insurance_provider ? `<b>${esc(p.insurance_provider)}</b>` : ""],
     [t("保单号"), p.insurance_policy ? esc(p.insurance_policy) : ""],
     [t("保障范围"), p.insurance_coverage ? `<span class="pre">${esc(p.insurance_coverage)}</span>` : ""],
@@ -139,7 +139,7 @@ export function houseFacts(p, { ext, roof, floors, featNames }) {
   else for (const [k, v] of insuranceRows(p)) main.push({ k, v, wide: true });
   const hoa = hoaFact(p); if (hoa) main.push({ ...hoa, wide: true });
   const mats = [...ext, ...roof, ...floors];
-  more.push({ k: `🧱 ${t("材料")}`, v: mats.length ? `<span class="tagline">${mats.map((m) => `<span class="tag">${esc(t(m.name))}</span>`).join("")}</span>` : `<span class="muted">${t("未填")}</span> <a href="${href("house", "profile")}">${t("补充材料")}</a>`, wide: true });
-  if (featNames.length) more.push({ k: `🔧 ${t("设施")}`, v: `<span class="tagline">${featNames.map((n) => `<span class="tag tag-soft">${esc(n)}</span>`).join("")}</span>`, wide: true });
+  more.push({ k: `🧱 ${t("材料")}`, v: mats.length ? `<span class="tagline">${mats.map((m) => `<span class="ui-badge b-dark">${esc(t(m.name))}</span>`).join("")}</span>` : `<span class="muted">${t("未填")}</span> <a href="${href("house", "profile")}">${t("补充材料")}</a>`, wide: true });
+  if (featNames.length) more.push({ k: `🔧 ${t("设施")}`, v: `<span class="tagline">${featNames.map((n) => `<span class="ui-badge">${esc(n)}</span>`).join("")}</span>`, wide: true });
   return { main, more, count: mats.length + featNames.length };
 }

@@ -25,8 +25,8 @@ export function billHeadCard(b, base, { listed = false } = {}) {   // listed = �
   const cat = billCat(b.category), isHoa = b.category === "hoa", prop = b.property_id ? state.properties.find((p) => p.id === b.property_id) : null, hoa = isHoa && prop?.hoa ? prop.hoa : null;
   const ended = b.status === "ended";   // 已结束：绿色实心标签 + 一句放心的话（最后一期缴完 / 房子卖了，不用再担心）
   const due = ended ? `<span class="ui-badge bh-ended-tag" data-tone="ok" data-size="lg">✓ ${t("已结束")}</span>`
-    : b.status !== "ok" && b.status !== "none" ? `<span class="badge ${BADGE[b.status]}">${t(STATUS_LABEL[b.status])}${b.next_due_on ? ` · ${fmtDate(b.next_due_on)}` : ""}</span>`
-    : b.next_due_on ? `<span class="badge b-ok">${t("下次到期 {d}", { d: fmtDate(b.next_due_on) })}</span>` : "";
+    : b.status !== "ok" && b.status !== "none" ? `<span class="ui-badge ${BADGE[b.status]}">${t(STATUS_LABEL[b.status])}${b.next_due_on ? ` · ${fmtDate(b.next_due_on)}` : ""}</span>`
+    : b.next_due_on ? `<span class="ui-badge b-ok">${t("下次到期 {d}", { d: fmtDate(b.next_due_on) })}</span>` : "";
   const menu = moreMenu([
     { label: t("详情"), href: `${base}?sec=detail`, first: true },
     { label: b.autopay ? t("记核对") : t("记缴费"), href: `${base}?pay=1` },
@@ -52,7 +52,7 @@ export function billHeadCard(b, base, { listed = false } = {}) {   // listed = �
   return `<section class="panel bill-head${listed ? " is-open-card" : ""}${ended ? " is-ended" : ""}" aria-label="${esc(t("账单概要"))}"${listed ? ` data-row-open="${esc(`${base}?sec=detail`)}"` : ""}>
     ${ownerLine(b)}
     <div class="bh-top"><span class="mi" aria-hidden="true">${cat.icon}</span>
-      <div class="bh-t"><h2>${esc(b.name)}${b.account_last4 ? `<span class="bh-acct">（**${esc(b.account_last4)}）</span>` : ""}</h2>${listed ? `<span class="badge">${t("周期性")}</span>` : ""}${due}${b.priceUp ? `<span class="badge b-low">${t("涨价了")}</span>` : ""}</div>${menu}</div>
+      <div class="bh-t"><h2>${esc(b.name)}${b.account_last4 ? `<span class="bh-acct">（**${esc(b.account_last4)}）</span>` : ""}</h2>${listed ? `<span class="ui-badge">${t("周期性")}</span>` : ""}${due}${b.priceUp ? `<span class="ui-badge b-low">${t("涨价了")}</span>` : ""}</div>${menu}</div>
     ${endedNote}${provider}${pay}
     ${stampText(b) ? `<p class="record-meta bh-stamp">${esc(stampText(b))}</p>` : ""}
     <a class="ui-btn bh-pay" data-tone="primary" href="${base}?pay=1">${b.autopay ? t("记核对") : t("记缴费")}</a>

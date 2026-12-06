@@ -204,7 +204,7 @@ export const editBtn = (x) => `<button type="button" class="task-edit" data-acti
 export const taskNotes = (x) => [x.note && esc(t(x.note)), x.userNote && `${t("备注")}：${esc(x.userNote)}`].filter(Boolean).map((n) => `<br>${n}`).join("");
 /** 跳过 / 恢复（已完成的不能跳过）：⊘ 跳过这一步，↩ 恢复 */
 export const skipBtn = (x) => (x.done ? "" : `<button type="button" class="task-skip" data-action="deal-task-skip" data-deal="${x.deal.id}" data-key="${esc(x.key)}" data-skip="${x.skipped ? "0" : "1"}" aria-label="${esc(x.skipped ? t("恢复：{name}", { name: t(x.name) }) : t("跳过：{name}", { name: t(x.name) }))}" title="${esc(x.skipped ? t("恢复这一步") : t("跳过这一步（不适用）"))}">${x.skipped ? "↩" : "⊘"}</button>`);
-export const customBadge = (x) => (x.custom ? ` <span class="badge" style="background:var(--surface-2)">${t("自定义")}</span>` : "");
+export const customBadge = (x) => (x.custom ? ` <span class="ui-badge">${t("自定义")}</span>` : "");
 /** 交易事项的「问咩咩」：这一步现在该做什么、找谁、要注意什么（事项备注当「为什么」） */
 export const dealAsk = (x) => ({ id: `deal-${x.deal.id}-${x.key}`, title: `${t(D().KINDS[x.deal.kind] || x.deal.kind)} · ${t(x.name)}`,
   question: t("「{name}」这一步现在该做什么、找谁、要注意什么？", { name: t(x.name) }), guide: x.note ? { why: x.note } : null,
@@ -214,7 +214,7 @@ export function taskCard(x) {
   const id = `deal-${x.deal.id}-${x.key}`;
   return `<div class="task-card ${x.done ? "done" : ""} ${x.skipped ? "skipped" : ""} ${x.overdue ? "overdue" : ""}">
     <label class="tc-check" aria-label="${esc(t("标记完成：{name}", { name: t(x.name) }))}"><input type="checkbox" id="${id}" data-deal-task="${esc(x.key)}" data-deal="${x.deal.id}" ${x.done ? "checked" : ""}></label>
-    <a class="tc-body" href="${dealHref(x.deal, `task:${x.key}`)}"><span class="tt"><b>${esc(t(x.name))}</b> <span class="badge ${PRIO_CLS[x.priority]}">${t(D().PRIORITY[x.priority])}</span>${customBadge(x)}</span><small>${dateLine(x)}${taskNotes(x)}</small></a>
+    <a class="tc-body" href="${dealHref(x.deal, `task:${x.key}`)}"><span class="tt"><b>${esc(t(x.name))}</b> <span class="ui-badge ${PRIO_CLS[x.priority]}">${t(D().PRIORITY[x.priority])}</span>${customBadge(x)}</span><small>${dateLine(x)}${taskNotes(x)}</small></a>
     <span class="ui-chev" aria-hidden="true">›</span></div>`;
 }
 /** 清单页 / 阶段页的最后一行卡片：添加自定义事项（进独立页面） */
@@ -226,7 +226,7 @@ export function taskRow(x, { showProp = false } = {}) {
   const editing = isEditing(x);
   return `<li class="ui-row task-row ${x.done ? "done" : ""} ${x.skipped ? "skipped" : ""} ${x.overdue ? "overdue" : ""} ${editing ? "editing" : ""}">
     <input type="checkbox" id="${id}" data-deal-task="${esc(x.key)}" data-deal="${x.deal.id}" ${x.done ? "checked" : ""}>
-    <label for="${id}"><span class="tt"><b>${esc(t(x.name))}</b> <span class="badge ${PRIO_CLS[x.priority]}">${t(D().PRIORITY[x.priority])}</span>${customBadge(x)}</span>
+    <label for="${id}"><span class="tt"><b>${esc(t(x.name))}</b> <span class="ui-badge ${PRIO_CLS[x.priority]}">${t(D().PRIORITY[x.priority])}</span>${customBadge(x)}</span>
       <small>${dateLine(x)}${prop ? ` · ${esc(prop.name)}` : ""}${taskNotes(x)}</small></label>
     ${editBtn(x)}${skipBtn(x)}${askButton(dAsk)}
     ${editing ? taskEditForm(x.deal, x) : ""}

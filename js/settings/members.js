@@ -34,9 +34,9 @@ const avatar = (m, cls = "") => `<span class="mem-av tone-${tone(m.user_id)} ${c
 function badges(m) {
   const isO = m.role === "owner";
   return [
-    isO ? `<span class="badge b-ok">${t("家主")}</span>` : `<span class="badge mem-b">${t("成员")}</span>`,
-    !isO && m.can_finance === true ? `<span class="badge mem-b-fin" title="${esc(t("能看、能改对账单、收入、预算和用卡"))}">💰 ${t("财务")}</span>` : "",
-    m.user_id === meId() ? `<span class="badge mem-b">${t("我")}</span>` : "",
+    isO ? `<span class="ui-badge b-ok">${t("家主")}</span>` : `<span class="ui-badge mem-b">${t("成员")}</span>`,
+    !isO && m.can_finance === true ? `<span class="ui-badge mem-b-fin" title="${esc(t("能看、能改对账单、收入、预算和用卡"))}">💰 ${t("财务")}</span>` : "",
+    m.user_id === meId() ? `<span class="ui-badge mem-b">${t("我")}</span>` : "",
   ].filter(Boolean).join(" ");
 }
 
@@ -87,7 +87,7 @@ export function viewMemberProfile(id) {
   const perms = owner && !self ? `<div class="panel"><h3 class="mem-h">${t("权限")}</h3>
       <div class="mem-perm">
         <div class="grow"><b>💰 ${t("财务权限")}</b><div class="muted">${isO ? t("家主恒有财务权限。") : t("对账单、收入、预算：能看能改；用卡：能改。关闭时只能看用卡、照常记花费。")}</div></div>
-        ${isO ? `<span class="badge b-ok">${t("已开")}</span>` : `<button type="button" class="tgl" role="switch" aria-checked="${fin}" aria-label="${esc(t("财务权限"))}" data-action="member-finance" data-id="${esc(m.user_id)}" data-on="${fin ? "0" : "1"}"><span class="tgl-knob" aria-hidden="true"></span></button><span class="tgl-state" aria-hidden="true">${fin ? t("已开") : t("未开")}</span>`}
+        ${isO ? `<span class="ui-badge b-ok">${t("已开")}</span>` : `<button type="button" class="tgl" role="switch" aria-checked="${fin}" aria-label="${esc(t("财务权限"))}" data-action="member-finance" data-id="${esc(m.user_id)}" data-on="${fin ? "0" : "1"}"><span class="tgl-knob" aria-hidden="true"></span></button><span class="tgl-state" aria-hidden="true">${fin ? t("已开") : t("未开")}</span>`}
       </div>
       <div class="mem-perm">
         <div class="grow"><b>👑 ${t("家主")}</b><div class="muted">${t("家主能批准加入、管理成员和邀请码，恒有财务权限。可以有多位家主。")}</div></div>

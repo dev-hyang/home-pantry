@@ -30,7 +30,7 @@ function lineRow(r, i, kind, dup) {
   const d = dup ? dupOf(r, dup) : null, buyer = kind === "buyer", skip = buyer && d?.strong, on = !d;
   const note = !d ? "" : buyer ? (d.strong ? `<small class="tax-dup">${t("已经录过，不重复添加")}</small>` : "")
     : `<small class="tax-dup ${d.strong ? "is-strong" : ""}">${t(d.strong ? "已经录过「{x}」；默认不添加" : "金额相同：已有「{x}」；默认不添加，不是同一笔就勾上", { x: `${esc(d.row.label)} ${money(d.row.amount)}` })}</small>`;
-  const label = `${esc(r.desc)}${r.direction === "credit" ? ` <small class="badge b-ok">${t("贷方")}</small>` : ""}<small class="muted"> · ${esc(t(SEC_NAME[r.section] || ""))}</small>${note}`;
+  const label = `${esc(r.desc)}${r.direction === "credit" ? ` <small class="ui-badge b-ok">${t("贷方")}</small>` : ""}<small class="muted"> · ${esc(t(SEC_NAME[r.section] || ""))}</small>${note}`;
   return `<li class="tax-cd-row" ${buyer ? `data-cs-buyer data-i="${i}" ${skip ? "data-cs-skip" : ""}` : ""}>${buyer ? `<span>${label}</span>` : `<label class="check-inline"><input type="checkbox" data-cs="${kind}" data-i="${i}" ${on ? "checked" : ""}><span>${label}</span></label>`}
     <input ${numAttrs("money")} value="${r.amount}" data-cs-amt="${kind}:${i}" aria-label="${esc(t("金额"))}" ${skip ? "disabled" : ""}></li>`;
 }

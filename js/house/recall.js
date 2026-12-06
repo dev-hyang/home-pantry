@@ -33,7 +33,7 @@ export function recallAlertText(a) {
   const ref = refText(r) ? ` · ${refText(r)}` : "";
   return r.status === "stop_use" ? t("厂家召回，要求立即停止使用{ref}", { ref }) : t("产品召回待处理：联系厂家修、换或退{ref}", { ref });
 }
-export const recallBadge = (a) => { const s = recallActive(a); return s ? `<span class="badge ${RECALL_STATUS[s].cls}">⚠️ ${t(RECALL_STATUS[s].name)}</span>` : ""; };
+export const recallBadge = (a) => { const s = recallActive(a); return s ? `<span class="ui-badge ${RECALL_STATUS[s].cls}">⚠️ ${t(RECALL_STATUS[s].name)}</span>` : ""; };
 
 /** 已处理的去向一句话：换成了哪台 / 退了多少 / 修好了 */
 function resolvedText(a) {
@@ -62,7 +62,7 @@ export function recallHubRow(a) {
   const s = recallActive(a), r = recallOf(a);
   return { href: recallHref(a), icon: "📣", title: t("产品召回"),
     desc: s ? esc(recallAlertText(a)) : r ? resolvedText(a).replace(/<[^>]+>/g, "") : t("被厂家召回了？登记召回编号，跟进修、换、退，不用删档案"),
-    badge: s ? `<span class="badge ${RECALL_STATUS[s].cls} mcount">${t(RECALL_STATUS[s].short)}</span>` : r ? `<span class="badge b-ok mcount">${t("已处理")}</span>` : "" };
+    badge: s ? `<span class="ui-badge ${RECALL_STATUS[s].cls} mcount">${t(RECALL_STATUS[s].short)}</span>` : r ? `<span class="ui-badge b-ok mcount">${t("已处理")}</span>` : "" };
 }
 
 /** ?sec=recall：登记 / 修改召回信息 + 处理完的三个出口 */

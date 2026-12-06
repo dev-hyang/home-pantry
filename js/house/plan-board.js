@@ -87,11 +87,11 @@ function candCard(plan, c) {
   return `<article class="panel plan-cand ${c.status === "rejected" ? "is-passed" : ""}" data-money-block>
     <div class="plan-cand-h"><div class="grow"><b>${esc(c.name)}</b>${c.score ? ` <span class="plan-score" aria-label="${esc(t("打分"))} ${c.score}/5">${"★".repeat(c.score)}</span>` : ""}
       <small class="muted">${esc([c.address].filter(Boolean).join(" · "))}</small></div>
-      <span class="badge ${c.status === "won" ? "b-ok" : c.status === "rejected" ? "" : "b-soon"}">${esc(lab(CAND_STATUS, c.status))}</span></div>
+      <span class="ui-badge ${c.status === "won" ? "b-ok" : c.status === "rejected" ? "" : "b-soon"}">${esc(lab(CAND_STATUS, c.status))}</span></div>
     <div class="plan-cand-p"><b>${mny(c.price)}</b>${c.url ? ` <a class="link-name" href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">${t("打开链接")}</a>` : ""}</div>
     ${facts ? `<div class="rf-meta">${facts}</div>` : ""}
     ${c.pros ? `<p class="plan-pc"><span aria-hidden="true">👍</span> ${esc(c.pros)}</p>` : ""}${c.cons ? `<p class="plan-pc"><span aria-hidden="true">⚠️</span> ${esc(c.cons)}</p>` : ""}${c.notes ? `<p class="muted">${esc(c.notes)}</p>` : ""}
-    ${offers.length ? `<ul class="plan-offers" aria-label="${esc(t("出价记录"))}">${offers.map((o) => `<li><span>${esc(fmtDate(o.offered_on))}</span><b>${mny(o.amount)}</b>${o.counter_amount != null ? `<span class="muted">→ ${mny(o.counter_amount)}</span>` : ""}<span class="badge">${esc(lab(OFFER_OUTCOME, o.outcome))}</span>
+    ${offers.length ? `<ul class="plan-offers" aria-label="${esc(t("出价记录"))}">${offers.map((o) => `<li><span>${esc(fmtDate(o.offered_on))}</span><b>${mny(o.amount)}</b>${o.counter_amount != null ? `<span class="muted">→ ${mny(o.counter_amount)}</span>` : ""}<span class="ui-badge">${esc(lab(OFFER_OUTCOME, o.outcome))}</span>
       <span class="plan-mini"><button type="button" class="ui-btn" data-size="sm" data-tone="ghost" data-action="offer-edit" data-id="${o.id}">${t("编辑")}</button><button type="button" class="ui-btn" data-size="sm" data-tone="ghost" data-action="offer-delete" data-id="${o.id}">${t("删除")}</button></span>${o.conditions ? `<small class="muted plan-cond">${esc(o.conditions)}</small>` : ""}</li>`).join("")}</ul>` : ""}
     ${offerFormHtml(c)}
     <div class="plan-acts">${plan.status === "active" && !["won", "rejected"].includes(c.status) ? `<button type="button" class="ui-btn" data-size="sm" data-tone="primary" data-action="cand-win" data-id="${c.id}">${plan.kind === "buy_home" ? t("就买这套：开始买入流程") : t("就买这辆：开始买车流程")}</button>` : ""}<button type="button" class="ui-btn" data-size="sm" data-action="offer-new" data-cand="${c.id}">＋ ${t("记一次出价")}</button><button type="button" class="ui-btn" data-size="sm" data-tone="ghost" data-action="cand-edit" data-id="${c.id}">${t("编辑")}</button><button type="button" class="ui-btn" data-size="sm" data-tone="ghost" data-action="cand-delete" data-id="${c.id}">${t("删除")}</button></div>
@@ -106,7 +106,7 @@ function compareTable(plan, cands) {
   const row = (label, f) => `<tr><th scope="row">${esc(label)}</th>${cands.map((c) => `<td>${f(c)}</td>`).join("")}</tr>`;
   return `<section class="panel plan-cmp" data-money-block aria-label="${esc(t("并排对比"))}"><h3>${t("并排对比")}</h3><div class="plan-cmp-scroll"><table class="plan-table"><thead><tr><th></th>${cands.map((c) => `<th scope="col">${esc(c.name)}</th>`).join("")}</tr></thead><tbody>
     ${row(t("状态"), (c) => esc(lab(CAND_STATUS, c.status)))}${row(t("总体打分"), (c) => (c.score ? "★".repeat(c.score) : "—"))}
-    ${pricesOk() ? row(t("价格"), (c) => `${mny(c.price)}${c.id === best && cands.filter((x) => x.price != null).length > 1 ? ` <span class="badge b-ok">${t("最低")}</span>` : ""}`) : ""}
+    ${pricesOk() ? row(t("价格"), (c) => `${mny(c.price)}${c.id === best && cands.filter((x) => x.price != null).length > 1 ? ` <span class="ui-badge b-ok">${t("最低")}</span>` : ""}`) : ""}
     ${fields.map(([k, nm]) => row(lab({ x: nm }, "x"), (c) => esc((c.details || {})[k] ?? "—"))).join("")}
     ${row(t("优点"), (c) => esc(c.pros || "—"))}${row(t("缺点 / 担心的"), (c) => esc(c.cons || "—"))}</tbody></table></div></section>`;
 }
@@ -147,7 +147,7 @@ export function planPageHtml(id) {
   return `<section class="section menu-page plan-page">
     <p class="plan-back"><a class="link-name" href="${esc(guide)}">‹ ${isHome ? t("买房指南") : t("买车指南")}</a></p>
     <div class="section-head"><h2>${isHome ? "🏠" : "🚗"} ${esc(plan.title)}</h2></div>
-    <p class="muted"><span class="badge">${esc(lab(PLAN_STATUS, plan.status))}</span> ${plan.budget != null && pricesOk() ? ` ${t("预算 {m}", { m: `<span data-money>${money(num(plan.budget))}</span>` })}` : ""} ${plan.notes ? `· ${esc(plan.notes)}` : ""}</p>
+    <p class="muted"><span class="ui-badge">${esc(lab(PLAN_STATUS, plan.status))}</span> ${plan.budget != null && pricesOk() ? ` ${t("预算 {m}", { m: `<span data-money>${money(num(plan.budget))}</span>` })}` : ""} ${plan.notes ? `· ${esc(plan.notes)}` : ""}</p>
     ${state.planEdit?.type === "plan" ? planFormHtml(plan.kind) : `<div class="plan-acts"><button type="button" class="ui-btn" data-size="sm" data-action="plan-edit" data-id="${plan.id}">${t("编辑计划")}</button>
       <button type="button" class="ui-btn" data-size="sm" data-tone="ghost" data-action="plan-status" data-id="${plan.id}" data-to="${plan.status === "dropped" ? "active" : "dropped"}">${plan.status === "dropped" ? t("恢复计划") : t("放弃这个计划")}</button>
       <button type="button" class="ui-btn" data-size="sm" data-tone="ghost" data-action="plan-delete" data-id="${plan.id}">${t("删除计划")}</button></div>`}

@@ -42,7 +42,7 @@ export function viewHouseTemplate() {
               <span class="grow"><b>${esc(t(r.name))}</b>
                 <small>${t("先备 {q} {u}", { q: r.qty, u: esc(t(r.unit)) })}${r.min ? t("，少于 {q} {u} 提醒", { q: r.min, u: esc(t(r.unit)) }) : ""}${r.every ? t("，约每 {d} 天用 1 {u}", { d: r.every, u: esc(t(r.unit)) }) : ""}</small>
                 ${r.note ? `<small class="note">${esc(t(r.note))}</small>` : ""}</span>
-              ${has ? `<span class="badge b-ok">${t("已有")}</span>` : ""}
+              ${has ? `<span class="ui-badge b-ok">${t("已有")}</span>` : ""}
             </label>`;
           }).join("")}
         </fieldset>`).join("")}

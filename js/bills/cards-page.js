@@ -26,7 +26,7 @@ export function viewCards() {
   // 停用的：最近停用的在前（没有停用日期的老记录按最后修改时间）
   const off = state.cards.filter((c) => c.active === false && groupOfKind(c.kind) === "credit").sort((a, b) => String(b.inactive_since || "").localeCompare(String(a.inactive_since || "")) || String(b.updated_at || "").localeCompare(String(a.updated_at || "")));
   return `<section class="section">
-    ${finHead({ label: t("信用卡"), note: infoTip.classic(t("按场景比返现：该刷哪张、为什么；到期、年费、轮换类别、开卡奖励按时提醒。"), { align: "start" }), right: `${ro ? `<span class="badge" style="background:var(--surface-2)">${t("只读")}</span>` : ""}${live.length ? acctFilterUi() : eyeFilter()}` })}
+    ${finHead({ label: t("信用卡"), note: infoTip.classic(t("按场景比返现：该刷哪张、为什么；到期、年费、轮换类别、开卡奖励按时提醒。"), { align: "start" }), right: `${ro ? `<span class="ui-badge">${t("只读")}</span>` : ""}${live.length ? acctFilterUi() : eyeFilter()}` })}
     ${ro ? `<p class="muted" style="margin:0 0 10px;font-size:13px">${t("你可以查看卡和推荐；添加、修改、停用、删除要家主在「设置 → 家庭与成员」里给你开财务权限。")}</p>` : ""}
     ${state.cardDelete && !ro ? deleteConfirmHtml(state.cardDelete) : ""}
     ${cards.length ? `<div class="section-head" ><h2>${t("我的卡")}</h2><p>${t("{n} 张在用", { n: cards.length })}${catalogAge() > 90 ? ` · <span class="bank-dup">${t("目录更新于 {d}，可能过期，返现规则以发卡行为准", { d: D().AS_OF })}</span>` : ""}</p></div>
@@ -137,9 +137,9 @@ function cardRow(c) {
   const offSince = c.active === false && c.inactive_since ? t("停用于 {d}", { d: fmtDate(c.inactive_since) }) : null;
   if (c.kind === "gift") {   // 礼品卡：右侧大字余额；商家、购入日期、有效期、几笔花费
     const g = giftOf(c), tags = [];
-    if (g.exp != null && g.exp < 0) tags.push(`<span class="badge b-out">${t("已过期")}</span>`); else if (g.exp != null && g.exp <= 60) tags.push(`<span class="badge b-soon">${t("{d} 天后到期", { d: g.exp })}</span>`);
-    if (g.bal != null && g.bal <= 0) tags.push(`<span class="badge" style="background:var(--surface-2)">${t("已用完")}</span>`);
-    if (c.active === false && g.bal != null && g.bal > 0) tags.push(`<span class="badge b-soon">${t("还有余额 {m}", { m: money(g.bal) })}</span>`);   // 停用了但没用完：多半是误停用或又充值了
+    if (g.exp != null && g.exp < 0) tags.push(`<span class="ui-badge b-out">${t("已过期")}</span>`); else if (g.exp != null && g.exp <= 60) tags.push(`<span class="ui-badge b-soon">${t("{d} 天后到期", { d: g.exp })}</span>`);
+    if (g.bal != null && g.bal <= 0) tags.push(`<span class="ui-badge">${t("已用完")}</span>`);
+    if (c.active === false && g.bal != null && g.bal > 0) tags.push(`<span class="ui-badge b-soon">${t("还有余额 {m}", { m: money(g.bal) })}</span>`);   // 停用了但没用完：多半是误停用或又充值了
     return `<li class="card-row gift-row ${c.active === false ? "inactive" : ""}" ${swipeAttrs(c)} ${lpCard(c)}><div class="grow"><span class="card-ico" aria-hidden="true">🎁</span><a class="link-name" href="${cardHref(c.id)}">${d(c.name)}</a>${c.last4 ? ` <span class="muted">**${d(c.last4)}</span>` : ""}
         <small>${[c.issuer, holderName(c), c.opened_on ? t("{d} 购入", { d: fmtDate(c.opened_on) }) : null, c.expires_on ? t("有效期至 {d}", { d: String(c.expires_on).slice(0, 7) }) : null, g.n ? t("{n} 笔花费", { n: g.n }) : null, offSince].filter(Boolean).map(esc).join(" · ")}</small>
         ${tags.length ? `<div class="card-tags">${tags.join(" ")}</div>` : ""}</div>
@@ -155,10 +155,10 @@ function cardRow(c) {
   const ed = expDays(c), fd = feeDays(c), rot = rotatingNow(c), bl = bonusLeft(c), rw = c.rewards || {};
   const best = Object.entries(rw.cats || {}).sort((a, b) => num(b[1]) - num(a[1])).slice(0, 3).map(([k, v]) => `${rewardCatIcon(k)} ${v}%`).join(" ");
   const tags = [];
-  if (ed != null && ed < 0) tags.push(`<span class="badge b-out">${t("已过期")}</span>`); else if (ed != null && ed <= 60) tags.push(`<span class="badge b-soon">${t("{d} 天后到期", { d: ed })}</span>`);
-  if (fd != null && fd <= 30) tags.push(`<span class="badge b-soon">${t("年费 {a}", { a: money(num(c.annual_fee)) })}</span>`);
-  if (rot?.empty) tags.push(`<span class="badge b-soon">${t("本季类别未填")}</span>`); else if (rot && !rot.activated) tags.push(`<span class="badge b-soon">${t("本季未激活")}</span>`); else if (rot) tags.push(`<span class="badge b-ok">${t("本季 5%：{c}", { c: (rot.cats || []).map(rewardCatName).join(" / ") })}</span>`);
-  if (bl) tags.push(`<span class="badge b-low">${t("开卡奖励还差 {a}", { a: money(bl.left) })}</span>`);
+  if (ed != null && ed < 0) tags.push(`<span class="ui-badge b-out">${t("已过期")}</span>`); else if (ed != null && ed <= 60) tags.push(`<span class="ui-badge b-soon">${t("{d} 天后到期", { d: ed })}</span>`);
+  if (fd != null && fd <= 30) tags.push(`<span class="ui-badge b-soon">${t("年费 {a}", { a: money(num(c.annual_fee)) })}</span>`);
+  if (rot?.empty) tags.push(`<span class="ui-badge b-soon">${t("本季类别未填")}</span>`); else if (rot && !rot.activated) tags.push(`<span class="ui-badge b-soon">${t("本季未激活")}</span>`); else if (rot) tags.push(`<span class="ui-badge b-ok">${t("本季 5%：{c}", { c: (rot.cats || []).map(rewardCatName).join(" / ") })}</span>`);
+  if (bl) tags.push(`<span class="ui-badge b-low">${t("开卡奖励还差 {a}", { a: money(bl.left) })}</span>`);
   const bill = c.bill_id && state.billsEnriched.find((b) => b.id === c.bill_id);
   const bars = [];
   if (c.bonus?.spend && !c.bonus.done) { const spent = num(c.bonus.spent_manual ?? usage(c).bonusSpent, 0), pct = Math.min(100, Math.round(spent / c.bonus.spend * 100)); bars.push(progressHtml(t("开卡奖励"), pct, `${money(spent)} / ${money(c.bonus.spend)}${c.bonus.by ? ` · ${t("{d} 天", { d: Math.max(0, bonusLeft(c)?.days ?? 0) })}` : ""}`)); }
@@ -168,7 +168,7 @@ function cardRow(c) {
   const NET_SHORT = { visa: "VISA", mastercard: "MC", amex: "AMEX", discover: "DISC", unionpay: "银联", other: "卡" };
   return `<li class="card-row ${c.active === false ? "inactive" : ""}" ${swipeAttrs(c)} ${lpCard(c)}><div class="grow"><span class="card-net net-${esc(c.network || "other")}" aria-hidden="true" title="${esc(networkName(c.network))}">${esc(NET_SHORT[c.network] || NET_SHORT.other)}</span><a class="link-name" href="${cardHref(c.id)}">${d(c.name)}</a>${c.last4 ? ` <span class="muted">**${d(c.last4)}</span>` : ""}
       <small>${[holderName(c), c.expires_on ? t("到期 {d}", { d: c.expires_on.slice(0, 7) }) : null, num(c.annual_fee) ? t("年费 {a}", { a: money(num(c.annual_fee)) }) : t("无年费"), bill ? t("还款 {d}", { d: fmtDate(bill.next_due_on) }) : c.due_day ? t("每月 {d} 号还款", { d: c.due_day }) : null, best ? `${t("其他 {b}%", { b: num(rw.base, 0) })} · ${best}` : t("所有消费 {b}%", { b: num(rw.base, 0) })].filter(Boolean).map(esc).join(" · ")}</small>
-      ${tags.length ? `<div class="card-tags">${tags.join(" ")}${offSince ? ` <span class="badge" style="background:var(--surface-2)">${esc(offSince)}</span>` : ""}</div>` : offSince ? `<div class="card-tags"><span class="badge" style="background:var(--surface-2)">${esc(offSince)}</span></div>` : ""}${bars.length ? `<div class="card-bars">${bars.join("")}</div>` : ""}</div>
+      ${tags.length ? `<div class="card-tags">${tags.join(" ")}${offSince ? ` <span class="ui-badge">${esc(offSince)}</span>` : ""}</div>` : offSince ? `<div class="card-tags"><span class="ui-badge">${esc(offSince)}</span></div>` : ""}${bars.length ? `<div class="card-bars">${bars.join("")}</div>` : ""}</div>
     ${rowActs(c)}</li>`;
 }
 /** 长按这一行的菜单（js/core/long-press.js）：编辑 / 停用·启用 / 删除 */

@@ -26,7 +26,7 @@ const methodOptions = (edit) => { const cur = edit?.card_id && acctById(edit.car
 function payRow(b, p) {
   const edit = `${detailHref(b.id)}?pay=${encodeURIComponent(p.id)}`, refund = num(p.amount) < 0;
   const items = [{ label: t("详情"), href: `${detailHref(b.id)}?payview=${encodeURIComponent(p.id)}`, first: true }, { label: t("编辑"), href: edit }, { label: t("复制"), href: `${detailHref(b.id)}?pay=new&copy=${encodeURIComponent(p.id)}` }, { label: t("删除"), action: "med-pay-del", data: { id: p.id }, danger: true }, bulkMenuItem("medpay", p.id)];
-  const badge = `<span class="badge ${refund ? "b-low" : "b-ok"}">${esc(t(refund ? "退款" : "已缴费"))}</span>`;
+  const badge = `<span class="ui-badge ${refund ? "b-low" : "b-ok"}">${esc(t(refund ? "退款" : "已缴费"))}</span>`;
   return payRowHtml({ pick: bulkOn("medpay") ? bulkCheck("medpay", p.id) : "", edit: `${detailHref(b.id)}?payview=${encodeURIComponent(p.id)}`, hitTitle: t("详情"), body: payBody({ date: fmtDate(p.paid_on), badge, meta: [paymentPayLabel(p), p.confirmation_ref ? t("确认号 {ref}", { ref: p.confirmation_ref }) : null].filter(Boolean).map(esc), note: p.notes ? esc(p.notes) : "" }),
     total: `<b class="pay-total${refund ? " ot-neg" : ""}" title="${esc(t("金额"))}">${mny(p.amount, p.currency || b.currency)}</b>`, items, lpTitle: fmtDate(p.paid_on), swipe: "med-pay", del: { action: "med-pay-del", id: p.id, label: t("删除") }, delLabel: t("删除这条记录") });
 }
@@ -41,7 +41,7 @@ export function medPayDetail(b, p) {
   const edit = `${detailHref(b.id)}?pay=${encodeURIComponent(p.id)}`, refund = num(p.amount) < 0;
   const seq = seqPair("medpay", p.id, { hashOf: (id) => `${detailHref(b.id)}?payview=${encodeURIComponent(id)}`, labels: { prev: t("上一笔"), next: t("下一笔"), group: t("在当前清单里切换缴费记录") } });   // 从缴费记录清单点进来才有
   return `<section class="section">${crumb(fmtDate(p.paid_on))}${seq.row}<div class="section-head"><h2>${esc(fmtDate(p.paid_on))}</h2><p>${esc(b.provider)}</p></div>
-    ${dtBlock(t("缴费"), edit, [dtRow(t("缴费日期"), esc(fmtDate(p.paid_on))), dtRow(t("金额"), `${refund ? `<span class="badge b-low">${t("退款")}</span> ` : ""}${esc(mny(p.amount, p.currency || b.currency))}`)])}
+    ${dtBlock(t("缴费"), edit, [dtRow(t("缴费日期"), esc(fmtDate(p.paid_on))), dtRow(t("金额"), `${refund ? `<span class="ui-badge b-low">${t("退款")}</span> ` : ""}${esc(mny(p.amount, p.currency || b.currency))}`)])}
     ${dtBlock(t("付款"), edit, [dtRow(t("付款方式 / 账户"), esc(paymentPayLabel(p) || "")), dtRow(t("确认号"), esc(p.confirmation_ref || ""))])}
     ${dtBlock(t("备注"), edit, [dtRow(t("备注"), esc(p.notes || ""))])}${seq.bar}</section>`;
 }

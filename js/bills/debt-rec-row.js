@@ -46,7 +46,7 @@ export function rowHtml(x, L) {
   const ctx = L.showDebt && d ? `<a href="${esc(debtHref(d.id))}">${isPersonal(d) ? "" : "🏦 "}${esc(debtLabel(d))}</a>` : "";
   return `<li class="ui-row fa-row dd-row dr-row${editing ? " is-editing" : ""}">
     ${flowIcon(flowOf(x, d))}
-    <div class="dd-row-main"><span class="dd-row-top"><b class="dr-title">${esc(title)}</b>${x.split_source === "manual" && x.bill_payment_id ? `<span class="badge b-soon">${t("手动")}</span>` : ""}</span>
+    <div class="dd-row-main"><span class="dd-row-top"><b class="dr-title">${esc(title)}</b>${x.split_source === "manual" && x.bill_payment_id ? `<span class="ui-badge b-soon">${t("手动")}</span>` : ""}</span>
       <small class="muted dr-meta"><span>${esc(fmtDate(x.txn_date))}</span>${ctx ? `<span>${ctx}</span>` : ""}${[...split, src, x.notes].filter(Boolean).map((v) => `<span>${esc(v)}</span>`).join("")}</small></div>
     <b class="dd-amt">${mny(x.total, c)}</b>
     <div class="dd-row-act">${act}</div>

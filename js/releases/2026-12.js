@@ -2,6 +2,10 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在当月文件最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-05.8", title: { zh: "标签和卡片大数字统一：全站同一种徽标，同一个数字大小", en: "One badge style and one big-number size across the app" }, items: [
+    { k: "better", zh: "全站的状态标签（待缴、已缴、逾期、告急……）和各种小标签都换成同一种徽标：大小、颜色、圆角一致，深色模式下也更清楚。", en: "All status labels (due, paid, overdue, low…) and small tags now use one badge style, with the same size, colours and corners, and read better in dark mode." },
+    { k: "better", zh: "卡片和汇总里的大数字（总额、数量、合计）统一成同一个字号，不再一处 20、一处 26。", en: "The big numbers on cards and summaries (totals, counts) share one size instead of mixing 20 and 26." },
+  ] },
   { v: "2026-12-05.7", title: { zh: "表格更整齐：数字对齐，手机上往右滑时第一列留在左边", en: "Tidier tables: aligned numbers, and on phones the first column stays put as you scroll" }, items: [
     { k: "better", zh: "各页的数据表用同样的间距和表头样式，数字等宽对齐，竖着比大小更容易。", en: "Data tables share the same spacing and header style, with evenly spaced digits so numbers line up." },
     { k: "better", zh: "手机上表格太宽要左右滑时，第一列固定在左边，滑到哪都知道这一行是什么。", en: "On phones, when a wide table scrolls sideways its first column stays on the left so you always know which row you are on." },

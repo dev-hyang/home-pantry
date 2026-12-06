@@ -17,7 +17,7 @@ const m = (n) => `<span data-money>${money(n)}</span>`;
 const r2 = (n) => Math.round(n * 100) / 100;
 export const moneyField = (head, k, label) => `<label>${t(label)}<input name="${k}" ${numAttrs("money")} value="${esc(head[k] ?? "")}" placeholder="0.00"></label>`;
 
-const diffBadge = (d) => (d == null ? "" : d === 0 ? ` <span class="badge b-ok">${t("对上")}</span>` : ` <span class="badge b-soon">${t("差 {a}", { a: money(Math.abs(d)) })}</span>`);
+const diffBadge = (d) => (d == null ? "" : d === 0 ? ` <span class="ui-badge b-ok">${t("对上")}</span>` : ` <span class="ui-badge b-soon">${t("差 {a}", { a: money(Math.abs(d)) })}</span>`);
 const DIFF_NAME = { due: "到手现金", debits: "借方合计", credits: "贷方合计" };
 /** 对账结论：哪几项不一致说清楚；只有借方不一致时，直接指出最常见的原因（借方合计填成了最下面的 TOTALS） */
 function diffNote(rc) {

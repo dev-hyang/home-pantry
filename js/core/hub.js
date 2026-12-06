@@ -28,7 +28,7 @@ export function crumbNav(parts, cls = "") {
 export const sectionCrumb = (backHref, backLabel, cur, root = null) => crumbNav([...(root ? [root] : []), { href: backHref, label: backLabel }, { label: cur }]);
 
 /** 计数徽章 n/m */
-export const countBadge = (n, m, cls = "") => `<span class="badge mcount ${cls}" style="${cls ? "" : "background:var(--surface-2)"}">${n}/${m}</span>`;
+export const countBadge = (n, m, cls = "") => `<span class="ui-badge mcount ${cls}">${n}/${m}</span>`;
 
 /** 非空字段数 */
 export const filledCount = (vals) => vals.filter((v) => v != null && v !== "" && v !== false && !(Array.isArray(v) && !v.length)).length;

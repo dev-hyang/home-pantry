@@ -131,7 +131,7 @@ function medFacts(b, id) {
   if (id === "amount") return dl([[OTL(b.kind === "medical" || b.kind === "pet" ? "就诊日期" : b.kind === "travel" ? "出发日期" : "服务日期", "Service date"), b.service_date ? esc(fmtDate(b.service_date)) : ""], [OTL("账单日期", "Bill date"), b.bill_date ? esc(fmtDate(b.bill_date)) : ""],
     [OTL("到期日", "Due date"), b.due_on ? esc(fmtDate(b.due_on)) : ""], [t(K.billed), b.billed_amount != null ? mny(b.billed_amount, c) : ""],
     num(b.adjustment) ? [OTL("折扣 / 冲减", "Adjustment"), mny(b.adjustment, c)] : null, [t(K.owed), b.owed != null ? mny(b.owed, c) : ""], [OTL("已付", "Paid"), mny(b.paid || 0, c)], [OTL("余额", "Balance"), b.balance != null ? mny(b.balance, c) : ""],
-    [OTL("状态", "Status"), `<span class="badge ${STATUS_CLS[b.status] || ""}">${esc(t(STATUS[b.status] || b.status))}</span>`]]);
+    [OTL("状态", "Status"), `<span class="ui-badge ${STATUS_CLS[b.status] || ""}">${esc(t(STATUS[b.status] || b.status))}</span>`]]);
   return dl([[OTL("房产", "Property"), prop ? esc(prop.name) : t("与房产无关")], (state.assets || []).some((a) => a.kind === "vehicle" || a.kind === "equipment") ? [OTL("关联资产", "Linked asset"), asset ? esc(asset.name) : ""] : null,
     [OTL("谁能看到", "Visible to"), b.visibility === "private" ? `🔒 ${t("仅自己和家主可见")}` : `👪 ${t("全家可见")}`], b.kind === "medical" ? [OTL("HSA / FSA", "HSA / FSA"), b.hsa_eligible ? t("可报销") : t("否")] : null, [OTL("备注", "Notes"), b.notes ? esc(b.notes) : ""]]);
 }

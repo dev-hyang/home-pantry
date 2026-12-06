@@ -58,7 +58,7 @@ function openRow(d, url) {
   const K = D().KINDS, g = dealProgress(d);
   const desc = [t("总进度 {p}%", { p: g.pct }), t("已完成 {a} / {b}", { a: g.doneN, b: g.total }), g.must ? t("必须项还剩 {n}", { n: g.must }) : null,
     g.next ? t("下一项 {date}：{name}", { date: fmtDate(g.next.due), name: t(g.next.name) }) : null].filter(Boolean).map(esc).join(" · ");
-  return row(url, KIND_ICON[d.kind] || "📝", t("{kind}进行中", { kind: t(K[d.kind]) }), desc, g.pct, g.late ? `<span class="badge b-out mcount">${t("逾期 {n}", { n: g.late })}</span>` : "");
+  return row(url, KIND_ICON[d.kind] || "📝", t("{kind}进行中", { kind: t(K[d.kind]) }), desc, g.pct, g.late ? `<span class="ui-badge b-out mcount">${t("逾期 {n}", { n: g.late })}</span>` : "");
 }
 const startBtn = (kind, veh) => `<button type="button" class="ui-btn" data-size="sm" data-tone="primary" data-action="deal-start" data-kind="${kind}" ${veh ? `data-asset="${veh.id}"` : ""}>${t("记录{kind}交易", { kind: t(D().KINDS[kind]) })}</button>`;
 

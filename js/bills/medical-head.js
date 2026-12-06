@@ -16,15 +16,15 @@ const line = (label, items) => { const v = dots(items); return v ? `<div class="
 /** 保险那一行：公司 · 计划类型 · 理赔状态 · 理赔号（保险是每张账单自己的信息，所以写在账单上） */
 function insuranceItems(b) {
   const claimed = b.status !== "awaiting_insurance" && (num(b.insurance_paid) > 0 || !!b.claim_ref);
-  const state = b.status === "awaiting_insurance" ? `<span class="badge b-soon">${esc(t("等理赔"))}</span>` : claimed ? `<span class="badge b-ok">${esc(t("已理赔"))}</span>` : "";
+  const state = b.status === "awaiting_insurance" ? `<span class="ui-badge b-soon">${esc(t("等理赔"))}</span>` : claimed ? `<span class="ui-badge b-ok">${esc(t("已理赔"))}</span>` : "";
   return [esc(b.insurer || ""), b.plan_type ? esc(PLAN_TYPES[b.plan_type] ? t(PLAN_TYPES[b.plan_type]) : b.plan_type) : "", b.claim_ref ? `#${esc(b.claim_ref)}` : "", state];
 }
 
 export function medHeadCard(b, { listed = false } = {}) {   // listed = 放在清单 / 滑动卡里：标「一次性」，删除后留在当前页
   const K = kindOf(b), c = b.currency, base = detailHref(b.id), owed = b.owed;
   const pct = owed ? Math.max(0, Math.min(100, Math.round((num(b.paid) / owed) * 100))) : 0;
-  const badges = [listed ? `<span class="badge">${esc(t("一次性"))}</span>` : "", `<span class="badge ${STATUS_CLS[b.status] || ""}">${esc(t(STATUS[b.status] || b.status))}</span>`,
-    b.visibility === "private" ? `<span class="badge" style="background:var(--surface-2)" title="${esc(t("仅自己和家主可见"))}" aria-label="${esc(t("仅自己和家主可见"))}">🔒 ${t("私密")}</span>` : ""].filter(Boolean).join("");
+  const badges = [listed ? `<span class="ui-badge">${esc(t("一次性"))}</span>` : "", `<span class="ui-badge ${STATUS_CLS[b.status] || ""}">${esc(t(STATUS[b.status] || b.status))}</span>`,
+    b.visibility === "private" ? `<span class="ui-badge" title="${esc(t("仅自己和家主可见"))}" aria-label="${esc(t("仅自己和家主可见"))}">🔒 ${t("私密")}</span>` : ""].filter(Boolean).join("");
   const menu = moreMenu([{ label: t("详情"), href: `${base}?sec=detail`, first: true }, { label: t("记缴费"), href: `${base}?pay=new` }, { label: t("复制"), href: `${detailHref("new")}?copy=${encodeURIComponent(b.id)}` },
     { label: t("删除"), action: "med-del", data: { id: b.id, ...(listed ? { stay: "1" } : {}) }, danger: true }], { label: `${b.provider} · ${t("更多操作")}` });
   const dates = [b.service_date ? `${L("就诊", "Visit")} ${fmtDate(b.service_date)}` : "", b.bill_date ? `${L("账单", "Billed")} ${fmtDate(b.bill_date)}` : "", b.due_on ? `${L("到期", "Due")} ${fmtDate(b.due_on)}` : ""].filter(Boolean).map(esc);

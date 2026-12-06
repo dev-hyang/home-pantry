@@ -51,7 +51,7 @@ export function viewHouseProfile() {
 /** 资料页每个卡片里的内容：只读摘要（没填的显示「未填」） */
 export function sectionFacts(d, id) {
   const Hh = H(), none = `<span class="muted">${t("未填")}</span>`;
-  const tags = (names, soft) => (names.length ? `<span class="tagline">${names.map((n) => `<span class="tag${soft ? " tag-soft" : ""}">${esc(n)}</span>`).join("")}</span>` : "");
+  const tags = (names, soft) => (names.length ? `<span class="tagline">${names.map((n) => `<span class="ui-badge${soft ? "" : " b-dark"}">${esc(n)}</span>`).join("")}</span>` : "");
   const dl = (rows) => { const r = rows.filter(([, v]) => v); return r.length ? `<dl class="fact-grid one">${r.map(([k, v]) => `<div class="fact"><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>` : `<p class="muted prof-empty">${t("未填")}</p>`; };
   const names = (group, ids) => ids.map((x) => Hh.MATERIALS[group].find((m) => m.id === x)).filter(Boolean).map((m) => t(m.name));
   switch (id) {

@@ -41,7 +41,7 @@ export function hoaRegular(pid, h) {
 export function amountSource(src, bill, cat, pid, pre) {
   if (src === "bill") return `<a href="${href("bill", bill.id)}">${t("账单：{name}", { name: esc(bill.name) })}</a>`;
   const create = `<a href="${esc(newBillHref(cat, pid, pre))}">${t("创建账单")}</a>`;
-  return src === "profile" ? `<span class="badge b-soon">${t("资料里的旧值")}</span> ${create}` : create;
+  return src === "profile" ? `<span class="ui-badge b-soon">${t("资料里的旧值")}</span> ${create}` : create;
 }
 /** 房屋概览顶部：房产状态、进行中的交易、编辑房产（同设置页的表单） */
 export function statusLine(inCard = false) {
@@ -121,7 +121,7 @@ export function hoaFact(p) {
   const reg = hoaRegular(p.property_id || curPid(), hoa);
   if (reg.src) bits.push(`${reg.text}${reg.src === "profile" ? ` <small class="muted">${t("（资料里的旧值）")}</small>` : ""}`);
   const sa = assessmentStatus(hoa, p.property_id || curPid());
-  if (sa.kind === "due") bits.push(`<span class="badge ${sa.days != null && sa.days <= 14 ? "b-out" : "b-soon"}">${t("特别摊派")} ${money(sa.remaining)} ${t("待缴")}</span>`);
+  if (sa.kind === "due") bits.push(`<span class="ui-badge ${sa.days != null && sa.days <= 14 ? "b-out" : "b-soon"}">${t("特别摊派")} ${money(sa.remaining)} ${t("待缴")}</span>`);
   return { k: `🏘️ ${esc(t(a.label))}`, v: bits.length ? bits.join(" · ") : `<span class="muted">${t("未填")}</span> <a href="${href("house", "profile")}">${t("补充")}</a>` };
 }
 /** 概览里的“HOA / 物业”面板：联系方式、费用、特殊评估、规则、该房型须知 */
@@ -145,7 +145,7 @@ function hoaBlock(p) {
   const breakdown = hoa.dues_unit || hoa.dues_parking || hoa.dues_other ? ` <small class="muted">(${[hoa.dues_unit ? t("单元 {a}", { a: money(hoa.dues_unit) }) : "", hoa.dues_parking ? t("车位 {a}", { a: money(hoa.dues_parking) }) : "", hoa.dues_other ? `${esc(hoa.dues_other_label || t("其他"))} ${money(hoa.dues_other)}` : ""].filter(Boolean).join(" + ")})</small>` : "";
   const asLink = sa.bill ? `${href("bill", sa.bill.id)}?sec=assess` : null;
   const saText = sa.kind === "none" ? `${t("没有进行中的特别摊派")}${sa.bill ? ` <a href="${asLink}&edit=new">${t("添加")}</a>` : ""}`
-    : `${sa.list.map((a) => `<div><b>${esc(a.name)}</b> · ${t("剩余 {m}", { m: money(a.remaining) })} · ${a.paidN}/${a.rows.length}${a.done ? ` <span class="badge b-ok">${t("已缴清")}</span>` : ""}</div>`).join("")}${sa.kind === "due" ? `<span class="badge ${sa.days != null && sa.days < 0 ? "b-out" : "b-soon"}">${sa.days == null ? t("待缴") : sa.days < 0 ? t("已逾期 {d} 天", { d: -sa.days }) : t("下一期 {d} 天后", { d: sa.days })}</span> ` : ""}<a href="${asLink}">${t("在账单里查看 / 管理")}</a>`;
+    : `${sa.list.map((a) => `<div><b>${esc(a.name)}</b> · ${t("剩余 {m}", { m: money(a.remaining) })} · ${a.paidN}/${a.rows.length}${a.done ? ` <span class="ui-badge b-ok">${t("已缴清")}</span>` : ""}</div>`).join("")}${sa.kind === "due" ? `<span class="ui-badge ${sa.days != null && sa.days < 0 ? "b-out" : "b-soon"}">${sa.days == null ? t("待缴") : sa.days < 0 ? t("已逾期 {d} 天", { d: -sa.days }) : t("下一期 {d} 天后", { d: sa.days })}</span> ` : ""}<a href="${asLink}">${t("在账单里查看 / 管理")}</a>`;
   const reg = hoaRegular(curPid(), hoa);   // 常规费用：HOA 账单（唯一来源）；以前的 bills.archived 判断是个不存在的字段，现在按 active / 已结束挑
   // 标签 / 值的事实行（与房屋卡片同款）：值可换行，手机上不会把内容挤到屏幕外；表格 + 横向滚动会让长邮箱、备注把值列推出视野
   const row = (k, v) => (v ? `<div class="fact wide"><dt>${k}</dt><dd>${v}</dd></div>` : "");
@@ -159,7 +159,7 @@ function hoaBlock(p) {
         ${row(t("特别摊派"), saText)}
         ${(() => { const m = hoaMonthly(hoa); return m.sa ? row(t("每月总计"), `<b>${money(m.total)}</b> <small class="muted">= ${t("月费 {a}", { a: money(m.regular) })} + ${t("评估分期 {a}", { a: money(m.sa) })}</small>`) : ""; })()}
         ${row(t("出租规则"), hoa.rent_policy && hoa.rent_policy !== "unknown" ? [labelOf(RENT_POLICIES, hoa.rent_policy), hoa.rent_cap_pct ? t("上限 {p}%", { p: hoa.rent_cap_pct }) : "", hoa.rent_min_months ? t("最短 {n} 个月", { n: hoa.rent_min_months }) : "", hoa.rent_notes ? esc(hoa.rent_notes) : ""].filter(Boolean).join(" · ") : "")}
-        ${row(t("诉讼与纠纷"), hoa.lawsuit ? `<span class="badge b-low">${t("有")}</span> ${esc(hoa.lawsuit_note || "")}` : "")}
+        ${row(t("诉讼与纠纷"), hoa.lawsuit ? `<span class="ui-badge b-low">${t("有")}</span> ${esc(hoa.lawsuit_note || "")}` : "")}
         ${row(t("规则与限制"), hoa.rules ? `<span class="pre">${esc(hoa.rules)}</span>` : "")}
         ${row(t("备注"), hoa.notes ? `<span class="pre">${esc(hoa.notes)}</span>` : "")}
       </dl>

@@ -39,14 +39,14 @@ export function houseTodoBoard() {
   const shown = groups.filter((g) => g.items.length);
   const group = (g) => {
     const worst = Math.min(...g.items.map((x) => x.severity));
-    return `<details class="panel ref-panel house-todo-grp" open><summary><b>${esc(g.title)}</b>${g.cur && shown.length > 1 ? ` <span class="badge" style="background:var(--surface-2)">${t("当前")}</span>` : ""}
-        <small>${t("{n} 件", { n: g.items.length })}${worst <= 2 ? `<span class="badge ${SEVERITY_CLS[worst]}">${esc(t(SEVERITY_LABEL[worst]))}</span>` : ""}</small><span class="ui-chev" aria-hidden="true">›</span></summary>
+    return `<details class="panel ref-panel house-todo-grp" open><summary><b>${esc(g.title)}</b>${g.cur && shown.length > 1 ? ` <span class="ui-badge">${t("当前")}</span>` : ""}
+        <small>${t("{n} 件", { n: g.items.length })}${worst <= 2 ? `<span class="ui-badge ${SEVERITY_CLS[worst]}">${esc(t(SEVERITY_LABEL[worst]))}</span>` : ""}</small><span class="ui-chev" aria-hidden="true">›</span></summary>
       <ul class="restock-list alert-list">${g.items.slice(0, GROUP_MAX).map(alertRow).join("")}</ul>
       ${g.items.length > GROUP_MAX ? `<p class="house-todo-more"><a class="ui-btn" data-size="sm" data-tone="ghost" href="${href("alerts")}">${t("看全部 {n} 条", { n: g.items.length })}</a></p>` : ""}</details>`;
   };
   const hot = all.filter((x) => x.severity <= 2).length;
   return `<section class="section house-todo${hot ? " is-hot" : ""}" id="house-todo" aria-labelledby="h-house-todo">
-    <div class="section-head house-todo-head"><h2 id="h-house-todo">${t("各房产要处理的事")}<span class="badge attn-count ${hot ? "b-out" : ""}">${all.length}</span></h2><p>${t("所有在用的房产和车辆，不用来回切换")}</p></div>
+    <div class="section-head house-todo-head"><h2 id="h-house-todo">${t("各房产要处理的事")}<span class="ui-badge attn-count ${hot ? "b-out" : ""}">${all.length}</span></h2><p>${t("所有在用的房产和车辆，不用来回切换")}</p></div>
     ${chips}
     ${shown.length ? shown.map(group).join("") : `<div class="panel empty"><strong>${t("这一类没有要处理的事")}</strong></div>`}
   </section>`;

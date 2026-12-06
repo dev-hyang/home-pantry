@@ -27,7 +27,7 @@ const rowOf = (rows, c) => rows.find((r) => r.card?.id === c.id);
 /** 一行账户：图标 + 名称 + 种类 / 机构 / 持有人，右边是最新余额；没记余额或太久没更新有小提示。长按（电脑右键）→ 详情 / 更新余额 */
 function acctRow(c, rows) {
   const r = rowOf(rows, c), bal = r?.balance;
-  const tag = r?.missing ? `<span class="badge b-soon">${t("还没记余额")}</span>` : r?.stale ? `<span class="badge b-soon">${t("余额是 {d} 的，该更新了", { d: fmtDate(r.as_of) })}</span>` : "";
+  const tag = r?.missing ? `<span class="ui-badge b-soon">${t("还没记余额")}</span>` : r?.stale ? `<span class="ui-badge b-soon">${t("余额是 {d} 的，该更新了", { d: fmtDate(r.as_of) })}</span>` : "";
   const sub = [kindName(c.kind), c.issuer, holderName(c)].filter(Boolean).map(esc).join(" · ") + (r?.as_of && !r.stale ? ` · ${esc(t("{d} 更新", { d: fmtDate(r.as_of) }))}` : "");
   return `<li class="card-row ${c.active === false ? "inactive" : ""}" ${lpAttr([{ label: t("详情 / 更新余额"), href: cardHref(c.id), first: true }], c.name)}><div class="grow"><span class="card-ico" aria-hidden="true">${kindIcon(c.kind)}</span><a class="link-name" href="${cardHref(c.id)}">${esc(c.name)}</a>${c.last4 ? ` <span class="muted">**${esc(c.last4)}</span>` : ""}<small>${sub}</small>${tag ? `<div class="card-tags">${tag}</div>` : ""}</div>
     ${bal != null ? `<b class="gift-bal">${mny(r.side === "l" ? -bal : bal)}</b>` : ""}</li>`;

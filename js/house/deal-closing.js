@@ -32,7 +32,7 @@ export function closingDesc(deal) {
 function itemRow(x, own) {
   const credit = x.direction === "credit";
   const bk = own ? sel("bucket", BUCKETS.map(([k, n]) => [k, n]), x.bucket || "other", `data-closing-bucket="${esc(x.id)}" aria-label="${esc(t("去向"))}"`) : `<small class="muted">${t(BUCKET_NAME.ref)}</small>`;
-  return `<li class="tax-imp closing-item"><span class="tax-imp-d">${x.on_date ? `<small class="muted">${esc(fmtDate(x.on_date))}</small>` : ""}${esc(x.label)}${credit ? ` <small class="badge b-ok">${t("贷方")}</small>` : ""}${bk}</span>
+  return `<li class="tax-imp closing-item"><span class="tax-imp-d">${x.on_date ? `<small class="muted">${esc(fmtDate(x.on_date))}</small>` : ""}${esc(x.label)}${credit ? ` <small class="ui-badge b-ok">${t("贷方")}</small>` : ""}${bk}</span>
     <b class="tax-imp-a">${credit ? "+ " : ""}${m(num(x.amount))}</b><button type="button" class="ui-btn" data-size="sm" data-tone="ghost" data-closing-del="${esc(x.id)}" aria-label="${esc(t("删除这一条"))}">×</button></li>`;
 }
 function groups(items, own) {

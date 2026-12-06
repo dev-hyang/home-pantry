@@ -28,7 +28,7 @@ function vehicleCard(a) {
   const v = a.vehicle || {}, pt = V().POWERTRAINS[a.type];
   const sb = SERVICE_BADGE[a.service];
   const D = a.vDocs || {};
-  const docBadge = (label, d) => (!d ? "" : `<span class="badge ${d.days < 0 ? "b-out" : d.days <= 30 ? "b-soon" : "b-ok"}">${label} ${d.days < 0 ? t("已过期") : fmtDate(d.date)}</span>`);
+  const docBadge = (label, d) => (!d ? "" : `<span class="ui-badge ${d.days < 0 ? "b-out" : d.days <= 30 ? "b-soon" : "b-ok"}">${label} ${d.days < 0 ? t("已过期") : fmtDate(d.date)}</span>`);
   const upcoming = (a.vItems || []).filter((s) => s.days != null).slice(0, 3);
   const meta = [
     [a.manufacture_year, a.brand, a.model].filter(Boolean).join(" "),
@@ -37,12 +37,12 @@ function vehicleCard(a) {
   ].filter(Boolean).map((x) => `<span>${esc(x)}</span>`).join("");
   return `<article class="asset-card">
     <div class="asset-head"><span class="asset-ico" aria-hidden="true">${pt?.icon || "🚗"}</span>
-      <div class="grow"><a class="asset-name" href="${href("asset", a.id)}">${esc(assetName(a))}</a><div class="item-meta">${meta}<span class="badge" style="background:var(--surface-2)">${t(pt?.name || "")}</span></div></div>
+      <div class="grow"><a class="asset-name" href="${href("asset", a.id)}">${esc(assetName(a))}</a><div class="item-meta">${meta}<span class="ui-badge">${t(pt?.name || "")}</span></div></div>
       ${moreMenu([{ label: t("记保养"), href: `${href("asset", a.id)}?log=1`, first: true }, { label: t("详情"), href: href("asset", a.id) }])}</div>
     <div class="asset-badges">
       ${vehStatus(a) === "owned" ? "" : vehStatusBadge(a)}
-      ${a.followUp ? `<span class="badge b-out">${t(C().RESULTS[a.followUp.result])}</span>` : ""}
-      ${sb.label && V().inService(a) ? `<span class="badge ${sb.cls}">${t(sb.label)}</span>` : ""}
+      ${a.followUp ? `<span class="ui-badge b-out">${t(C().RESULTS[a.followUp.result])}</span>` : ""}
+      ${sb.label && V().inService(a) ? `<span class="ui-badge ${sb.cls}">${t(sb.label)}</span>` : ""}
       ${docBadge(t("牌照"), D.registration)}${docBadge(t("排放"), D.emissions)}${docBadge(t("保险"), D.insurance)}${docBadge(t("租赁"), D.lease)}
     </div>
     ${vehDealLine(a)}
@@ -80,9 +80,9 @@ export function assetCard(a) {
           <div class="item-meta">${meta || `<span>${esc(a.t ? t(a.t.name) : "")}</span>`}</div></div></div>
       <div class="asset-badges">
         ${recallBadge(a)}
-        ${a.followUp ? `<span class="badge b-out">${t("检查：{r}", { r: t(C().RESULTS[a.followUp.result]) })}</span>` : ""}
-        ${sb.label ? `<span class="badge ${sb.cls}">${t(sb.label)}${a.next && a.service !== "unknown" ? ` · ${fmtDate(a.next)}` : ""}</span>` : ""}
-        ${wb.label ? `<span class="badge ${wb.cls}">${t(wb.label)}</span>` : ""}
+        ${a.followUp ? `<span class="ui-badge b-out">${t("检查：{r}", { r: t(C().RESULTS[a.followUp.result]) })}</span>` : ""}
+        ${sb.label ? `<span class="ui-badge ${sb.cls}">${t(sb.label)}${a.next && a.service !== "unknown" ? ` · ${fmtDate(a.next)}` : ""}</span>` : ""}
+        ${wb.label ? `<span class="ui-badge ${wb.cls}">${t(wb.label)}</span>` : ""}
       </div>
       ${a.ageYears != null || life ? `<div class="life"><div class="life-bar ${lifeCls}"><i style="width:${pct ?? 0}%"></i></div>
         <small>${a.ageYears != null ? t("已用 {age}", { age: ageText(a) }) : t("安装日期未填")}${life ? t(" · 常见寿命约 {n} 年", { n: fmt(life) }) : ""}${pct != null && pct >= 75 ? t("，已到 {p}%", { p: pct }) : ""}</small></div>` : ""}

@@ -117,7 +117,7 @@ function planCell(deal, x) {
   const moved = x.baseline && x.due && x.due !== x.baseline;
   return `<span class="dl-tag">📋 ${t("计划")}</span><div class="dl-card dl-plan ${x.priority === "must" ? "must" : ""} ${x.skipped ? "skipped" : ""}">
     <div class="dl-top"><time>${x.baseline ? md(x.baseline) : x.due ? md(x.due) : t("未排期")}</time><b>${esc(t(x.name))}</b></div>
-    <div class="dl-meta"><span class="badge ${PRIO_CLS[x.priority]}">${t(D().PRIORITY[x.priority])}</span> <span class="badge" style="background:var(--surface-2)">${esc(stageName(deal, x))}</span>${x.custom ? ` <span class="badge" style="background:var(--surface-2)">${t("自定义")}</span>` : ""}</div>
+    <div class="dl-meta"><span class="ui-badge ${PRIO_CLS[x.priority]}">${t(D().PRIORITY[x.priority])}</span> <span class="ui-badge">${esc(stageName(deal, x))}</span>${x.custom ? ` <span class="ui-badge">${t("自定义")}</span>` : ""}</div>
     ${moved ? `<small>${t("现计划 {d}", { d: md(x.due) })}${x.moved ? ` · ${t("已手动调整")}` : ""}</small>` : ""}${x.note ? `<small class="muted">${esc(t(x.note))}</small>` : ""}</div>`;
 }
 

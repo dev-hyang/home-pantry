@@ -62,7 +62,7 @@ export function taskPage(deal, sec, q) {
   if (q.get("edit")) return `<section class="section"><div class="panel"><h3 style="margin:0 0 8px">${esc(t(x.name))}</h3>${taskEditForm(deal, x, x.stage, { cancelHref: here, returnTo: here })}</div></section>`;
   const dAsk = dealAsk(x), rec = x.custom ? x.rec : null, status = x.skipped ? t("已跳过（不适用）") : x.done ? t("已完成") : x.overdue ? t("已逾期") : t("未完成");
   return `<section class="section"><div class="panel">
-    <div class="kv kv-head"><div><h3 style="margin:0">${esc(t(x.name))}</h3><span class="badge ${PRIO_CLS[x.priority]}">${t(D().PRIORITY[x.priority])}</span>${customBadge(x)}</div>
+    <div class="kv kv-head"><div><h3 style="margin:0">${esc(t(x.name))}</h3><span class="ui-badge ${PRIO_CLS[x.priority]}">${t(D().PRIORITY[x.priority])}</span>${customBadge(x)}</div>
       <div class="head-acts"><a class="ui-btn" data-size="sm" data-tone="primary" href="${here}&edit=1">${t("编辑")}</a></div></div>
     <p style="margin:10px 0 0"><label class="check-inline"><input type="checkbox" id="deal-${esc(deal.id)}-${esc(x.key)}" data-deal-task="${esc(x.key)}" data-deal="${esc(deal.id)}" ${x.done ? "checked" : ""}><span>${t("已完成")}</span></label></p>
     <dl class="fact-grid one">

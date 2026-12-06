@@ -89,7 +89,7 @@ registerSection("plan", 0, ({ plan, mp }) => {
   return sec("budRestock", t("补货预估"), t("库存告急和购物车里的东西，按你以前买它的花费估一下"), `<div class="panel">
     ${fc.rows.length ? `<p style="margin:0">${t("共 {n} 项，预计 {a}{u}。", { n: fc.rows.length, a: money(fc.total), u: fc.unknown ? t("（另有 {k} 项没有价格记录）", { k: fc.unknown }) : "" })}</p>
       <p class="muted" style="margin:4px 0 8px;font-size:13px">${t("食品杂货和日用个护本月还剩 {a}，预估占 {p}%；维护与服务预估 {b}。", { a: money(stockRemain), p: pct(stockFc, Math.max(0, stockRemain)), b: money(fc.byGroup.home_maint || 0) })}</p>
-      <ul class="restock-list">${rows.map((r) => `<li><span class="badge ${r.src === "stock" ? "b-low" : "b-ok"}">${r.src === "stock" ? t("告急") : t("清单")}</span><div class="grow"><span class="name">${esc(r.name)}</span></div><b>${r.est != null ? money(r.est) : `<span class="muted">${t("没价格记录")}</span>`}</b></li>`).join("")}</ul>`
+      <ul class="restock-list">${rows.map((r) => `<li><span class="ui-badge ${r.src === "stock" ? "b-low" : "b-ok"}">${r.src === "stock" ? t("告急") : t("清单")}</span><div class="grow"><span class="name">${esc(r.name)}</span></div><b>${r.est != null ? money(r.est) : `<span class="muted">${t("没价格记录")}</span>`}</b></li>`).join("")}</ul>`
       : `<div class="empty"><strong>${t("现在没有告急的库存，清单也是空的")}</strong></div>`}
     <div class="ui-acts"><a class="ui-btn" data-size="sm" href="${href("shopping")}">${t("去购物车")}</a><a class="ui-btn" data-size="sm" data-tone="ghost" href="${href("pantry", "overview")}">${t("看库存")}</a></div></div>`);
 });
@@ -98,7 +98,7 @@ registerSection("plan", 0, ({ plan, mp }) => {
 registerSection("plan", 10, ({ plan }) => {
   const f = applianceFund();
   const body = f.rows.length ? `<div class="panel"><p style="margin:0">${t("按设备寿命和更换估价，每月预存约 {a}。", { a: money(f.monthly) })}</p>
-      <ul class="restock-list" style="margin-top:8px">${f.rows.slice(0, 8).map((r) => `<li><span class="badge ${r.yearsLeft != null && r.yearsLeft <= 2 ? "b-low" : ""}" style="${r.yearsLeft != null && r.yearsLeft <= 2 ? "" : "background:var(--surface-2)"}">${r.yearsLeft != null ? (r.yearsLeft <= 0 ? t("已到寿命") : t("剩 {n} 年", { n: Math.max(0.1, Math.round(r.yearsLeft * 10) / 10) })) : t("寿命未知")}</span>
+      <ul class="restock-list" style="margin-top:8px">${f.rows.slice(0, 8).map((r) => `<li><span class="ui-badge ${r.yearsLeft != null && r.yearsLeft <= 2 ? "b-low" : ""}" style="${r.yearsLeft != null && r.yearsLeft <= 2 ? "" : "background:var(--surface-2)"}">${r.yearsLeft != null ? (r.yearsLeft <= 0 ? t("已到寿命") : t("剩 {n} 年", { n: Math.max(0.1, Math.round(r.yearsLeft * 10) / 10) })) : t("寿命未知")}</span>
         <div class="grow"><a class="link-name" href="${href("asset", r.id)}">${esc(r.name)}</a><small>${t("估价 {a}，寿命 {l} 年", { a: money(r.cost), l: r.life })}</small></div><b>${money(r.monthly)} / ${t("月")}</b></li>`).join("")}</ul>
       ${f.missing ? `<p class="muted" style="margin:8px 0 0;font-size:13px">${t("还有 {n} 台设备没填“更换估价”，填了会算进基金。", { n: f.missing })} <a href="${href("house", "assets")}">${t("去设备保养")}</a></p>` : ""}</div>`
     : `<div class="panel empty"><strong>${t("还没有可算基金的设备")}</strong>${t("在 房屋 → 设备保养 里给设备填“更换估价”和“常见寿命”，这里会算出每月该预存多少。")} <a href="${href("house", "assets")}">${t("去设备保养")}</a></div>`;
@@ -123,7 +123,7 @@ registerSection("bills", 20, ({ plan }) => {
     <p style="margin:0">${t("未来 90 天要交 {a}（{n} 笔）。", { a: money(out), n: ev.filter((x) => x.amt < 0).length })}${plan.income == null ? "" : day ? ` ${t("同期收入 {a}，结余 {b}。", { a: money(inc), b: money(inc - out) })}` : ` ${t("同期按月收入估算 {a}。", { a: money(plan.income * 3) })}`}</p>
     ${plan.income != null && day && low.d ? `<p class="${low.v < 0 ? "form-error" : "muted"}" style="margin:6px 0">${low.v < 0 ? t("⚠️ 最紧的是 {d}：到那天累计缺 {a}，账单会比收入先到。", { d: fmtD(low.d), a: money(-low.v) }) : t("按发薪日算，没有出现入不敷出的时点。")}</p>` : ""}
     ${chart}
-    ${biggest.length ? `<ul class="restock-list">${biggest.map((e) => `<li><span class="badge" style="background:var(--surface-2)">${fmtD(e.date)}</span><div class="grow"><span class="name">${esc(e.name)}</span></div><b>${money(-e.amt)}</b></li>`).join("")}</ul>` : ""}
+    ${biggest.length ? `<ul class="restock-list">${biggest.map((e) => `<li><span class="ui-badge">${fmtD(e.date)}</span><div class="grow"><span class="name">${esc(e.name)}</span></div><b>${money(-e.amt)}</b></li>`).join("")}</ul>` : ""}
     <form id="incomeDayForm" class="bud-inline"><label class="muted" style="font-size:13px">${t("每月发薪日（选填，用来算先后）")}</label>
       <input name="day" ${numAttrs("int", { max: 31, min: 1 })} value="${day || ""}" placeholder="${t("几号")}" aria-label="${t("发薪日")}"><button class="ui-btn" data-size="sm" type="submit">${t("保存")}</button></form></div>`);
 });

@@ -59,7 +59,7 @@ const totalNotes = (C) => { const { S } = C; return [estNote(S), S.unknownN ? t(
 function urgentHtml(C) {
   if (!C.urgent.length) return `<section class="section"><div class="panel empty"><strong>${t("最近没有要处理的账单 ✓")}</strong></div></section>`;
   const f = state.ovFilter, more = C.urgentN;
-  return `<section class="section attn-sec ${C.urgent.some((r) => r.status === "overdue") ? "is-hot" : ""}"><div class="section-head"><h2>${t("要处理的账单")}<span class="badge attn-count b-out">${more}</span></h2><div class="head-acts"><a class="ui-btn" data-size="sm" data-tone="ghost" href="${allBillsHref({ range: f.range, asset: f.asset, status: "unpaid" })}">${t("看全部待缴")} ›</a></div></div>
+  return `<section class="section attn-sec ${C.urgent.some((r) => r.status === "overdue") ? "is-hot" : ""}"><div class="section-head"><h2>${t("要处理的账单")}<span class="ui-badge attn-count b-out">${more}</span></h2><div class="head-acts"><a class="ui-btn" data-size="sm" data-tone="ghost" href="${allBillsHref({ range: f.range, asset: f.asset, status: "unpaid" })}">${t("看全部待缴")} ›</a></div></div>
     <div class="panel"><ul class="bill-list">${C.urgent.map(rowHtml).join("")}</ul></div></section>`;
 }
 /** 账单分组：默认按资产；切到「按周期」= 周期性（再按每月 / 每季度 / 每年细分）和一次性各一组，有金额才出现 */

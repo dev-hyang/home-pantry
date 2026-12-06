@@ -93,7 +93,7 @@ function spendLookups() {
 function spendRow(p, L = spendLookups()) {
   // 转账：数据库已判断（is_xfer）；性质和分类默认不一样时标出来；关联了房产（多套房时）也写出来
   const xfer = p.is_xfer ?? isTransfer(p.category, p.nature), nat = p.nature && p.nature !== defaultNature(p.category) ? p.nature : null;
-  const tags = (xfer ? ` <span class="badge xfer-badge">${t("转账 · 不算花费")}</span>` : "") + (nat && !xfer ? ` <span class="badge" style="background:var(--surface-2)">${esc(t(natureName(nat)))}</span>` : "");
+  const tags = (xfer ? ` <span class="ui-badge xfer-badge">${t("转账 · 不算花费")}</span>` : "") + (nat && !xfer ? ` <span class="ui-badge">${esc(t(natureName(nat)))}</span>` : "");
   const prop = p.property_id && !p.pay_id && state.properties.length > 1 ? state.properties.find((x) => x.id === p.property_id)?.name : "";
   // 账单缴费记的花费（数据库顺带带回关联的缴费记录 pay_id）：名称链接到那条缴费记录的编辑页（改那里，花费会同步）；其余的在这一行里就地编辑
   const bill = p.pay_id ? L.bills.get(p.pay_bill_id) : null;
@@ -102,7 +102,7 @@ function spendRow(p, L = spendLookups()) {
   const rowGo = p.virtual === "medical" ? href("otbill", p.bill_id) : `${href("bills", "spend")}?view=${encodeURIComponent(p.id)}`;   // 点行任何空白处 = 进详情（main.js 的 data-row-open）；编辑在详情页每块的「编辑」和长按菜单里
   const title = picking ? `<span class="link-name">${esc(p.name)}</span>` : p.virtual === "medical" ? `<a class="link-name" href="${href("otbill", p.bill_id)}" title="${esc(t("到医疗账单里看 / 改"))}">${esc(p.name)}</a>`
     : bill ? `<a class="link-name" href="${esc(rowGo)}">${esc(withProperty(bill.property_id, p.name))}</a>`
-    : `<a class="link-name" href="${esc(rowGo)}">${esc(p.name)}</a>${state.spendDrafts?.[p.id] ? ` <span class="badge b-soon">${t("草稿")}</span>` : ""}`;
+    : `<a class="link-name" href="${esc(rowGo)}">${esc(p.name)}</a>${state.spendDrafts?.[p.id] ? ` <span class="ui-badge b-soon">${t("草稿")}</span>` : ""}`;
   const sel = state.spendSel && !p.virtual ? `<input type="checkbox" class="sel" data-sel="${p.id}" aria-label="${esc(t("选中 {name}", { name: p.name }))}" ${state.spendSel.has(p.id) ? "checked" : ""}>` : "";
   const desc = [leafLabel(p.category), prop ? `🏠 ${prop}` : "", storeOf(p), p.quantity ? showQty(p.quantity, p.unit || "") : "", paymentPayLabel(p), p.created_by && state.members.length > 1 ? memberName(p.created_by) || "" : ""].filter(Boolean).map(esc);
   const amount = p.amount != null ? esc(Units.money(num(p.amount), p.currency || Units.region.currency)) : `<span class="muted">${t("未填金额")}</span>`;
@@ -111,7 +111,7 @@ function spendRow(p, L = spendLookups()) {
   const menu = p.virtual && p.virtual !== "medical" || picking ? "" : p.virtual ? ` ${lpAttr([detail], p.name)}` : ` ${lpAttr([detail, bill ? { label: t("编辑"), href: editGo } : { label: t("编辑"), action: "spend-edit", data: { id: p.id } }, { label: t("复制"), action: "spend-copy", data: { id: p.id } }, { label: t("删除"), action: "purchase-del", data: { id: p.id }, danger: true }, { label: t("多选删除"), action: "spend-sel-start", data: { id: p.id } }], p.name)}`;
   return `<li${picking ? "" : ` data-swipe-del="purchase"`} class="rec-row${picking ? " is-pick" : ""}" ${picking ? "data-row-chk" : `data-row-open="${esc(rowGo)}"`}${menu}>${sel}
     <div class="grow"><span class="name"><span class="rec-day">${esc(fmtDay(p.purchased_at))}</span>${title}${tags}</span>${desc.length ? `<small class="dots">${dots(desc)}</small>` : ""}</div>
-    <b class="rec-amt">${p.amount != null && num(p.amount) < 0 ? `<span class="badge b-ok">${t("退款")}</span> ` : ""}${amount}</b>
+    <b class="rec-amt">${p.amount != null && num(p.amount) < 0 ? `<span class="ui-badge b-ok">${t("退款")}</span> ` : ""}${amount}</b>
     ${p.virtual ? "" : `<button type="button" class="ui-btn swipe-src" data-size="sm" data-tone="ghost" data-action="purchase-del" data-id="${p.id}" aria-label="${esc(t("删除 {name} 这笔记录", { name: p.name }))}">${t("删除")}</button>`}</li>`;
 }
 const monthName = (m) => (lang === "en" ? `${MONTH_EN[+m.slice(5) - 1]} ${m.slice(0, 4)}` : t("{y} 年 {m} 月", { y: m.slice(0, 4), m: +m.slice(5) }));

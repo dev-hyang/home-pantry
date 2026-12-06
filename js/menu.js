@@ -91,7 +91,7 @@ const HIDDEN = (section, k) => (section === "pantry" && k === "gear" && !state.g
 export const menuRow = ({ href: url, icon, title, desc, count, countLabel, external }) => `<a class="ui-row mrow" href="${esc(url)}" ${external ? 'target="_blank" rel="noopener noreferrer"' : ""}>
     <span class="mi" aria-hidden="true">${icon}</span>
     <span class="mt"><b>${esc(title)}</b>${desc ? `<small>${esc(desc)}</small>` : ""}</span>
-    ${count ? `<span class="badge b-soon mcount">${count}${countLabel ? ` ${esc(countLabel)}` : ""}</span>` : ""}
+    ${count ? `<span class="ui-badge b-soon mcount">${count}${countLabel ? ` ${esc(countLabel)}` : ""}</span>` : ""}
     <span class="ui-chev" aria-hidden="true">›</span></a>`;
 
 export const KIND_ICON = { sfh: "🏡", townhome: "🏘️", condo: "🏢", apartment: "🔑", other: "🏠" };   // 房产类型图标：列表行和面包屑共用

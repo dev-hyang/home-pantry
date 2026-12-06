@@ -36,7 +36,7 @@ export function viewShop(id) {
   if (q.get("edit") === "1") return `<section class="section shops-page shop-page form-page">${crumbNav([...base, { href: shopHref(s), label: s.name, icon }, { label: t("编辑商店") }])}${shopForm(s, { page: true })}</section>`;   // 编辑：单独的表单页（取消 / 保存置顶）
   const edit = (sec) => `${shopHref(s)}?edit=1&sec=${sec}`;
   const refreshTxt = s.refresh === "weekly" ? t("每{d}换广告", { d: t(DOW[s.refresh_dow ?? 3]) }) : t("需要时手动更新");
-  const tags = `${s.archived ? `<span class="tag">${t("不去了")}</span> ` : ""}${dealsDue(s) ? `<b class="warn-txt">${t("本周待更新")}</b>` : ""}`;
+  const tags = `${s.archived ? `<span class="ui-badge b-dark">${t("不去了")}</span> ` : ""}${dealsDue(s) ? `<b class="warn-txt">${t("本周待更新")}</b>` : ""}`;
   const tools = state.runsMissing || Store.mode === "demo" ? null : { label: `🤖 ${t("用脚本更新")}`, href: `pantrydeals://run?shop=${encodeURIComponent(s.id)}` };
   const menu = moreMenu([{ label: `${t("本周广告")} ↗`, href: adUrl(s), external: true, first: true }, { label: "Flipp ↗", href: flippUrl(s), external: true }, tools,
     s.archived ? { label: t("加回常去"), action: "shops-unarchive", data: { id: s.id } } : { label: t("不去了"), action: "shops-archive", data: { id: s.id } }, { label: t("删除"), action: "shops-del", data: { id: s.id }, danger: true }]);
@@ -86,14 +86,14 @@ function reviewHtml(s, du) {
   </form>`;
 }
 /** 折扣类型的小标签（Black Friday、店内、网上、Rollback…） */
-export const typeTags = (v) => String(v || "").split(",").filter(Boolean).map((k) => `<span class="tag deal-type dt-${esc(k)}">${esc(t(dealTypeName(k)))}</span>`).join("");
+export const typeTags = (v) => String(v || "").split(",").filter(Boolean).map((k) => `<span class="ui-badge b-dark deal-type dt-${esc(k)}">${esc(t(dealTypeName(k)))}</span>`).join("");
 const COLS = { name: "名称", size: "规格", price: "价格", price_text: "广告原文", unit_price: "单价", unit_label: "单位", valid_to: "到期" };
 /** 以前的价格：一行小结（点开看明细）。现在是 6 个月最低 → 绿色；比以前最低贵 → 写出以前最低是多少、哪家、哪天 */
 const histVal = (h, x) => (h.by === "unit" ? `${unitMoney(+x.unit_price)}${esc(x.unit_label || "")}` : money(+x.price));
 function histBtn(d, du) {
   const h = priceHistory(d); if (!h) return "";
   const open = du.hist === d.id;
-  const txt = h.isLow ? `<span class="tag tag-ok">${t("6 个月最低")}</span> <span>${t("以前 {n} 次", { n: h.list.length })}</span>`
+  const txt = h.isLow ? `<span class="ui-badge b-ok">${t("6 个月最低")}</span> <span>${t("以前 {n} 次", { n: h.list.length })}</span>`
     : `<span>${t("以前最低 {v}（{s} {d}）", { v: histVal(h, h.low), s: esc(shopName(h.low.shop_id)), d: fmtShort(h.low.valid_to) })}</span>${h.pct > 0 ? ` <b class="warn-txt">+${h.pct}%</b>` : ""}`;
   return `<button type="button" class="deal-hist-btn" data-action="shops-hist" data-deal="${d.id}" aria-expanded="${open}">📈 ${txt} <span aria-hidden="true">${open ? "▴" : "▾"}</span></button>`;
 }
@@ -138,7 +138,7 @@ function dealsHtml(s, du, deals) {
     // 手机：没有按钮，向左滑删除、向右滑加入清单（都先确认），点名称修改；电脑：按钮照旧（悬停 / Tab 也能用），点名称同样修改
     const swipe = `data-swipe-del="deal"${m.length ? "" : ` data-swipe-alt="deal" data-swipe-alt-label="${esc(t("加入清单"))}" data-swipe-alt-go="${esc(t("松手加入清单"))}"`}`;
     return `<li class="ui-row deal-row ${m.length ? "is-hit" : ""}${pick ? " is-pick" : ""}" data-variant="detail" ${pick ? "data-row-chk" : `${swipe} data-row-open="${esc(dealHref(s, d))}" ${lpAttr([{ label: t("详情"), href: dealHref(s, d), first: true }, { label: t("编辑"), href: `${dealHref(s, d)}&edit=1` }, m.length ? null : { label: t("加入清单"), action: "shops-tolist", data: { deal: d.id } }, { label: t("删除"), action: "shops-deal-del", data: { deal: d.id }, danger: true }, bulkMenuItem("shopdeal", d.id)], d.name)}`}>
-      <span class="deal-nm">${pick ? bulkCheck("shopdeal", d.id) : ""}${pick ? `<b>${esc(d.name)}</b>` : `<a class="deal-nm-btn" href="${dealHref(s, d)}"><b>${esc(d.name)}</b></a>`}${d.deal_type ? `<span class="deal-types">${typeTags(d.deal_type)}</span>` : ""}<small>${[d.brand, d.size].filter(Boolean).map(esc).join(" · ")}${m.length ? ` <span class="tag tag-hot">${t("清单里有：{n}", { n: m.map((x) => esc(x.name)).join("、") })}</span>` : ""}</small></span>
+      <span class="deal-nm">${pick ? bulkCheck("shopdeal", d.id) : ""}${pick ? `<b>${esc(d.name)}</b>` : `<a class="deal-nm-btn" href="${dealHref(s, d)}"><b>${esc(d.name)}</b></a>`}${d.deal_type ? `<span class="deal-types">${typeTags(d.deal_type)}</span>` : ""}<small>${[d.brand, d.size].filter(Boolean).map(esc).join(" · ")}${m.length ? ` <span class="ui-badge b-low">${t("清单里有：{n}", { n: m.map((x) => esc(x.name)).join("、") })}</span>` : ""}</small></span>
       <span class="deal-pr"><b>${d.price != null ? money(d.price) : esc(d.price_text || "—")}</b>${d.price_text && d.price != null && d.price_text.replace(/\s/g, "") !== money(d.price).replace(/\s/g, "") ? `<small>${esc(d.price_text)}</small>` : ""}${d.regular_price ? `<small class="muted"><s>${money(d.regular_price)}</s></small>` : ""}</span>
       <span class="deal-unit">${d.unit_price != null ? `${unitMoney(d.unit_price)}<small>${esc(d.unit_label || "")}</small>` : `<small class="muted">—</small>`}</span>
       <span class="deal-to ${soon(d) ? "warn-txt" : "muted"}">${d.valid_to ? t("到 {d}", { d: fmtShort(d.valid_to) }) : ""}</span>

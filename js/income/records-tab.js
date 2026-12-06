@@ -79,12 +79,12 @@ export const canEdit = (r) => isOwnerNow() || r.created_by === state.user?.id;
 function recBadge(r) {
   const s = splitRecord(r);
   if (!s.cap) return "";
-  return s.income ? `<span class="badge b-ok">${t("收入 {a}", { a: fmtMoney(s.income) })}</span>` : `<span class="badge" style="background:var(--surface-2)">${r.repay_required ? t("借款") : t("资本流入")}</span>`;
+  return s.income ? `<span class="ui-badge b-ok">${t("收入 {a}", { a: fmtMoney(s.income) })}</span>` : `<span class="ui-badge">${r.repay_required ? t("借款") : t("资本流入")}</span>`;
 }
 export function recordRow(r) {
   const I = inc(), s = repayState(r), pick = !!I.selMode && activeTab(state.route) === "records", k = kindOf(r.kind);
   const who = r.person_id ? personName(r.person_id) : "", acct = acctShow(r), sub = [esc(kindLabel(r.kind)), who && esc(who), acct && esc(acct), r.channel && esc(t((CHANNELS.find((c) => c[0] === r.channel) || [])[1] || ""))].filter(Boolean).join(" · ");
-  const rb = s ? `<span class="badge ${s.status === "paid" ? "b-ok" : s.overdue ? "b-out" : "b-soon"}">${s.status === "paid" ? t("已还清") : s.overdue ? t("逾期") : t("待还 {a}", { a: fmtMoney(s.left) })}</span>` : "";
+  const rb = s ? `<span class="ui-badge ${s.status === "paid" ? "b-ok" : s.overdue ? "b-out" : "b-soon"}">${s.status === "paid" ? t("已还清") : s.overdue ? t("逾期") : t("待还 {a}", { a: fmtMoney(s.left) })}</span>` : "";
   const menu = canEdit(r) ? [{ label: t("详情"), href: incViewHref(r.id), first: true }, { label: t("编辑"), href: incFormHref(r.id) }, { label: t("复制"), data: { inc: "copy", id: r.id } }, { label: t("删除"), data: { inc: "del", id: r.id }, danger: true }, { label: t("多选删除"), data: { inc: "sel-start", id: r.id } }] : [{ label: t("详情"), href: incViewHref(r.id), first: true }];
   // 第一行：日期 图标 名字（图标不单占一列），第二行：类型 · 成员 · 账户 · 收款方式；整行是一个链接，点哪里都进详情
   const head = `<span class="grow"><b class="name"><span class="ix-date">${esc(fmtDate(r.received_on))}</span><span class="ix-ico" style="--k:${k.color}" aria-hidden="true">${k.icon}</span>${esc(r.source_name)}</b><small>${sub}</small></span><span class="ix-side"><b class="ix-amt" data-money>+${fmtMoney(r.amount)}</b>${recBadge(r)}${rb}</span>`;

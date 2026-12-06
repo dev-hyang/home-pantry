@@ -62,7 +62,7 @@ export function dotRow({ cls = "b-soon", nameHtml, badge = null, detail = "", pr
     : `<button type="button" class="ui-btn" data-size="sm" data-tone="ghost" data-action="${esc(x.action)}"${Object.entries(x.data || {}).map(([k, v]) => ` data-${k}="${esc(v)}"`).join("")}>${esc(x.label)}</button>`);
   const ctl = acts.length > 2 ? moreMenu(acts.map((x, i) => (i ? x : { ...x, first: true })), { vertical: true }) : [primary, ...menu].filter(Boolean).map(btn).join("") + (ask ? askButton(ask) : "");
   return `<li class="alert-row dot-row ${extraCls}"><span class="row-dot ${cls}" aria-hidden="true"></span>
-    <div class="grow">${tagHtml}<div class="dr-title">${nameHtml}${badge ? `<span class="badge ${badge.cls}">${esc(badge.label)}</span>` : ""}</div>${detail ? `<small>${esc(detail)}</small>` : ""}</div>
+    <div class="grow">${tagHtml}<div class="dr-title">${nameHtml}${badge ? `<span class="ui-badge ${badge.cls}">${esc(badge.label)}</span>` : ""}</div>${detail ? `<small>${esc(detail)}</small>` : ""}</div>
     <div class="alert-acts">${ctl}</div>${panel}</li>`;
 }
 
@@ -70,25 +70,25 @@ export function dotRow({ cls = "b-soon", nameHtml, badge = null, detail = "", pr
 export function alertRow(it) {
   if (it.dotRow) {
     const a0 = (it.actions || [])[0];
-    return dotRow({ cls: it.badge?.cls || SEVERITY_CLS[it.severity], tagHtml: `${propertyTag(it.property_id)}${it.must ? `<span class="badge b-out" style="margin-right:4px">${t("必须")}</span>` : ""}`,
+    return dotRow({ cls: it.badge?.cls || SEVERITY_CLS[it.severity], tagHtml: `${propertyTag(it.property_id)}${it.must ? `<span class="ui-badge b-out" style="margin-right:4px">${t("必须")}</span>` : ""}`,
       nameHtml: it.href ? `<a class="link-name" href="${esc(it.href)}">${esc(it.title)}</a>` : `<span class="name">${esc(it.title)}</span>`, badge: it.badge, detail: it.detail,
       primary: a0 ? { href: a0.href, label: a0.label } : null, menu: it.menu || [], ask: it.ask });
   }
   const check = (it.actions || []).find((a) => a.type === "check");
   const lead = check
     ? `<input type="checkbox" ${Object.entries(check.attrs || {}).map(([k, v]) => `${k}="${esc(v)}"`).join(" ")}>`
-    : `<span class="badge ${it.badge?.cls || SEVERITY_CLS[it.severity]}">${esc(it.badge?.label || t(SEVERITY_LABEL[it.severity]))}</span>`;
+    : `<span class="ui-badge ${it.badge?.cls || SEVERITY_CLS[it.severity]}">${esc(it.badge?.label || t(SEVERITY_LABEL[it.severity]))}</span>`;
   const title = it.href ? `<a class="link-name" href="${esc(it.href)}">${esc(it.title)}</a>` : `<span class="name">${esc(it.title)}</span>`;
   // 操作按钮：一行只露一个主操作（标了 primary 的，否则第一个实心按钮，再否则第一个），其余收进「⋯」菜单，手机上不再挤成一排
   const list = (it.actions || []).filter((a) => a.type !== "check");
   const pi = Math.max(0, list.findIndex((a) => a.primary) >= 0 ? list.findIndex((a) => a.primary) : list.findIndex((a) => a.type === "tag" || a.tone !== "ghost"));
   const one = (a, menu) => a.type === "link"
     ? `<a class="${menu ? "act-item" : `ui-btn`}" data-size="sm" data-tone="${menu ? "" : a.tone || ""}" href="${esc(a.href)}" ${a.external ? 'target="_blank" rel="noopener noreferrer"' : ""}>${esc(a.label)}</a>`
-    : a.type === "tag" ? (a.href ? `<a class="${menu ? "act-item" : `badge ${a.cls || "b-ok"} act-tag`}" href="${esc(a.href)}">✓ ${esc(a.label)}</a>` : `<span class="${menu ? "act-item" : `badge ${a.cls || "b-ok"} act-tag`}">✓ ${esc(a.label)}</span>`)
+    : a.type === "tag" ? (a.href ? `<a class="${menu ? "act-item" : `ui-badge ${a.cls || "b-ok"} act-tag`}" href="${esc(a.href)}">✓ ${esc(a.label)}</a>` : `<span class="${menu ? "act-item" : `ui-badge ${a.cls || "b-ok"} act-tag`}">✓ ${esc(a.label)}</span>`)
     : `<button type="button" class="${menu ? "act-item" : `ui-btn`}" data-size="sm" data-tone="${menu ? "" : a.tone || ""}" data-action="${esc(a.action)}" data-id="${esc(a.id || "")}">${esc(a.label)}</button>`;
   const rest = list.filter((_, k) => k !== pi);
   const acts = list.length ? `<div class="alert-acts">${one(list[pi], false)}${rest.length ? `<details class="act-more"><summary class="ui-btn" data-size="sm" data-tone="ghost" aria-label="${esc(t("更多操作"))}" title="${esc(t("更多操作"))}"><span class="dots3" aria-hidden="true"></span></summary><div class="act-menu">${rest.map((a) => one(a, true)).join("")}</div></details>` : ""}</div>` : "";
-  return `<li class="alert-row sev-${it.severity}">${lead}<div class="grow">${propertyTag(it.property_id)}${it.must ? `<span class="badge b-out" style="margin-right:4px">${t("必须")}</span>` : ""}${title}<small>${esc(it.detail || "")}</small></div>${acts}${it.ask ? askButton(it.ask) : ""}${it.ask ? askPanel(it.ask) : ""}</li>`;
+  return `<li class="alert-row sev-${it.severity}">${lead}<div class="grow">${propertyTag(it.property_id)}${it.must ? `<span class="ui-badge b-out" style="margin-right:4px">${t("必须")}</span>` : ""}${title}<small>${esc(it.detail || "")}</small></div>${acts}${it.ask ? askButton(it.ask) : ""}${it.ask ? askPanel(it.ask) : ""}</li>`;
 }
 
 /** 模块页顶上的「要处理」（2026-11）：这个模块在提醒总线里的事，放在看板数字下面、明细上面，进来第一眼就看到。
@@ -100,7 +100,7 @@ export function attentionPanel(sources, { title = t("要处理"), sub = "", filt
   if (!list.length) return "";
   const hot = list.filter((x) => x.severity <= 2).length, id = `attn-${sources.join("-")}`;
   return `<section class="section attn-sec${hot ? " is-hot" : ""}" aria-labelledby="${id}">
-    <div class="section-head"><h2 id="${id}">${esc(title)}<span class="badge attn-count ${hot ? "b-out" : ""}">${list.length}</span></h2>${sub ? `<p>${esc(sub)}</p>` : ""}</div>
+    <div class="section-head"><h2 id="${id}">${esc(title)}<span class="ui-badge attn-count ${hot ? "b-out" : ""}">${list.length}</span></h2>${sub ? `<p>${esc(sub)}</p>` : ""}</div>
     <div class="panel"><ul class="restock-list alert-list">${list.slice(0, max).map(alertRow).join("")}</ul>
       ${list.length > max ? `<div class="ui-acts" style="justify-content:center"><a class="ui-btn" data-size="sm" data-tone="ghost" href="${esc(more)}">${esc(t("看全部 {n} 条", { n: list.length }))}</a></div>` : ""}</div></section>`;
 }

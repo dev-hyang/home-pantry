@@ -115,7 +115,7 @@ export function rowHtml(r) {
   const single = !info.split && info.lines.length ? info.lines.at(-1) : null, isOne = r.kind === "onetime";
   // 名称行：类别图标 + 名称 + 名称后面的标志（🔒…）+ 状态徽章
   const name = nameLine({ ico: isOne ? (KINDS[r.category]?.icon || "🧾") : billCat(r.category).icon, name: r.name, href: isOne ? detailHref(r.billId) : href("bill", r.billId), flags: [r.isPrivate && lockFlag()],
-    badge: `<span class="badge ${BADGE[r.status] || ""}">${r.status === "paid" ? "✓ " : ""}${t(LABEL[r.status] || r.status)}</span>` });
+    badge: `<span class="ui-badge ${BADGE[r.status] || ""}">${r.status === "paid" ? "✓ " : ""}${t(LABEL[r.status] || r.status)}</span>` });
   // 信息行：所属资产 / 患者 直接接到期日（已缴一次付清的写缴费日期）· 周期性 / 一次性 · 收款方 · 自动扣款
   const chip = assetChip(r);
   const meta = metaLine([chip && { html: chip, chip: true }, single ? t("缴费日期 {d}", { d: fmtDate(single.date) }) : r.dueOn ? t("到期 {d}", { d: fmtDate(r.dueOn) }) : t("没填到期日"), isOne ? t("一次性") : t("周期性"), r.kind === "recurring" ? r.payee : "", r.autopay ? t("自动扣款") : ""]);

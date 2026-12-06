@@ -30,7 +30,7 @@ function assetRow(a) {
   const meta = [`⚙️ ${t(a.kind === "tool" ? "工具" : "设备")}`, a.brand && esc(a.brand), propertyTag(a.property_id), placeText(a) && `📍${esc(placeText(a))}`].filter(Boolean).join(" · ");
   return `<li class="ui-row inv-row" data-row-open="${esc(url)}">
     <span class="inv-bar" aria-hidden="true"></span>
-    <div class="inv-main"><div class="inv-name"><a href="${esc(url)}" class="inv-link">${nm}</a>${sv.label ? `<span class="badge ${sv.cls}">${t(sv.label)}</span>` : ""}</div><div class="inv-meta">${meta}</div></div>
+    <div class="inv-main"><div class="inv-name"><a href="${esc(url)}" class="inv-link">${nm}</a>${sv.label ? `<span class="ui-badge ${sv.cls}">${t(sv.label)}</span>` : ""}</div><div class="inv-meta">${meta}</div></div>
     <span class="ui-chev" aria-hidden="true">›</span>
   </li>`;
 }

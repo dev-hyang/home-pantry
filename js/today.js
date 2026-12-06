@@ -101,7 +101,7 @@ function todoCard() {
   const foot = `<p class="tcard-foot"><span></span><a class="tcard-more" href="${href("alerts")}">${t("全部待办和提醒")} ›</a></p>`;
   if (!rows.length) return card({ k: "todo", icon: "🗂️", title: t("待办"), headHref: href("alerts"),
     body: `<div class="tcard-ok"><span class="tok-ico" aria-hidden="true">✓</span><div><b>${t("各处都没有待办")}</b><small>${t("购物车、储藏和账单都没有要处理的。")}</small></div></div>${foot}` });
-  const list = rows.map((r) => `<li><a href="${esc(r.href)}"><span class="tr-ico" aria-hidden="true">${r.icon}</span><span class="grow"><span class="tr-k1">${esc(r.name)}</span><small class="tr-sub">${esc(r.first || "")}</small></span><span class="badge mcount attn-count">${r.n}</span><span class="ui-chev" aria-hidden="true">›</span></a></li>`).join("");
+  const list = rows.map((r) => `<li><a href="${esc(r.href)}"><span class="tr-ico" aria-hidden="true">${r.icon}</span><span class="grow"><span class="tr-k1">${esc(r.name)}</span><small class="tr-sub">${esc(r.first || "")}</small></span><span class="ui-badge mcount attn-count">${r.n}</span><span class="ui-chev" aria-hidden="true">›</span></a></li>`).join("");
   return card({ k: "todo", icon: "🗂️", title: t("待办"), count: badge, headHref: href("alerts"), body: `<ul class="tcard-list ttodo-list">${list}</ul>${foot}` });
 }
 

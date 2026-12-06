@@ -47,7 +47,7 @@ function propertyBills(pid) {
 /** 贷款（还在还的，按 id 挂在资产上）；没跑迁移 058 时是空的 */
 const liveDebts = () => (state.debtsOk ? debtsEnriched().filter((e) => e.direction === "payable" && !isClosedStatus(e.status)) : []);
 /** 贷款一行：名称（链到借贷详情）· 未还本金 · 每期；迁移猜的车辆标「待确认」 */
-const debtLine = (e) => `<a href="${esc(debtHref(e.id))}">${esc(e.name)}</a> ${e.balance != null ? `${t("未还 {a}", { a: money(e.balance) })}` : ""}${e.bill ? ` · ${money(e.bill.monthly)}${t("/月")}` : ""}${e.link_confirmed === false ? ` <span class="badge b-soon">${t("待确认")}</span>` : ""}`;
+const debtLine = (e) => `<a href="${esc(debtHref(e.id))}">${esc(e.name)}</a> ${e.balance != null ? `${t("未还 {a}", { a: money(e.balance) })}` : ""}${e.bill ? ` · ${money(e.bill.monthly)}${t("/月")}` : ""}${e.link_confirmed === false ? ` <span class="ui-badge b-soon">${t("待确认")}</span>` : ""}`;
 
 /** 一行一项：左边灰色标签，右边内容靠右（和周期性账单的行一个样子，不再用自动折行的多列格子） */
 const fact = (label, value) => (value ? `<div class="fa-line"><span>${esc(label)}</span><span class="fa-val">${value}</span></div>` : "");
@@ -77,7 +77,7 @@ function propertyRow(p, spend, loans = [], eq = null) {
   const recTxt = bills.n ? `${money(bills.monthly)}${t("/月")}${bills.escrow ? ` <small class="muted">${t("+ Escrow {a}", { a: money(bills.escrow) })}</small>` : ""} · <a href="${allBillsHref({ type: "recurring", asset: `property:${p.id}` })}">${t("{n} 条账单", { n: bills.n })}</a>` : "";
   const meta = [t(K[p.kind] || ""), p.archived ? t("已归档") : ""].filter(Boolean).map(esc).join(" · ");
   return faRow({
-    name: p.name, badge: `<span class="badge">${esc(t(ST[p.status] || "持有"))}</span>`, meta, eq,
+    name: p.name, badge: `<span class="ui-badge">${esc(t(ST[p.status] || "持有"))}</span>`, meta, eq,
     lines: [
       fact(t("买入"), priceDate(p.purchase_price, p.acquired_on) || `<span class="muted">${t("未记录")}</span>`),
       p.sold_on || p.sale_price != null ? fact(t("卖出"), priceDate(p.sale_price, p.sold_on)) : "",
@@ -94,7 +94,7 @@ function propertyRow(p, spend, loans = [], eq = null) {
 function vehicleRow(a, loans, eq = null) {
   const V = window.VEHICLES, v = a.vehicle || {}, st = V.statusOf(a);
   return faRow({
-    name: assetName(a), badge: `<span class="badge ${V.STATUS[st]?.cls || ""}">${esc(t(V.STATUS[st]?.name || st))}</span>`, meta: "", eq,
+    name: assetName(a), badge: `<span class="ui-badge ${V.STATUS[st]?.cls || ""}">${esc(t(V.STATUS[st]?.name || st))}</span>`, meta: "", eq,
     lines: [
       fact(t("买入"), priceDate(a.purchase_price, a.installed_on) || `<span class="muted">${t("未记录")}</span>`),
       v.disposed_on || v.sale_price != null ? fact(st === "returned" ? t("归还") : t("卖出"), priceDate(v.sale_price, v.disposed_on)) : "",
