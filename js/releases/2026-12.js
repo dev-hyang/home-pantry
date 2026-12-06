@@ -2,6 +2,9 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在当月文件最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-06.5", title: { zh: "库存的位置筛选跟着房间改名走", en: "Stock location filter follows room renames" }, items: [
+    { k: "fix", zh: "房间或位置改了名（例如「2 楼次卧 1」改成「Girls 卧室」），库存的位置筛选里也立刻是新名字，不再显示旧名字；搜索也能搜到新名字。", en: "After a room or spot is renamed, the stock location filter and search show the new name instead of the old one." },
+  ] },
   { v: "2026-12-06.4", title: { zh: "下拉里的分类层级，其他几个站的手机上也一样清楚了", en: "Dropdown category levels now read clearly on the other apps' phones too" }, items: [
     { k: "better", zh: "把下拉分组、层级的缩进样式放进各站共用的一份，手机上的下拉面板（含多选的关键词搜索）在几个站里表现一致。", en: "Dropdown grouping and indent styles now live in one shared place, so phone dropdowns (including keyword search in multi-select) behave the same across the apps." },
   ] },

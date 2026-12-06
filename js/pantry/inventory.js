@@ -4,6 +4,7 @@ import { t } from "../core/i18n.js";
 import { orderedCats } from "./inventory-sync-common.js";
 import { groupedCats, matchItem } from "./inventory-match.js";
 import { groupedMultiOptions, groupSummary as locSummary } from "./multi-groups.js";
+import { locKey, locRoom, placeText, visibleLocation } from "../core/place-text.js";
 import { ADDED_RANGES, addedActive } from "./stocked.js";
 
 /* ── 库存 ──
@@ -47,12 +48,15 @@ export function spaceFilter(space, { all = false } = {}) {   // all：物品视�
   return `<select id="invSpaceSel" aria-label="${t("库存范围")}">${opts.map(([v, l]) => `<option value="${v}" ${space === v ? "selected" : ""}>${t(l)}</option>`).join("")}</select>`;
 }
 export function locationFilter(mine, f) {
-  const used = new Set(mine.map((x) => x.location).filter(Boolean));
-  if (!used.size) return "";
-  // 位置文字是「房间 · 点位」：按房间分组，房间下有 2 项以上时多一个「全部 房间」分组头，点它 = 这个房间的位置全选（多选，见 multi-groups.js）
-  const byRoom = new Map(), show = (n) => n.split(" · ").map((x) => t(x)).join(" · ");
-  for (const n of [...used].sort((a, b) => a.localeCompare(b, "zh"))) { const room = n.split(" · ")[0]; (byRoom.get(room) || byRoom.set(room, []).get(room)).push(n); }
-  const groups = [...byRoom].map(([room, names]) => ({ id: room, head: t("全部「{g}」", { g: t(room) }), force: names.some((n) => n !== room), items: names.map((n) => (n === room && names.some((x) => x !== room) ? { value: n, label: t("未指定"), short: `${show(n)} · ${t("未指定")}` } : { value: n, label: show(n), short: show(n) })) }));   // 房间本身（没指到具体点位）在组里叫「未指定」，免得出现「厨房 → 厨房」
+  // 按物品现在的位置（place_id，改名会跟着变）收集；旧数据没有 place_id 的才用存着的文字。选项值是 locKey（稳定键），显示的是现在的名字
+  const byKey = new Map();
+  for (const x of mine) { const k = locKey(x), r = visibleLocation(x) && locRoom(x); if (k && r && !byKey.has(k)) byKey.set(k, { key: k, label: placeText(x), ...r }); }
+  if (!byKey.size) return "";
+  // 按房间分组：房间下有具体点位时多一个「全部 房间」分组头，点它 = 这个房间的位置全选（多选，见 multi-groups.js）；房间本身（没指到点位）叫「未指定」
+  const byRoom = new Map();
+  for (const e of [...byKey.values()].sort((a, b) => a.label.localeCompare(b.label, "zh"))) (byRoom.get(e.room) || byRoom.set(e.room, []).get(e.room)).push(e);
+  const groups = [...byRoom].map(([room, es]) => { const deep = es.some((e) => !e.isRoom);
+    return { id: room, head: t("全部「{g}」", { g: room }), force: deep, items: es.map((e) => (e.isRoom && deep ? { value: e.key, label: t("未指定"), short: `${e.label} · ${t("未指定")}` } : { value: e.key, label: e.label, short: e.label })) }; });
   return `<select multiple id="invLoc" data-ms-label="" data-search data-empty="${esc(t("全部位置"))}" data-summary="${esc(locSummary(groups, f.locs))}" aria-label="${t("按位置筛选")}">${groupedMultiOptions(groups, new Set(f.locs))}</select>`;
 }
 /** 入库时间筛选：不限 / 近 7·30·90 天；选了范围后多一个「新物品 / 补货入库」下拉（口径见 stocked.js） */
