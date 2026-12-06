@@ -87,7 +87,7 @@ let rerenderToday = () => {};
 export const initTodayRender = (fn) => { rerenderToday = fn; };
 
 /** 储藏里缺货 / 快用完的件数（只看储藏空间；耐用品、暂停提醒的 enrich 已经排除） */
-const restockCount = () => (state.enriched || []).filter((x) => spaceOf(x.category) === "pantry" && (x.status === "out" || x.status === "low")).length;
+const restockCount = () => (state.enriched || []).filter((x) => spaceOf(x.category) === "pantry" && (x.status === "out" || x.status === "low") && !x.muted).length;
 /** 待办：首页只放能立刻数出来的几件事（购物车、储藏补货、待缴账单）；设备保养、季节任务、预算等各模块的提醒进「全部待办和提醒」（#/alerts，点开才加载） */
 function todoCard() {
   const open = state.shopping.filter((s) => s.status === "todo"), claimed = state.shopping.filter((s) => s.status === "claimed");

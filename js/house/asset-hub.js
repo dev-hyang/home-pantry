@@ -45,9 +45,9 @@ export function assetHub(a, root) {
     hubRow({ href: `${base}?sec=log`, icon: "🛠️", title: t("保养记录"), desc: a.logs.length ? t("{n} 条，最近 {d}", { n: a.logs.length, d: fmtDate(a.logs[0].done_on) }) : t("还没有记录"), badge: a.followUp ? `<span class="ui-badge b-out mcount">${t(C().RESULTS[a.followUp.result])}</span>` : a.service === "overdue" || a.service === "due" ? `<span class="ui-badge b-soon mcount">${t(SERVICE_BADGE[a.service].label)}</span>` : "" }),
     veh ? hubRow({ href: `${base}?sec=schedule`, icon: "📋", title: t("保养时间表"), desc: a.vSoonest ? t("下一项：{name} {d}", { name: t(a.vSoonest.name), d: fmtDate(a.vSoonest.next) }) : t("记一次保养后开始算") }) : "",
     veh ? vehDealRow(a) : "",
-    veh ? (() => { const mine = state.enriched.filter(inSpace("house")).filter((x) => x.owner_asset_id === a.id), low = mine.filter((x) => x.status !== "ok").length;
+    veh ? (() => { const mine = state.enriched.filter(inSpace("house")).filter((x) => x.owner_asset_id === a.id), low = mine.filter((x) => x.status !== "ok" && !x.muted).length;
       return hubRow({ href: `${href("house", "supplies")}?veh=${a.id}`, icon: "🧰", title: t("汽车房屋消耗品"), desc: mine.length ? t("{n} 种", { n: mine.length }) : t("还没有记录"), badge: low ? `<span class="ui-badge b-soon mcount">${t("{n} 项要补", { n: low })}</span>` : "" }); })() : "",
-    !veh && supplyRows(a).length ? (() => { const rs = supplyRows(a), have = rs.filter((r) => r.item), low = have.filter((r) => r.item.status !== "ok").length;
+    !veh && supplyRows(a).length ? (() => { const rs = supplyRows(a), have = rs.filter((r) => r.item), low = have.filter((r) => r.item.status !== "ok" && !r.item.muted).length;
       return hubRow({ href: `${base}?sec=supplies`, icon: "🧰", title: t("相关耗材"), desc: t("{n} / {m} 项已在库存", { n: have.length, m: rs.length }), badge: low ? `<span class="ui-badge b-soon mcount">${t("{n} 项要补", { n: low })}</span>` : "" }); })() : "",
     !veh && C().cardOf(a.type) ? hubRow({ href: `${base}?sec=care`, icon: "🔍", title: t("检查卡"), desc: t("怎么查、什么时候叫人") }) : "",
     // 出了问题：常见小毛病（离线）+ 咩咩诊断（可拍照）+ 配件加采购；车辆也能用（保养项以外的毛病）
@@ -71,7 +71,7 @@ export function vehicleOverview(a, root) {
   const pcts = vehSections().map((s) => st[s.id]().pct).filter((x) => x != null), pct = pcts.length ? Math.round(pcts.reduce((x, y) => x + y, 0) / pcts.length) : 0;
   const tile = (url, icon, title, stat, desc, bar = null) => `<a class="hv-card hn-tile" href="${esc(url)}"><span class="hv-ico" aria-hidden="true">${icon}</span>
       <span class="hv-txt"><b>${esc(title)}</b>${stat ? `<small class="hn-stat">${esc(stat)}</small>` : ""}<small>${esc(desc)}</small>${bar != null ? `<span class="mprog"><i style="width:${bar}%"></i></span>` : ""}</span></a>`;
-  const mine = state.enriched.filter(inSpace("house")).filter((x) => x.owner_asset_id === a.id), low = mine.filter((x) => x.status !== "ok").length;
+  const mine = state.enriched.filter(inSpace("house")).filter((x) => x.owner_asset_id === a.id), low = mine.filter((x) => x.status !== "ok" && !x.muted).length;
   const d = openVehicleDeal(a.id), dts = d ? dealTasks(d).filter((x) => !x.skipped) : [];
   const nFix = C().fixesOf(a.type).length;
   return `<section class="section">

@@ -2,6 +2,10 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在当月文件最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-06.10", title: { zh: "关掉提醒的物品，库存状态也如实显示", en: "Items with reminders off now show their real stock status" }, items: [
+    { k: "fix", zh: "设成「不提醒」的物品，用完了就显示「缺货」，不会再显示「充足」；旁边多一个「🔕 不提醒」小标签。", en: "An item with reminders off now shows Out of stock when it runs out, not In stock, with a small 🔕 No reminders tag beside it." },
+    { k: "better", zh: "「不提醒」只管要不要提醒你：不进补货提醒、不被一键加入采购，但库存数字和缺货统计照实算。", en: "No reminders only controls whether you get alerted: no restock alerts or one-tap shopping, while stock counts stay accurate." },
+  ] },
   { v: "2026-12-06.9", title: { zh: "物品详情页新增「关联花费」", en: "Item pages now show their spending" }, items: [
     { k: "new", zh: "打开物品详情，多了「关联花费」：这件东西什么时候、在哪家店、买了几件、花了多少钱，一目了然。", en: "Item pages have a new Spending section: when, where, how many and how much you paid." },
     { k: "new", zh: "顶上有汇总：买过几次、一共花了多少、一共买了几件、平均单价；退款会扣掉，不同币种分开算。", en: "A summary on top shows times bought, total spent, quantity and average price; refunds are deducted and currencies are kept apart." },

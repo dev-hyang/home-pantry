@@ -11,8 +11,8 @@ export function setInvView(v) { try { localStorage.setItem(VIEW_KEY, v === "cats
 export function selBarText() { const n = state.invSel?.size || 0; return n ? t("已选 {n} 项", { n }) : t("点行来选"); }
 /** 某个容器里，按当前筛选要补货、还不在购物车里的物品（「全部加入购物车」用） */
 /** 分类视图：某个大类里，按当前筛选要补货、还不在购物车里的物品 */
-export function catNeed(cat) { return state.enriched.filter((x) => x.category === cat && matchItem(x, { ...state.filter, cat, sub: "all" }) && x.status !== "ok" && !openShopFor(x.id)).sort(invSorter("default")); }
-export function secNeed(space) { return state.enriched.filter((x) => inSpace(space)(x) && rowMatch(x) && x.status !== "ok" && !openShopFor(x.id)).sort(invSorter("default")); }
+export function catNeed(cat) { return state.enriched.filter((x) => x.category === cat && matchItem(x, { ...state.filter, cat, sub: "all" }) && x.status !== "ok" && !x.muted && !openShopFor(x.id)).sort(invSorter("default")); }
+export function secNeed(space) { return state.enriched.filter((x) => inSpace(space)(x) && rowMatch(x) && x.status !== "ok" && !x.muted && !openShopFor(x.id)).sort(invSorter("default")); }
 /** 当前筛选下看得见的物品（全选用） */
 export function visibleItemIds() {
   const sp = state.filter.space || "all";

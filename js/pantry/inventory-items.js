@@ -96,7 +96,8 @@ function renderInvRows(host) {
   host.innerHTML = `${addedRule(state.filter, visibleItemIds().length)}<div class="pv-cards">${invSpaces().filter((s) => f.space === "all" || s === f.space).map((s) => sec(s, ...SEC[s]) + (s === "gear" ? assetCardHtml(f) : "")).join("")}</div>`;
 }
 /** 库存状态标签（缺货 / 少货 / 即将告罄 / 充足）：库存行用 badge，物品编辑页标题右边也用 */
-export const statusTag = (it) => `<span class="ui-badge ${STATUS[it.status].cls}">${t(STATUS[it.status].label)}</span>`;
+const mutedTag = () => `<span class="ui-badge b-muted" title="${esc(t("已设为不提醒；编辑页里可以恢复"))}">🔕 ${t("不提醒")}</span>`;
+export const statusTag = (it) => `<span class="ui-badge ${STATUS[it.status].cls}">${t(STATUS[it.status].label)}</span>${it.muted ? mutedTag() : ""}`;
 /** 「已加入购物车」的短标签：✓🛒，只显示不能点（库存行、物品编辑页共用） */
 export const cartTag = () => `<span class="rs-tag is-in is-static" title="${esc(t("已加入购物车"))}" aria-label="${esc(t("已加入购物车"))}" role="img">✓🛒</span>`;
 export { catNeed, secNeed, selBarText, setInvView, visibleItemIds } from "./inv-sync.js";
@@ -116,7 +117,7 @@ export function itemRow(it) {
   const st = STATUS[it.status], c = catOf(it.category), inList = openShopFor(it.id);
   const meta = [`${c.icon} ${esc(t(it.subcategory || c.name))}`, ownerTag(it) && `<span class="own-tag">${esc(ownerTag(it))}</span>`, storageCond(it) && `${storageCond(it).icon} ${esc(t(storageCond(it).label))}`, visibleLocation(it) && `📍${esc(visibleLocation(it))}`, audienceLabel(it) && `👥${esc(audienceLabel(it))}`,
     it.daysLeft != null && it.qty > 0 && `${t("约够 {d} 天", { d: Math.max(0, Math.floor(it.daysLeft)) })}`, showStock() && esc(stockStamp(it, state.filter.addKind))].filter(Boolean).join(" · ");
-  const badges = `${it.status !== "ok" ? `<span class="ui-badge ${st.cls}">${t(st.label)}</span>` : remindChip(it, !!state.invSel)}${it.exp ? `<span class="ui-badge b-exp">${it.exp === "expired" ? t("已过期") : t("{d} 天内到期", { d: it.expDays })}</span>` : ""}${inList ? cartTag() : ""}`;
+  const badges = `${it.status !== "ok" ? statusTag(it) : remindChip(it, !!state.invSel)}${it.exp ? `<span class="ui-badge b-exp">${it.exp === "expired" ? t("已过期") : t("{d} 天内到期", { d: it.expDays })}</span>` : ""}${inList ? cartTag() : ""}`;
   const step = Units.step(it.du), nm = esc(it.name), sel = state.invSel, on = sel?.has(it.id);
   const rowAttrs = sel ? `data-row-sel="${it.id}"` : `data-row-open="${esc(href("item", it.id))}" data-swipe-del="item" data-swipe-alt="item" data-swipe-alt-label="${esc(t("加入购物车"))}" data-swipe-alt-go="${esc(t("松手加入"))}"`;
   const lp = sel ? "" : lpAttr([{ label: t("详情"), href: href("item", it.id), first: true }, { label: t("加入购物车"), action: "inv-shop", data: { id: it.id } }, { label: t("多选"), action: "inv-sel-start", data: { id: it.id } }, { label: t("删除"), action: "inv-del", data: { id: it.id }, danger: true }], it.name);
@@ -225,7 +226,7 @@ export function renderInvList() {
     if (!inCat.length || left <= 0) return "";
     const part = inCat.slice(0, left); left -= part.length;
     const head = withHead && g.id !== lastG ? `<h2 class="inv-grp-h">${esc(grpName(g))}</h2>` : ""; lastG = g.id;
-    const need = f.space === "gear" ? 0 : inCat.filter((x) => x.status !== "ok" && !openShopFor(x.id)).length;   // 这个大类里要补货、还不在清单里的
+    const need = f.space === "gear" ? 0 : inCat.filter((x) => x.status !== "ok" && !x.muted && !openShopFor(x.id)).length;   // 这个大类里要补货、还不在清单里的
     return `${head}<div class="cat-group" style="--cat:${c.color}"><div class="cat-group-h"><h3><span class="dot" aria-hidden="true"></span>${c.icon} ${t(c.name)}<span class="muted">（${inCat.length}）</span></h3>
       ${need ? `<button type="button" class="ui-btn cat-shop" data-size="sm" data-action="inv-cat-shop" data-cat="${c.id}" aria-label="${esc(t("{c}：{n} 件要补货，全部加入购物车", { c: t(c.name), n: need }))}">🛒 ${t("全部加入购物车")} <b class="ui-badge" data-shape="count">${need}</b></button>` : ""}</div>
       <div class="items">${part.map(itemCard).join("")}</div></div>`;

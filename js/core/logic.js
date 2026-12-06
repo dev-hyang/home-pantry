@@ -36,9 +36,9 @@ export function enrich(items, logs) {
     if (qty <= 0) status = "out";
     else if (min > 0 && qty <= min) status = "low";
     else if (daysLeft != null && daysLeft <= lead) status = "soon";
-    // 标了“不再提醒 / 暂停提醒”的物品：补货状态按正常算（不进注意事项、不计入提醒数、不被“一键加入采购”带上）；临期照常提醒
+    // 标了“不再提醒 / 暂停提醒”的物品：status 永远是真实库存状态（0 个就是缺货），muted 只表示「别为它提醒我」
+    // （不进注意事项、不计入提醒数、不被“一键加入采购”带上）；临期照常提醒
     const muted = status !== "ok" && !!it.alert_mute_until && String(it.alert_mute_until) > today, rawStatus = status;
-    if (muted) status = "ok";
 
     let exp = null, expDays = null;
     if (it.expiry_date) {
@@ -56,7 +56,7 @@ export function enrich(items, logs) {
   });
 }
 
-export const alertsOf = (list) => list.filter((x) => x.status !== "ok").sort((a, b) => STATUS[a.status].rank - STATUS[b.status].rank || (a.daysLeft ?? 0) - (b.daysLeft ?? 0));
+export const alertsOf = (list) => list.filter((x) => x.status !== "ok" && !x.muted).sort((a, b) => STATUS[a.status].rank - STATUS[b.status].rank || (a.daysLeft ?? 0) - (b.daysLeft ?? 0));
 
 /** 提醒总线：储藏与汽车房屋消耗品的补货（缺货 = 尽快，少货 / 即将告罄 = 留意）和临期食材（留意） */
 export function pantryAlertItems() {

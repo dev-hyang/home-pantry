@@ -27,8 +27,8 @@ function buyNode(cur) {
 }
 /** 储藏目录的结点（页头和深层页面的目录按钮共用） */
 export function pantryNodes(cur) {
-  const items = state.enriched || [], need = items.filter((x) => !isGear(x) && x.status !== "ok").length;
-  const needIn = (sp) => (sp === "gear" ? 0 : items.filter((x) => inSpace(sp)(x) && x.status !== "ok").length);
+  const items = state.enriched || [], need = items.filter((x) => !isGear(x) && x.status !== "ok" && !x.muted).length;
+  const needIn = (sp) => (sp === "gear" ? 0 : items.filter((x) => inSpace(sp)(x) && x.status !== "ok" && !x.muted).length);
   const kids = INV_SUBS.filter(([, , , , on]) => on()).map(([id, icon, name, h]) => ({ label: t(name), icon, href: h(), badge: needIn(id) || "", current: cur === `inventory:${id}` }));
   kids.push({ label: t("录入购物"), icon: "🧾", href: href("pantry", "scan"), current: cur === "scan" });   // 录入购物是库存下最后一个子页
   const inv = { label: t("库存"), icon: "📦", href: href("pantry", "inventory"), badge: need || "", current: cur === "inventory", open: cur.startsWith("inventory") || cur === "scan", children: kids };
