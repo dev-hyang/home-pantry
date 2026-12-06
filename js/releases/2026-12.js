@@ -2,6 +2,9 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在当月文件最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-06.4", title: { zh: "下拉里的分类层级，其他几个站的手机上也一样清楚了", en: "Dropdown category levels now read clearly on the other apps' phones too" }, items: [
+    { k: "better", zh: "把下拉分组、层级的缩进样式放进各站共用的一份，手机上的下拉面板（含多选的关键词搜索）在几个站里表现一致。", en: "Dropdown grouping and indent styles now live in one shared place, so phone dropdowns (including keyword search in multi-select) behave the same across the apps." },
+  ] },
   { v: "2026-12-06.3", title: { zh: "库存的「大类」「小类」也能多选了，位置里只有一个点位的房间也显示房间名", en: "Stock Category and Sub-category filters are multi-select too" }, items: [
     { k: "new", zh: "库存筛选里的「大类」「小类」改成多选：可以同时看几个大类；点分组头（例如「全部『食品杂货』」）一次选中这一组。", en: "Category and Sub-category filters are now multi-select; tap a group row to pick the whole group." },
     { k: "better", zh: "选了小类会自动带上它所属的大类；小类列表只列已选大类里的小类。大类里仍然可以打「体温计」这类词找到分类。", en: "Picking a sub-category also picks its category; typing an example item still finds the category." },
