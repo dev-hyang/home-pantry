@@ -2,6 +2,9 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在当月文件最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-05.11", title: { zh: "对账单列表的搜索条换成统一的筛选条", en: "The statements list search bar now uses the shared filter bar" }, items: [
+    { k: "better", zh: "对账单列表上面的搜索条，和其他页面用同一种筛选条：搜索之后出现「当前筛选」标签，点标签或「清除全部」就能去掉。", en: "The search bar above the statements list now uses the same filter bar as other pages: after a search a Filtered-by tag appears, and you can tap it or Clear all to remove it." },
+  ] },
   { v: "2026-12-05.10", title: { zh: "页头「筛选」的页面也显示「当前筛选」标签", en: "Pages with a Filter button in the header now show a Filtered-by row too" }, items: [
     { k: "new", zh: "债务、账单概览、税务等页头带「筛选」按钮的页面：筛选之后，页头下面出现一行当前筛选标签，点标签去掉那一项，点「清除全部」一次清空，不用点开筛选才知道筛了什么。", en: "On pages with a Filter button in the header (debts, bills overview, tax…), a row of tags now appears under the header after you filter. Tap a tag to drop that filter, or Clear all to reset." },
   ] },
