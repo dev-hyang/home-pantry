@@ -21,3 +21,7 @@ a.kpi:hover, a.tcard:hover, .shop-card:hover, .qtile:hover { border-color: var(-
 /* 粗 14px（用量条，里面可以放字） */
 .usage-bar { height: 14px; }
 .hb-bar { border-radius: var(--r-pill); }
+
+/* ---------- 表单：必填星号 · 校验没过的红框（js/core/required-marks.js） ---------- */
+.req-star { margin-left: 2px; color: var(--out); font-style: normal; font-weight: 700; }
+input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="true"], .ssel:has(> [aria-invalid="true"]) { border-color: var(--out); box-shadow: 0 0 0 1px var(--out); }

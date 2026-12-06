@@ -8,6 +8,7 @@ import { renderAllList } from "./bills/all-views.js";
 import { initCompactFilters, watchStick } from "../shared/compact-filters.js";
 import { initFiltersWide } from "./core/filters-wide.js";
 import { initFiltersSheet } from "./core/filters-sheet.js";
+import { initRequiredMarks } from "./core/required-marks.js";
 import { initFpopChips } from "./core/fpop-chips.js";
 import { initProgressA11y } from "./core/progress-a11y.js";
 import { miniBarEl } from "./minibar.js";
@@ -68,6 +69,7 @@ initCompactFilters({ root: main, ui: uiKind });
 initFiltersWide();   // 宽屏：常用筛选留在行上、其余收进「更多筛选」；宽屏和窄屏都把已筛选条件显示成标签（js/core/filters-wide.js）
 initProgressA11y();
 initFiltersSheet();   // 手机：筛选面板变底部弹窗（遮罩 + 「完成」按钮，js/core/filters-sheet.js）
+initRequiredMarks();   // 必填项：红星号 + aria-required / aria-invalid（js/core/required-marks.js）
 initFpopChips();   // 页头「筛选」按钮的页面：已筛选条件的标签行（js/core/fpop-chips.js）
 miniBarEl();
    // 手机上滚动后固定的站名窄条（js/minibar.js）
