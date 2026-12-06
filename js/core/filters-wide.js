@@ -11,10 +11,10 @@ const PIN = 3;   // 留在行上的筛选个数
 const mq = window.matchMedia("(min-width: 1100px)");
 let keepOpen = 0;   // 在「更多筛选」里改了条件：页面随后整页重画，新的浮层保持打开
 
-const isSort = (s) => /sort|order/i.test(s.id || s.name || "") || s.hasAttribute("data-nocount");
-const isChanged = (s) => (s.hasAttribute("data-default") ? s.value !== s.dataset.default : s.selectedIndex > 0);
-const defVal = (s) => (s.hasAttribute("data-default") ? s.dataset.default : s.options[0]?.value ?? "");
-const fire = (el, type) => el.dispatchEvent(new Event(type, { bubbles: true }));
+export const isSort = (s) => /sort|order/i.test(s.id || s.name || "") || s.hasAttribute("data-nocount");
+export const isChanged = (s) => (s.hasAttribute("data-default") ? s.value !== s.dataset.default : s.selectedIndex > 0);
+export const defVal = (s) => (s.hasAttribute("data-default") ? s.dataset.default : s.options[0]?.value ?? "");
+export const fire = (el, type) => el.dispatchEvent(new Event(type, { bubbles: true }));
 
 /** 一个「筛选单元」= 一个下拉（可搜索的还带它的 .ssel）+ 紧跟的自定义起止框（.tb-field / .tb-dates） */
 function unitsOf(box) {
@@ -43,7 +43,7 @@ function addMore(tb) {
 /** 窄屏：把收进浮层的下拉放回原处 */
 function removeMore(tb) { tb.querySelectorAll(".fw-more").forEach((w) => w.replaceWith(...w.lastElementChild.children)); }
 
-const labelOf = (s) => {
+export const labelOf = (s) => {
   const txt = s.options[s.selectedIndex]?.text.trim() || "", pre = (s.getAttribute("aria-label") || "").replace(/^按|筛选$/g, "").trim();
   return pre && pre.length <= 6 && !txt.includes(pre) ? `${pre}：${txt}` : txt;
 };

@@ -2,6 +2,9 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在当月文件最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-05.10", title: { zh: "页头「筛选」的页面也显示「当前筛选」标签", en: "Pages with a Filter button in the header now show a Filtered-by row too" }, items: [
+    { k: "new", zh: "债务、账单概览、税务等页头带「筛选」按钮的页面：筛选之后，页头下面出现一行当前筛选标签，点标签去掉那一项，点「清除全部」一次清空，不用点开筛选才知道筛了什么。", en: "On pages with a Filter button in the header (debts, bills overview, tax…), a row of tags now appears under the header after you filter. Tap a tag to drop that filter, or Clear all to reset." },
+  ] },
   { v: "2026-12-05.9", title: { zh: "收尾整理：清掉不用的样式，小节标题字号统一", en: "Final tidy-up: unused styles removed, section title size unified" }, items: [
     { k: "better", zh: "清掉了几处已经没人用的旧样式和重复规则；小节、弹窗的标题用同一个字号。页面外观基本不变，只是更干净。", en: "Removed some unused old styles and duplicate rules, and section and pop-up titles share one size. Pages look about the same, just cleaner." },
   ] },

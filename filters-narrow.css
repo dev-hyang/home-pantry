@@ -10,7 +10,12 @@
 .fs-back { position: fixed; inset: 0; z-index: var(--z-sheet-back); background: var(--sheet-shade, rgba(0, 0, 0, .4)); }
 .fs-back[hidden] { display: none; }
 
+/* 「筛选」按钮在页头的页面（filterPop）：已筛选的条件另起一行标签，放在页头下面（js/core/fpop-chips.js） */
+.fp-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 12px; }
+
 @media (max-width: 1099px) {
+  .fp-chips { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+  .fp-chips::-webkit-scrollbar { display: none; }
   /* ── 眼睛：筛选条最右端，只留图标 ── */
   #main .toolbar .tb-eye { flex: none; margin: 0; min-height: 0; padding: 0; border: 0; }
   #main .toolbar .tb-eye .tb-eye-t { display: none; }
