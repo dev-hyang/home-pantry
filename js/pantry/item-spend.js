@@ -5,6 +5,7 @@ import { Store } from "../core/store.js";
 import { cached } from "../core/spend-data.js";
 import { esc, fmt, fmtDate } from "../core/util.js";
 import { t } from "../core/i18n.js";
+import { href } from "../core/router.js";
 import { spendSummary, unitPrice } from "./item-spend-lib.js";
 
 const LIMIT = 200, SHOWN = 8;
@@ -23,7 +24,7 @@ function rowHTML(p) {
   const up = Number(p.quantity) === 1 ? null : unitPrice(p), neg = Number(p.amount) < 0;   // 数量 1：单价就是金额，不重复
   const qty = p.quantity != null && Number(p.quantity) > 0 ? `${fmt(Number(p.quantity))}${p.unit ? ` ${esc(t(p.unit))}` : ""}` : "";
   return `<li class="isp-row${neg ? " is-refund" : ""}"><span class="isp-when">${esc(fmtDate(p.purchased_at))}</span>
-    <span class="isp-what">${p.store ? esc(p.store) : `<span class="muted">${esc(t("没记商店"))}</span>`}${neg ? ` <span class="ui-badge" data-tone="neutral" data-size="sm">${esc(t("退款"))}</span>` : ""}</span>
+    <span class="isp-what"><a class="isp-link" href="${esc(`${href("bills", "spend")}?form=${encodeURIComponent(p.id)}`)}" aria-label="${esc(t("查看这笔花费：{s} {d}", { s: p.store || t("没记商店"), d: fmtDate(p.purchased_at) }))}">${p.store ? esc(p.store) : `<span class="muted">${esc(t("没记商店"))}</span>`}</a>${neg ? ` <span class="ui-badge" data-tone="neutral" data-size="sm">${esc(t("退款"))}</span>` : ""}</span>
     <span class="isp-qty num">${qty}</span>
     <span class="isp-amt num"><b>${p.amount == null ? "—" : esc(cash(Number(p.amount), p.currency))}</b>${up != null ? `<small class="muted">${esc(t("单价 {p}", { p: cash(up, p.currency) }))}</small>` : ""}</span></li>`;
 }

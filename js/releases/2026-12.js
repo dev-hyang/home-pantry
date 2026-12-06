@@ -2,6 +2,10 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在当月文件最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-06.11", title: { zh: "电脑上物品 / 信用卡详情不再留空，关联花费可点开", en: "Item and card pages fill the wide screen; spending rows open" }, items: [
+    { k: "better", zh: "电脑宽屏下，物品详情和信用卡 / 账户详情改成「左边长内容、右边窄栏」：数量、备注、还款这些短卡放右边，不再一边高一边矮、空出一大块。手机不变。", en: "On wide screens, item and card pages now have a main column plus a side column for short cards, so there are no big empty gaps. Phones are unchanged." },
+    { k: "new", zh: "物品详情的「关联花费」每一行都能点开，直接看到、修改那一笔花费。", en: "Each row in an item's Spending section opens that spending record." },
+  ] },
   { v: "2026-12-06.10", title: { zh: "关掉提醒的物品，库存状态也如实显示", en: "Items with reminders off now show their real stock status" }, items: [
     { k: "fix", zh: "设成「不提醒」的物品，用完了就显示「缺货」，不会再显示「充足」；旁边多一个「🔕 不提醒」小标签。", en: "An item with reminders off now shows Out of stock when it runs out, not In stock, with a small 🔕 No reminders tag beside it." },
     { k: "better", zh: "「不提醒」只管要不要提醒你：不进补货提醒、不被一键加入采购，但库存数字和缺货统计照实算。", en: "No reminders only controls whether you get alerted: no restock alerts or one-tap shopping, while stock counts stay accurate." },

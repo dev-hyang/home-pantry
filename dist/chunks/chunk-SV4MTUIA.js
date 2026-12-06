@@ -1,0 +1,1 @@
+function e({main:t,side:a,order:o}){let s=0,i=d=>{let l=o?.[s++]??s;return d?`<div class="ds-slot" style="--o:${l}">${d}</div>`:""};return`<div class="detail-split"><div class="ds-main">${t.map(i).join("")}</div><aside class="ds-side">${a.map(i).join("")}</aside></div>`}export{e as a};

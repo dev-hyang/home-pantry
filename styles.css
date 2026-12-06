@@ -4881,6 +4881,12 @@ a.tax-sum { display: flex; align-items: center; gap: 10px; justify-content: spac
 .item-spend .isp-kpis dd { margin: 2px 0 0; font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .item-spend .isp-list { list-style: none; margin: 0; padding: 0; }
 .item-spend .isp-row { display: grid; grid-template-columns: 7.5em minmax(0, 1fr) 6em 7.5em; gap: 4px 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line-soft, var(--line)); font-size: 14px; }
+.item-spend .isp-row { position: relative; }
+.item-spend .isp-link { color: inherit; text-decoration: none; }
+.item-spend .isp-link::after { content: ""; position: absolute; inset: 0; }   /* 整行可点（点按区域 ≥ 44px） */
+.item-spend .isp-row:hover { background: var(--surface-2); }
+.item-spend .isp-row:has(.isp-link:focus-visible) { outline: 2px solid var(--focus, var(--pine)); outline-offset: -2px; border-radius: 6px; }
+.item-spend .isp-link:hover .isp-store-name, .item-spend .isp-link:hover { text-decoration: underline; }
 .item-spend .isp-when { color: var(--muted); font-size: 13px; }
 .item-spend .isp-what { overflow-wrap: anywhere; }
 .item-spend .isp-qty { color: var(--muted); text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -4895,6 +4901,19 @@ a.tax-sum { display: flex; align-items: center; gap: 10px; justify-content: spac
   .item-spend .isp-row { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "what amt" "when qty"; }
   .item-spend .isp-what { grid-area: what; } .item-spend .isp-amt { grid-area: amt; } .item-spend .isp-when { grid-area: when; } .item-spend .isp-qty { grid-area: qty; }
 }
+
+/* 详情页主栏 + 侧栏（js/core/detail-split.js）：手机 / 窄屏单列，按 --o 排次序；≥1100px 左主栏 + 右侧栏（吸顶），两列各排各的不留空 */
+.detail-split { display: grid; gap: 14px; min-width: 0; }
+.detail-split > .ds-main, .detail-split > .ds-side { display: contents; }
+.detail-split .ds-slot { order: var(--o, 0); min-width: 0; }
+.detail-split .ds-slot > .panel { margin: 0; }
+@media (min-width: 1100px) {
+  .detail-split { grid-template-columns: minmax(0, 1fr) minmax(300px, 360px); align-items: start; gap: 16px; }
+  .detail-split > .ds-main, .detail-split > .ds-side { display: grid; gap: 14px; min-width: 0; align-content: start; }
+  .detail-split > .ds-side { position: sticky; top: calc(var(--topbar-h) + 16px); }
+  .detail-split .ds-slot { order: 0; }
+}
+@media (min-width: 1500px) { .detail-split .ds-main .fact-grid.one { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; } }
 
 /* 录入购物：截图遮盖（全屏层，拖框涂黑） */
 .scan-thumbbox { display: grid; gap: 6px; justify-items: stretch; width: 84px; }

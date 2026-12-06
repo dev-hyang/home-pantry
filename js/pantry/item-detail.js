@@ -19,6 +19,7 @@ import { ownerKey, ownerName, showOwner } from "./owner.js";
 import { assetLabel, linkableAssets } from "./item-form-common.js";
 import { stockLogPanel } from "./item-stock-log.js";
 import { itemSpendPanel } from "./item-spend.js";
+import { splitLayout } from "../core/detail-split.js";
 import { seqHTML, seqLoad, seqNav } from "../../shared/ui-seq.js";
 
 /* 上一件 / 下一件：顺序是从库存清单进来那一刻存的快照（route.js 存的，inv-seq.js 算的）；跳转在 route.js 里统一绑定（replace，不增加历史记录，退出一次就回到清单） */
@@ -58,15 +59,14 @@ export function viewItemDetail(it, ctx) {
     { label: t("删除"), action: "item-delete", danger: true }], { label: `${it.name} · ${t("更多操作")}` });
   const SECS = [{ id: "basic", icon: "🏷️", name: "基本信息", body: basicFacts(it, ctx.spaceInfo) }, { id: "qty", icon: "📦", name: gear ? "数量" : "数量与提醒", body: qtyFacts(it) },
     { id: "notes", icon: "📝", name: "备注", body: it.notes ? `<p class="pre" style="margin:0">${esc(it.notes)}</p>` : `<p class="muted prof-empty">${t("未填")}</p>` }];
-  const cards = SECS.map((s) => `<section class="panel prof-card" aria-labelledby="idc-${s.id}"><header class="prof-head"><span class="mi" aria-hidden="true">${s.icon}</span><div class="prof-t"><h3 id="idc-${s.id}">${t(s.name)}</h3></div>
-      <a class="ui-btn prof-edit" data-size="sm" data-tone="ghost" href="${base}?edit=${s.id}" aria-label="${esc(t("编辑 {name}", { name: t(s.name) }))}">${t("编辑")}</a></header>${s.body}</section>`).join("");
+  const card = (s) => `<section class="panel prof-card" aria-labelledby="idc-${s.id}"><header class="prof-head"><span class="mi" aria-hidden="true">${s.icon}</span><div class="prof-t"><h3 id="idc-${s.id}">${t(s.name)}</h3></div>
+      <a class="ui-btn prof-edit" data-size="sm" data-tone="ghost" href="${base}?edit=${s.id}" aria-label="${esc(t("编辑 {name}", { name: t(s.name) }))}">${t("编辑")}</a></header>${s.body}</section>`;
+  const [basic, qty, notes] = SECS.map(card);
   const nav = seqNav(seqLoad("item"), it.id, (x) => state.items.some((i) => i.id === x)), labels = nav ? SEQ_LABELS() : null;
   return `<section class="section">
     ${crumbNav([...ctx.crumbBase, { label: it.name, icon: c.icon }])}
     <div class="panel item-head"><div class="ih-top"><div class="ih-main"><div class="ih-id"><span class="mi" aria-hidden="true">${c.icon || "📦"}</span><h2 class="ih-name">${esc(it.name)}</h2></div>${flags ? `<span class="ih-flags">${flags}</span>` : ""}</div><div class="ih-acts">${seqHTML(nav, labels, "card", itemHash)}${menu}</div></div></div>
-    <div class="prof-grid bill-detail-grid">${cards}</div>${seqHTML(nav, labels, "bar", itemHash)}
-    ${gear ? "" : stockLogPanel(e || it)}
-    ${itemSpendPanel(it)}
+    ${splitLayout({ main: [basic, gear ? "" : stockLogPanel(e || it), itemSpendPanel(it)], side: [qty, notes], order: [1, 4, 5, 2, 3] })}${seqHTML(nav, labels, "bar", itemHash)}
     ${stampText(it) ? `<p class="record-meta">${esc(stampText(it))}${Store.mode === "cloud" && memberName(it.updated_by) ? `（${esc(memberName(it.updated_by))}）` : ""}</p>` : ""}
   </section>`;
 }

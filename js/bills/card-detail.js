@@ -8,6 +8,7 @@ import { acctLabel } from "./card-picker.js";
 import { moreMenu } from "../core/more-menu.js";
 import { state } from "../core/state.js";
 import { balancePanel } from "./net-worth-panel.js";
+import { splitLayout } from "../core/detail-split.js";
 import { D } from "./card-common.js";
 
 export const CARD_SECS = [
@@ -59,13 +60,15 @@ export function cardDetailPage(c, ro, deleteHtml = "") {
     { label: active ? t("停用") : t("启用"), action: active ? "card-deact" : "card-react", data: { id: c.id }, first: true },
     { label: t("复制"), href: `${cardHref("new")}&copy=${encodeURIComponent(c.id)}` },
     { label: t("删除"), action: "card-del", data: { id: c.id }, danger: true }], { label: `${c.name} · ${t("更多操作")}` });
-  const cards = CARD_SECS.filter((s) => !s.kinds || s.kinds.includes(c.kind)).map((s) => `<section class="panel prof-card" aria-labelledby="cdc-${s.id}"><header class="prof-head"><span class="mi" aria-hidden="true">${s.icon}</span><div class="prof-t"><h3 id="cdc-${s.id}">${t(s.name(bank))}</h3></div>
-      ${ro ? "" : `<a class="ui-btn prof-edit" data-size="sm" data-tone="ghost" href="${base}&edit=${s.id}" aria-label="${esc(t("编辑 {name}", { name: t(s.name(bank)) }))}">${t("编辑")}</a>`}</header>${body(c, s.id)}</section>`).join("");
+  const cardOf = Object.fromEntries(CARD_SECS.filter((s) => !s.kinds || s.kinds.includes(c.kind)).map((s) => [s.id, `<section class="panel prof-card" aria-labelledby="cdc-${s.id}"><header class="prof-head"><span class="mi" aria-hidden="true">${s.icon}</span><div class="prof-t"><h3 id="cdc-${s.id}">${t(s.name(bank))}</h3></div>
+      ${ro ? "" : `<a class="ui-btn prof-edit" data-size="sm" data-tone="ghost" href="${base}&edit=${s.id}" aria-label="${esc(t("编辑 {name}", { name: t(s.name(bank)) }))}">${t("编辑")}</a>`}</header>${body(c, s.id)}</section>`]));
+  const bal = c && !ro ? `<div class="nw-card-bal">${balancePanel(c, { open: true })}</div>` : "";
+  /* 电脑：左主栏（这张卡 / 返现规则 / 报销额度 / 余额），右侧栏（还款 / 开卡奖励 / 备注）；手机单列，次序和以前一样 */
+  const split = splitLayout({ main: [cardOf.basic, cardOf.rewards, cardOf.credits, bal], side: [cardOf.repay, cardOf.bonus, cardOf.notes], order: [1, 3, 5, 7, 2, 4, 6] });
   return `<section class="section">
     ${ro ? `<p class="muted" style="margin:0 0 10px;font-size:13px">${t("只读：家主开放财务权限后才能修改")}</p>` : ""}
     ${deleteHtml}
     <div class="panel item-head"><div class="ih-top"><div class="ih-main"><div class="ih-id"><span class="mi" aria-hidden="true">${K[1]}</span><h2 class="ih-name">${esc(c.name)}</h2></div>${active ? "" : `<span class="ih-flags"><span class="ui-badge" data-size="sm">${t("已停用")}</span></span>`}</div>${menu}</div></div>
-    <div class="prof-grid bill-detail-grid">${cards}</div>
-    ${c && !ro ? `<div class="nw-card-bal">${balancePanel(c, { open: true })}</div>` : ""}
+    ${split}
   </section>`;
 }
