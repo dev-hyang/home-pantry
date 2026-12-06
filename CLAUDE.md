@@ -32,5 +32,5 @@
 
 ## 位置只认 place_id（2026-12-06）
 - 物品 / 设备的位置以 `place_id`（房间 / 点位）为准：显示、筛选、搜索一律用 `core/place-text.js` 的 `placeText(it)` / `locKey(it)` / `locRoom(it)`，**不要直接读 `it.location` 文字**（改名、换楼层、换语言都不会更新它）。
-- `location` 文字只是写入时的快照，另外给「还没有房间清单的房产」兜底；有房间清单的房产，新建 / 导入的物品都要带 `place_id`（不要再只写分类默认位置文字）。
+- 2026-12-06.8 起代码不再读写 `items.location` / `assets.location`（`ITEM_FIELDS` / `ASSET_FIELDS` 已去掉，没有文字兜底）；没选房间就是没有位置。新建 / 导入的物品要位置就带 `place_id`。列待 DROP COLUMN。
 - 体检：`supabase/queries_location_audit.sql`（text_only 应为 0）；要把旧快照对齐成现在的名字，用 `scripts/gen-data-location-sync.mjs` 生成迁移（参考 `data_2026-12-06_location_sync.sql`）。
