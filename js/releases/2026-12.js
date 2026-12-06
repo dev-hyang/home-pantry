@@ -2,6 +2,9 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在当月文件最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-05.9", title: { zh: "收尾整理：清掉不用的样式，小节标题字号统一", en: "Final tidy-up: unused styles removed, section title size unified" }, items: [
+    { k: "better", zh: "清掉了几处已经没人用的旧样式和重复规则；小节、弹窗的标题用同一个字号。页面外观基本不变，只是更干净。", en: "Removed some unused old styles and duplicate rules, and section and pop-up titles share one size. Pages look about the same, just cleaner." },
+  ] },
   { v: "2026-12-05.8", title: { zh: "标签和卡片大数字统一：全站同一种徽标，同一个数字大小", en: "One badge style and one big-number size across the app" }, items: [
     { k: "better", zh: "全站的状态标签（待缴、已缴、逾期、告急……）和各种小标签都换成同一种徽标：大小、颜色、圆角一致，深色模式下也更清楚。", en: "All status labels (due, paid, overdue, low…) and small tags now use one badge style, with the same size, colours and corners, and read better in dark mode." },
     { k: "better", zh: "卡片和汇总里的大数字（总额、数量、合计）统一成同一个字号，不再一处 20、一处 26。", en: "The big numbers on cards and summaries (totals, counts) share one size instead of mixing 20 and 26." },

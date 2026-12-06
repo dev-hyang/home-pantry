@@ -25,6 +25,7 @@
   --line-soft: color-mix(in srgb, var(--line) 70%, transparent);   /* 面板边框：比分隔线再淡一点（2026-11 轻量化） */
   /* ── 设计刻度（2026-12-05.3 起）：新样式只许用这些，不再写字面值 ── */
   --page-w: 920px;                        /* 内容列最大宽度 */
+  --fs-h3: 17px;                          /* 小节 / 弹窗标题 */
   --fs-num: 24px;                         /* 卡片里的大数字（原来 20 / 26 混用） */
   --r-pill: 999px;                        /* 药丸 / 圆形徽标（原来 99px 和 999px 混写） */
   --fs-xs: 12px; --fs-sm: 13px; --fs-md: 14px; --fs-base: 15px; --fs-lg: 16px;   /* 字号刻度，不用半像素 */
@@ -1017,7 +1018,7 @@ html.force-phone .today-layout { grid-template-columns: 1fr; }   /* 桌面预览
 /* 可折叠的一块：summary 整行可点（≥ 44px），h3 当标题，右边计数和 › */
 .tsec > summary { list-style: none; display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; border-radius: 10px; padding: 0 2px; margin-bottom: 6px; }
 .tsec > summary::-webkit-details-marker { display: none; }
-.tsec > summary h3 { margin: 0; font-size: 17px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+.tsec > summary h3 { margin: 0; font-size: var(--fs-h3); font-weight: 600; display: flex; align-items: center; gap: 6px; }
 .tsec > summary h3 .ai-ico { margin: 0; vertical-align: 0; }
 .tsec > summary .tchev { margin-left: auto; color: var(--muted); font-size: 20px; line-height: 1; transition: transform .15s ease; }
 .tsec[open] > summary .tchev { transform: rotate(90deg); }
@@ -1467,7 +1468,6 @@ input.af-guess, select.af-guess, textarea.af-guess { background: var(--low-bg); 
 
 /* 路径（面包屑）固定：子页往下滑时，“‹ 账单 / 花费 / 明细”一直在顶栏下面，随时能回上一层；--eco-h 是顶栏高度（shared/compact-filters.js 的 watchStick 量出来） */
 .crumb { position: sticky; top: calc(var(--eco-h, 0px) + env(safe-area-inset-top, 0px)); z-index: var(--z-crumb); margin: -6px -20px 12px; padding: 6px 20px; background: var(--bg); border-bottom: 1px solid var(--line); }
-.crumb > :first-child { margin-left: -5px; }
 @media (max-width: 640px) { .crumb { margin-left: -14px; margin-right: -14px; padding-left: 14px; padding-right: 14px; } }
 @media print { .crumb { position: static; } }
 /* 明细页：筛选条（当前筛选标签 + 搜索 / 筛选按钮）一起固定在路径条下面 */
@@ -3192,9 +3192,6 @@ textarea[data-autosize]{resize:none;transition:height .08s ease-out}
 }
 
 /* ── 库存 · 物品视图（2026-11-14）：每件一行；点行编辑，行里直接改数量 / 单位，🔔 一键不提醒 ── */
-.inv-seg { display: inline-flex; gap: 0; border: 1px solid var(--line); border-radius: var(--r-pill); overflow: hidden; background: var(--surface); }
-.inv-seg .seg-btn { min-height: 36px; padding: 4px 14px; border: 0; background: transparent; color: var(--muted); font-size: 13px; font-weight: 600; cursor: pointer; }
-.inv-seg .seg-btn[aria-pressed="true"] { background: var(--pine); color: var(--surface); }
 .inv-sec > summary .inv-sec-add { min-width: 44px; min-height: 40px; font-size: 18px; }
 .inv-list { list-style: none; margin: 0; padding: 0; }
 .inv-row { display: grid; grid-template-columns: 4px minmax(0, 1fr) auto; align-items: center; gap: 6px 12px; padding: 8px 6px 8px 0; cursor: pointer; background: var(--surface); }
@@ -3276,7 +3273,7 @@ textarea[data-autosize]{resize:none;transition:height .08s ease-out}
 .ask-dlg { width: min(560px, calc(100vw - 32px)); max-height: min(80vh, 720px); padding: 0; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); color: var(--ink); box-shadow: var(--shadow-modal); }
 .ask-dlg::backdrop { background: var(--sheet-shade); }
 .ask-form { display: flex; flex-direction: column; max-height: inherit; padding: 16px 18px; box-sizing: border-box; }
-.ask-form h3 { margin: 0 0 2px; font-size: 17px; }
+.ask-form h3 { margin: 0 0 2px; font-size: var(--fs-h3); }
 .ask-tip { margin: 0 0 10px; font-size: 13px; }
 .ask-list { list-style: none; margin: 0; padding: 0; overflow-y: auto; flex: 1 1 auto; min-height: 0; border-top: 1px solid var(--line-soft); }
 .ask-item { display: grid; grid-template-columns: auto minmax(0, 1fr) 76px 96px; align-items: center; gap: 8px; padding: 6px 0; }
@@ -4076,7 +4073,7 @@ details.act-more > summary.ui-btn[data-size="sm"]:has(> .dots3), details.act-mor
 .dev-name-in { box-sizing: border-box; width: 100%; min-height: 40px; font-size: 15px; font-weight: 600; }
 .fam-sheet-back { position: fixed; inset: 0; background: var(--sheet-shade); z-index: var(--z-sheet-back); }
 .fam-sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: var(--z-sheet); max-width: 560px; margin: 0 auto; background: var(--surface); border-radius: var(--sheet-r) var(--sheet-r) 0 0; padding: 16px 18px calc(16px + env(safe-area-inset-bottom, 0px)); box-shadow: var(--sheet-shadow); max-height: 88vh; display: flex; flex-direction: column; gap: 10px; }
-.fam-sheet h3 { margin: 0; font-size: 17px; overflow-wrap: anywhere; }
+.fam-sheet h3 { margin: 0; font-size: var(--fs-h3); overflow-wrap: anywhere; }
 .fam-sheet-list { display: grid; gap: 6px; overflow-y: auto; min-height: 0; }
 .fam-sheet-row { width: 100%; border: 1px solid var(--line); background: var(--surface); }   /* 底部弹窗里的选项带一圈边框（点按区更清楚）；其余在 .ui-opt */
 .fam-sheet-row:hover { border-color: var(--pine); } .fam-sheet-row.is-cur { border-color: var(--pine); }
