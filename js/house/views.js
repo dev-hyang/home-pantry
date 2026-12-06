@@ -58,7 +58,7 @@ export function templateItems(keys) {
   const p = state.houseProfile, recs = H().recommendSupplies(p);
   return recs.filter((r) => keys.includes(`${r.category}|${r.name}`)).map((r) => ({
     name: t(r.name), category: r.category, subcategory: r.sub || null, unit: t(r.unit), quantity: r.qty, min_quantity: r.min || 0,
-    location: r.loc || null, expiry_date: null, lead_days: 14, avg_daily_use: r.avg_daily_use, notes: r.note ? t(r.note) : null,
+    expiry_date: null, lead_days: 14, avg_daily_use: r.avg_daily_use, notes: r.note ? t(r.note) : null,
   }));
 }
 houseHooks.PROFILE_SECTIONS = PROFILE_SECTIONS;

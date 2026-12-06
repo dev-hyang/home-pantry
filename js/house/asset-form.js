@@ -143,8 +143,7 @@ export function viewAssetForm() {
   // 召回换新：?replaces=<旧id> 带入名称、类型、位置、品牌；保存后旧机标成已更换
   const rep = !a && r.q.get("replaces") ? replaceDefaults(r.q.get("replaces")) : null;
   const v = a || rep?.v || {
-    kind: baseT?.kind || "equipment", type: baseT?.id || (fromItem ? "other_equipment" : "water_heater"), name: fromItem ? fromItem.name : tplType ? t(tplType.name) : "", location: fromItem?.location || "",
-    expected_life_years: baseT?.life ?? "", service_interval_months: baseT?.interval ?? "", owner: "self", notes: fromItem?.notes || "",
+    kind: baseT?.kind || "equipment", type: baseT?.id || (fromItem ? "other_equipment" : "water_heater"), name: fromItem ? fromItem.name : tplType ? t(tplType.name) : "",    expected_life_years: baseT?.life ?? "", service_interval_months: baseT?.interval ?? "", owner: "self", notes: fromItem?.notes || "",
   };
   const tool = v.kind === "tool", veh = v.kind === "vehicle";
   // 面包屑根：进来之前的页面（注意事项 / 房屋…），没有就回设备档案或车辆列表

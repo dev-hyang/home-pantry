@@ -25,7 +25,7 @@ export function buildAsset(card, rows, existing, { label, at, propertyId }) {
   const set = Object.fromEntries(rows.filter((r) => r.field !== "notes").map((r) => [r.field, r.next]));
   const notes = rows.some((r) => r.field === "notes") ? noteLine(card, label, existing?.notes) : existing?.notes ?? null;
   if (existing) return { ...existing, ...set, notes };
-  return { kind: "equipment", type: card.type, name: (card.name || at?.name || card.type).slice(0, 60), property_id: propertyId, location: null, brand: null, model: null, serial: null, manufacture_year: null,
+  return { kind: "equipment", type: card.type, name: (card.name || at?.name || card.type).slice(0, 60), property_id: propertyId, brand: null, model: null, serial: null, manufacture_year: null,
     expected_life_years: at?.life ?? null, service_interval_months: at?.interval ?? null, owner: "self", ...set, notes };
 }
 

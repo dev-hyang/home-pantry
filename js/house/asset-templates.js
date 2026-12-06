@@ -51,7 +51,7 @@ export function viewAssetTemplate() {
 /** 勾选的模板 → 设备行（名称和备注按当前语言写入） */
 export function assetTemplateItems(ids) {
   return H().recommendAssets(state.houseProfile).filter((r) => ids.includes(r.id)).map((r) => ({
-    kind: r.kind, type: r.id, name: t(r.name), location: null, brand: null, model: null, serial: null,
+    kind: r.kind, type: r.id, name: t(r.name), brand: null, model: null, serial: null,
     installed_on: null, manufacture_year: null, warranty_until: null, labor_warranty_until: null,
     expected_life_years: r.life, service_interval_months: r.interval, purchase_price: null, replacement_cost_estimate: null,
     owner: r.kind === "equipment" ? r.owner : null, notes: r.tip ? t(r.tip) : null,

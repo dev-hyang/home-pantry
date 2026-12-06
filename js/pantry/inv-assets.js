@@ -17,7 +17,7 @@ import { SERVICE_BADGE, isFixture } from "../house/asset-common.js";
 export const mirrorAssets = () => (state.assetsEnriched || []).filter((a) => a.kind !== "vehicle" && !a.retired && !isFixture(a));
 const filtered = (f) => (f.cat === "all" && f.status === "all" && !f.locs?.length);
 /** 搜索：名称、品牌、型号、位置；有多套房产时也能搜房产名（输入「Gardenia」找这套房产的设备） */
-const searchText = (a) => `${assetName(a)}${a.brand || ""}${a.model || ""}${a.location || ""}${placeText(a)}${multiProperty() ? propertyName(a.property_id) : ""}`.toLowerCase();
+const searchText = (a) => `${assetName(a)}${a.brand || ""}${a.model || ""}${placeText(a)}${multiProperty() ? propertyName(a.property_id) : ""}`.toLowerCase();
 
 /** 名称和某台设备一样或互相包含（台面微波炉 ↔ 微波炉）：手动加耐用品时提醒「设备档案里已经有了」，不重复记（只提醒，不拦着） */
 export function similarAssets(name, limit = 1) {

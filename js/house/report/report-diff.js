@@ -42,7 +42,7 @@ const locKeys = (s) => new Set(LOC.filter((ws) => ws.some((w) => String(s || "")
 const sharesLoc = (a, b) => { const k = locKeys(a); return [...k].some((w) => locKeys(b).has(w)); };
 export const locDiffers = (report, cur) => { if (!report) return false; if (!cur) return true; const a = locKeys(report), b = locKeys(cur); return !(a.size && [...a].some((k) => b.has(k))) && !same(report, cur); };
 const FIELDS = ["brand", "model", "serial", "manufacture_year"];
-/** 设备部分：返回 [{ key, assetId, isNew, type, name, rows:[{id,field,cur,next,kind,page}], issue, detail, loc, page }]；没有任何要改的设备不出现 */
+/** 设备部分（assets 里每台的 location = 现在的位置文字，调用方用 placeText 算好传进来）：返回 [{ key, assetId, isNew, type, name, rows:[{id,field,cur,next,kind,page}], issue, detail, loc, page }]；没有任何要改的设备不出现 */
 export function diffAssets(f, assets, { retired = () => false, fixtures = new Set(), types = [] } = {}) {
   const out = [], typeName = (id) => types.find((x) => x.id === id)?.name;
   f.equipment.forEach((x, i) => {

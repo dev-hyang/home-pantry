@@ -57,7 +57,7 @@ const matchAsset = (a, f) => {
   if (f.warranty !== "all" && a.warranty !== f.warranty) return false;
   if (f.service === "attention" ? !(a.recallSt || a.followUp || a.service === "overdue" || a.service === "due") : f.service === "recall" ? !a.recallSt : f.service !== "all" && a.service !== f.service) return false;
   const q = f.q.trim().toLowerCase();
-  return !q || [assetName(a), a.brand, a.model, a.location, placeText(a), assetTypeLabel(a)].filter(Boolean).some((x) => String(x).toLowerCase().includes(q));
+  return !q || [assetName(a), a.brand, a.model, placeText(a), assetTypeLabel(a)].filter(Boolean).some((x) => String(x).toLowerCase().includes(q));
 };
 /** 当前房产的筛选条件；选项里已经没有的值（换了房产、删了设备）按“全部”处理 */
 function assetFilterNow(list) {

@@ -4,6 +4,7 @@ import { esc, inSpace } from "../core/util.js";
 import { href } from "../core/router.js";
 import { openShopFor } from "../core/logic.js";
 import { t } from "../core/i18n.js";
+import { placeText } from "../core/place-text.js";
 import { H } from "./asset-common.js";
 
 /* ── 设备 ↔ 耗材：这类设备用到的耗材，对应 储藏 → 库存 → 汽车房屋消耗品 里的物品；没备的可一键按模板加进库存 ── */
@@ -12,7 +13,7 @@ const supplyTpl = (name, region) => [region, "na", "cn"].map((r) => (H().SUPPLIE
 export function supplyItem(name) {
   const r = supplyTpl(name, state.houseProfile?.region); if (!r) return null;
   return { name: t(r.name), category: r.category, subcategory: r.sub || null, unit: t(r.unit), quantity: r.qty, min_quantity: Math.min(r.min || 0, Math.max(0, r.qty - 1)),
-    location: r.loc || null, expiry_date: null, lead_days: 14, avg_daily_use: r.every ? Math.round((1 / r.every) * 1000) / 1000 : null, notes: r.note ? t(r.note) : null };
+    expiry_date: null, lead_days: 14, avg_daily_use: r.every ? Math.round((1 / r.every) * 1000) / 1000 : null, notes: r.note ? t(r.note) : null };
 }
 export function supplyRows(a) {
   const region = state.houseProfile?.region, mine = state.enriched.filter(inSpace("house"));
@@ -27,7 +28,7 @@ export function suppliesSection(a) {
   const rows = supplyRows(a);
   const li = ({ name, item }) => item
     ? `<li><span class="ui-badge ${STATUS[item.status].cls}">${t(STATUS[item.status].label)}</span>
-        <div class="grow"><a class="link-name" href="${href("item", item.id)}">${esc(item.name)}</a><small>${t("剩 {q} {u}", { q: Math.round(item.dqty * 100) / 100, u: t(item.du) })}${item.location ? ` · 📍${esc(t(item.location))}` : ""}</small></div>
+        <div class="grow"><a class="link-name" href="${href("item", item.id)}">${esc(item.name)}</a><small>${t("剩 {q} {u}", { q: Math.round(item.dqty * 100) / 100, u: t(item.du) })}${placeText(item) ? ` · 📍${esc(placeText(item))}` : ""}</small></div>
         ${openShopFor(item.id) ? `<span class="ui-badge b-ok">${t("已在清单")}</span>` : `<button type="button" class="ui-btn" data-size="sm" data-action="shop-add-item" data-id="${item.id}">${t("加入购物车")}</button>`}</li>`
     : `<li><span class="ui-badge">${t("还没备")}</span>
         <div class="grow"><b>${esc(t(name))}</b><small>${t("库存里还没有这项")}</small></div>

@@ -12,6 +12,7 @@ import { href } from "../core/router.js";
 import { isFixture, unitsText } from "./asset-common.js";
 import { lang, t } from "../core/i18n.js";
 import { propertyName } from "../core/alerts.js";
+import { placeText } from "../core/place-text.js";
 import { state } from "../core/state.js";
 import { MAX_IMAGES, PARTS, fx, region, vehQuick } from "./fix-common.js";
 
@@ -27,7 +28,7 @@ export function viewFix() {
   const pid = a?.property_id || state.propertyId, pn = pid ? propertyName(pid) : "";
   const crumb = crumbNav([...(isVehicle(a) ? houseCars() : houseProps()), ...(pn && !isVehicle(a) ? [{ href: `${href("house", "overview")}?prop=${pid}`, label: pn, icon: "🏠" }] : []),
     ...(isVehicle(a) ? [] : [{ href: `${href("house", "assets")}${pid ? `?prop=${pid}` : ""}`, label: t("设备保养") }]), ...(a ? [{ href: href("asset", a.id), label: assetName(a), icon: a.t?.icon || "⚙️" }] : []), { label: t("出了问题？"), icon: "🩺" }]);
-  const opt = (x) => `<option value="${esc(x.id)}" ${x.id === f.asset ? "selected" : ""}>${x.t?.icon || "⚙️"} ${esc(assetName(x))}${isFixture(x) && unitsText(x) ? `（${esc(unitsText(x, 2))}）` : x.location ? `（${esc(t(x.location))}）` : ""}</option>`;
+  const opt = (x) => `<option value="${esc(x.id)}" ${x.id === f.asset ? "selected" : ""}>${x.t?.icon || "⚙️"} ${esc(assetName(x))}${isFixture(x) && unitsText(x) ? `（${esc(unitsText(x, 2))}）` : placeText(x) ? `（${esc(placeText(x))}）` : ""}</option>`;
   const list = candidates();
   const info = a ? [a.t ? t(a.t.name) : "", [a.brand, a.model].filter(Boolean).join(" "), a.ageYears != null ? t("已用 {n} 年", { n: Math.floor(a.ageYears) }) : "", a.lastService ? t("上次保养 {d}", { d: String(a.lastService).slice(0, 10) }) : "", isFixture(a) ? unitsText(a) : ""].filter(Boolean).join(" · ") : "";
   const submit = ready && !blocked ? `<button type="submit" class="ui-btn" data-tone="primary" ${f.busy ? "disabled" : ""}>${aiIcon(16)} ${f.busy ? t("咩咩诊断中…") : f.result ? t("重新问") : t("问咩咩")}</button>` : "";

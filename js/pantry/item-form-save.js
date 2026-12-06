@@ -41,7 +41,7 @@ export async function saveItemForm(f, { silent = false } = {}) {
     unit: back ? origUnit : typedUnit, quantity: Math.round(val("quantity") * 100) / 100,
     min_quantity: remind ? Math.round((val("min_quantity") || 0) * 100) / 100 : 0,
     lead_days: remind ? Math.min(60, Math.max(0, Math.round(num(fe.lead_days.value, 3)))) : 0,
-    location: null, expiry_date: gear ? null : fe.expiry_date.value || null,
+    expiry_date: gear ? null : fe.expiry_date.value || null,
     avg_daily_use: gear ? null : val("avg_daily_use"),
     notes: fe.notes.value.trim() || null,
   };
@@ -56,7 +56,7 @@ export async function saveItemForm(f, { silent = false } = {}) {
   const btn = f.querySelector('button[type="submit"]');
   btn.disabled = true;
   try {
-    Object.assign(it, await readPlace(fe, raw));   // 房间 / 点位 → place_id + 位置文字；房间清单还没有就走旧下拉（选了“＋ 新位置…”会先建位置）
+    Object.assign(it, await readPlace(fe, raw));   // 房间 / 点位 → place_id
     const savedId = await Store.saveItem(it);
     if (fe.aliases && (savedId || it.id)) {   // 别名：整组替换（和名字本身一样的、空的去掉）
       const id = savedId || it.id, list = [...new Set(fe.aliases.value.split(/[,，、;；]/).map((x) => x.trim().slice(0, 60)).filter((x) => x && normName(x) !== normName(it.name)))];

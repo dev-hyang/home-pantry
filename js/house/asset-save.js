@@ -69,7 +69,7 @@ export async function saveAssetForm(f, { silent = false } = {}) {
   const btn = f.querySelector('button[type="submit"]');
   btn.disabled = true;
   try {
-    Object.assign(a, await readPlace(fe, state.assets.find((x) => x.id === a.id)));   // 房间 / 点位 → place_id + 位置文字；车辆和没有房间清单的房产走旧下拉
+    Object.assign(a, await readPlace(fe, state.assets.find((x) => x.id === a.id)));   // 房间 / 点位 → place_id
     const savedId = await Store.saveAsset(a);
     if (fe.replaces?.value) await finishReplace(fe.replaces.value, a.id || savedId);   // 召回换新：旧机标成已更换、退役
     if (silent) return true;

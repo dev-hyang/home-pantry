@@ -2,7 +2,7 @@
  *   · 选项来自 places 表（房屋资料 → 房间与存放位置）：选了哪套房产，就只列那套的房间；点位随房间变。
  *   · 这套房产 / 车辆还没有房间清单时：提示 +「＋ 新增房间」按钮（弹窗，place-quick-add.js）；房间 / 点位下拉最后一项也是「＋ 新增…」，不用离开表单。
  *   · 选了车辆又没有「车内」时自动建一个（后备箱、手套箱、座椅下……）。
- *   · 存的是 place_id（点位优先，没选点位就是房间）；location 文字同时写成「房间 · 点位」，旧页面、筛选、备份照样读得到。 */
+ * 存的是 place_id（点位优先，没选点位就是房间）；不再写 location 文字（2026-12-06.8）。 */
 import { esc, uid } from "../core/util.js";
 import { lang, t } from "../core/i18n.js";
 import { state } from "../core/state.js";
@@ -39,30 +39,24 @@ export function placeFields(v, { preset = "", fixedOwner = null, ownerPick = "" 
   const ownerSel = ownerPick && pickOpts.length > 1 ? `<label class="span-2">${t("放在哪里")}<select name="place_owner" data-nosearch>${pickOpts.map(([val, l]) => `<option value="${esc(val)}" ${cur === val ? "selected" : ""}>${esc(l)}</option>`).join("")}</select></label>`
     : fixedOwner || ownerPick || !showOwner() ? `<input type="hidden" name="place_owner" value="${esc(cur)}">`
     : `<label class="span-2">${t("放在哪里")}<select name="place_owner" data-nosearch><option value="">${t("全家共用")}</option>${ownerOptions().map(([val, l]) => `<option value="${esc(val)}" ${cur === val ? "selected" : ""}>${esc(l)}</option>`).join("")}</select></label>`;
-  const old = v.id && v.location && !v.place_id ? `<small class="muted">${t("现在的位置：{loc}（旧写法）。选一个房间 / 点位会替换它。", { loc: esc(v.location) })}</small>` : "";
   return `${ownerSel}<div class="span-2 place-picker" data-place-picker>
     <div class="place-rooms form-grid" ${hasRooms ? "" : "hidden"}>
       <label>${t("房间")}<select name="place_room" data-search data-cur="${esc(roomId)}">${formRooms(cur, roomId)}</select></label>
-      <label>${t("点位")}<select name="place_spot" data-search data-cur="${esc(spotId)}">${formSpots(roomId, spotId, cur)}</select></label>
-      ${old ? `<div class="span-2">${old}</div>` : ""}
-    </div>
+      <label>${t("点位")}<select name="place_spot" data-search data-cur="${esc(spotId)}">${formSpots(roomId, spotId, cur)}</select></label>    </div>
     <div class="place-norooms" ${hasRooms ? "hidden" : ""}><small class="muted place-note">${t("这一处还没有房间清单：先加一个房间，就能选房间和点位；也可以去 房屋资料 → 房间与存放位置 按房型一次生成。")}</small>
       <button type="button" class="ui-btn" data-size="sm" data-tone="soft" data-place-add-room>${t("＋ 新增房间")}</button></div>
   </div>`;
 }
 
-/** 保存表单时取位置：选了房间 / 点位就存 place_id 并把 location 写成文字；房间清单还没有就走旧的下拉；返回 { place_id, location } */
+/** 保存表单时取位置：点位优先，没选点位就是房间；清空了房间 = 没有位置；这一处还没有房间清单（只有「＋ 新增房间」按钮）时不改，保持原来的；返回 { place_id } */
 export async function readPlace(fe, it) {
   const box = fe.place_room?.closest("[data-place-picker]");
   const real = (v) => (v && !v.startsWith("__") ? v : "");   // 「＋ 新增…」只是动作，不是值
   const roomId = real(fe.place_room?.value), spotId = real(fe.place_spot?.value);
   const roomsMode = box && !box.querySelector(".place-rooms").hidden;
-  if (roomsMode && roomId) {
-    const p = places().find((x) => x.id === (spotId || roomId));
-    return { place_id: p?.id || null, location: p ? placePath(p, places(), false, (s) => s) : null };
-  }
-  if (roomsMode) return { place_id: null, location: it?.place_id ? null : it?.location || null };   // 清空了房间：原来有 place_id 的位置文字也清掉；旧文字位置保持不变
-  return { place_id: null, location: it?.location || null };   // 这一处还没有房间清单：不改位置（先去房屋资料生成）
+  if (!roomsMode) return { place_id: it?.place_id || null };
+  const p = roomId ? places().find((x) => x.id === (spotId || roomId)) : null;
+  return { place_id: p?.id || null };
 }
 
 /** 这辆车按模板还缺的区域 / 点位（按 key 比，用户改过名的不算缺；模板点位只能停用不能删，所以不会把删掉的补回来） */

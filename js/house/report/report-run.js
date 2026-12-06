@@ -8,6 +8,7 @@ import { houseDraft } from "../house-draft.js";
 import { isNewProp } from "../house-new.js";
 import { isRetired } from "../assets-logic.js";
 import { lang, t } from "../../core/i18n.js";
+import { placeText } from "../../core/place-text.js";
 import { pdfPages } from "./pdf-text.js";
 import { refresh } from "../../app/data.js";
 import { render } from "../../app/render.js";
@@ -25,7 +26,8 @@ export function reportCtx() {
   const M = H().MATERIALS, types = H().ASSET_TYPES.filter((x) => x.kind !== "vehicle" && (x.region === "both" || x.region === target()?.region));
   return { roofs: M.roof.map((x) => x.id), exteriors: M.exterior.map((x) => x.id), floorings: M.flooring.map((x) => x.id), features: profileFeatures(), types: types.map((x) => ({ id: x.id, name: x.en || x.name })) };
 }
-const mine = () => isNewProp() ? [] : (state.assets || []).filter((a) => a.kind !== "vehicle" && a.property_id === state.propertyId);
+/** 对比用的设备：location = 现在的位置文字（按 place_id 算） */
+const mine = () => isNewProp() ? [] : (state.assets || []).filter((a) => a.kind !== "vehicle" && a.property_id === state.propertyId).map((a) => ({ ...a, location: placeText(a) }));
 
 const say = (m) => { reportUi.busy = m; reportUi.error = ""; const el = document.querySelector(".rpt-page .af-status"); if (el) el.textContent = m; };
 const fail = (m) => { reportUi.busy = ""; reportUi.error = m; render(false); };

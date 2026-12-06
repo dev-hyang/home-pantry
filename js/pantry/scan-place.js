@@ -3,13 +3,12 @@
  *  · 默认值：这件东西上次放的地方（同名，记在本机）→ 当前查看的房产（没有就默认 / 自住的那套）+ 按分类猜的房间；猜不到留空。
  *  · 选「已有物品」的行：不能改，只在行下面灰字写「现放在：…」。
  *  · 只有一套房产又没有车时不显示「放在哪里」；这一处还没有房间清单就提示去房屋资料生成，新物品照旧用分类默认的位置文字。
- * 存的是 place_id（点位优先，没选点位就是房间）；location 文字同时写成「房间 · 点位」，和物品表单一致。交互在 scan-place-events.js。 */
+ * 存的是 place_id（点位优先，没选点位就是房间）；不再写 location 文字。交互在 scan-place-events.js。 */
 import { esc } from "../core/util.js";
 import { t } from "../core/i18n.js";
 import { state } from "../core/state.js";
 import { activeProperties } from "../core/lifecycle.js";
 import { defaultLocation } from "../core/storage-cond.js";
-import { placePath } from "../core/rooms-logic.js";
 import { visibleLocation } from "../core/place-text.js";
 import { ownerOptions } from "./owner.js";
 import { roomOptions, roomsOf, spotOptions } from "./place-picker.js";
@@ -57,10 +56,10 @@ export function syncPlace(row, x) {
   x.placeTouched = !!(room.dataset.touched || q("place_owner")?.dataset.touched);
 }
 
-/** 确认入库时读这一行的位置：选了房间 / 点位 → { place_id, location, property_id, owner_asset_id }；没选 → {}（新物品用分类默认的位置文字） */
+/** 确认入库时读这一行的位置：选了房间 / 点位 → { place_id, property_id, owner_asset_id }；没选 → {}（新物品没有位置） */
 export function readRowPlace(row) {
   const roomId = row.querySelector('[name="place_room"]')?.value || "", spotId = row.querySelector('[name="place_spot"]')?.value || "";
   if (!roomId) return {};
   const places = state.places || [], p = places.find((x) => x.id === (spotId || roomId)), room = places.find((x) => x.id === roomId) || p;
-  return p ? { place_id: p.id, location: placePath(p, places, false, (s) => s), property_id: room.property_id || null, owner_asset_id: room.asset_id || null } : {};
+  return p ? { place_id: p.id, property_id: room.property_id || null, owner_asset_id: room.asset_id || null } : {};
 }

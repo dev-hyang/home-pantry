@@ -17,10 +17,10 @@ export function seedDemo() {
     : { fresh: ["盒马", "美团买菜", "楼下菜市场"], frozen: ["山姆", "盒马"], dry: ["山姆", "京东"], drink: ["山姆", "京东"], daily: ["京东", "山姆"], baby: ["京东", "天猫"], health: ["京东"] };
   // price：每单位价格（人民币，演示数据）
   // 演示物品名按当前语言写入（名称是用户数据，之后不再翻译）
-  const add = (zhName, category, subcategory, unit, quantity, min_quantity, location, daily, expiryInDays, price) => {
+  const add = (zhName, category, subcategory, unit, quantity, min_quantity, _loc, daily, expiryInDays, price) => {
     const id = uid(), name = t(zhName);
     items.push({
-      id, name, category, subcategory, unit, quantity, min_quantity, location, lead_days: 3,
+      id, name, category, subcategory, unit, quantity, min_quantity, lead_days: 3,
       expiry_date: expiryInDays == null ? null : new Date(now + expiryInDays * DAY).toISOString().slice(0, 10),
       avg_daily_use: null, notes: "", created_at: new Date(now - 190 * DAY).toISOString(), updated_at: new Date().toISOString(),
     });

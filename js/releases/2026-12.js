@@ -2,6 +2,10 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在当月文件最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-06.8", title: { zh: "位置只认房间 / 点位，不再有旧的位置文字", en: "Locations come only from rooms and spots now" }, items: [
+    { k: "better", zh: "物品和设备的位置现在完全按房间 / 点位来：改名、换楼层、换语言后到处都一致，不会再冒出旧的位置文字。", en: "Item and device locations now come only from rooms and spots, so renames, floors and language changes show up everywhere." },
+    { k: "better", zh: "新建物品 / 设备不再另存一份位置文字；没选房间就是没有位置。", en: "New items and devices no longer store a separate location text; with no room picked there is simply no location." },
+  ] },
   { v: "2026-12-06.7", title: { zh: "添加物品 / 设备时，找不到房间可以当场新增", en: "Add a room or spot right from the item and device forms" }, items: [
     { k: "new", zh: "物品和设备表单里，「房间」「点位」下拉最后多了「＋ 新增房间…」「＋ 新增点位…」，弹出小窗填名字就建好并自动选上，不用离开表单。", en: "The Room and Spot dropdowns now end with + Add room… / + Add spot…; a small dialog creates it and picks it, without leaving the form." },
     { k: "better", zh: "房产或车辆还没有任何房间时，提示旁边有「＋ 新增房间」按钮；也可以去房屋资料按房型一次生成。", en: "When a property or vehicle has no rooms yet, there is an + Add room button next to the hint." },

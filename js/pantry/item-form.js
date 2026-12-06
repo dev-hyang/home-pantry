@@ -13,7 +13,6 @@ import { crumbNav } from "../core/hub.js";
 import { memberName, openShopFor } from "../core/logic.js";
 import { t } from "../core/i18n.js";
 import { placeFields } from "./place-picker.js";
-import { defaultLocation } from "../core/storage-cond.js";
 import { autofillBar } from "../core/autofill.js";
 import { unitSelect } from "../core/unit-pick.js";
 import { assetField, buyField, guessCategory, muteField } from "./item-form-fields.js";
@@ -112,7 +111,7 @@ export function viewItemForm() {
   // 复制：带上原物品的分类、小类、单位、位置、少货线、备注；保质期、关联设备、提醒设置不带
   const src = !it && r.q.get("copy") ? copyOf(state.items.find((x) => x.id === r.q.get("copy")), ["expiry_date", "asset_ids", "alert_mute_until", "cat_check", "avg_daily_use", "name_key"]) : null;
   if (src) src.name = `${src.name}（2）`.slice(0, 60);   // 同一家不能有同名的两件：先加（2），自己改成品牌 / 规格
-  const v = it || src || { category: defCat, unit: "个", quantity: 1, min_quantity: space === "gear" ? 0 : 1, lead_days: space === "house" ? 14 : space === "gear" ? 0 : 3, location: defaultLocation(defCat) };
+  const v = it || src || { category: defCat, unit: "个", quantity: 1, min_quantity: space === "gear" ? 0 : 1, lead_days: space === "house" ? 14 : space === "gear" ? 0 : 3 };
   state.editingCat = v.category;
   const gear = spaceOf(v.category) === "gear";
   // 面包屑根：进来之前的页面；没有就回对应空间的清单

@@ -6,7 +6,6 @@ import * as Backup from "../../core/backup.js";
 import { Store } from "../../core/store.js";
 import { applyTypeDefaults, onAssetFormChange, onMaintFormChange, payExpNote, readHouseForm, renderAssetList, renderMaintLogs, setDealAiConsent, subOptions, toggleDealTask, toggleTask } from "../lazy-modules.js";
 import { changeLang } from "../page-events.js";
-import { defaultLocation } from "../../core/storage-cond.js";
 import { customChanged, setFinUnit } from "../../core/time-range.js";
 import { enrich } from "../../core/logic.js";
 import { friendlyErr } from "../errors.js";
@@ -109,7 +108,6 @@ export async function onMainChange(e) {
   if (e.target.closest("#itemForm") && e.target.name === "category") {
     const fe = e.target.form.elements;
     fe.subcategory.innerHTML = subOptions(e.target.value);
-    if (!fe.item_id.value && fe.location) fe.location.value = defaultLocation(e.target.value);
     // 换到家居耐用品分类时隐藏补货相关字段（保存时也会清掉它们）
     e.target.form.classList.toggle("is-gear", spaceOf(e.target.value) === "gear");
     e.target.form.classList.toggle("is-house", spaceOf(e.target.value) === "house");

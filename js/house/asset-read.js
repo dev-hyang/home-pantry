@@ -16,7 +16,7 @@ export function readAsset(f) {
   const a = {
     id: fe.asset_id.value || undefined,
     kind: fe.kind.value, type: fe.type.value, name,
-    location: null, brand: fe.brand.value.trim() || null, model: fe.model.value.trim() || null, serial: fe.serial.value.trim() || null,
+    brand: fe.brand.value.trim() || null, model: fe.model.value.trim() || null, serial: fe.serial.value.trim() || null,
     installed_on: fe.installed_on.value || null, manufacture_year: year,
     warranty_until: fe.warranty_until.value || null, labor_warranty_until: tool ? null : fe.labor_warranty_until.value || null,
     expected_life_years: veh ? 15 : numOrNull(fe.expected_life_years), service_interval_months: veh ? null : numOrNull(fe.service_interval_months, { int: true }),
@@ -35,6 +35,5 @@ export function readAsset(f) {
       insurance: { provider: s(fe.veh_ins_provider), policy: s(fe.veh_ins_policy), from: fe.veh_ins_from.value || null, to: fe.veh_ins_to.value || null, coverage: s(fe.veh_ins_coverage), agent: s(fe.veh_ins_agent), phone: s(fe.veh_ins_phone), email: s(fe.veh_ins_email) },
     };
   }
-  a.location = fe.location?.value || null;   // 没有房间清单时的旧下拉；有房间清单时由 readPlace 覆盖
   return a;
 }

@@ -27,7 +27,7 @@ function assetStatMap(a) {
   const veh = isVehicle(a), v = a.vehicle || {}, ins = v.insurance || {};
   const pct = (n, m) => ({ pct: Math.round((n / m) * 100), badge: countBadge(n, m) });
   return {
-    basic: () => { const n = 1 + filledCount([a.location, a.brand, a.model, a.serial]); return { text: [a.t ? t(a.t.name) : null, a.brand, a.model].filter(Boolean).join(" · "), ...pct(n, 5) }; },
+    basic: () => { const n = 1 + filledCount([a.place_id, a.brand, a.model, a.serial]); return { text: [a.t ? t(a.t.name) : null, a.brand, a.model].filter(Boolean).join(" · "), ...pct(n, 5) }; },
     plate: () => { const n = filledCount([v.plate, v.odometer, v.annual_miles]); return { text: [v.plate, a.nowMiles != null ? t("约 {n} {u}", { n: fmt(a.nowMiles), u: distUnit() }) : null].filter(Boolean).join(" · ") || t("未填"), ...pct(n, 3) }; },
     docs: () => { const n = filledCount([v.registration_due, v.emissions_due]); return { text: [t(V().STATUS[vehStatus(a)].name), v.registration_due ? t("牌照 {d}", { d: fmtDate(v.registration_due) }) : null, v.emissions_due ? t("排放 {d}", { d: fmtDate(v.emissions_due) }) : null, v.lease_end ? t("租赁 {d}", { d: fmtDate(v.lease_end) }) : null, v.disposed_on ? fmtDate(v.disposed_on) : null].filter(Boolean).join(" · "), ...pct(n, 2) }; },
     insurance: () => { const n = filledCount([ins.provider, ins.policy, ins.to, ins.coverage, ins.agent, ins.phone]); return { text: ins.provider ? [ins.provider, ins.to ? t("到期 {d}", { d: fmtDate(ins.to) }) : null].filter(Boolean).join(" · ") : t("未填"), ...pct(n, 6) }; },

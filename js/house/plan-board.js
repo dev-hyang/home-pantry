@@ -203,7 +203,7 @@ async function winCandidate(c, { refresh, go }) {
     const deal = openDeal(pid); if (deal && c.price != null && pricesOk()) await Store.saveDeal({ ...deal, price: c.price });
     dealHref = href("house", "deal");
   } else {
-    const aid = await Store.saveAsset({ kind: "vehicle", type: "vehicle_gas", name: c.name, location: null, brand: null, model: d.trim || null, serial: null, installed_on: null, manufacture_year: d.year != null ? Number(d.year) : null,
+    const aid = await Store.saveAsset({ kind: "vehicle", type: "vehicle_gas", name: c.name, brand: null, model: d.trim || null, serial: null, installed_on: null, manufacture_year: d.year != null ? Number(d.year) : null,
       warranty_until: null, labor_warranty_until: null, expected_life_years: 15, service_interval_months: null, purchase_price: null, replacement_cost_estimate: null, owner: null, notes: c.notes || null, property_id: null, vehicle: { status: "looking" } });
     await refresh();
     await startDeal("veh_buy", aid);

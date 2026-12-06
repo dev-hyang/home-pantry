@@ -118,7 +118,7 @@ export function recallSection(a) {
 /** 新设备表单 ?replaces=<旧id>：带入的默认值 */
 export function replaceDefaults(oldId) {
   const o = rawAsset(oldId); if (!o) return null;
-  return { from: o, v: { kind: o.kind, type: o.type, name: o.name, location: o.location || "", brand: o.brand || "", expected_life_years: o.expected_life_years ?? "", service_interval_months: o.service_interval_months ?? "", owner: o.owner || "self", notes: "", units: o.units || null } };
+  return { from: o, v: { kind: o.kind, type: o.type, name: o.name, brand: o.brand || "", expected_life_years: o.expected_life_years ?? "", service_interval_months: o.service_interval_months ?? "", owner: o.owner || "self", notes: "", units: o.units || null } };
 }
 
 const saveRecall = (a, recall) => Store.saveAsset({ ...a, recall });
