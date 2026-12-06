@@ -18,7 +18,7 @@ export function matchItem(it, f, { withCat = true } = {}) {
   if (withCat && f.cat !== "all" && it.category !== f.cat) return false;
   if (withCat && f.cat !== "all" && f.sub && f.sub !== "all" && it.subcategory !== f.sub) return false;   // 打开某个分类后再按小类缩小（生鲜 → 水果）
   if (q && !(`${it.name}${it.subcategory || ""}${t(it.subcategory || "")}${it.notes || ""}${it.location || ""}${t(it.location || "")}`).toLowerCase().includes(q)) return false;
-  if ((f.loc || "all") !== "all" && it.location !== f.loc) return false;
+  if (f.locs?.length && !f.locs.includes(it.location)) return false;   // 位置可多选（js/pantry/multi-groups.js）：一件物品在所选位置之一
   if (!ownerMatch(it, f.owner, !!f.ownerScope)) return false;
   if (!audienceMatch(it, f.aud)) return false;   // 药品适用人群（item-audience.js）
   if (addedActive(f) && !addedMatch(it, f.added, f.addKind)) return false;   // 近 N 天入库（stocked.js）

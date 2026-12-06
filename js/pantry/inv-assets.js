@@ -15,7 +15,7 @@ import { SERVICE_BADGE, isFixture } from "../house/asset-common.js";
 
 /** 能映射进库存的设备：在用的设备和工具（不含车辆、固定装置、已退役的） */
 export const mirrorAssets = () => (state.assetsEnriched || []).filter((a) => a.kind !== "vehicle" && !a.retired && !isFixture(a));
-const filtered = (f) => (f.cat === "all" && f.status === "all" && (f.loc || "all") === "all");
+const filtered = (f) => (f.cat === "all" && f.status === "all" && !f.locs?.length);
 /** 搜索：名称、品牌、型号、位置；有多套房产时也能搜房产名（输入「Gardenia」找这套房产的设备） */
 const searchText = (a) => `${assetName(a)}${a.brand || ""}${a.model || ""}${a.location || ""}${t(a.location || "")}${multiProperty() ? propertyName(a.property_id) : ""}`.toLowerCase();
 

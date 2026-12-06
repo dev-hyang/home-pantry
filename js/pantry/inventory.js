@@ -3,6 +3,7 @@ import { state } from "../core/state.js";
 import { t } from "../core/i18n.js";
 import { orderedCats } from "./inventory-sync-common.js";
 import { groupedCats, matchItem } from "./inventory-match.js";
+import { groupedMultiOptions, groupSummary as locSummary } from "./multi-groups.js";
 import { ADDED_RANGES, addedActive } from "./stocked.js";
 
 /* ── 库存 ──
@@ -37,7 +38,7 @@ const stPill = (s, items) => {
   return `<span class="ui-badge b-ok"><i class="b-ic" data-g="✓" aria-hidden="true"></i>${t("充足")}</span>`;
 };
 /** 搜索 / 状态 / 位置筛选是否生效（分类另算） */
-const filterActive = (f) => !!f.q.trim() || f.status !== "all" || (f.loc || "all") !== "all" || addedActive(f);
+const filterActive = (f) => !!f.q.trim() || f.status !== "all" || !!f.locs?.length || addedActive(f);
 /** 位置筛选下拉：只列这个空间里实际用到的位置，按房间分组 */
 /** 库存范围下拉：全部组别（物品视图默认）/ 日常消耗品 / 汽车房屋消耗品 / 家居耐用品；只有一种可选时不显示。换范围 = 换地址（?space=house、/pantry/gear），见 change.js 的 invSpaceSel */
 export function spaceFilter(space, { all = false } = {}) {   // all：物品视图多一项「全部组别」（默认）
@@ -48,12 +49,11 @@ export function spaceFilter(space, { all = false } = {}) {   // all：物品视�
 export function locationFilter(mine, f) {
   const used = new Set(mine.map((x) => x.location).filter(Boolean));
   if (!used.size) return "";
-  // 位置文字是「房间 · 点位」：按房间分组（房间在前），组里是用到的房间本身和点位
-  const byRoom = new Map();
+  // 位置文字是「房间 · 点位」：按房间分组，房间下有 2 项以上时多一个「全部 房间」分组头，点它 = 这个房间的位置全选（多选，见 multi-groups.js）
+  const byRoom = new Map(), show = (n) => n.split(" · ").map((x) => t(x)).join(" · ");
   for (const n of [...used].sort((a, b) => a.localeCompare(b, "zh"))) { const room = n.split(" · ")[0]; (byRoom.get(room) || byRoom.set(room, []).get(room)).push(n); }
-  const opt = (n) => `<option value="${esc(n)}" ${f.loc === n ? "selected" : ""}>${esc(n.split(" · ").map((x) => t(x)).join(" · "))}</option>`;
-  return `<select id="invLoc" aria-label="${t("按位置筛选")}"><option value="all">${t("全部位置")}</option>
-    ${[...byRoom].map(([room, names]) => `<optgroup label="${esc(t(room))}">${names.map(opt).join("")}</optgroup>`).join("")}</select>`;
+  const groups = [...byRoom].map(([room, names]) => ({ id: room, head: t("全部「{g}」", { g: t(room) }), items: names.map((n) => ({ value: n, label: show(n), short: show(n) })) }));
+  return `<select multiple id="invLoc" data-ms-label="" data-search data-empty="${esc(t("全部位置"))}" data-summary="${esc(locSummary(groups, f.locs))}" aria-label="${t("按位置筛选")}">${groupedMultiOptions(groups, new Set(f.locs))}</select>`;
 }
 /** 入库时间筛选：不限 / 近 7·30·90 天；选了范围后多一个「新物品 / 补货入库」下拉（口径见 stocked.js） */
 export function addedFilter(f) {

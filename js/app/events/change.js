@@ -1,5 +1,6 @@
 /* 表单控件的 change 事件：下拉、勾选、日期、文件选择等（一个页面一个分支）。 */
 import { invFilterPatch } from "../../pantry/inventory-filters.js";
+import { readGrouped } from "../../pantry/multi-groups.js";
 import { $, catOf, fillUnitList, fmtDay, num, setDateFormat, spaceOf, toast } from "../../core/util.js";
 import * as Backup from "../../core/backup.js";
 import { Store } from "../../core/store.js";
@@ -78,7 +79,7 @@ export async function onMainChange(e) {
   if (e.target.id === "invSpaceSel") { const v = e.target.value; return go(v === "house" ? `${href("pantry", "inventory")}?space=house` : v === "gear" ? href("pantry", "gear") : v === "pantry" ? `${href("pantry", "inventory")}?space=pantry` : href("pantry", "inventory")); }   // 库存范围：和以前的范围芯片同样的地址
   if (e.target.id === "invStatus") { state.filter.status = e.target.value; renderInvList(); }
   if (e.target.id === "invOwner") { Object.assign(state.filter, { owner: e.target.value, ownerScope: false }); renderInvList(); }
-  if (e.target.id === "invLoc") { state.filter.loc = e.target.value; renderInvList(); }
+  if (e.target.id === "invLoc") { state.filter.locs = readGrouped(e.target, state.filter.locs || []); renderInvList(); }   // 位置多选：下拉不重画（面板要一直开着），只刷列表
   if (e.target.id === "invAud") { state.filter.aud = e.target.value; renderInvList(); }
   if (e.target.id === "invAdded" || e.target.id === "invAddKind") { Object.assign(state.filter, e.target.id === "invAdded" ? { added: e.target.value } : { addKind: e.target.value }); render(); }   // 入库时间范围会多 / 少一个「新物品 / 补货」下拉，所以整页重画
   if (e.target.id === "invSort") { state.filter.sort = e.target.value; renderInvList(); }

@@ -5151,3 +5151,8 @@ body:has(.ui-seq[data-variant="bar"]) .to-top { display: none; }
 .hv-row > a:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 8px; }
 .hv-row .hv-ico { width: 40px; height: 40px; font-size: 22px; }
 .hv-row .ui-chev { flex: none; margin-left: auto; }
+
+/* 分组多选下拉（库存筛选：位置 / 大类 / 小类，js/pantry/multi-groups.js）：分组头选项 value 以 g: 开头 → 加粗；组里的选项 value 以 i: 开头且带分组头 → 缩进。电脑面板和触屏面板共用 */
+.msel-opt:has(input[value^="g:"]) { font-weight: 600; }
+.msel-opt:has(input[value^="g:"]) ~ .msel-opt:has(input[value^="i:"]) { padding-left: 28px; }
+.msel-opt:has(input[value^="g:"]) ~ .msel-opt:has(input[value^="g:"]) ~ .msel-opt:has(input[value^="i:"]) { padding-left: 28px; }

@@ -2,6 +2,9 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在当月文件最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-06.1", title: { zh: "库存的「位置」筛选可以多选，点房间名就选中整个房间", en: "Stock location filter is multi-select; tap a room to pick all its spots" }, items: [
+    { k: "new", zh: "库存筛选里的「全部位置」改成多选：可以同时看厨房和车库；点「全部『厨房』」一下，厨房里的所有位置一起选上。", en: "The location filter is now multi-select; tap a room's All row to pick every spot in it." },
+  ] },
   { v: "2026-12-05.16", title: { zh: "电脑上所有筛选下拉，长得和购物车的「全部分类」一样", en: "On desktop, every filter dropdown now looks like the cart's All categories" }, items: [
     { k: "better", zh: "电脑宽屏下，各页筛选栏里的下拉都换成和「全部分类」同款的样子：同样的高度、圆角、字体和点开后的选项列表。", en: "On wide screens, the dropdowns in every filter bar now share the All categories look: same height, corners, font and option list." },
     { k: "fix", zh: "购物车里数量旁的单位，文字不再压到下拉小箭头上。", en: "The unit next to the quantity in the cart no longer overlaps its dropdown arrow." },
