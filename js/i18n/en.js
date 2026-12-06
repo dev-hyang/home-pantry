@@ -5194,4 +5194,6 @@ export const EN = {
   "（共 {n} 张，其余被筛选隐藏）": " (of {n}; the rest are hidden by the filter)",
   "账户名称、机构、末四位": "Account name, institution, last 4 digits", "搜索账户": "Search accounts", "没有符合搜索的账户": "No accounts match the search",
   "更多筛选": "More filters", "去掉筛选": "Remove filter", "清除全部": "Clear all",
+  "＋ 新增房间…": "+ Add room…", "＋ 新增点位…": "+ Add spot…", "＋ 新增房间": "+ Add room", "已添加「{name}」": "Added \"{name}\"", "请先选「放在哪里」：哪套房产或哪辆车。": "Pick where it goes first: which property or vehicle.",
+  "这一处还没有房间清单：先加一个房间，就能选房间和点位；也可以去 房屋资料 → 房间与存放位置 按房型一次生成。": "No rooms here yet: add one room to start picking rooms and spots, or generate the full list from the house type under House profile → Rooms & storage spots.",
 };
