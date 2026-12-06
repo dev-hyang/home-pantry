@@ -2,6 +2,9 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在当月文件最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-05.13", title: { zh: "深色模式下绿底、红底标签上的字看得清了", en: "Text on green and red badges is readable in dark mode" }, items: [
+    { k: "fix", zh: "深色模式下，银行卡标签、附件数、报税步骤号、已结束标签这些实心色块上的白字，原来在浅色底上很难看清，现在字色自动变深。", en: "In dark mode, the white text on solid badges (bank card tag, attachment count, tax step number, ended tag) was hard to read on the lighter fill; it now switches to dark text." },
+  ] },
   { v: "2026-12-05.12", title: { zh: "表单里的必填项加了红星号，漏填会标红", en: "Required form fields get a red star, and empty ones turn red" }, items: [
     { k: "better", zh: "表单里必须填的项（名称、数量、日期、金额等）标签后面有红色「*」；填到一半离开、留着空，输入框会变红框提醒，一填内容就恢复。", en: "Required fields in forms (name, quantity, date, amount…) now have a red * after the label; if you leave one empty it gets a red outline until you fill it in." },
     { k: "better", zh: "读屏软件也会念出哪些项是必填、哪些填错了。", en: "Screen readers now announce which fields are required and which are invalid." },
