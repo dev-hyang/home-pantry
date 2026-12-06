@@ -11,6 +11,7 @@ import { recallBadge } from "./recall.js";
 import { t } from "../core/i18n.js";
 import { C, H, SERVICE_BADGE, V, WARRANTY_BADGE, distUnit, isFixture, unitsText, vehStatus, vehStatusBadge } from "./asset-common.js";
 import { lpAttr } from "../core/long-press.js";
+import { placeText } from "../core/place-text.js";
 
 /* ── 车辆页：家庭的所有车（不分房产），每辆的保养到期、证照与保险 ── */
 /** 已卖出 / 已归还的车：一行一辆，点开还能看档案、保养记录和当时的交易清单 */
@@ -66,7 +67,7 @@ export function assetCard(a) {
   const fx = isFixture(a), ut = fx ? unitsText(a) : "";
   const meta = [
     [a.brand, a.model].filter(Boolean).join(" "),
-    ut ? `📍${ut}` : a.location && `📍${t(a.location)}`,
+    ut ? `📍${ut}` : placeText(a) && `📍${placeText(a)}`,
     o && t("负责：{who}", { who: t(o.name) }),
   ].filter(Boolean).map((x) => `<span>${esc(x)}</span>`).join("")
     + ((a.updated_at || a.created_at) ? `<span title="${esc(stampText(a))}">${t("{d} 更新", { d: fmtShort(a.updated_at || a.created_at) })}</span>` : "");

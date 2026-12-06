@@ -256,7 +256,7 @@ export function itemCard(it) {
   }
   const meta = [
     it.subcategory && `<span>${esc(t(it.subcategory))}</span>`,
-    it.location && `<span>📍${esc(t(it.location))}</span>`,
+    visibleLocation(it) && `<span>📍${esc(visibleLocation(it))}</span>`,
     it.daysLeft != null && `<span>${t("约够 {d} 天", { d: Math.max(0, Math.floor(it.daysLeft)) })}</span>`,
     showStock() && `<span>${esc(stockStamp(it, state.filter.addKind))}</span>`,
     it.rate && `<span title="${it.rateSrc === "manual" ? t("手动设置") : t("根据最近使用记录估算")}">${t("日均 {q} {u}", { q: fmt(it.drate), u: esc(du) })}</span>`,

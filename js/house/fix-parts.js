@@ -6,6 +6,7 @@ import { esc, num, toast } from "../core/util.js";
 import { lang, t } from "../core/i18n.js";
 import { myAssets } from "./asset-common.js";
 import { C, PARTS, SHOP_CAT, STORES, VEH_STORES, fx, region, repaint } from "./fix-common.js";
+import { placeText } from "../core/place-text.js";
 
 /* ── 设备候选：当前房产的设备 + 全家的车 ── */
 export const candidates = () => [...myAssets(), ...activeVehicles()];
@@ -41,7 +42,7 @@ export function partRow(p, key) {
   PARTS.set(key, p);
   const have = findStock(p.name), label = partLabel(p), open = inShop(label) || (have && state.shopping.find((s) => s.item_id === have.id && s.status !== "bought"));
   const meta = [p.spec ? t(p.spec) : "", p.qty ? `${num(p.qty)} ${t(p.unit || "个")}` : "", p.price ? `≈ ${t(p.price)}` : ""].filter(Boolean).join(" · ");
-  const haveLine = have ? `<small class="fix-have">✓ ${t("家里有：{name}", { name: have.name })}${have.location ? ` · 📍${esc(t(have.location))}` : ""} · ${t("剩 {q} {u}", { q: Math.round(have.dqty * 100) / 100, u: t(have.du) })}${have.status !== "ok" ? ` <span class="ui-badge ${STATUS[have.status].cls}">${t(STATUS[have.status].label)}</span>` : ""}</small>` : "";
+  const haveLine = have ? `<small class="fix-have">✓ ${t("家里有：{name}", { name: have.name })}${placeText(have) ? ` · 📍${esc(placeText(have))}` : ""} · ${t("剩 {q} {u}", { q: Math.round(have.dqty * 100) / 100, u: t(have.du) })}${have.status !== "ok" ? ` <span class="ui-badge ${STATUS[have.status].cls}">${t(STATUS[have.status].label)}</span>` : ""}</small>` : "";
   const act = fx().added[key] || open ? `<span class="ui-badge b-ok">${t("已在购物车")}</span>`
     : `<button type="button" class="ui-btn" data-size="sm" data-tone="${have ? "ghost" : "primary"}" data-action="fix-part-add" data-key="${esc(key)}">${have ? t("还是买一个") : t("加入购物车")}</button>`;
   return `<li class="fix-part"><div class="grow"><b>${esc(t(p.name))}</b>${meta ? `<small>${esc(meta)}</small>` : ""}${haveLine}

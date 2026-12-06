@@ -1,6 +1,7 @@
 import { STATUS, state } from "./state.js";
 import { DAY, MIN_RATE_SPAN_DAYS, RATE_WINDOW_DAYS, STOCK_TARGET_DAYS, du, isGear, num, spaceOf, todayISO } from "./util.js";
 import { t } from "./i18n.js";
+import { placeText } from "./place-text.js";
 
 /* ───────────── 提醒与消耗速度计算 ───────────── */
 export function enrich(items, logs) {
@@ -74,7 +75,7 @@ export function pantryAlertItems() {
   }
   for (const it of state.enriched.filter((x) => x.exp && x.qty > 0 && spaceOf(x.category) === "pantry").sort((a, b) => a.expDays - b.expDays)) {
     items.push({ source: "pantry", severity: it.exp === "expired" ? 2 : 3, must: false, due: it.expiry_date, daysLeft: it.expDays, title: it.name,
-      detail: `${it.location ? `${t(it.location)} ` : ""}${t("剩 {q} {u}", { q: Math.round(it.dqty * 100) / 100, u: t(it.du) })}`, href: null,
+      detail: `${placeText(it) ? `${placeText(it)} ` : ""}${t("剩 {q} {u}", { q: Math.round(it.dqty * 100) / 100, u: t(it.du) })}`, href: null,
       badge: { label: it.exp === "expired" ? t("已过期") : it.expDays === 0 ? t("今天到期") : t("{d} 天后到期", { d: it.expDays }), cls: "b-exp" },
       actions: [{ type: "link", href: "#/pantry/meals", label: t("看看能做什么菜"), tone: "ghost" }] });
   }

@@ -13,6 +13,7 @@ import { recentCards } from "./overview-recent.js";
 import { buysCards } from "./overview-buys.js";
 import { catCheckSection, discardBtn, restockPanel, rsHint } from "./restock.js";
 import { mirrorAssets } from "./inv-assets.js";
+import { placeText } from "../core/place-text.js";
 
 /* 问题的展开状态记在内存里：点「问咩咩」会重画页面，不能把刚展开的问题收回去 */
 document.addEventListener("toggle", (e) => { const d = e.target; if (d?.matches?.("details[data-ask-q]")) (state.ovAskOpen ||= {})[d.dataset.askQ] = d.open; }, true);
@@ -97,7 +98,7 @@ export function viewDashboard() {
       <div class="section-head"><h2 id="h-exp">${t("先吃这些")}</h2><p>${t("菜单推荐会优先用到它们")}</p></div>
       <div class="panel"><ul class="restock-list">${expiring.slice(0, 6).map((it) => `<li>
         <span class="ui-badge b-exp">${it.exp === "expired" ? t("已过期") : it.expDays === 0 ? t("今天到期") : t("{d} 天后到期", { d: it.expDays })}</span>
-        <div class="grow"><span class="name">${esc(it.name)}</span><small>${esc(t(it.location || ""))} ${t("剩 {q} {u}", { q: fmt(it.dqty), u: esc(t(it.du)) })}</small></div>${it.exp === "expired" && it.qty > 0 ? discardBtn(it) : ""}</li>`).join("")}</ul></div>
+        <div class="grow"><span class="name">${esc(it.name)}</span><small>${esc(placeText(it))} ${t("剩 {q} {u}", { q: fmt(it.dqty), u: esc(t(it.du)) })}</small></div>${it.exp === "expired" && it.qty > 0 ? discardBtn(it) : ""}</li>`).join("")}</ul></div>
     </section>` : ""}
 
     <section class="section" aria-labelledby="h-ovask">

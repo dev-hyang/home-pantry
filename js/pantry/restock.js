@@ -6,6 +6,7 @@ import { compare, joinList, t } from "../core/i18n.js";
 import { href } from "../core/router.js";
 import { ownerMatch } from "./owner.js";
 import { lpAttr } from "../core/long-press.js";
+import { placeText } from "../core/place-text.js";
 
 /* ── 该补货了（储藏概览 / 房屋页共用）──
  * 2026-11-15：名字旁边一个小标签——「已加入」（在购物车里）/「未加入」；点标签或滑动来加入 / 移出：
@@ -39,10 +40,10 @@ export function shelfGrid(space, owner = "") {
     if (!inCat.length) return "";
     // 家居耐用品没有库存状态：只显示件数和位置
     if (space === "gear") {
-      const locs = [...new Set(inCat.map((x) => x.location).filter(Boolean))];
+      const locs = [...new Set(inCat.map((x) => placeText(x)).filter(Boolean))];
       return `<button type="button" class="shelf-cell" style="--cat:${c.color}" data-action="goto-cat" data-space="${space}" data-cat="${c.id}">
         <span class="ico" aria-hidden="true">${c.icon}</span><h3>${t(c.name)}</h3>
-        <p>${t("{n} 种", { n: inCat.length })}${locs.length ? t("，在{locs}{etc}", { locs: esc(joinList(locs.slice(0, 2).map((l) => t(l)))), etc: locs.length > 2 ? t("等") : "" }) : ""}</p>
+        <p>${t("{n} 种", { n: inCat.length })}${locs.length ? t("，在{locs}{etc}", { locs: esc(joinList(locs.slice(0, 2))), etc: locs.length > 2 ? t("等") : "" }) : ""}</p>
       </button>`;
     }
     const cnt = (s) => inCat.filter((x) => x.status === s).length;

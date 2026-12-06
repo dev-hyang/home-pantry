@@ -11,6 +11,7 @@ import { moreMenu } from "../core/more-menu.js";
 import { priceOrNull, pricesOk } from "../core/finance-access.js";
 import { t } from "../core/i18n.js";
 import { H, hasUnits } from "./asset-common.js";
+import { placeText } from "../core/place-text.js";
 
 /** 设备档案的分区（和表单的分区一致；「位置与数量」只有固定装置才有） */
 export const equipmentSections = (a) => ASSET_SECTIONS.filter((s) => !s.veh && (!s.fx || hasUnits(a)));
@@ -21,7 +22,7 @@ function keyFacts(a) {
   const life = [num(a.expected_life_years) ? t("约 {n} 年", { n: fmt(a.expected_life_years) }) : "", a.service_interval_months ? t("每 {n} 个月保养", { n: a.service_interval_months }) : ""].filter(Boolean).join(" · ");
   const age = a.installed_on ? `${esc(fmtDate(a.installed_on))}${a.ageYears != null ? ` · ${esc(t("已用 {age}", { age: ageText(a) }))}` : ""}` : "";
   return [
-    [t("位置"), esc(a.location || "")], [t("安装 / 购买日期"), age],
+    [t("位置"), esc(placeText(a))], [t("安装 / 购买日期"), age],
     [t("整机保修到"), a.warranty_until ? esc(fmtDate(a.warranty_until)) : ""], [t("寿命与保养周期"), esc(life)],
     [t("购买价格"), pp != null ? esc(money(num(pp))) : ""], [t("谁负责维护"), own ? esc(t(own.name)) : ""],
     [t("备注"), a.notes ? esc(a.notes.length > 60 ? `${a.notes.slice(0, 60)}…` : a.notes) : ""],

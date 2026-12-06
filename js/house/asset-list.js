@@ -16,6 +16,7 @@ import { foldHeadNotes } from "../core/head-notes.js";
 import { recallOf } from "./recall.js";
 import { state } from "../core/state.js";
 import { C, H, alertAct, alertBadge, alertText, assetAlerts, isFixture, isPortable, myAssets, retiredAssets } from "./asset-common.js";
+import { locKey, placeText } from "../core/place-text.js";
 
 /* ── 检查卡：看什么、正常是什么样、自己做什么、什么时候叫人、红线、费用、时段 ── */
 /** 设备 / 车辆保养项的「问咩咩」：问题替用户写好，带这一项的情况 */
@@ -52,17 +53,17 @@ const ASSET_SORTS = [["alert", "提醒优先"], ["due", "下次保养：近 → 
 const assetTypeLabel = (a) => (a.t ? t(a.t.name) : t(a.type || "其他"));
 const matchAsset = (a, f) => {
   if (f.type !== "all" && a.type !== f.type) return false;
-  if (f.loc !== "all" && a.location !== f.loc) return false;
+  if (f.loc !== "all" && locKey(a) !== f.loc) return false;   // 位置按 place_id 比（改名跟着变），见 core/place-text.js
   if (f.warranty !== "all" && a.warranty !== f.warranty) return false;
   if (f.service === "attention" ? !(a.recallSt || a.followUp || a.service === "overdue" || a.service === "due") : f.service === "recall" ? !a.recallSt : f.service !== "all" && a.service !== f.service) return false;
   const q = f.q.trim().toLowerCase();
-  return !q || [assetName(a), a.brand, a.model, a.location, assetTypeLabel(a)].filter(Boolean).some((x) => String(x).toLowerCase().includes(q));
+  return !q || [assetName(a), a.brand, a.model, a.location, placeText(a), assetTypeLabel(a)].filter(Boolean).some((x) => String(x).toLowerCase().includes(q));
 };
 /** 当前房产的筛选条件；选项里已经没有的值（换了房产、删了设备）按“全部”处理 */
 function assetFilterNow(list) {
   const f = { ...state.assetFilter };
   if (!list.some((a) => a.type === f.type)) f.type = "all";
-  if (!list.some((a) => a.location === f.loc)) f.loc = "all";
+  if (!list.some((a) => locKey(a) === f.loc)) f.loc = "all";
   return f;
 }
 function assetGroups(list) {
@@ -97,14 +98,14 @@ function assetToolbar(list) {
   const f = assetFilterNow(list);
   const opt = (v, label, cur) => `<option value="${esc(v)}" ${cur === v ? "selected" : ""}>${esc(label)}</option>`;
   const types = [...new Map(list.map((a) => [a.type, assetTypeLabel(a)])).entries()].sort((x, y) => compare(x[1], y[1]));
-  const locs = [...new Set(list.map((a) => a.location).filter(Boolean))].sort(compare);
+  const locs = [...new Map(list.filter((a) => locKey(a) && placeText(a)).map((a) => [locKey(a), placeText(a)])).entries()].sort((x, y) => compare(x[1], y[1]));   // [键, 现在的显示名]
   return `<div class="toolbar">
     <input type="search" id="assetSearch" placeholder="${t("搜索设备，例如：炉子、Carrier")}" value="${esc(f.q)}" aria-label="${t("搜索设备")}">
     ${types.length > 1 ? `<select id="assetType" aria-label="${t("按类型筛选")}">${opt("all", t("全部类型"), f.type)}${types.map(([v, l]) => opt(v, l, f.type)).join("")}</select>` : ""}
     <select id="assetService" aria-label="${t("按保养状态筛选")}">${SERVICE_FILTERS.map(([v, l]) => opt(v, t(l), f.service)).join("")}</select>
     <select id="assetWarranty" aria-label="${t("按保修状态筛选")}">${WARRANTY_FILTERS.map(([v, l]) => opt(v, t(l), f.warranty)).join("")}</select>
     <select id="assetSort" aria-label="${t("排序")}">${ASSET_SORTS.map(([v, l]) => opt(v, t(l), f.sort)).join("")}</select>
-    ${locs.length > 1 ? `<select id="assetLoc" aria-label="${t("按位置筛选")}">${opt("all", t("全部位置"), f.loc)}${locs.map((l) => opt(l, t(l), f.loc)).join("")}</select>` : ""}
+    ${locs.length > 1 ? `<select id="assetLoc" aria-label="${t("按位置筛选")}">${opt("all", t("全部位置"), f.loc)}${locs.map(([k, label]) => opt(k, label, f.loc)).join("")}</select>` : ""}
     ${clearFiltersBtn("asset", changed(f, FD.asset))}</div>`;
 }
 export function viewAssets() {

@@ -2,6 +2,10 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在当月文件最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-06.6", title: { zh: "设备和物品的位置，改名后到处都是新名字", en: "Item and device locations show the new name everywhere after a rename" }, items: [
+    { k: "fix", zh: "设备列表的位置筛选和搜索、设备详情、车辆页、库存里的位置，都按房间 / 点位现在的名字显示；改名后不会再看到旧名字。", en: "Device list location filter and search, device and vehicle pages, and stock locations now use the current room / spot name." },
+    { k: "better", zh: "把 13 件只写了「卫生间」「储物间」这类笼统文字的物品，归到具体的房间；48 件物品和 4 台设备里的旧位置文字也更新成现在的名字。扫描录入的新物品不再只写笼统文字。", en: "13 items with only a generic place word were assigned to a real room, and old location text on 48 items and 4 devices was refreshed. Newly scanned items no longer get just a generic word." },
+  ] },
   { v: "2026-12-06.5", title: { zh: "库存的位置筛选跟着房间改名走", en: "Stock location filter follows room renames" }, items: [
     { k: "fix", zh: "房间或位置改了名（例如「2 楼次卧 1」改成「Girls 卧室」），库存的位置筛选里也立刻是新名字，不再显示旧名字；搜索也能搜到新名字。", en: "After a room or spot is renamed, the stock location filter and search show the new name instead of the old one." },
   ] },

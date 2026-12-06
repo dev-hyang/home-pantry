@@ -29,3 +29,8 @@
 - 代码要能容忍「迁移还没执行」：新列只在有值时才写，写失败时退回不带这一列（参考 `deal_id` 的做法），这样先发代码、后执行迁移也不会出错。
 - 后台刷新（同步、定时器）不能冲掉表单里还没保存的输入。
 - 页面加载的是打包后的 `dist/`，忘了 `npm run build` 线上跑的就是旧代码。
+
+## 位置只认 place_id（2026-12-06）
+- 物品 / 设备的位置以 `place_id`（房间 / 点位）为准：显示、筛选、搜索一律用 `core/place-text.js` 的 `placeText(it)` / `locKey(it)` / `locRoom(it)`，**不要直接读 `it.location` 文字**（改名、换楼层、换语言都不会更新它）。
+- `location` 文字只是写入时的快照，另外给「还没有房间清单的房产」兜底；有房间清单的房产，新建 / 导入的物品都要带 `place_id`（不要再只写分类默认位置文字）。
+- 体检：`supabase/queries_location_audit.sql`（text_only 应为 0）；要把旧快照对齐成现在的名字，用 `scripts/gen-data-location-sync.mjs` 生成迁移（参考 `data_2026-12-06_location_sync.sql`）。

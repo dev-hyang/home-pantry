@@ -5,6 +5,7 @@ import { t } from "../core/i18n.js";
 import { priceOrNull, pricesOk } from "../core/finance-access.js";
 import { assetName } from "./assets-logic.js";
 import { H, V, distUnit, vehStatus } from "./asset-common.js";
+import { placeText } from "../core/place-text.js";
 
 const date = (d) => (d ? esc(fmtDate(d)) : "");
 const text = (x) => (x == null || x === "" ? "" : esc(x));
@@ -14,7 +15,7 @@ const distance = (n) => (n == null || n === "" ? "" : esc(`${fmt(n)} ${distUnit(
 function rowsOf(a, id) {
   const v = a.vehicle || {}, ins = v.insurance || {}, pt = V().POWERTRAINS[a.type];
   switch (id) {
-    case "basic": return [[t("动力类型"), pt ? esc(t(pt.name)) : ""], [t("名称"), text(assetName(a))], [t("位置"), text(a.location)], [t("品牌"), text(a.brand)], [t("型号"), text(a.model)], ["VIN", text(a.serial)]];
+    case "basic": return [[t("动力类型"), pt ? esc(t(pt.name)) : ""], [t("名称"), text(assetName(a))], [t("位置"), text(placeText(a))], [t("品牌"), text(a.brand)], [t("型号"), text(a.model)], ["VIN", text(a.serial)]];
     case "plate": return [[t("车牌"), text(v.plate)], [t("上牌州 / 省"), text(v.plate_state)], [t("当前里程"), v.odometer != null && v.odometer !== "" ? `${distance(v.odometer)}${v.odometer_on ? ` · ${date(v.odometer_on)}` : ""}` : ""], [t("年均里程"), distance(v.annual_miles)]];
     case "docs": return [[t("拥有状态"), esc(t(V().STATUS[vehStatus(a)]?.name || ""))], [t("租赁到期"), date(v.lease_end)], [t("贷款结清日期"), date(v.loan_end)], [t("卖出 / 归还日期"), date(v.disposed_on)],
       [t("卖出价"), pricesOk() && priceOrNull(v.sale_price) != null ? esc(money(num(v.sale_price))) : ""], [t("牌照年贴到期"), date(v.registration_due)], [t("排放检测到期"), date(v.emissions_due)]];
@@ -35,7 +36,7 @@ export const vehicleFacts = (a, id) => factsHtml(rowsOf(a, id));
 export function equipmentFacts(a, id) {
   const at = H().assetType(a.type), money$ = (x) => (pricesOk() && priceOrNull(x) != null ? esc(money(num(x))) : "");
   const rows = {
-    basic: () => [[t("类型"), at ? esc(`${at.icon} ${t(at.name)}`) : ""], [t("名称"), text(a.name)], [t("位置"), text(a.location)], [t("品牌"), text(a.brand)], [t("型号"), text(a.model)], [t("序列号"), text(a.serial)]],
+    basic: () => [[t("类型"), at ? esc(`${at.icon} ${t(at.name)}`) : ""], [t("名称"), text(a.name)], [t("位置"), text(placeText(a))], [t("品牌"), text(a.brand)], [t("型号"), text(a.model)], [t("序列号"), text(a.serial)]],
     units: () => [[t("位置与数量"), (a.units || []).map((u) => esc(`${u.loc || "—"} × ${u.qty}${u.note ? ` · ${u.note}` : ""}`)).join("<br>")]],
     years: () => [[t("安装 / 购买日期"), date(a.installed_on)], [t("出厂年份"), text(a.manufacture_year)], [t("整机保修到"), date(a.warranty_until)], [t("人工保修到"), date(a.labor_warranty_until)]],
     life: () => [[t("预期寿命（年）"), text(a.expected_life_years)], [t("保养间隔（月）"), text(a.service_interval_months)]],
