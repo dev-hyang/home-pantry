@@ -114,11 +114,19 @@ function planByFloor(L, region, add, T) {
 export function diffPlaces(existing, plan) {
   const rows = existing || [], rooms = new Map(rows.filter((p) => p.kind === "room" && p.key).map((p) => [p.key, p]));
   const spotKeys = new Set(rows.filter((p) => p.kind === "spot" && p.key).map((p) => `${p.parent_id}:${p.key}`));
+  // 被用户挪到别的房间的模板点位（所在房间的模板里没有这个 key）：算「已经有了」，原房间不再补一个。按个数抵扣，两个房间都有冷冻柜、只挪走一个时，另一个照常保留
+  const planSpots = new Map(plan.map((r) => [r.key, new Set(r.spots.map((s) => s.key))])), roomKeyById = new Map(rows.filter((p) => p.kind === "room").map((p) => [p.id, p.key]));
+  const moved = new Map();
+  for (const p of rows) if (p.kind === "spot" && p.key && !planSpots.get(roomKeyById.get(p.parent_id))?.has(p.key)) moved.set(p.key, (moved.get(p.key) || 0) + 1);
   const addRooms = [], addSpots = [];
   for (const r of plan) {
     const have = rooms.get(r.key);
     if (!have) { addRooms.push(r); continue; }
-    for (const s of r.spots) if (!spotKeys.has(`${have.id}:${s.key}`)) addSpots.push({ roomId: have.id, roomKey: r.key, spot: s });
+    for (const s of r.spots) {
+      if (spotKeys.has(`${have.id}:${s.key}`)) continue;
+      if (moved.get(s.key) > 0) { moved.set(s.key, moved.get(s.key) - 1); continue; }
+      addSpots.push({ roomId: have.id, roomKey: r.key, spot: s });
+    }
   }
   const planKeys = new Set(plan.map((r) => r.key));
   const retired = [...rooms.values()].filter((p) => !planKeys.has(p.key) && p.enabled !== false);

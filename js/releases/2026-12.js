@@ -2,6 +2,10 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在当月文件最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-07.3", title: { zh: "默认点位加上墙面、天花板；系统点位也能换房间", en: "Walls and ceilings are now default spots; built-in spots can move to another room" }, items: [
+    { k: "new", zh: "各房间默认多了「内墙面、天花板、墙角」（房屋自带），车库、阳台、院子、露台还有「外墙面」，挂画、挂钩不用再一个个手动建。点「更新房间清单」就会补上；不需要的可以停用。", en: "Rooms now come with Interior walls, Ceiling and Corners (part of the house), and garage, balcony, yard and patio with Exterior walls. Tap Update room list to add them; disable any you don't need." },
+    { k: "new", zh: "地下室的冷冻柜这类默认点位，现在也能「移到别的房间」（比如冷冻柜其实放在车库）；移走后更新房间清单不会在原房间再补一个。", en: "Built-in spots such as the basement chest freezer can now be moved to another room; updating the room list won't add a copy back in the original room." },
+  ] },
   { v: "2026-12-07.2", title: { zh: "耐用品升级为设备后：原物品只读、设备能看关联花费", en: "After a durable becomes equipment: the item turns read-only and the equipment shows linked spending" }, items: [
     { k: "new", zh: "升级为设备后，原物品标成「已迁移到设备」：只能看详情和关联花费，不能再改，免得两边信息对不上；列表里有标签，点一下去设备页；想改可以「取消迁移」。", en: "After upgrading, the original item is marked Moved to equipment: view and linked spending only, so the two records can't drift apart. A tag in the list jumps to the equipment page; use Undo move to edit again." },
     { k: "new", zh: "设备页新增「关联花费」：买这台设备的那笔、保养花费、和关联到它的耗材（比如机器人的滤网）都汇总在这里，只读，不改花费记录。", en: "Equipment pages now have Linked spending: the original purchase, service costs and supplies linked to it (e.g. a robot vacuum's filters), read-only." },

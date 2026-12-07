@@ -40,6 +40,16 @@ export const ROOM_TYPES = {
   other_outdoor: { zh: "其他室外", en: "Other outdoor space", group: "outdoor", spots: [] },
 };
 
+/** 房屋本身的表面（墙面 / 天花板 / 墙角 / 外墙面）：可以挂画、贴挂钩、放东西，都是房屋自带；追加在各房间模板点位的最后。
+ *  厨房、浴室等墙上有柜子的房间也有；车库 / 阳台 / 院子 / 露台有外墙面；院子、露台没有内墙面和天花板。 */
+const WALL = S("wall_in", "内墙面", "Interior walls", true), CEIL = S("ceiling", "天花板", "Ceiling", true), CORNER = S("corner", "墙角", "Corners", true), OUTWALL = S("wall_out", "外墙面", "Exterior walls", true);
+const SURFACES = {
+  kitchen: [WALL, CEIL], dining: [WALL, CEIL, CORNER], nook: [WALL], living: [WALL, CEIL, CORNER], family: [WALL, CEIL, CORNER], study: [WALL, CEIL], bedroom: [WALL, CEIL, CORNER],
+  bath: [WALL, CEIL], laundry: [WALL, CEIL], mudroom: [WALL], stairs: [WALL, CEIL], storage: [WALL, CEIL], basement: [WALL, CEIL, CORNER], attic: [WALL, CEIL],
+  garage: [WALL, CEIL, CORNER, OUTWALL], balcony: [WALL, CEIL, OUTWALL], yard: [OUTWALL], patio: [OUTWALL],
+};
+for (const [type, extra] of Object.entries(SURFACES)) ROOM_TYPES[type].spots.push(...extra);
+
 /** 自建房间选的分组 → 存进 places.type（储物 = null） */
 export const CUSTOM_TYPE_OF = { living: "other_living", sleep: "other_sleep", bath: "other_bath", storage: null, outdoor: "other_outdoor" };
 

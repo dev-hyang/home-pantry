@@ -108,7 +108,7 @@ export async function roomsAction(action, el, { saveForm }) {
     if (!zh) { toast(t("中文名不能空")); return; }
     const patch = { id, name: zh, name_en: en || null }, to = row.querySelector("[data-spot-room]")?.value, kind = row.querySelector("[data-spot-kind]")?.value;
     if (!p.key && kind) patch.built_in = kind === "built_in";
-    if (to && to !== p.parent_id && !p.key) { patch.parent_id = to; patch.sort = nextSort(state.places.filter((q) => q.parent_id === to)); }
+    if (to && to !== p.parent_id && !p.asset_id) { patch.parent_id = to; patch.sort = nextSort(state.places.filter((q) => q.parent_id === to)); }
     await Store.savePlace(patch); stopEditing(id); await reload(); repaint(); openCard(patch.parent_id || p.parent_id); return;
   }
   if (action === "room-del") {

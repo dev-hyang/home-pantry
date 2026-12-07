@@ -31,7 +31,7 @@ export function spotMenu(s, pos = { i: 0, n: 1 }) {
     { label: on ? t("停用") : t("启用"), action: "room-spot-toggle", data: id },
     pos.i > 0 && { label: t("上移"), action: "room-spot-up", data: id },
     pos.i < pos.n - 1 && { label: t("下移"), action: "room-spot-down", data: id },
-    !s.key && { label: t("移到别的房间"), action: "room-spot-move", data: id },   // 系统点位带模板 key，挪走后「更新房间清单」会在原房间再补一个，所以只有自建的能挪
+    !s.asset_id && { label: t("移到别的房间"), action: "room-spot-move", data: id },   // 房屋的系统点位也能挪（冷冻柜可能放在别的房间）：diffPlaces 把挪走的算「已有」，不会在原房间再补；车辆的点位另有同步逻辑，不开放
     !s.key && { label: t("删除"), action: "room-del", data: id, danger: true },
   ].filter(Boolean);
 }
@@ -45,8 +45,8 @@ function editRow(s, rooms) {
   const d = editing.drafts[s.id] || {}, zh = d.zh ?? s.name, en = d.en ?? (s.name_en || "");
   const zhF = lab("中文名", `<input ${ctl(s, "zh")} data-spot-zh maxlength="30" value="${esc(zh)}">`);
   const enF = lab("英文名", `<input ${ctl(s, "en")} data-spot-en maxlength="40" value="${esc(en)}" placeholder="${esc(t("英文名（选填）"))}">`);
-  const custom = s.key || s.asset_id ? "" : lab("类型", sel(s, "kind", [["furniture", t("家具 / 家电")], ["built_in", t("房屋自带")]], d.kind ?? (s.built_in ? "built_in" : "furniture")))
-    + lab("所在房间", sel(s, "room", rooms.map((r) => [r.id, r.label]), d.room ?? s.parent_id));
+  const kindF = s.key || s.asset_id ? "" : lab("类型", sel(s, "kind", [["furniture", t("家具 / 家电")], ["built_in", t("房屋自带")]], d.kind ?? (s.built_in ? "built_in" : "furniture")));
+  const custom = kindF + (s.asset_id ? "" : lab("所在房间", sel(s, "room", rooms.map((r) => [r.id, r.label]), d.room ?? s.parent_id)));
   return `<li class="ui-row spot-row2 is-editing" data-variant="record" data-spot="${s.id}">
     <div class="spot-edit">${lang === "en" ? enF + zhF : zhF + enF}${custom}</div>
     <div class="ui-acts"><button type="button" class="ui-btn" data-size="sm" data-action="room-spot-cancel" data-id="${s.id}">${t("取消")}</button><button type="button" class="ui-btn" data-size="sm" data-tone="primary" data-action="room-spot-save" data-id="${s.id}">${t("保存")}</button></div>
