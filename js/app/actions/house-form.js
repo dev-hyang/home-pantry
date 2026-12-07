@@ -26,7 +26,7 @@ export async function saveHouseForm(f, { silent = false } = {}) {
   state.skipAutosave = true;
   toast(t("房屋资料已保存"));
   const hasHouseItems = state.items.some(inSpace("house"));
-  go(first && f.dataset.sec === "type" && !hasHouseItems ? href("house", "template") : href("house", "profile"));
+  go(first && f.dataset.sec === "type" && !hasHouseItems ? href("house", "template") : f.dataset.back || href("house", "profile"));   // data-back：只改一块的表单（房间构成）保存后留在本页
   refresh();
   return true;
 }

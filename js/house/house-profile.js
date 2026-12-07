@@ -15,7 +15,8 @@ import { H } from "./asset-common.js";
 import { profNav, profTitle } from "./prof-layout.js";
 import { viewReportImport } from "./report/report-entry.js";
 import { isNewProp, isReviewing, newBar, newSteps, viewNewReview } from "./house-new.js";
-import { keyPlacesMirror, roomsEditBody, roomsFieldset, roomsSummary } from "./rooms-ui.js";
+import { keyPlacesMirror, roomsFieldset, roomsPanel, roomsSummary } from "./rooms-ui.js";
+import { layoutCard } from "./rooms-layout-card.js";
 import { layoutOf } from "../core/rooms-logic.js";
 
 /* ── 房屋资料：分区列表（带完成度）→ 点进去只改一块 ── */
@@ -93,6 +94,7 @@ function viewProfileSection(sec) {
   const meta = PROFILE_SECTIONS.find((s) => s.id === sec);
   const np = isNewProp(), rv = np && state.route?.q?.get("rv") === "1";   // 添加房产向导：全程在内存草稿里，确认后才建（house-new.js）
   if (np && !canManageHome()) return `<div class="panel empty"><strong>${t("只有家主可以新增房产")}</strong></div>`;
+  if (sec === "rooms" && !np) return roomsPage(d, state.route?.q?.get("edit") === "layout");   // 各块自己编辑，没有整页的保存栏
   const steps = np && !rv ? newSteps(sec) : "";
     const body = {
     type: () => `
@@ -128,7 +130,7 @@ function viewProfileSection(sec) {
           <legend>${t("家里有这些设施")}</legend>
           <div class="check-grid">${check("features", Hh.forRegion(Hh.FEATURES, d.region), d.features || [])}</div>
         </fieldset>`,
-    rooms: () => (np ? roomsFieldset(d) : roomsEditBody(d)),   // 添加房产向导里只填房间构成，房产建好后再生成房间清单
+    rooms: () => roomsFieldset(d),   // 添加房产向导里只填房间构成，房产建好后再生成房间清单（房产建好后的编辑页见 roomsPage）
     materials: () => `
         <fieldset>
           <legend>${t("外墙材料（可多选）")}</legend>
@@ -153,7 +155,6 @@ function viewProfileSection(sec) {
       <form id="houseForm" class="panel" data-sec="${sec}" ${np ? `data-newwiz="1" ${rv ? `data-rv="1"` : ""}` : "data-autosave"} novalidate>
         ${np ? "" : askInline({ id: `profile-${state.propertyId}-${sec}`, title: t(meta?.name || sec), question: PROFILE_ASK[sec] ? t(PROFILE_ASK[sec]) : t("这一块该填什么、去哪里找？"), context: () => askCtx.property(state.propertyId) })}
         ${np && !rv && sec === "type" ? `<p class="prof-import"><button type="button" class="ui-btn" data-size="sm" data-tone="soft" data-action="house-new-go" data-to="${href("house", "profile")}?sec=report&newprop=1">📄 ${t("用验房报告自动填写（可选）")}</button></p>` : ""}
-        ${sec === "rooms" && !np ? keyPlacesMirror(d) : ""}
         ${body}
         <p id="houseFormError" class="form-error" role="alert"></p>
         ${np ? newBar(sec, rv) : `<div class="ui-acts sticky-actions">
@@ -163,6 +164,14 @@ function viewProfileSection(sec) {
         </div>`}
       </form>
     </section>`;
+}
+/** 「房间与存放位置」页：应急位置（只读镜像）→ 房间构成（含每层的房间，自己的编辑 / 保存）→ 房间清单（各行即改即存） */
+function roomsPage(d, editingLayout) {
+  return `<section class="section form-page house-form rooms-page">
+    ${keyPlacesMirror(d)}
+    ${layoutCard(d, editingLayout)}
+    <div class="panel">${roomsPanel(d)}</div>
+  </section>`;
 }
 /** 产权、税务与车位 */
 function ownershipFieldset(d) {

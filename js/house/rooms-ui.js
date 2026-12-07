@@ -24,7 +24,7 @@ const ATTIC_OPTIONS = [["storage", "放东西（不算一层）"], ["finished", 
 const BASEMENT_OPTIONS = [["unfinished", "没装修（只放东西）"], ["partial", "部分装修（一部分住人，还有设备房）"], ["full", "全装修（住人，留一个小设备间）"]];
 
 /** 房间构成表单（放在房屋资料表单里；字段名 lay_*，读回见 readLayout）。地下室装修情况只在勾了「地下室」设施时出现 */
-export function roomsFieldset(d) {
+export function roomsFieldset(d, { bare = false } = {}) {
   const feats = d.features || [], hasBasement = feats.includes("basement");
   let L = layoutOf(d.layout, d.region, d.house_type, feats), lv = livingLevels(L, feats);
   const multi = levelCount(L, lv) >= 2;
@@ -36,7 +36,7 @@ export function roomsFieldset(d) {
   const atticRow = L.attic && TOGGLES.some(([k, , on]) => k === "attic" && on(d.region, d.house_type)) ? finishRow({ id: "layAttic", name: "lay_attic_finish", label: "阁楼", value: L.attic_finish, options: ATTIC_OPTIONS,
     hint: "装修过、能住人的阁楼算一层：「每层的房间」表里会多一行，房间的楼层下拉里也会有「阁楼」。" }) : "";
   return `<fieldset>
-    <legend>${t("房间构成")}</legend>
+    ${bare ? "" : `<legend>${t("房间构成")}</legend>`}
     <p class="hint" style="margin-top:0">${t("填几房几卫、几层，再勾一下有哪些独立房间，下面会自动生成这套房子的房间清单；不填也有一份按房型给的默认值。地下室、车库、草坪、露台来自「家里有这些设施」。")}</p>
     ${floorsRow}${basementRow}
     ${multi ? "" : `<div class="form-grid">${others.map(([k, label, lo, hi]) => `<label>${t(label)}<input name="lay_${k}" type="number" inputmode="numeric" min="${lo}" max="${hi}" value="${L[k]}"></label>`).join("")}</div>`}
@@ -76,8 +76,6 @@ export function roomsPanel(d) {
     ${groups.map(({ g, list }) => groupBlock(g, list, rooms, spots, L, LV)).join("")}
   </fieldset>`;
 }
-/** 房屋资料「房间与存放位置」分区的编辑页内容 */
-export const roomsEditBody = (d) => `${roomsFieldset(d)}${roomsPanel(d)}`;
 /** 分区列表页里这一块的摘要 */
 export function roomsSummary(d) {
   const mine = propPlaces(), rooms = mine.filter((p) => p.kind === "room" && p.enabled !== false), spots = mine.filter((p) => p.kind === "spot" && p.enabled !== false);

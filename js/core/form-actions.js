@@ -49,6 +49,6 @@ const hasCancel = (b) => [...b.querySelectorAll("button, a.ui-btn")].some(isCanc
 function stickMainBar(root, on) {
   const bars = [...root.querySelectorAll("form .ui-acts, form .sticky-actions")];
   if (bars.some((b) => b.classList.contains("sticky-actions") && !b.closest("li, td, tr, .tcarousel, details, dialog"))) return;   // 页面自己已经有贴底条
-  const bar = bars.find((b) => b.querySelector(SUBMIT_SEL) && !b.closest("[hidden], dialog, details:not([open])") && (on || (hasCancel(b) && !b.closest("li, td, tr, .tcarousel"))));
+  const bar = bars.find((b) => b.querySelector(SUBMIT_SEL) && !b.closest("[hidden], dialog, details:not([open]), [data-inline-acts]") && (on || (hasCancel(b) && !b.closest("li, td, tr, .tcarousel"))));
   if (bar) bar.classList.add("sticky-actions");
 }

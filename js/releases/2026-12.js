@@ -2,6 +2,11 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在当月文件最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-07.1", title: { zh: "房间页分块编辑；耐用品升级为设备自动带信息", en: "Rooms page edits block by block; upgrading a durable to equipment fills in what it can" }, items: [
+    { k: "better", zh: "「房间与位置」页：房间构成和每层的房间合成一张卡片，点它自己的「编辑」只改这一块，有自己的取消 / 保存；页面底部不再有整页的取消、保存。", en: "Rooms & places page: the layout and rooms-per-floor are one card with its own Edit, Cancel and Save; the page-wide bottom bar is gone." },
+    { k: "better", zh: "家居耐用品「升级为设备档案」：带入名称、房间 / 点位、备注，并从最早一笔花费带入购买价格和购买日期。", en: "Upgrade to equipment record now carries over name, room / spot and notes, and fills purchase price and date from the earliest recorded purchase." },
+    { k: "new", zh: "小家电新增「扫地 / 拖地机器人」类型，耗材换新提示写在说明里。", en: "New small-appliance type: robot vacuum / mop, with a consumables tip." },
+  ] },
   { v: "2026-12-06.31", title: { zh: "「地下室 · 未指定」全站统一", en: "\"Basement · Not set\" is now shown the same everywhere" }, items: [
     { k: "better", zh: "物品只放在某个房间、没选具体点位时，到处都写成「地下室 · 未指定」：库存列表、详情、搜索、筛选，和添加物品时的「点位」下拉都是同一个说法。", en: "An item placed in a room without a specific spot now reads \"Basement · Not set\" everywhere: lists, details, search, filters and the Spot dropdown in forms." },
     { k: "better", zh: "房间里还没有点位时，仍然只写房间名。", en: "A room with no spots yet is still shown by its name only." },

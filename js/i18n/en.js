@@ -820,7 +820,7 @@ export const EN = {
   // ── 注意事项换来源 / 历史交易面包屑 ──
   "提醒来源": "Alert source", "上一个来源": "Previous source", "下一个来源": "Next source", "历史": "Past",
   // ── 家居耐用品 / 设备分界 ──
-  "由家居耐用品“{name}”升级：补上品牌、安装日期、保修和保养周期后保存。": "Upgraded from durables “{name}”: add brand, install date, warranty and service interval, then save.", "建好后从家居耐用品里移除这件物品": "Remove this item from durables once created",
+  "由家居耐用品“{name}”升级：名称、位置、备注已带入；补上品牌、型号、序列号、保修和保养周期后保存。": "Upgraded from durables “{name}”: name, location and notes carried over; add brand, model, serial number, warranty and service interval, then save.", "购买价格和购买日期取自这件物品最早的一笔花费，可以改。": "Purchase price and date come from this item's earliest recorded purchase; edit as needed.", "建好后从家居耐用品里移除这件物品": "Remove this item from durables once created",
   "设备 = 有保养周期或保修的（热水器、割草机）；只要记数量和位置的（梯子、电钻、床品）放在 储藏 → 家居耐用品。": "Equipment = things with a service interval or warranty (water heater, lawn mower); things you only count and locate (ladder, drill, bedding) go under Pantry → Durables.",
   "家居耐用品只记数量和位置，不算消耗，也不会提醒补货。需要保养周期或保修的，用下方“升级为设备档案”。": "Durables only tracks quantity and location, isn't consumed and never triggers restock alerts. If it needs a service interval or warranty, use “Upgrade to equipment record” below.", "升级为设备档案": "Upgrade to equipment record",
   // ── 首页快捷操作（每位用户自己的）──
@@ -1559,6 +1559,7 @@ export const EN = {
   "室外": "Outdoor",
   "点位": "Spot",
   "每层的房间": "Rooms on each floor",
+  "几房几卫、几层、每层的房间": "Bedrooms, bathrooms, floors and rooms on each floor",
   "地下室装修情况": "Basement finish",
   "放东西（不算一层）": "Storage (not counted as a floor)",
   "装修过，能住人（算一层）": "Finished, can be lived in (counts as a floor)",
@@ -2295,7 +2296,7 @@ export const EN = {
   // ── 小家电 / 季节电器（data/house.js portable 类型、换季任务、data/care.js 检查卡）──
   "小家电 / 季节电器": "Portable & seasonal appliances",
   "风扇、取暖器、除湿机这类能搬动的电器：一台一条，记型号和序列号方便查保修和召回；不设保养周期，换季时在季节任务里提醒清洁和安全检查。": "Fans, space heaters, dehumidifiers and other appliances you can carry around: one record each, with model and serial number for warranty and recall lookups. No service interval — cleaning and safety checks come as seasonal tasks.",
-  "立式风扇 / 塔扇": "Standing / tower fan", "取暖器 / 热风扇": "Space heater", "空气净化器": "Air purifier", "除湿机": "Dehumidifier", "加湿器（房间用）": "Room humidifier", "移动空调 / 窗机": "Portable / window AC",
+  "立式风扇 / 塔扇": "Standing / tower fan", "取暖器 / 热风扇": "Space heater", "空气净化器": "Air purifier", "除湿机": "Dehumidifier", "加湿器（房间用）": "Room humidifier", "移动空调 / 窗机": "Portable / window AC", "扫地 / 拖地机器人": "Robot vacuum / mop", "滚刷和边刷每周剪缠绕的头发；尘盒每次倒、滤网每月拍灰、每 2–3 个月换；拖布每次用完洗净晾干。耗材（滚刷、边刷、滤网、尘袋）型号记在备注里；记下型号和序列号，方便查保修和召回。": "Cut tangled hair off the main and side brushes weekly; empty the bin each time, tap the filter clean monthly and replace it every 2–3 months; wash and dry the mop pad after each use. Note consumable models (brushes, filters, bags) in Notes, plus the model and serial number for warranty and recall lookups.",
   "入夏拿出来、入秋收纳前各擦一次叶片和网罩；摇头卡顿、转得慢、有焦味就停用。记下型号和序列号，方便查保修和召回。": "Wipe the blades and grille when you take it out in summer and before storing it in fall; stop using it if it oscillates poorly, slows down or smells burnt. Note the model and serial number for warranty and recall lookups.",
   "直接插墙上插座，不接排插或延长线；周围 3 英尺（约 1 米）内不放可燃物；出门、睡觉关掉。取暖器是召回高发品类，记下型号和序列号。": "Plug directly into a wall outlet — no power strips or extension cords; keep anything flammable 3 feet away; turn it off when you leave or sleep. Space heaters are recalled often, so note the model and serial number.",
   "预滤网 1–2 个月吸尘或水洗；主滤网（HEPA）按指示灯或 6–12 个月换，滤网型号记在备注里。": "Vacuum or rinse the pre-filter every 1–2 months; replace the main (HEPA) filter when the indicator says so or every 6–12 months. Keep the filter model in the notes.",

@@ -5233,3 +5233,7 @@ body:has(.ui-seq[data-variant="bar"]) .to-top { display: none; }
 /* 分组多选下拉（库存筛选：位置 / 大类 / 小类，js/pantry/multi-groups.js）：分组头选项 value 以 g: 开头 → 加粗；有分组头那一组里的选项 value 以 c: 开头 → 缩进；单项的组（i:）不缩进。电脑面板和触屏面板共用 */
 .msel-opt:has(input[value^="g:"]) { font-weight: 600; }
 .msel-opt:has(input[value^="c:"]) { padding-left: 28px; }
+
+/* 房间与存放位置页：几张卡片（应急位置 / 房间构成 / 房间清单）竖着排，间距一致；编辑中的卡片按钮条留在卡片里 */
+.rooms-page > * + * { margin-top: 12px; }
+.rooms-page form.prof-card .ui-acts { margin-top: 12px; }

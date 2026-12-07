@@ -9,6 +9,7 @@ import { assetDetailPage } from "./asset-profile.js";
 import { assetName, isVehicle } from "./assets-logic.js";
 import { vehicleSpotsHtml } from "./vehicle-places.js";
 import { autofillBar } from "../core/autofill.js";
+import { fillFromItemPurchases } from "./asset-from-item.js";
 import { crumbNav } from "../core/hub.js";
 import { esc, fmt, fmtDate, num, todayISO } from "../core/util.js";
 import { unitLocSelect, unitOwnerKey, unitPlaceNote } from "../pantry/unit-place.js";
@@ -128,7 +129,7 @@ function vehicleSchedule(a) {
     <div class="panel"><ul class="sched-list">${items.map(row).join("")}</ul></div>`;
 }
 /** 从家居耐用品升级时按名称猜类型（季节电器 / 小家电最常见）；猜不到用“其他设备” */
-const PORTABLE_GUESS = [[/风扇|电扇|塔扇|\bfan\b/i, "portable_fan"], [/取暖|暖风|热风|电暖器|油汀|heater/i, "space_heater"], [/净化器|purifier/i, "air_purifier"], [/除湿|dehumid/i, "dehumidifier"], [/加湿|humidif/i, "room_humidifier"], [/空调|窗机|air condition|\bac\b/i, "portable_ac"]];
+const PORTABLE_GUESS = [[/扫地|拖地|吸尘|robot|roomba|vacuum|mop/i, "robot_vacuum"], [/风扇|电扇|塔扇|\bfan\b/i, "portable_fan"], [/取暖|暖风|热风|电暖器|油汀|heater/i, "space_heater"], [/净化器|purifier/i, "air_purifier"], [/除湿|dehumid/i, "dehumidifier"], [/加湿|humidif/i, "room_humidifier"], [/空调|窗机|air condition|\bac\b/i, "portable_ac"]];
 export const guessAssetType = (name) => PORTABLE_GUESS.find(([re]) => re.test(name || ""))?.[1] || null;
 export function viewAssetForm() {
   const r = state.route;
@@ -144,6 +145,7 @@ export function viewAssetForm() {
   const rep = !a && r.q.get("replaces") ? replaceDefaults(r.q.get("replaces")) : null;
   const v = a || rep?.v || {
     kind: baseT?.kind || "equipment", type: baseT?.id || (fromItem ? "other_equipment" : "water_heater"), name: fromItem ? fromItem.name : tplType ? t(tplType.name) : "",    expected_life_years: baseT?.life ?? "", service_interval_months: baseT?.interval ?? "", owner: "self", notes: fromItem?.notes || "",
+    ...(fromItem ? { place_id: fromItem.place_id || null, property_id: fromItem.property_id || null } : {}),   // 升级时带上原来的房间 / 点位
   };
   const tool = v.kind === "tool", veh = v.kind === "vehicle";
   // 面包屑根：进来之前的页面（注意事项 / 房屋…），没有就回设备档案或车辆列表
@@ -165,6 +167,7 @@ export function viewAssetForm() {
   if (a && sec === "care") return `<section class="section">${assetCrumb(a, root, hubHref, t("检查卡"))}${careCard(a.type, { open: true, ask: assetAsk(a) })}</section>`;
   // 添加车辆 / 设备 / 工具向导（veh-wizard.js）：一步一页，最后确认页，点「确认并创建」才建；表单还是这一个，各分区一次显示一个
   const wizNew = !a && !fromItem && !rep;   // 新建车辆 / 设备 / 工具都走向导；「从家居耐用品升级」「召回换新」带着原物品的信息，仍是一页
+  if (fromItem) fillFromItemPurchases(fromItem.id);   // 价格 / 购买日期：读到花费后再填
   const hide = (k) => (wizNew ? (k === "basic" ? "" : "hidden") : a && sec && sec !== "all" && sec !== k ? "hidden" : "");
   return `
     <section class="section form-page">
@@ -173,7 +176,7 @@ export function viewAssetForm() {
       ${a && sec === "notes" ? "" : autofillBar(veh ? "vehicle" : "asset", "#assetForm")}
       <form id="assetForm" ${wizNew ? `data-vwz="1"` : ""} class="panel ${tool ? "is-tool" : ""} ${veh ? "is-vehicle" : ""} ${H().isFixtureType(v.type) ? "is-fixture" : ""} ${H().assetType(v.type)?.units ? "has-units" : ""} ${(a && sec && sec !== "all") || wizNew ? "one-sec" : ""}" novalidate ${wizNew ? "" : "data-autosave"}>
         <input type="hidden" name="asset_id" value="${d(a?.id)}">
-        ${fromItem ? `<input type="hidden" name="from_item" value="${esc(fromItem.id)}"><p class="hint" style="margin-top:0">${t("由家居耐用品“{name}”升级：补上品牌、安装日期、保修和保养周期后保存。", { name: esc(fromItem.name) })}</p>
+        ${fromItem ? `<input type="hidden" name="from_item" value="${esc(fromItem.id)}"><p class="hint" style="margin-top:0">${t("由家居耐用品“{name}”升级：名称、位置、备注已带入；补上品牌、型号、序列号、保修和保养周期后保存。", { name: esc(fromItem.name) })}<span data-from-buy hidden> ${t("购买价格和购买日期取自这件物品最早的一笔花费，可以改。")}</span></p>
           <label class="check-inline" style="margin-bottom:10px"><input type="checkbox" name="drop_item"><span>${t("建好后从家居耐用品里移除这件物品")}</span></label>` : ""}
         ${rep ? `<input type="hidden" name="replaces" value="${esc(rep.from.id)}"><p class="hint" style="margin-top:0">🔁 ${t("替换被召回的“{name}”：填上新机的型号、序列号、购买日期和保修；保存后旧机标成“已更换”，不再提醒。", { name: esc(assetName(rep.from)) })}</p>` : ""}
         <fieldset data-sec="basic" ${hide("basic")}>
