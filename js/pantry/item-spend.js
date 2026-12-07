@@ -7,6 +7,7 @@ import { esc, fmt, fmtDate } from "../core/util.js";
 import { t } from "../core/i18n.js";
 import { href } from "../core/router.js";
 import { spendSummary, unitPrice } from "./item-spend-lib.js";
+import { findHtml } from "./item-spend-find.js";
 
 const LIMIT = 200, SHOWN = 8;
 const ROWS = cached((id) => Store.itemPurchases(id, LIMIT), { max: 12, fallback: [] });
@@ -44,5 +45,5 @@ export function itemSpendPanel(it) {
       ${rest ? `<details class="isp-more"><summary>${esc(t("再看 {n} 笔", { n: rows.length - SHOWN }))}</summary><ul class="isp-list">${rest}</ul></details>` : ""}
       ${rows.length >= LIMIT ? `<p class="muted isp-note">${esc(t("只统计最近 {n} 笔", { n: LIMIT }))}</p>` : ""}`;
   }
-  return `<section class="panel prof-card item-spend" aria-labelledby="idc-spend">${head}${body}</section>`;
+  return `<section class="panel prof-card item-spend" aria-labelledby="idc-spend">${head}${body}${rows == null ? "" : findHtml(it)}</section>`;   // 「找同名花费」：读完才出现（读取中不放按钮）
 }

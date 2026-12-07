@@ -24,7 +24,7 @@ import { spendListNow } from "../lazy-modules.js";
 import { renderSpendList } from "../lazy-modules.js";
 
 /** 点击动作（储藏：库存、购物车、物品、分类、位置、耐用品）：这一组处理的 data-action */
-export const PANTRY_ACTIONS = new Set(["undo-restock","shop-jump","inv-sel-start","shop-sel-start","add-item","edit","item-cancel","item-delete","inv-space","supply-add","gear-enable","gear-broke","inv-view","supply-add-pick","add-item-pick","inv-cat-shop","inv-sec-shop","inv-select","inv-sel-all","inv-sel-shop","inv-sel-mute","inv-sel-del","item-remind","inv-del","inv-shop","consume","restock","inv-sub","cat","cat-new","cat-edit","cat-cancel","cat-restore","cat-hide","inv-clear","cat-delete","cat-sort","cat-move","goto-cat","goto-status","shop-add-item","shop-remove-item","shop-select","shop-sel-all","shop-sel-remove","cat-check-ok","cat-check-all","cat-check-alt","mute-item","shop-add-alerts","shop-import","shop-import-cancel","shop-claim","shop-unclaim","shop-bought","shop-qty","shop-del","shop-clear","diet","shuffle","slot-swap","page-more","purchase-del","recipe-missing"]);
+export const PANTRY_ACTIONS = new Set(["undo-restock","shop-jump","inv-sel-start","shop-sel-start","add-item","edit","item-cancel","item-delete","inv-space","supply-add","gear-enable","gear-broke","inv-view","supply-add-pick","add-item-pick","inv-cat-shop","inv-sec-shop","inv-select","inv-sel-all","inv-sel-shop","inv-sel-mute","inv-sel-del","item-remind","inv-del","inv-shop","consume","restock","inv-sub","cat","cat-new","cat-edit","cat-cancel","cat-restore","cat-hide","inv-clear","cat-delete","cat-sort","cat-move","goto-cat","goto-status","shop-add-item","shop-remove-item","shop-select","shop-sel-all","shop-sel-remove","cat-check-ok","cat-check-all","cat-check-alt","mute-item","shop-add-alerts","shop-import","shop-import-cancel","shop-claim","shop-unclaim","shop-bought","shop-qty","shop-del","shop-clear","diet","shuffle","slot-swap","page-more","purchase-del","recipe-missing","isp-find","isp-find-close","isp-link"]);
 /** 点击动作（储藏：库存、购物车、物品、分类、位置、耐用品）：按 data-action 分支；el 是被点的元素，id 是它的 data-id，e 是点击事件 */
 export async function clickPantry(action, el, id, e) {
   switch (action) {
@@ -186,5 +186,11 @@ export async function clickPantry(action, el, id, e) {
         const sl = spendListNow(); if (sl) sl.rows = sl.rows.filter((p) => p.id !== id); renderSpendList();   // 先从已读到的列表里拿掉（和多选删除一样），随后的重读再对一遍
         toast(t("已删除这笔记录")); if (state.route?.q?.get("view")) go(`${href("bills", "spend")}?tab=records`, { replace: true }); return refresh();
       case "recipe-missing": return addRecipeMissing(el.dataset.name);
+      case "isp-find": case "isp-find-close": case "isp-link": {   // 物品详情「关联花费」：找同名花费 / 收起 / 关联所选（pantry/item-spend-find.js，用到才下载）
+        const m = await import("../../pantry/item-spend-find.js"), it = state.items.find((x) => x.id === id);
+        if (action === "isp-find-close") return m.findClose();
+        if (!it) return;
+        return action === "isp-find" ? m.findOpen(it) : m.findLink(it.id);
+      }
   }
 }

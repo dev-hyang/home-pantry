@@ -49,6 +49,12 @@ export const demoSpend = {
     return this.db.purchases.filter((p) => p.item_id === itemId).sort((a, b) => String(b.purchased_at).localeCompare(String(a.purchased_at)) || String(a.id).localeCompare(String(b.id)))
       .slice(0, limit).map(({ id, purchased_at, store, quantity, unit, amount, currency }) => ({ id, purchased_at, store, quantity, unit, amount, currency }));
   },
+  async findUnlinkedPurchases(terms, limit = 60) {
+    const keys = terms.map((s) => s.toLowerCase()), hit = (p) => keys.some((k) => (k.length >= 2 ? String(p.name || "").toLowerCase().includes(k) : String(p.name || "").toLowerCase() === k));
+    return this.db.purchases.filter((p) => !p.item_id && !p.import_batch && hit(p)).sort((a, b) => String(b.purchased_at).localeCompare(String(a.purchased_at))).slice(0, limit * Math.max(1, terms.length))
+      .map(({ id, name, purchased_at, store, quantity, unit, amount, currency }) => ({ id, name, purchased_at, store, quantity, unit, amount, currency }));
+  },
+  async linkPurchases(ids, itemId) { const want = new Set(ids); let n = 0; for (const p of this.db.purchases) if (want.has(p.id) && !p.item_id) { p.item_id = itemId; n++; } this.persist(); return n; },
   async detachCardPurchases(cardId, label) { let n = 0; for (const p of this.db.purchases) if (p.card_id === cardId) { p.card_id = null; p.method = label; n++; } this.persist(); return n; },
   async deleteCardPurchases(cardId) { const n = this.db.purchases.filter((x) => x.card_id === cardId).length; this.db.purchases = this.db.purchases.filter((x) => x.card_id !== cardId); this.persist(); return n; },
   async listPurchasesRange(from, to) {

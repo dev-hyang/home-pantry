@@ -1,7 +1,7 @@
 // 物品详情「关联花费」的汇总：node --test tests/
 import test from "node:test";
 import assert from "node:assert/strict";
-const { spendSummary, unitPrice } = await import("../js/pantry/item-spend-lib.js");
+const { matchTerms, spendSummary, splitCandidates, unitPrice } = await import("../js/pantry/item-spend-lib.js");
 
 test("单价：金额和数量都 > 0 才算", () => {
   assert.equal(unitPrice({ amount: 12, quantity: 4 }), 3);
@@ -30,4 +30,16 @@ test("汇总：不同币种分开，次数多的排前；没金额的笔不计",
   assert.deepEqual(out.map((x) => [x.currency, x.n, x.sum]), [["USD", 2, 9], ["CNY", 1, 3]]);
   assert.deepEqual(spendSummary([]), []);
   assert.deepEqual(spendSummary(null), []);
+});
+
+test("找同名花费的词：物品名 + 别名，去空去重，最多 6 个", () => {
+  assert.deepEqual(matchTerms("牛奶", ["milk", " ", "牛奶", "全脂牛奶"]), ["牛奶", "milk", "全脂牛奶"]);
+  assert.deepEqual(matchTerms("米", []), ["米"]);
+  assert.equal(matchTerms("a1", ["b", "c", "d", "e", "f", "g"]).length, 6);
+});
+test("候选花费：名字一样的 exact 排前（默认勾上），其余按新 → 旧", () => {
+  const norm = (s) => String(s).trim().toLowerCase();
+  const rows = [{ id: "1", name: "有机牛奶", purchased_at: "2026-12-03" }, { id: "2", name: "牛奶 ", purchased_at: "2026-11-01" }, { id: "3", name: "牛奶", purchased_at: "2026-12-01" }, { id: "4", name: "牛奶糖", purchased_at: "2026-12-05" }];
+  const out = splitCandidates(rows, ["牛奶"], norm);
+  assert.deepEqual(out.map((r) => [r.id, r.exact]), [["3", true], ["2", true], ["4", false], ["1", false]]);
 });

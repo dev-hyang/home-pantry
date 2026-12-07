@@ -47,6 +47,22 @@ export const cloudSpend = {
     return this.must(await this.sb.from("purchases").select("id,purchased_at,store,quantity,unit,amount,currency").eq("household_id", this.hid).eq("item_id", itemId)
       .order("purchased_at", { ascending: false }).order("id").limit(limit)) || [];
   },
+  /** 还没记在任何物品上、名字里带这些词的花费（排除银行对账单行；新 → 旧）：物品详情「找同名花费」。一个词一个查询再合并（词里的 % _ 转义；1 个字的词只精确匹配） */
+  async findUnlinkedPurchases(terms, limit = 60) {
+    const out = new Map(), esc = (s) => s.replace(/[\\%_]/g, "\\$&");
+    for (const term of terms) {
+      const rows = this.must(await this.sb.from("purchases").select("id,name,purchased_at,store,quantity,unit,amount,currency").eq("household_id", this.hid).is("item_id", null).is("import_batch", null)
+        .ilike("name", term.length >= 2 ? `%${esc(term)}%` : esc(term)).order("purchased_at", { ascending: false }).limit(limit)) || [];
+      for (const r of rows) out.set(r.id, r);
+    }
+    return [...out.values()];
+  },
+  /** 把这些花费关联到一件物品（只改 item_id 还是空的）；返回几笔 */
+  async linkPurchases(ids, itemId) {
+    let n = 0;
+    for (let i = 0; i < ids.length; i += 100) n += (this.must(await this.sb.from("purchases").update({ item_id: itemId }).eq("household_id", this.hid).is("item_id", null).in("id", ids.slice(i, i + 100)).select("id")) || []).length;
+    return n;
+  },
   /** 删除卡：名下花费改成文字付款方式 / 一起删；返回几笔 */
   async detachCardPurchases(cardId, label) { return (this.must(await this.sb.from("purchases").update({ card_id: null, method: label }).eq("household_id", this.hid).eq("card_id", cardId).select("id")) || []).length; },
   async deleteCardPurchases(cardId) { return (this.must(await this.sb.from("purchases").delete().eq("household_id", this.hid).eq("card_id", cardId).select("id")) || []).length; },

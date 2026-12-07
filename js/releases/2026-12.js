@@ -2,6 +2,11 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在当月文件最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-06.19", title: { zh: "物品详情里可以找回同名的花费", en: "Find same-name spending from an item page" }, items: [
+    { k: "new", zh: "物品详情的「关联花费」底部加了「找同名花费」：把名字一样、还没记在任何物品上的花费找出来，勾选后一键关联。", en: "Linked spending on an item page now has Find same-name spending: it lists unlinked spending with the same name so you can link it in one tap." },
+    { k: "better", zh: "名字只是带这个词的（例如「有机牛奶」对「牛奶」）也会列出来，默认不勾，由你决定。", en: "Names that merely contain the word (e.g. organic milk for milk) are listed too, unchecked by default." },
+    { k: "better", zh: "已经把历史上名字完全一致、但没关联上的 309 笔花费统一关联好了（有花费记录的物品从 80 件增加到 306 件）。", en: "309 older spending records whose names exactly matched an item are now linked (items with spending went from 80 to 306)." },
+  ] },
   { v: "2026-12-06.18", title: { zh: "录入购物时，新买的东西也会关联上花费", en: "Receipt entry now links spending to newly added items" }, items: [
     { k: "fix", zh: "录入购物时新建的物品，以前在物品详情页的「关联花费」里看不到这笔钱；现在新建的物品会自动关联上。", en: "Items created while entering a receipt used to show no spending under Linked spending; they are now linked automatically." },
     { k: "better", zh: "录入购物时选了「只记花费」的行，如果库存里有同名物品，也会关联上（不会改库存数量）。", en: "Lines saved as Spending only are now linked to a same-name item if there is one (stock is not changed)." },

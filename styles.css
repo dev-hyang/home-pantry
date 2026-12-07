@@ -4906,6 +4906,17 @@ a.tax-sum { display: flex; align-items: center; gap: 10px; justify-content: spac
 .item-spend .isp-more summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--pine); font-size: 14px; }
 .item-spend .isp-more summary:focus-visible { outline: 2px solid var(--focus, var(--pine)); outline-offset: 2px; border-radius: 6px; }
 .item-spend .isp-note { margin: 6px 0 0; font-size: 13px; }
+/* 「找同名花费」：按钮靠左；展开后每行 = 勾选框 + 日期 + 名称 / 商店 + 金额，整行是一个 label（点按区域 ≥ 44px）；按钮条用共享的 ui-acts */
+.item-spend .isp-find-bar { display: flex; margin-top: 8px; }
+.item-spend .isp-find { margin-top: 8px; }
+.item-spend .isp-find-row label { display: grid; grid-template-columns: 24px 7.5em minmax(0, 1fr) 7.5em; gap: 4px 10px; align-items: center; min-height: 44px; padding: 6px 0; border-top: 1px solid var(--line-soft, var(--line)); font-size: 14px; cursor: pointer; }
+.item-spend .isp-find-row label:hover { background: var(--surface-2); }
+.item-spend .isp-find-row input[type="checkbox"] { width: 20px; height: 20px; margin: 0; accent-color: var(--pine); }
+.item-spend .isp-find .ui-acts { margin-top: 10px; }
+@media (max-width: 560px) {
+  .item-spend .isp-find-row label { grid-template-columns: 24px minmax(0, 1fr) auto; grid-template-areas: "chk what amt" "chk when when"; }
+  .item-spend .isp-find-row input[type="checkbox"] { grid-area: chk; } .item-spend .isp-find-row .isp-what { grid-area: what; } .item-spend .isp-find-row .isp-amt { grid-area: amt; } .item-spend .isp-find-row .isp-when { grid-area: when; }
+}
 @media (max-width: 560px) {
   .item-spend .isp-row { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "what amt" "when qty"; }
   .item-spend .isp-what { grid-area: what; } .item-spend .isp-amt { grid-area: amt; } .item-spend .isp-when { grid-area: when; } .item-spend .isp-qty { grid-area: qty; }

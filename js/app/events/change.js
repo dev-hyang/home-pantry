@@ -187,6 +187,7 @@ export async function onMainChange(e) {
     try { localStorage.setItem("hmh-gear-off", e.target.checked ? "0" : "1"); } catch { /* 忽略 */ }
     toast(e.target.checked ? t("已打开家居耐用品") : t("已关闭家居耐用品，导航里不再显示")); render();
   }
+  if (e.target.dataset?.ispPick) { (await import("../../pantry/item-spend-find.js")).findPick(e.target.dataset.ispPick, e.target.checked); return; }   // 物品详情「找同名花费」里勾 / 取消勾一笔（记在模块里，重画不丢）
   if (e.target.id === "spendRange") { applyTimeChoice(state.spendFilter, e.target.value); renderSpendRecords(); renderSpendList(); return; }   // 明细的「时间」下拉 = 月份范围 + 按天（stats/spend-days.js，两边互斥）：自定义月份 / 自选日期会多出各自的选择框，所以连筛选条一起重画
   if (e.target.dataset?.spendD) { const f = state.spendFilter; f[e.target.dataset.spendD === "from" ? "dfrom" : "dto"] = e.target.value; renderSpendList(); }
   { const k = { spendCat: "cat", spendNat: "nat", spendProp: "prop", spendStore: "store", spendAmt: "amt", spendSort: "sort" }[e.target.id]; if (k) { const f = state.spendFilter; f[k] = e.target.value; if (k === "store") f.stores = null; if (k === "cat") f.grp = null; if (k === "amt") renderSpendRecords(); renderSpendList(); } }   // 手动选了商店 / 年份 / 月份：去掉图表钻取带来的“一组商店 / 近 N 个月”；回到第一页重新查

@@ -4,6 +4,18 @@
 const num = (v) => (v == null || v === "" ? null : Number(v));
 const r2 = (v) => Math.round(v * 100) / 100;
 
+/** 「找同名花费」要查的词：物品名 + 别名（去空、去重、最多 6 个；物品名一个字也留着，只精确匹配） */
+export function matchTerms(name, aliases = []) {
+  return [...new Set([name, ...aliases].map((s) => String(s ?? "").trim()).filter(Boolean))].slice(0, 6);
+}
+
+/** 查到的候选花费 → 标出「名字和物品（或别名）写法一样」的（exact，默认勾上），其余只是名字里带这个词（默认不勾）；排序：exact 在前，同组新 → 旧 */
+export function splitCandidates(rows, terms, norm) {
+  const keys = new Set(terms.map(norm));
+  return (rows || []).map((r) => ({ ...r, exact: keys.has(norm(r.name)) }))
+    .sort((a, b) => Number(b.exact) - Number(a.exact) || String(b.purchased_at).localeCompare(String(a.purchased_at)) || String(a.id).localeCompare(String(b.id)));
+}
+
 /** 一笔的单价：只算金额 > 0 且数量 > 0 的（退款、没填数量的不算） */
 export function unitPrice(p) {
   const a = num(p.amount), q = num(p.quantity);
