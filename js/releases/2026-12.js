@@ -2,6 +2,10 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在当月文件最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-06.20", title: { zh: "花费明细的时间只留「自选日期」", en: "Spend records: only Pick dates remains" }, items: [
+    { k: "better", zh: "去掉了按月的「自定义…」，想看某一段就选「自选日期…」直接填起止日；它现在排在「全部历史」后面。", en: "The month-based Custom option is gone; choose Pick dates to enter a start and end day. It now sits right after All history." },
+    { k: "better", zh: "从图表点某个月进来时，会自动换成那个月的 1 日到月底。", en: "Opening a single month from a chart now fills in that month's first to last day." },
+  ] },
   { v: "2026-12-06.19", title: { zh: "物品详情里可以找回同名的花费", en: "Find same-name spending from an item page" }, items: [
     { k: "new", zh: "物品详情的「关联花费」底部加了「找同名花费」：把名字一样、还没记在任何物品上的花费找出来，勾选后一键关联。", en: "Linked spending on an item page now has Find same-name spending: it lists unlinked spending with the same name so you can link it in one tap." },
     { k: "better", zh: "名字只是带这个词的（例如「有机牛奶」对「牛奶」）也会列出来，默认不勾，由你决定。", en: "Names that merely contain the word (e.g. organic milk for milk) are listed too, unchecked by default." },

@@ -45,7 +45,14 @@ export const timeValue = (f) => (dayMode(f) ? `${DAY_PREFIX}${f.dpre}` : f.range
 /** 插进月份选项里（「上月」后面）的按天选项；传给 rangeOptionsHtml 的 extra */
 export function dayOptionsExtra(f) {
   const cur = dayMode(f) ? f.dpre : "", opt = (v, l) => `<option value="${DAY_PREFIX}${v}" ${cur === v ? "selected" : ""}>${esc(l)}</option>`;
-  return { pm: opt("7", t("近 7 天")) + opt("30", t("近 30 天")) + opt("c", t("自选日期…")) };
+  return { all: opt("c", t("自选日期…")), pm: opt("7", t("近 7 天")) + opt("30", t("近 30 天")) };   // 自选日期排第二（全部历史后面），近 7 / 30 天在「上月」后面
+}
+/** 旧的按月自定义范围（c:YYYY-MM:YYYY-MM，来自旧书签 / 钻取）→ 自选日期：起 = 首月 1 日，止 = 末月最后一天 */
+export function customMonthsToDays(f) {
+  const m = /^c:(\d{4})-(\d{2}):(\d{4})-(\d{2})$/.exec(String(f.range || ""));
+  if (!m) return f;
+  const last = new Date(+m[3], +m[4], 0).getDate();
+  return Object.assign(f, { range: "all", dpre: "c", dfrom: `${m[1]}-${m[2]}-01`, dto: `${m[3]}-${m[4]}-${String(last).padStart(2, "0")}` });
 }
 /** 选了下拉里的某一项 → 改筛选字段（互斥）。返回 true = 选的是按天的 */
 export function applyTimeChoice(f, value) {

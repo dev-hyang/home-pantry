@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import "./_dom-stub.mjs";
 import "./_win-stub.mjs";
-import { applyTimeChoice, dayLabel, dayMode, dayOptionsExtra, dayWindow, mergeSpan, timeValue } from "../js/stats/spend-days.js";
+import { applyTimeChoice, customMonthsToDays, dayLabel, dayMode, dayOptionsExtra, dayWindow, mergeSpan, timeValue } from "../js/stats/spend-days.js";
 
 const now = new Date(2026, 10, 27, 15, 0);   // 2026-11-27
 const iso = (d) => d && `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
@@ -46,8 +46,15 @@ test("自选日期：切到「自选」保留已填的日期；切回「全部�
   applyTimeChoice(f, "d:c"); assert.equal(f.dfrom, "2026-11-01");
   applyTimeChoice(f, "all"); assert.deepEqual([f.range, f.dpre, f.dfrom, f.dto], ["all", "all", "", ""]);
 });
-test("按天的三个选项放在「上月」后面，当前模式的那项带 selected", () => {
+test("近 7 / 30 天放在「上月」后面、自选日期放在「全部历史」后面，当前模式的那项带 selected", () => {
   const x = dayOptionsExtra({ dpre: "30" }).pm;
-  assert.match(x, /value="d:7" >/); assert.match(x, /value="d:30" selected>/); assert.match(x, /value="d:c" >/);
+  assert.match(x, /value="d:7" >/); assert.match(x, /value="d:30" selected>/); assert.match(dayOptionsExtra({ dpre: "30" }).all, /value="d:c" >/);
   assert.ok(!/selected/.test(dayOptionsExtra({ dpre: "all" }).pm));
+});
+test("旧的按月自定义范围换成自选日期；自选日期排第二", () => {
+  const f = customMonthsToDays({ range: "c:2026-02:2026-03", dpre: "all" });
+  assert.deepEqual([f.range, f.dpre, f.dfrom, f.dto], ["all", "c", "2026-02-01", "2026-03-31"]);
+  assert.equal(customMonthsToDays({ range: "3" }).range, "3");
+  const ex = dayOptionsExtra({ dpre: "c" });
+  assert.match(ex.all, /d:c/); assert.doesNotMatch(ex.pm, /d:c/);
 });
