@@ -2,6 +2,9 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在当月文件最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-06.25", title: { zh: "找同名花费：名字中间的空格也不影响", en: "Find same-name spending: spaces inside names no longer matter" }, items: [
+    { k: "fix", zh: "「找同名花费」查候选时，名字中间的空格不再要求一模一样：「牛 奶」「Whole  Milk」（多个空格）也能找到。", en: "Spaces inside a name no longer have to match exactly when looking for same-name spending." },
+  ] },
   { v: "2026-12-06.24", title: { zh: "入库时间可自选日期，金额区间排在最后，找同名花费更宽松", en: "Pick dates for Stocked, amount range moves last, looser same-name search" }, items: [
     { k: "new", zh: "库存的「入库时间」多了「自选日期…」，可以填起止日（补货入库只记得最近 90 天，更早的只看得到新物品）。", en: "Stocked in Inventory now has Pick dates (restocks are only kept for 90 days)." },
     { k: "better", zh: "花费明细、收入明细选了「自定义金额」后，最低 / 最高两个框和日期框一样排在最后。", en: "The Min / Max amount boxes now sit last, like the date boxes." },

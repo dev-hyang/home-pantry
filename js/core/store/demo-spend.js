@@ -50,7 +50,7 @@ export const demoSpend = {
       .slice(0, limit).map(({ id, purchased_at, store, quantity, unit, amount, currency }) => ({ id, purchased_at, store, quantity, unit, amount, currency }));
   },
   async findUnlinkedPurchases(terms, limit = 60) {
-    const keys = terms.map((s) => s.toLowerCase()), hit = (p) => keys.some((k) => (k.length >= 2 ? String(p.name || "").toLowerCase().includes(k) : String(p.name || "").toLowerCase() === k));
+    const sq = (x) => String(x || "").toLowerCase().replace(/\s+/g, ""), keys = terms.map(sq), hit = (p) => keys.some((k) => (k.length >= 2 ? sq(p.name).includes(k) : sq(p.name) === k));   // 空格不参与比较（和云端一样）
     return this.db.purchases.filter((p) => !p.item_id && !p.import_batch && hit(p)).sort((a, b) => String(b.purchased_at).localeCompare(String(a.purchased_at))).slice(0, limit * Math.max(1, terms.length))
       .map(({ id, name, purchased_at, store, quantity, unit, amount, currency }) => ({ id, name, purchased_at, store, quantity, unit, amount, currency }));
   },
