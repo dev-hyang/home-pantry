@@ -6,6 +6,7 @@ import { aiReady, aiSettings, askText, providerOf } from "../core/ai.js";
 import { droppedTotal, redactOrderText } from "./scan-redact.js";
 import { blankRow, dupCands, markDups, startManual, updateSum } from "./scan-page.js";
 import { findItem, normName, scanSpaces, similarItems } from "../core/item-match.js";
+import { nearHint } from "./scan-near.js";
 import { href } from "../core/router.js";
 import { loadNear, matchOpenShopping, pairRows } from "../stats/dup-check.js";
 import { spendChanged } from "../core/spend-data.js";
@@ -123,7 +124,7 @@ function nameMatch(row, name) {
   if (!hint) return;
   const near = same ? [] : similarItems(name, { spaces: scanSpaces() });
   hint.hidden = !same && !near.length;
-  hint.textContent = same ? t("已有「{name}」，会补到它的库存", { name: same.name }) : near.length ? t("相近的已有物品：{list}。是同一样东西就在「放进库存」里选它", { list: near.map((i) => i.name).join("、") }) : "";
+  if (same) hint.textContent = t("已有「{name}」，会补到它的库存", { name: same.name }); else hint.innerHTML = nearHint(near);
 }
 /** 线上订单发给 AI 之前的确认：说清楚发什么（文字已在本机抹掉个人信息）、图片会原样发送 */
 function orderSendWarn() {
@@ -279,6 +280,13 @@ export function scanAction(action, el, ctx) {
     case "scan-img-mask": {   // 遮盖：弹出全屏层，拖框涂黑，完成后换成涂黑后的新图（模块按需加载）
       const i = +el.dataset.i, im = sc.images[i]; if (!im) return;
       return import("./scan-mask.js").then(({ openMask }) => openMask(im)).then((out) => { if (out) { sc.images[i] = out; repaint(); } });
+    }
+    case "scan-near": {   // 提示行里「相近的已有物品」：一点就把「放进库存」改成它
+      const row = el.closest(".scan-row"), sel = row?.querySelector('[name="target"]'); if (!sel || !el.dataset.id) return;
+      sel.value = el.dataset.id; sel.dataset.touched = "1"; row.classList.remove("is-new");
+      sel.dispatchEvent(new Event("change", { bubbles: true }));
+      const hint = row.querySelector(".name-hint"); if (hint) { hint.hidden = true; hint.innerHTML = ""; }
+      return;
     }
     case "scan-run": return run();
     case "scan-back": if (sc.result?.manual) { startManual(); return repaint(); } sc.step = "input"; sc.result = null; sc.error = ""; return repaint();

@@ -37,13 +37,16 @@ function oneEdit(a, b) {
   }
   return diff + (a.length - i) + (b.length - j) <= 1;
 }
-/** 相近的物品（不含写法完全一样的那件）：一个名字包含另一个（至少 2 个字），或短名字只差一个字；最多 limit 件 */
+const cjk = (s) => s.replace(/[^一-鿿]/g, "");
+/** 相近的物品（不含写法完全一样的那件）：一个名字包含另一个（至少 2 个字），或短名字只差一个字，或中文部分互相包含（≥ 3 个字）；最多 limit 件 */
 export function similarItems(name, { spaces = null, exceptId = null, limit = 3 } = {}) {
   const k = normName(name); if (k.length < 2) return [];
   return pool(spaces).filter((i) => {
     if (i.id === exceptId) return false;
     const o = normName(i.name); if (!o || o === k) return false;
-    return (o.length >= 2 && (o.includes(k) || k.includes(o))) || (k.length <= 8 && oneEdit(k, o));
+    if ((o.length >= 2 && (o.includes(k) || k.includes(o))) || (k.length <= 8 && oneEdit(k, o))) return true;
+    const ck = cjk(k), co = cjk(o);   // 中文部分互相包含（「Oridom橱柜收纳盒」对「收纳盒」）：至少 3 个字，免得「玩具」这种太短的词乱对
+    return ck.length >= 3 && co.length >= 3 && (ck.includes(co) || co.includes(ck));
   }).slice(0, limit);
 }
 

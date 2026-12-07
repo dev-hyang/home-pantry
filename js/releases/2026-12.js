@@ -2,6 +2,11 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在当月文件最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-06.28", title: { zh: "录入确认页：没对上的商品，一点就能选相近的已有物品", en: "Receipt review: tap a similar existing item for unmatched lines" }, items: [
+    { k: "better", zh: "订单 JSON / 小票识别后，没对上库存的商品会直接列出「相近的已有物品」，点一下就放进它的库存（以前要先改过名字才出现，而且只是文字）。", en: "Unmatched lines now list similar existing items as buttons; tap one to add to it." },
+    { k: "better", zh: "名字里中英文混着的（如「Oridom橱柜收纳盒」）也能对上只写中文的物品（如「收纳盒」）。", en: "Mixed Chinese/English names can now match items named in Chinese only." },
+    { k: "better", zh: "选了相近物品后，这个叫法会自动记成它的别名，下次直接对上。", en: "The name you used is remembered as an alias, so next time it matches." },
+  ] },
   { v: "2026-12-06.27", title: { zh: "位置筛选和房间计数认「也放在」", en: "Place filter and room counts now include Also kept in" }, items: [
     { k: "better", zh: "库存按位置筛选时，放在多个位置的物品，在任何一个位置下都会出现；位置选项里也会列出「也放在」的位置。", en: "Filtering Inventory by place now finds an item in any of its places." },
     { k: "better", zh: "房间和点位旁边的「n 件在用」，把「也放在」的物品也算进去。", en: "The in-use count beside rooms and spots includes Also kept in items." },

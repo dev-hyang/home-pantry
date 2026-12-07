@@ -9,7 +9,8 @@ import { aiSettings, providerOf } from "../core/ai-common.js";
 import { dupNote, loadNear, matchOpenShopping, poolReady, sameLumps, sameReceipt, similarPurchases } from "../stats/dup-check.js";
 import { purchasePayFields } from "../bills/card-picker.js";
 import { href } from "../core/router.js";
-import { itemNameOptions, scanSpaces } from "../core/item-match.js";
+import { itemNameOptions, scanSpaces, similarItems } from "../core/item-match.js";
+import { nearHint } from "./scan-near.js";
 import { t } from "../core/i18n.js";
 import { MAX_IMAGES, sc } from "./scan-common.js";
 import { categoryOptions } from "./meals-sync.js";
@@ -105,6 +106,8 @@ function feeRowHtml(x, ri, i, cur) {
     <input type="hidden" name="qty" value=""><input type="hidden" name="unit" value=""><input type="hidden" name="target" value="__skip"><input type="hidden" name="cat" value="${FEES_CAT}">
     <p class="dup-hint" hidden></p><p class="cart-hint" hidden></p><p class="name-hint" hidden></p><p class="unit-hint" hidden></p>${x.gap ? `<p class="muted scan-gap-note">${t("按小票合计算出的差额，多半是税费；对不上就改金额或取消勾选")}</p>` : ""}</li>`;
 }
+/** 没对上已有物品的行：一开始就列出相近的（点一下选它），不用等改名字 */
+const nearRow = (x, lockSpend) => { const near = (!x.match || x.match === "skip") && !lockSpend && !x.fee ? similarItems(x.name, { spaces: scanSpaces() }) : []; return `<p class="name-hint" role="status" ${near.length ? "" : "hidden"}>${nearHint(near)}</p>`; };
 function rowHtml(x, ri, i, cur) {
   const man = !!sc.result?.manual, lockSpend = man && sc.record === "spend", lockStock = man && sc.record === "stock";
   return `<li data-variant="card" class="ui-row scan-row ${x.match || lockSpend ? "" : "is-new"}${lockSpend ? " link-spend" : ""}${lockStock ? " link-stock" : ""}" data-r="${ri}" data-i="${i}">
@@ -120,7 +123,7 @@ function rowHtml(x, ri, i, cur) {
           <label>${t("单位")}<input name="unit" list="unitList" maxlength="10" value="${esc(t(x.unit))}"></label>
           <label>${t("金额")}（${esc(cur)}）<input name="amount" ${numAttrs("money", { min: null })} value="${x.amount ?? ""}" ${lockStock ? "disabled" : ""}></label>
         </div>
-        ${havePlaceHtml(x)}<p class="dup-hint" role="status" hidden></p><p class="cart-hint" role="status" hidden></p><p class="name-hint" role="status" hidden></p>${(() => { const n = noteFor(x.unit, x.qty, x.match); return `<p class="unit-hint${n.warn ? " warn" : ""}" role="status" ${n.text ? "" : "hidden"}>${esc(n.text)}</p>`; })()}</li>`;
+        ${havePlaceHtml(x)}<p class="dup-hint" role="status" hidden></p><p class="cart-hint" role="status" hidden></p>${nearRow(x, lockSpend)}${(() => { const n = noteFor(x.unit, x.qty, x.match); return `<p class="unit-hint${n.warn ? " warn" : ""}" role="status" ${n.text ? "" : "hidden"}>${esc(n.text)}</p>`; })()}</li>`;
 }
 function receiptHtml(r, ri, many, cur) {
   return `<fieldset class="scan-rcpt panel" data-r="${ri}" style="margin:0 0 12px">
