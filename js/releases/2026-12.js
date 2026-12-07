@@ -2,6 +2,10 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在当月文件最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-06.31", title: { zh: "「地下室 · 未指定」全站统一", en: "\"Basement · Not set\" is now shown the same everywhere" }, items: [
+    { k: "better", zh: "物品只放在某个房间、没选具体点位时，到处都写成「地下室 · 未指定」：库存列表、详情、搜索、筛选，和添加物品时的「点位」下拉都是同一个说法。", en: "An item placed in a room without a specific spot now reads \"Basement · Not set\" everywhere: lists, details, search, filters and the Spot dropdown in forms." },
+    { k: "better", zh: "房间里还没有点位时，仍然只写房间名。", en: "A room with no spots yet is still shown by its name only." },
+  ] },
   { v: "2026-12-06.30", title: { zh: "设备的「位置与数量」改成记房间 / 点位本身", en: "Equipment Locations & quantity now point at the room / spot itself" }, items: [
     { k: "better", zh: "设备「位置与数量」每一行选的是房间或点位本身，不再存文字：以后房间改名、换语言，这些位置都会跟着变，不会对不上。", en: "Each Locations & quantity row now points at the room or spot itself, so renaming or switching language keeps it in sync." },
     { k: "better", zh: "房间和点位旁边的「n 件在用」把这些设备的位置也算准了（不再靠文字对）。", en: "The in-use count beside rooms and spots now counts these rows exactly." },

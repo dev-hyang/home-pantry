@@ -2,11 +2,10 @@
  * 多选下拉，选项 = 这件物品所属房产（或车辆）的全部房间和点位，主位置自己不列；数量仍是这件物品的总数。
  * 存在 item_places 表（一行一个位置，删房间 / 点位自动清掉），读写走 Store.listItemPlaces / setItemPlaces。 */
 import { esc } from "../core/util.js";
-import { lang, t } from "../core/i18n.js";
+import { t } from "../core/i18n.js";
 import { state } from "../core/state.js";
 import { Store } from "../core/store.js";
-import { placePath } from "../core/rooms-logic.js";
-import { extraPlaceIds } from "../core/place-text.js";
+import { extraPlaceIds, placeLabel } from "../core/place-text.js";
 import { ownerKey } from "./owner.js";
 
 const places = () => state.places || [];
@@ -29,7 +28,7 @@ export function extraChoices(v) {
 export function extraPlacesField(v) {
   const list = extraChoices(v);
   if (!list.length) return "";
-  const picked = new Set(extraPlaceIds(v)), label = (p) => placePath(p, places(), lang === "en", (s) => t(s));
+  const picked = new Set(extraPlaceIds(v)), label = placeLabel;
   return `<div class="span-2 pick-field"><span class="pick-lbl" id="extraPlacesLbl">${t("也放在")}</span>
     <select multiple name="extra_places" data-search aria-label="${esc(t("也放在"))}" data-empty="${esc(t("没有"))}">
       ${list.map((p) => `<option value="${esc(p.id)}" data-label="${esc(label(p))}" ${picked.has(p.id) ? "selected" : ""}>${esc(label(p))}</option>`).join("")}

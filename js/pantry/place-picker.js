@@ -9,6 +9,7 @@ import { state } from "../core/state.js";
 import { Store } from "../core/store.js";
 import { VEHICLE_ROOMS } from "../core/rooms-data.js";
 import { placePath } from "../core/rooms-logic.js";
+import { placeLabel } from "../core/place-text.js";
 import { activeProperties } from "../core/lifecycle.js";
 import { ownerKey, ownerOptions, showOwner } from "./owner.js";
 import { refreshUnitRows } from "./unit-place.js";
@@ -21,8 +22,8 @@ const spotsOf = (roomId, keepId = "") => places().filter((p) => p.parent_id === 
 const tr = (s) => t(s);
 export const roomOptions = (key, roomId) => `<option value="">${t("未选房间")}</option>${roomsOf(key, roomId).map((r) => `<option value="${r.id}" ${r.id === roomId ? "selected" : ""}>${esc(placePath(r, places(), lang === "en", tr))}</option>`).join("")}`;
 export const nameOf = (p) => (lang === "en" ? p.name_en || tr(p.name) : p.name_en ? p.name : tr(p.name));
-/** 第一项 = 房间本身（不选具体点位）：直接写房间名，比通用的「整个房间」好懂 */
-export const spotOptions = (roomId, spotId) => `<option value="">${esc(roomId ? nameOf(places().find((p) => p.id === roomId) || { name: "—" }) : "—")}</option>${roomId ? spotsOf(roomId, spotId).map((s) => `<option value="${s.id}" ${s.id === spotId ? "selected" : ""}>${esc(nameOf(s))}</option>`).join("") : ""}`;
+/** 第一项 = 房间本身（不选具体点位）：房间下有点位时写「房间 · 未指定」，没有点位就写房间名（placeLabel，全站同一个写法） */
+export const spotOptions = (roomId, spotId) => `<option value="">${esc(roomId ? placeLabel(places().find((p) => p.id === roomId)) || "—" : "—")}</option>${roomId ? spotsOf(roomId, spotId).map((s) => `<option value="${s.id}" ${s.id === spotId ? "selected" : ""}>${esc(nameOf(s))}</option>`).join("") : ""}`;
 
 /** 表单里的房间 / 点位下拉：最后多一项「＋ 新增房间…」「＋ 新增点位…」（选了会弹窗，不会真的存成值）；扫描页等别处用上面不带这一项的 */
 const formRooms = (key, roomId) => roomOptions(key, roomId) + (key ? `<option value="${NEW_ROOM}">${t("＋ 新增房间…")}</option>` : "");

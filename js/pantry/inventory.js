@@ -56,7 +56,7 @@ export function locationFilter(mine, f) {
   const byRoom = new Map();
   for (const e of [...byKey.values()].sort((a, b) => a.label.localeCompare(b.label, "zh"))) (byRoom.get(e.room) || byRoom.set(e.room, []).get(e.room)).push(e);
   const groups = [...byRoom].map(([room, es]) => { const deep = es.some((e) => !e.isRoom);
-    return { id: room, head: t("全部「{g}」", { g: room }), force: deep, items: es.map((e) => (e.isRoom && deep ? { value: e.key, label: t("未指定"), short: `${e.label} · ${t("未指定")}` } : { value: e.key, label: e.label, short: e.label })) }; });
+    return { id: room, head: t("全部「{g}」", { g: room }), force: deep, items: es.map((e) => (e.isRoom && deep ? { value: e.key, label: t("未指定"), short: e.label } : { value: e.key, label: e.label, short: e.label })) }; });
   return `<select multiple id="invLoc" data-ms-label="" data-search data-empty="${esc(t("全部位置"))}" data-summary="${esc(locSummary(groups, f.locs))}" aria-label="${t("按位置筛选")}">${groupedMultiOptions(groups, new Set(f.locs))}</select>`;
 }
 /** 入库时间筛选：不限 / 近 7·30·90 天 / 自选日期；选了范围后多一个「新物品 / 补货入库」下拉（口径见 stocked.js）。

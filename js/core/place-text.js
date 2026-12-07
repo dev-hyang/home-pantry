@@ -24,7 +24,12 @@ export function assetPlaceRows(assetId) {
 export const placeLabelById = (id) => { const p = id && (state.places || []).find((x) => x.id === id); return p ? textOf(p) : ""; };
 /** 「位置与数量」的行 [{ place_id, loc（位置显示文字，跟着改名 / 语言走）, qty, note }]：已保存的设备读 state.assetPlaces；还没保存的（表单草稿 / 召回换新的默认值）读 a.units */
 export const unitRowsOf = (a) => (a?.id ? assetPlaceRows(a.id) : Array.isArray(a?.units) ? a.units : []).filter((u) => u && (u.place_id || u.note || num(u.qty) > 0)).map((u) => ({ ...u, loc: placeLabelById(u.place_id) }));
-const textOf = (p) => placePath(p, state.places, lang === "en", (s) => t(s));
+/** 一处位置的显示文字（全站唯一的写法）：房间下有启用的具体点位时，指到房间本身 = 「地下室 · 未指定」；没有点位的房间就是房间名。只是显示，不存任何东西 */
+export function placeLabel(p) {
+  const base = placePath(p, state.places, lang === "en", (s) => t(s));
+  return p?.kind === "room" && (state.places || []).some((s) => s.parent_id === p.id && s.enabled !== false) ? `${base} · ${t("未指定")}` : base;
+}
+const textOf = placeLabel;
 
 /** 只要主位置的文字（位置筛选的选项名、按位置分组这类要一个稳定的名字的地方用） */
 export const placeTextMain = (it) => { const p = placeOf(it); return p ? textOf(p) : ""; };
