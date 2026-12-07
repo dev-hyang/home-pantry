@@ -67,10 +67,22 @@ export function applyTimeChoice(f, value) {
   else Object.assign(f, { range: value, dpre: "all", dfrom: "", dto: "", months: null, dmax: null, year: "all", mon: "all" });
   return day;
 }
-/** 选了「自选日期…」才有：两个日期框（标签样式同「自定义」起止月） */
-export function daysControlsHtml(f) {
+/** 选了「自选日期…」才有：两个日期框 + 「今年 / 去年」快捷（标签样式同「自定义」起止月）。
+ *  花费明细用默认的属性；收入明细 / 对账单传自己的 dAttr（日期框的 data 属性名）和 yAttr（快捷按钮上的 data 属性，点了按钮的处理在各自的 events） */
+export function daysControlsHtml(f, { dAttr = "data-spend-d", yAttr = 'data-action="spend-day-year"' } = {}) {
   if ((f.dpre || "all") !== "c") return "";
-  const inp = (which, v) => `<label class="tb-field"><span>${esc(which === "from" ? t("从") : t("到"))}</span><input type="date" data-spend-d="${which}" value="${esc(v || "")}" aria-label="${esc(which === "from" ? t("从哪天") : t("到哪天"))}"></label>`;
-  const y = new Date().getFullYear(), q = (yy, l) => `<button type="button" class="ui-btn" data-size="sm" data-tone="soft" data-action="spend-day-year" data-y="${yy}">${esc(t(l))}</button>`;
+  const inp = (which, v) => `<label class="tb-field"><span>${esc(which === "from" ? t("从") : t("到"))}</span><input type="date" ${dAttr}="${which}" value="${esc(v || "")}" aria-label="${esc(which === "from" ? t("从哪天") : t("到哪天"))}"></label>`;
+  const y = new Date().getFullYear(), q = (yy, l) => `<button type="button" class="ui-btn" data-size="sm" data-tone="soft" ${yAttr} data-y="${yy}">${esc(t(l))}</button>`;
   return `<div class="tb-dates">${inp("from", f.dfrom)}${inp("to", f.dto)}<div class="tb-quick">${q(y, "今年")}${q(y - 1, "去年")}</div></div>`;   // 两个日期框并成一块：手机上 shared/compact-filters 只收下拉，toolbar-eye.js 的 merge 把这一块也挪进筛选面板
+}
+/** 列表页要查的日期段（含两端的 YYYY-MM-DD）：按天模式 → 那几天；否则按月份范围。不限 = { from: "", to: "" }；
+ *  all: true（对账单）：不限时 / 只填了一头时，从最早有记录的年份 first 起、到今天止，补成完整的一段 */
+export function listWindowISO(o, { first = new Date().getFullYear(), all = false, now = new Date() } = {}) {
+  const w = dayWindow(o, now), r = o.range || "all";
+  if (w) {
+    const a = w.from ? dayISO(w.from) : "", b = w.to ? dayISO(new Date(w.to.getFullYear(), w.to.getMonth(), w.to.getDate() - 1)) : "";
+    return all ? { from: a || `${first}-01-01`, to: b || dayISO(now) } : { from: a, to: b };
+  }
+  if (r === "all") return all ? { from: `${first}-01-01`, to: dayISO(now) } : { from: "", to: "" };
+  const m = rangeWindow(r, { first }); return { from: m.from, to: m.to };
 }

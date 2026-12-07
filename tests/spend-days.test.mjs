@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import "./_dom-stub.mjs";
 import "./_win-stub.mjs";
-import { applyTimeChoice, listRangeToDays, yearDays, dayLabel, dayMode, timeOptionsHtml, dayWindow, mergeSpan, timeValue } from "../js/stats/spend-days.js";
+import { applyTimeChoice, listRangeToDays, listWindowISO, yearDays, dayLabel, dayMode, timeOptionsHtml, dayWindow, mergeSpan, timeValue } from "../js/stats/spend-days.js";
 
 const now = new Date(2026, 10, 27, 15, 0);   // 2026-11-27
 const iso = (d) => d && `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
@@ -67,4 +67,14 @@ test("不在下拉里的月份范围换成自选日期；下拉里有的不动�
   for (const r of ["all", "m", "pm", "3", `y:${y}`]) assert.equal(listRangeToDays({ range: r, dpre: "all" }).range, r);
   assert.equal(listRangeToDays({ range: "12", dpre: "7" }).range, "12");
   const h = yearDays({}, 2025); assert.deepEqual([h.dpre, h.dfrom, h.dto], ["c", "2025-01-01", "2025-12-31"]);
+});
+
+test("列表页的日期段：按天 / 按月 / 不限；对账单补成完整一段", () => {
+  assert.deepEqual(listWindowISO({ dpre: "c", dfrom: "2026-01-05", dto: "2026-02-03" }, { now }), { from: "2026-01-05", to: "2026-02-03" });
+  assert.deepEqual(listWindowISO({ dpre: "7" }, { now }), { from: "2026-11-21", to: "2026-11-27" });
+  assert.deepEqual(listWindowISO({ dpre: "t" }, { now }), { from: "2026-11-27", to: "2026-11-27" });
+  assert.deepEqual(listWindowISO({ dpre: "all", range: "all" }, { now }), { from: "", to: "" });
+  assert.deepEqual(listWindowISO({ dpre: "all", range: "all" }, { now, all: true, first: 2020 }), { from: "2020-01-01", to: "2026-11-27" });
+  assert.deepEqual(listWindowISO({ dpre: "c", dfrom: "2026-03-01", dto: "" }, { now, all: true }), { from: "2026-03-01", to: "2026-11-27" });
+  assert.deepEqual(listWindowISO({ dpre: "c", dfrom: "", dto: "" }, { now }), { from: "", to: "" });
 });

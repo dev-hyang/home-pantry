@@ -1,1 +1,0 @@
-import{ra as f}from"./chunk-AR6DN6BT.js";import{d as o}from"./chunk-RQKTM6JN.js";import{f as m}from"./chunk-ENVVVDRN.js";import{l as e}from"./chunk-RYFXCO43.js";var c=(r,l,t)=>o([...f(r),{href:m("bills",r),label:e(r==="spend"?"花费":"收入")},{href:l,label:e("明细")},{label:t}]);export{c as a};

@@ -2,6 +2,10 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在当月文件最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-06.22", title: { zh: "收入明细和对账单的时间选项也精简了", en: "Income records and Statements get the same shorter time list" }, items: [
+    { k: "better", zh: "收入明细和对账单的「时间范围」换成和花费明细一样的常用几项：全部历史、自选日期、今日、近 7 天、近 30 天、本月、上月、近 3 个月、今年。", en: "Income records and Statements now share the same short time list as Spend records." },
+    { k: "better", zh: "去掉了按月的「自定义…」；选「自选日期」直接填起止日，旁边有「今年」「去年」快捷按钮。", en: "The month-based Custom option is gone; Pick dates has This year / Last year shortcuts." },
+  ] },
   { v: "2026-12-06.21", title: { zh: "花费明细的时间选项精简，新增「今日」", en: "Spend records: fewer time options, plus Today" }, items: [
     { k: "better", zh: "时间下拉只留常用的：全部历史、自选日期、今日、近 7 天、近 30 天、本月、上月、近 3 个月、今年。", en: "The time list keeps the common ones: All history, Pick dates, Today, Last 7 / 30 days, This / Last month, Last 3 months, This year." },
     { k: "new", zh: "选「自选日期」后，旁边有「今年」「去年」按钮，一点就填好整年的起止日。", en: "Pick dates now has This year / Last year buttons that fill in the whole year." },

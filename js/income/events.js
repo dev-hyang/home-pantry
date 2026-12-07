@@ -22,7 +22,7 @@ import { sameAmountNear } from "../stats/dup-check.js";
 import { saveMeta } from "../bills/budget.js";
 import { state } from "../core/state.js";
 import { t } from "../core/i18n.js";
-import { customChanged } from "../core/time-range.js";
+import { applyTimeChoice, yearDays } from "../stats/spend-days.js";
 import { cur, incFormHref, incViewHref, incomeHref, rate, redraw, staleAll } from "./shared.js";
 import { download, toCsv } from "../stats/store-lite.js";
 
@@ -35,7 +35,7 @@ const inSubPage = () => !!(state.route?.q?.get("view") || state.route?.q?.get("f
 const inFormPage = () => !!state.route?.q?.get("form");
 const goTab = (id) => { location.hash = incomeHref(id); };
 /** 去「明细」前清掉所有筛选（含图表钻取带来的日期段 / 不含资本流入） */
-const NO_FILTER = () => ({ q: "", kind: "all", acct: "all", range: "all", amt: "all", amin: "", amax: "", year: "all", month: "all", person: "all", batch: null, from: "", to: "", ex: false, limit: pageSize() });
+const NO_FILTER = () => ({ q: "", kind: "all", acct: "all", range: "all", amt: "all", amin: "", amax: "", year: "all", month: "all", person: "all", batch: null, dpre: "all", dfrom: "", dto: "", ex: false, limit: pageSize() });
 export function initIncome({ render, refresh }) {
   Object.assign(hooks, { render, refresh }); initIncomeScan({ render }); initAaFix({ redraw: () => hooks.render(true) });
   // 清除筛选：收入记录（搜索、下拉、下钻日期段、导入批次，网址参数一起去掉）/ 付款方汇总
@@ -46,6 +46,7 @@ export function initIncome({ render, refresh }) {
   main.addEventListener("click", (e) => {
     const b = e.target.closest?.("[data-inc]"); if (!b) return;
     const I = inc(), id = b.dataset.id, act = b.dataset.inc;
+    if (act === "year-days") { yearDays(I, +b.dataset.y); I.month = "all"; I.limit = pageSize(); return redraw(); }   // 自选日期旁的「今年 / 去年」
     if (act === "add") { I.form = { rec: null }; I.scanOpen = false; location.hash = incFormHref("new"); return; }   // 记一笔：单独的表单页
     if (act === "scan") { I.scanOpen = true; I.form = null; I._keep = true; if (activeTab(state.route) !== "records" || state.route.sub !== "income") goTab("records"); else redraw(); return; }   // 圆形 ＋ 菜单：拍照识别（不在明细页就先去明细）
     if (act === "way-manual") { I.form = I.form && !I.form.rec?.id ? null : { rec: null }; I.scanOpen = false; return redraw(); }
@@ -65,7 +66,7 @@ export function initIncome({ render, refresh }) {
     if (act === "del") { if (!confirmDelete(t("删除这笔收入？"))) return; return guard(async () => { await Store.deleteIncomeRecord(id); if (inSubPage()) go(incomeHref("records"), { replace: true }); await reload(); }); }
     if (act === "rep-del") { if (!confirmDelete(t("删除这条还款记录？"))) return; return guard(async () => { const p = I.rep.find((x) => x.id === id); await Store.deleteIncomeRepayment(id); if (p?.purchase_id) { await Store.deletePurchase(p.purchase_id).catch(() => {}); hooks.refresh(); } await reload(); }); }
     if (act === "sender-open") { Object.assign(I, NO_FILTER(), { q: b.dataset.key }); goTab("records"); return; }
-    if (act === "drill-clear") { if (b.dataset.k === "range") { I.from = ""; I.to = ""; } else if (b.dataset.k === "ex") I.ex = false; I.limit = pageSize(); return redraw(); }
+    if (act === "drill-clear") { if (b.dataset.k === "range") Object.assign(I, { dpre: "all", dfrom: "", dto: "" }); else if (b.dataset.k === "ex") I.ex = false; I.limit = pageSize(); return redraw(); }
     if (act === "sender-rename") { I.renameKey = b.dataset.key || null; return redraw(); }
     if (act === "sender-trend") { I.sopen = I.sopen === b.dataset.key ? null : b.dataset.key; return renderSenders(); }
     if (act === "sender-sel") { I.ssel = I.ssel ? null : new Set(); I.smergeTo = ""; I.renameKey = null; return redraw(); }
@@ -139,9 +140,11 @@ export function initIncome({ render, refresh }) {
     if (el.dataset?.incTog === "merge") { setIncMerge(el.checked); return rerender(); }
     if (el.dataset?.incKparent) { const kid = el.dataset.incKparent, v = el.value; guard(async () => { await saveMeta({ _income_kinds: rawKinds().map((k) => (k.id === kid ? { ...k, parent: v } : k)) }); rerender(); }); return; }
     if (el.dataset?.incSsort !== undefined) { const [k, dir] = el.value.split(":"); I.ssort = { k, dir }; I.slimit = S_PAGE(); return renderSenders(); }
-    if (el.dataset?.incC) { I.range = customChanged(I.range, el.dataset.incC, el.value); I.limit = pageSize(); return renderIncList(); }   // 明细的自定义起止月份
+    if (el.dataset?.incD) { I[el.dataset.incD === "from" ? "dfrom" : "dto"] = el.value; I.limit = pageSize(); return renderIncList(); }   // 明细的自选起止日期
     if (el.dataset?.incF) {
-      const k = el.dataset.incF; if (k === "q") return; I[k] = el.value; if (k === "range") { I.from = ""; I.to = ""; return rerender(); }
+      const k = el.dataset.incF; if (k === "q") return;
+      if (k === "range") { applyTimeChoice(I, el.value); I.month = "all"; I.limit = pageSize(); return rerender(); }   // 时间下拉 = 月份 + 按天（stats/spend-days.js，互斥）；自选日期要多出日期框，整页重画
+      I[k] = el.value;
       if (k === "amt") return rerender();   // 选了「自定义…」要多出两个框   // 换时间范围：图表下钻带来的日期段去掉；自定义要多出两个月份下拉，整页重画
        I.limit = pageSize(); I.slimit = S_PAGE();
       // 明细 / 付款方的筛选条：只重画列表（手机上「筛选」面板不会因为整页重画被收起，选完一个还能接着选）

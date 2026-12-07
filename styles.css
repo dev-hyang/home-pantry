@@ -4871,6 +4871,9 @@ a.tax-sum { display: flex; align-items: center; gap: 10px; justify-content: spac
 /* 花费明细的自选日期（stats/spend-days.js）：并成一块进筛选面板，占整行、两个日期框各半 */
 .tb-dates { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .tb-quick { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; }
+.time-bar .tb-dates { display: contents; }   /* 对账单的时间条：日期框和下拉排同一行（不是 .toolbar，没走 filters-wide） */
+.time-bar .tb-dates .tb-field { flex-direction: row; align-items: center; gap: 6px; }
+.time-bar .tb-quick { flex: none; }
 .tb-dates .tb-field { display: flex; flex-direction: column; gap: 2px; min-width: 0; font-size: 13px; color: var(--muted); }
 .tb-dates input[type="date"] { width: 100%; min-width: 0; box-sizing: border-box; height: var(--ctl-h, 40px); padding: 0 10px; border: 1px solid var(--line); border-radius: var(--ctl-r, 12px); background: var(--surface); color: var(--ink); font-size: 16px; }
 

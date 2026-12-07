@@ -17,7 +17,7 @@ import { state } from "../core/state.js";
 import { t } from "../core/i18n.js";
 import { acctShow, empty, fmtMoney, incFormHref, incViewHref, incomeHref, personOptions, selOpts, yearsOf } from "./shared.js";
 import { acctLabel } from "../bills/card-picker.js";
-import { customHtml, rangeOptionsHtml, rangeWindow } from "../core/time-range.js";
+import { dayLabel, dayWindow, daysControlsHtml, listRangeToDays, listWindowISO, timeOptionsHtml } from "../stats/spend-days.js";
 import { amtCustomHtml, amtParams, amtSelectHtml } from "../core/amount-filter.js";
 import { lpAttr } from "../core/long-press.js";
 
@@ -43,15 +43,11 @@ export function repayPanel() {
 /** 图表钻取的查询串 → 明细筛选：类型（叶子 / g:一级，旧的 g:work 这类自动换算）、日期段 from–to、成员、账户、搜索、ex = 不含资本流入 */
 export function applyIncomeDrill(q) {
   const I = inc(), d = (k) => (/^\d{4}-\d{2}-\d{2}$/.test(q.get(k) || "") ? q.get(k) : "");
-  Object.assign(I, { q: q.get("q") || "", kind: normKindSel(q.get("kind") || "all"), acct: q.get("acct") || "all", person: q.get("person") || "all", range: "all", amt: "all", amin: "", amax: "", year: "all", month: "all", batch: null, from: d("from"), to: d("to"), ex: q.get("ex") === "1", limit: pageSize(), selMode: false });
+  Object.assign(I, { q: q.get("q") || "", kind: normKindSel(q.get("kind") || "all"), acct: q.get("acct") || "all", person: q.get("person") || "all", range: "all", amt: "all", amin: "", amax: "", year: "all", month: "all", batch: null, dpre: d("from") || d("to") ? "c" : "all", dfrom: d("from"), dto: d("to"), ex: q.get("ex") === "1", limit: pageSize(), selMode: false });
 }
 /** 明细的日期段：图表下钻带来的 from / to 优先；否则按时间范围（全部历史 = 不限） */
 const firstYear = () => +(yearsOf().at(-1) || new Date().getFullYear());
-function windowOfRecords(I) {
-  if (I.from || I.to) return { from: I.from, to: I.to };
-  const r = I.range || "all"; if (r === "all") return { from: "", to: "" };
-  const w = rangeWindow(r, { first: firstYear() }); return { from: w.from, to: w.to };
-}
+function windowOfRecords(I) { return listWindowISO(listRangeToDays(I), { first: firstYear() }); }
 /* 明细是服务器分页（迁移 054 / 056 的 inc_page / inc_stats）：每次「继续加载」向数据库要下一页，筛选、排序、合计都在 SQL 里做；
  * 类型（叶子 / 一级）、搜索里的类型名称、「默认不算收入的类型」这类只有前端认识的规则，先在这里展开成类型表。 */
 const SORT_KEY = { big: "high", small: "low", kind: "name" };
@@ -69,7 +65,7 @@ function incParams() {
 /** 明细顶部「当前筛选」：图表点进来的日期段、不含资本流入，可逐个去掉（和花费明细的筛选条一样） */
 function drillChips() {
   const I = inc(), out = [];
-  if (I.from || I.to) out.push(["range", I.from === I.to ? I.from : `${I.from || "…"} → ${I.to || "…"}`]);
+  if (dayWindow(I)) out.push(["range", dayLabel(I)]);
   if (I.ex) out.push(["ex", t("不含资本流入")]);
   if (!out.length) return "";
   return `<div class="filter-chips" role="group" aria-label="${esc(t("当前筛选"))}"><span class="muted">${t("当前筛选")}</span>${out.map(([k, label]) => `<button type="button" class="chip fchip" data-inc="drill-clear" data-k="${k}" aria-label="${esc(t("去掉筛选：{x}", { x: label }))}">${esc(label)} <span aria-hidden="true">✕</span></button>`).join("")}</div>`;
@@ -116,8 +112,8 @@ export function recordsTab() {
     <select id="incKindF" data-search data-inc-f="kind" aria-label="${esc(t("按类型筛选"))}">${kindOptionsHtml(I.kind, { all: true, groups: true, allLabel: t("全部类型") })}</select>
     <select id="incAcctF" data-inc-f="acct" data-nosearch aria-label="${esc(t("按账户筛选"))}">${acctFilterOptions(I.acct || "all")}</select>
     <select id="incPersonF" data-inc-f="person" data-nosearch aria-label="${esc(t("按成员筛选"))}">${personOptions(I.person, { all: true })}</select>
-    <select id="incRangeF" class="range-sel" data-inc-f="range" data-default="all" data-nosearch aria-label="${esc(t("时间范围"))}">${rangeOptionsHtml(I.range || "all", { first: firstYear(), allFirst: true })}</select>
-    ${customHtml(I.range || "all", { first: firstYear(), attr: "data-inc-c" })}
+    <select id="incRangeF" class="range-sel" data-inc-f="range" data-default="all" data-nosearch aria-label="${esc(t("时间范围"))}">${timeOptionsHtml(I)}</select>
+    ${daysControlsHtml(I, { dAttr: "data-inc-d", yAttr: 'data-inc="year-days"' })}
     ${amtSelectHtml({ id: "incAmtF", attr: 'data-inc-f="amt"', cur: I.amt || "all" })}${amtCustomHtml({ cur: I.amt || "all", min: I.amin, max: I.amax, minAttr: 'data-inc-f="amin"', maxAttr: 'data-inc-f="amax"' })}
     ${clearFiltersBtn("incRec", changed(I, FD.incRec))}
     <select id="incSort" data-inc-f="sort" data-nosearch aria-label="${esc(t("排序"))}">${selOpts([["new", "最近的在前"], ["old", "最早的在前"], ["big", "金额从大到小"], ["small", "金额从小到大"], ["kind", "按类型（一级 · 具体类型）"]], I.sort || "new")}</select>${toolbarEye()}</div>
