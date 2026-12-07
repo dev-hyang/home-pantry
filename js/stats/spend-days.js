@@ -35,11 +35,28 @@ export function dayLabel(f, now = new Date()) {
   const a = w.from ? dayISO(w.from) : "", b = w.to ? dayISO(new Date(w.to.getFullYear(), w.to.getMonth(), w.to.getDate() - 1)) : "";
   return a && b ? (a === b ? a : `${a} → ${b}`) : a ? t("{d} 起", { d: a }) : t("到 {d}", { d: b });
 }
-/** 筛选条里的控件：下拉 + 自选时的两个日期框（标签样式同「自定义」起止月） */
+/* 「时间」下拉 = 按月的时间范围（js/core/time-range.js）+ 按天的几项合成一个：选项值 "d:7" / "d:30" / "d:c" 是按天的，其余是原来的月份范围。
+ * 两种互斥（选一边就清掉另一边）；底层仍是 range 和 dpre / dfrom / dto 两组字段、网址参数和数据库参数都不变，
+ * 只有概览钻取同时带了月份和日期时才会两边都有值，这时下拉显示日期，月份留在「当前筛选」标签里。 */
+export const DAY_PREFIX = "d:";
+export const dayMode = (f) => (f.dpre || "all") !== "all";
+/** 下拉当前该选中的值：按天模式 → d:7 等；否则是月份范围 */
+export const timeValue = (f) => (dayMode(f) ? `${DAY_PREFIX}${f.dpre}` : f.range || "all");
+/** 插进月份选项里（「上月」后面）的按天选项；传给 rangeOptionsHtml 的 extra */
+export function dayOptionsExtra(f) {
+  const cur = dayMode(f) ? f.dpre : "", opt = (v, l) => `<option value="${DAY_PREFIX}${v}" ${cur === v ? "selected" : ""}>${esc(l)}</option>`;
+  return { pm: opt("7", t("近 7 天")) + opt("30", t("近 30 天")) + opt("c", t("自选日期…")) };
+}
+/** 选了下拉里的某一项 → 改筛选字段（互斥）。返回 true = 选的是按天的 */
+export function applyTimeChoice(f, value) {
+  const day = String(value).startsWith(DAY_PREFIX);
+  if (day) { const pre = value.slice(DAY_PREFIX.length); Object.assign(f, { dpre: pre, range: "all", months: null, dmax: null, year: "all", mon: "all" }); if (pre !== "c") Object.assign(f, { dfrom: "", dto: "" }); }
+  else Object.assign(f, { range: value, dpre: "all", dfrom: "", dto: "", months: null, dmax: null, year: "all", mon: "all" });
+  return day;
+}
+/** 选了「自选日期…」才有：两个日期框（标签样式同「自定义」起止月） */
 export function daysControlsHtml(f) {
-  const pre = f.dpre || "all", opt = (v, l) => `<option value="${v}" ${pre === v ? "selected" : ""}>${esc(l)}</option>`;
-  const sel = `<select id="spendDays" data-default="all" data-nosearch aria-label="${esc(t("日期"))}">${opt("all", t("日期：不限"))}${opt("7", t("近 7 天"))}${opt("30", t("近 30 天"))}${opt("c", t("自选日期…"))}</select>`;
-  if (pre !== "c") return sel;
+  if ((f.dpre || "all") !== "c") return "";
   const inp = (which, v) => `<label class="tb-field"><span>${esc(which === "from" ? t("从") : t("到"))}</span><input type="date" data-spend-d="${which}" value="${esc(v || "")}" aria-label="${esc(which === "from" ? t("从哪天") : t("到哪天"))}"></label>`;
-  return `${sel}<div class="tb-dates">${inp("from", f.dfrom)}${inp("to", f.dto)}</div>`;   // 两个日期框并成一块：手机上 shared/compact-filters 只收下拉，toolbar-eye.js 的 merge 把这一块也挪进筛选面板
+  return `<div class="tb-dates">${inp("from", f.dfrom)}${inp("to", f.dto)}</div>`;   // 两个日期框并成一块：手机上 shared/compact-filters 只收下拉，toolbar-eye.js 的 merge 把这一块也挪进筛选面板
 }

@@ -2,6 +2,10 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在当月文件最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-06.17", title: { zh: "花费明细的「时间范围」和「日期」合成一个", en: "Spend records: Time range and Date merged into one" }, items: [
+    { k: "better", zh: "花费明细里原来有「全部历史」和「日期：不限」两个筛选，意思重复；现在合成一个「时间范围」下拉：全部历史、本月、上月、近 7 天、近 30 天、近几个月、某一年，还可以自定义月份或自选日期。", en: "Spend records had two overlapping filters (All history and Date: any). They are now one Time range dropdown with presets, plus custom months or custom dates." },
+    { k: "better", zh: "「更多筛选」里少了一项，筛选条更短。", en: "One less item under More filters, so the filter bar is shorter." },
+  ] },
   { v: "2026-12-06.16", title: { zh: "电脑上「更多筛选」面板不再被左边栏盖住", en: "The More filters panel is no longer hidden behind the sidebar" }, items: [
     { k: "fix", zh: "花费明细等页面，点「更多筛选」时，如果按钮靠左，面板左边会被左侧导航栏盖住一截；现在面板会自动往右挪，完整显示。", en: "On Spend records and similar pages, the More filters panel used to be partly covered by the left sidebar when its button sat near the left; it now shifts right to stay fully visible." },
   ] },

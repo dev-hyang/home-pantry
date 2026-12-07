@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import "./_dom-stub.mjs";
 import "./_win-stub.mjs";
-import { dayLabel, dayWindow, mergeSpan } from "../js/stats/spend-days.js";
+import { applyTimeChoice, dayLabel, dayMode, dayOptionsExtra, dayWindow, mergeSpan, timeValue } from "../js/stats/spend-days.js";
 
 const now = new Date(2026, 10, 27, 15, 0);   // 2026-11-27
 const iso = (d) => d && `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
@@ -29,4 +29,25 @@ test("和月份范围取交集", () => {
 test("标签文字", () => {
   assert.equal(dayLabel({ dpre: "c", dfrom: "2026-11-23", dto: "2026-11-23" }, now), "2026-11-23");
   assert.equal(dayLabel({ dpre: "c", dfrom: "2026-11-21", dto: "2026-11-27" }, now), "2026-11-21 → 2026-11-27");
+});
+
+// 「时间」下拉：月份范围和按天的几项合成一个，两边互斥
+const base = () => ({ range: "all", dpre: "all", dfrom: "", dto: "", months: null, dmax: null, year: "all", mon: "all" });
+test("选按天的项：清掉月份范围；选月份项：清掉日期", () => {
+  const f = { ...base(), range: "12", months: ["2026-11"], dmax: 5 };
+  assert.equal(applyTimeChoice(f, "d:7"), true);
+  assert.deepEqual([f.dpre, f.range, f.months, f.dmax], ["7", "all", null, null]); assert.equal(timeValue(f), "d:7"); assert.ok(dayMode(f));
+  const g = { ...base(), dpre: "c", dfrom: "2026-11-01", dto: "2026-11-02" };
+  assert.equal(applyTimeChoice(g, "pm"), false);
+  assert.deepEqual([g.range, g.dpre, g.dfrom, g.dto], ["pm", "all", "", ""]); assert.equal(timeValue(g), "pm"); assert.ok(!dayMode(g));
+});
+test("自选日期：切到「自选」保留已填的日期；切回「全部历史」全部清空", () => {
+  const f = { ...base(), dpre: "c", dfrom: "2026-11-01", dto: "2026-11-02" };
+  applyTimeChoice(f, "d:c"); assert.equal(f.dfrom, "2026-11-01");
+  applyTimeChoice(f, "all"); assert.deepEqual([f.range, f.dpre, f.dfrom, f.dto], ["all", "all", "", ""]);
+});
+test("按天的三个选项放在「上月」后面，当前模式的那项带 selected", () => {
+  const x = dayOptionsExtra({ dpre: "30" }).pm;
+  assert.match(x, /value="d:7" >/); assert.match(x, /value="d:30" selected>/); assert.match(x, /value="d:c" >/);
+  assert.ok(!/selected/.test(dayOptionsExtra({ dpre: "all" }).pm));
 });

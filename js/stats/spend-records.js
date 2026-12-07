@@ -9,7 +9,7 @@ import { compare, lang, t } from "../core/i18n.js";
 import { customHtml, rangeOptionsHtml } from "../core/time-range.js";
 import { amtCustomHtml, amtParams, amtSelectHtml } from "../core/amount-filter.js";
 import { href } from "../core/router.js";
-import { dayLabel, dayWindow, daysControlsHtml, mergeSpan } from "./spend-days.js";
+import { dayLabel, dayMode, dayOptionsExtra, dayWindow, daysControlsHtml, mergeSpan } from "./spend-days.js";
 import { memberName } from "../core/logic.js";
 import { moreBtn } from "../core/pager.js";
 import { serverList } from "../core/server-list.js";
@@ -208,9 +208,8 @@ export function spendRecordsHtml() {
         <select id="spendNat" data-nosearch aria-label="${t("按经济性质筛选")}">${opt("all", t("全部性质"), f.nat || "all")}${NATURES.map((n) => opt(n.id, t(n.name), f.nat)).join("")}</select>
         ${activeProps().length > 1 || (f.prop && f.prop !== "all") ? `<select id="spendProp" data-nosearch aria-label="${t("按房产筛选")}">${opt("all", t("全部房产"), f.prop || "all")}${activeProps().map((p) => opt(p.id, p.name, f.prop)).join("")}${opt("none", t("没关联房产"), f.prop)}</select>` : ""}
         <select id="spendStore" data-search aria-label="${t("按收款方筛选")}">${opt("all", t("全部收款方"), f.store)}${stores.map((x) => opt(storeKey(x), x, f.store)).join("")}${opt("__none__", t("未填写收款方"), f.store)}</select>
-        <select id="spendRange" class="range-sel" data-default="all" data-nosearch aria-label="${t("时间范围")}">${rangeOptionsHtml(f.range || "all", { first, allFirst: true })}</select>
-        ${customHtml(f.range || "all", { first, attr: "data-spend-c" })}
-        ${daysControlsHtml(f)}
+        <select id="spendRange" class="range-sel" data-default="all" data-nosearch aria-label="${t("时间范围")}">${rangeOptionsHtml(f.range || "all", { first, allFirst: true, extra: dayOptionsExtra(f), none: dayMode(f) })}</select>
+        ${dayMode(f) ? daysControlsHtml(f) : customHtml(f.range || "all", { first, attr: "data-spend-c" })}
         ${amtSelectHtml({ id: "spendAmt", cur: f.amt || "all", neg: true })}${amtCustomHtml({ cur: f.amt || "all", min: f.amin, max: f.amax, minAttr: 'data-spend-amt="min"', maxAttr: 'data-spend-amt="max"' })}
         <select id="spendSort" data-nosearch aria-label="${t("排序")}">${SPEND_SORTS.map(([v, l]) => opt(v, t(l), f.sort)).join("")}</select>
         ${clearFiltersBtn("spend", changed(f, FD.spend))}
