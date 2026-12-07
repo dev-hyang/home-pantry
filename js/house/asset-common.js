@@ -8,6 +8,7 @@ import { isVehicle, rank } from "./assets-logic.js";
 import { pricesOk } from "../core/finance-access.js";
 import { state } from "../core/state.js";
 import { t } from "../core/i18n.js";
+import { unitRowsOf } from "../core/place-text.js";
 import { debts as allDebts, enrichDebt } from "../bills/debt-logic-common.js";
 
 /** 车辆的车贷（按 id 关联，迁移 058）：有财务权限才显示，链到 财务 → 借贷；没有车贷时给「添加车贷」 */
@@ -30,12 +31,12 @@ export const isFixture = (a) => !!(a?.t?.fixture || H().isFixtureType?.(a?.type)
 export const hasUnits = (a) => isFixture(a) || !!(a?.t?.units || H().assetType?.(a?.type)?.units);
 /** 小家电 / 季节电器：一台一条，只是列表里单独一组 */
 export const isPortable = (a) => !!(a?.t?.portable || H().isPortableType?.(a?.type));
-export const unitsOf = (a) => (Array.isArray(a?.units) ? a.units.filter((u) => u && (u.loc || u.note || num(u.qty) > 0)) : []);
+export const unitsOf = unitRowsOf;   // 「位置与数量」的行（读法见 core/place-text.js）
 export const unitsCount = (a) => unitsOf(a).reduce((n, u) => n + (num(u.qty) > 0 ? num(u.qty) : 1), 0);
 /** “共 3 处：主卫 1 · 客卫 1 · 地下室 1” */
 export const unitsText = (a, max = 4) => {
   const u = unitsOf(a); if (!u.length) return "";
-  const parts = u.slice(0, max).map((x) => `${x.loc ? t(x.loc) : t("未指定位置")}${num(x.qty) > 1 ? ` ${num(x.qty)}` : ""}`);
+  const parts = u.slice(0, max).map((x) => `${x.loc || t("未指定位置")}${num(x.qty) > 1 ? ` ${num(x.qty)}` : ""}`);
   return `${t("共 {n} 处", { n: unitsCount(a) })}：${parts.join(" · ")}${u.length > max ? " …" : ""}`;
 };
 /** 车辆拥有状态（选购中 / 持有 / 贷款中 / 租赁 / 已卖出 / 已归还）与徽章 */

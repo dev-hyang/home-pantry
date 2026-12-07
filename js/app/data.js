@@ -54,6 +54,7 @@ export async function refresh() {
       const members = state.membersReady; state.membersReady = null;   // 登录后与这一轮并行去读家庭成员
       Store.listItemAliases().then((r) => { state.itemAliases = r || []; }).catch(() => { state.itemAliases = state.itemAliases || []; });
       Store.listItemPlaces().then((r) => { state.itemPlaces = r || []; }).catch(() => { state.itemPlaces = state.itemPlaces || []; });   // 物品「也放在」（迁移 131）：不挡首屏   // 物品别名（迁移 066）：不挡首屏
+      Store.listAssetPlaces().then((r) => { state.assetPlaces = r || []; }).catch(() => { state.assetPlaces = state.assetPlaces || []; });   // 设备「位置与数量」每一行（迁移 133）：不挡首屏
       Store.listPlaces().then((r) => { state.places = r || []; }).catch((e) => { console.warn("[places]", e.message); state.places = state.places || []; });   // 房间与点位（迁移 120）：没执行迁移时读不到，不影响其他功能
       const [properties, items, logs, shopping, profiles, assets, maintLogs, seasonalDone, bills, billPayments, deals, dealDone, customCats, dealExtras, customSeasonal, terms, budget, incomes, people, medBills, medPays, , cards, planData, assessData] = await Promise.all([
         Store.listProperties(), Store.listItems(),
@@ -134,6 +135,7 @@ const TABLE_RELOAD = {
   shopping_list: () => Store.listShopping().then((r) => { state.shopping = r; }),
   item_aliases: () => Store.listItemAliases().then((r) => { state.itemAliases = r || []; }),
   item_places: () => Store.listItemPlaces().then((r) => { state.itemPlaces = r || []; }),
+  asset_places: () => Store.listAssetPlaces().then((r) => { state.assetPlaces = r || []; }),
   places: () => Store.listPlaces().then((r) => { state.places = r || []; }).catch(() => {}),
   purchases: () => { spendChanged(); },   // 只把花费相关的缓存标过期（统计聚合、明细、联想、卡的用量…），重画时按需重读，不再整表重读
   assets: () => Store.listAssets().then((r) => { state.assets = r; state.assetsEnriched = enrichAssets(r, state.maintLogs); }),

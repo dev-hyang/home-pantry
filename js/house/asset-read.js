@@ -3,8 +3,8 @@ import { num } from "../core/util.js";
 import { state } from "../core/state.js";
 
 export function readUnits(f) {
-  const rows = [...f.querySelectorAll(".unit-row")].map((r) => ({ loc: r.querySelector("[name=unit_loc]")?.value || "", qty: Math.max(0, Math.round(num(r.querySelector("[name=unit_qty]")?.value, 1))), note: (r.querySelector("[name=unit_note]")?.value || "").trim().slice(0, 60) }))
-    .filter((u) => u.loc || u.note || u.qty > 1);
+  const rows = [...f.querySelectorAll(".unit-row")].map((r) => ({ place_id: r.querySelector("[name=unit_loc]")?.value || null, qty: Math.max(0, Math.round(num(r.querySelector("[name=unit_qty]")?.value, 1))), note: (r.querySelector("[name=unit_note]")?.value || "").trim().slice(0, 60) }))
+    .filter((u) => u.place_id || u.note || u.qty > 1);
   return rows.length ? rows : null;
 }
 

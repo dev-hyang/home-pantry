@@ -1,4 +1,5 @@
 /* 设备表单的联动（改类型）和保存设备。 */
+import { saveAssetUnits } from "./asset-units-save.js";
 import { Store } from "../core/store.js";
 import { dupOnce, normName } from "../core/item-match.js";
 import { finishReplace, isRetired } from "./recall.js";
@@ -71,6 +72,7 @@ export async function saveAssetForm(f, { silent = false } = {}) {
   try {
     Object.assign(a, await readPlace(fe, state.assets.find((x) => x.id === a.id)));   // 房间 / 点位 → place_id
     const savedId = await Store.saveAsset(a);
+    if (a.kind !== "vehicle") await saveAssetUnits(a.id || savedId, a.units);   // 位置与数量（asset_places）
     if (fe.replaces?.value) await finishReplace(fe.replaces.value, a.id || savedId);   // 召回换新：旧机标成已更换、退役
     if (silent) return true;
     if (f.hasAttribute("data-vwz") && (a.id || savedId)) { state.skipAutosave = true; state.needsRefresh = true; toast(t("已添加 {name}", { name })); go(href("asset", a.id || savedId), { replace: true }); return true; }   // 添加车辆向导确认后：进新车的页面

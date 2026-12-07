@@ -2,6 +2,7 @@
 import { lang, t } from "./i18n.js";
 import { state } from "./state.js";
 import { placePath } from "./rooms-logic.js";
+import { num } from "./util.js";
 
 const placeOf = (it) => (it?.place_id && (state.places || []).find((x) => x.id === it.place_id)) || null;
 
@@ -12,6 +13,17 @@ export function extraPlaceIds(it) {
   if (extraMemo.src !== src) { const map = new Map(); for (const x of src) (map.get(x.item_id) || map.set(x.item_id, []).get(x.item_id)).push(x.place_id); extraMemo = { src, map }; }
   return (it?.id && extraMemo.map.get(it.id)) || [];
 }
+/** 设备「位置与数量」的行（迁移 133）：asset id → [{ id, place_id, qty, note }]，按 sort；按 state.assetPlaces 缓存 */
+let apMemo = { src: null, map: new Map() };
+export function assetPlaceRows(assetId) {
+  const src = state.assetPlaces || [];
+  if (apMemo.src !== src) { const map = new Map(); for (const x of [...src].sort((a, b) => (a.sort ?? 0) - (b.sort ?? 0))) (map.get(x.asset_id) || map.set(x.asset_id, []).get(x.asset_id)).push(x); apMemo = { src, map }; }
+  return (assetId && apMemo.map.get(assetId)) || [];
+}
+/** 一个位置 id 的显示文字（找不到 = ""） */
+export const placeLabelById = (id) => { const p = id && (state.places || []).find((x) => x.id === id); return p ? textOf(p) : ""; };
+/** 「位置与数量」的行 [{ place_id, loc（位置显示文字，跟着改名 / 语言走）, qty, note }]：已保存的设备读 state.assetPlaces；还没保存的（表单草稿 / 召回换新的默认值）读 a.units */
+export const unitRowsOf = (a) => (a?.id ? assetPlaceRows(a.id) : Array.isArray(a?.units) ? a.units : []).filter((u) => u && (u.place_id || u.note || num(u.qty) > 0)).map((u) => ({ ...u, loc: placeLabelById(u.place_id) }));
 const textOf = (p) => placePath(p, state.places, lang === "en", (s) => t(s));
 
 /** 只要主位置的文字（位置筛选的选项名、按位置分组这类要一个稳定的名字的地方用） */

@@ -16,6 +16,7 @@ export const demoPlaces = {
     const gone = new Set([id, ...(this.db.places || []).filter((x) => x.parent_id === id).map((x) => x.id)]);
     this.db.places = (this.db.places || []).filter((x) => !gone.has(x.id));
     for (const it of [...(this.db.items || []), ...(this.db.assets || [])]) if (gone.has(it.place_id)) it.place_id = null;
+    for (const r of this.db.asset_places || []) if (gone.has(r.place_id)) r.place_id = null;   // 设备的位置行：位置变空，数量备注保留（云端是 on delete set null）
     this.db.item_places = (this.db.item_places || []).filter((x) => !gone.has(x.place_id));   // 也放在：随房间 / 点位一起清掉（云端是 on delete cascade）
     this.persist();
   },

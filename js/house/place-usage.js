@@ -1,36 +1,26 @@
 /* 位置被谁在用（2026-12-02.15）：房间 / 点位旁边显示「n 件在用」，停用、删除前按数量提示。
- * 统计三处：物品的 place_id、设备的 place_id、设备「位置与数量」每一行的位置（存的是「房间 · 点位」文字，只能按文字对；同归属下重名会一起算）。
+ * 统计三处：物品的 place_id（含「也放在」）、设备的 place_id、设备「位置与数量」每一行的 place_id（迁移 133）。
  * 房间 = 它自己 + 它下面所有点位（同一件东西只算一次）。 */
 import { state } from "../core/state.js";
 import { lang, t } from "../core/i18n.js";
-import { placePath } from "../core/rooms-logic.js";
 import { extraPlaceIds } from "../core/place-text.js";
-import { unitsOf } from "./asset-common.js";
-
-const ownerOfPlace = (p) => (p.asset_id ? `a:${p.asset_id}` : `p:${p.property_id}`);
 
 /** 返回 usage(place) → { items, assets, total }；物品 / 设备 / 位置这三份数据没换就沿用上次建好的索引（一张房间清单要查几十次） */
 let memo = { key: null, fn: null };
 export function placeUsage() {
-  const key = [state.places, state.items, state.assets, state.itemPlaces];
+  const key = [state.places, state.items, state.assets, state.itemPlaces, state.assetPlaces];
   if (memo.key && key.every((x, i) => x === memo.key[i])) return memo.fn;
   return (memo = { key, fn: buildUsage() }).fn;
 }
 function buildUsage() {
   const places = state.places || [], byId = new Map(places.map((p) => [p.id, p])), own = new Map(), kids = new Map();
   const bucket = (id) => { if (!own.has(id)) own.set(id, { items: new Set(), assets: new Set() }); return own.get(id); };
-  const byText = new Map();
   for (const p of places) {
-    byText.set(`${ownerOfPlace(p)}|${placePath(p, places, false, (s) => s)}`, p.id);
     if (p.parent_id) (kids.get(p.parent_id) || kids.set(p.parent_id, []).get(p.parent_id)).push(p.id);
   }
   for (const it of state.items || []) for (const id of [it.place_id, ...extraPlaceIds(it)]) if (id && byId.has(id)) bucket(id).items.add(it.id);   // 主位置 + 也放在（迁移 131）：同一件在每个位置各算一次
-  for (const a of state.assets || []) {
-    const base = a.place_id ? byId.get(a.place_id) : null;
-    if (base) bucket(base.id).assets.add(a.id);
-    const key = base ? ownerOfPlace(base) : `p:${a.property_id}`;
-    for (const u of unitsOf(a)) { const id = u.loc && byText.get(`${key}|${u.loc}`); if (id) bucket(id).assets.add(a.id); }
-  }
+  for (const a of state.assets || []) if (a.place_id && byId.has(a.place_id)) bucket(a.place_id).assets.add(a.id);
+  for (const r of state.assetPlaces || []) if (r.place_id && byId.has(r.place_id)) bucket(r.place_id).assets.add(r.asset_id);   // 设备「位置与数量」每一行：一台设备在每个位置各算一次
   return (p) => {
     const items = new Set(), assets = new Set();
     for (const id of [p.id, ...(kids.get(p.id) || [])]) { const b = own.get(id); if (!b) continue; b.items.forEach((x) => items.add(x)); b.assets.forEach((x) => assets.add(x)); }

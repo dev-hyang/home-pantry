@@ -180,6 +180,12 @@ export const cloudHouse = {
     }
     return this.must(r);
   },
+  /** 设备「位置与数量」每一行（迁移 133）：位置是 place_id（可空）；一台设备的所有行整组替换 */
+  async listAssetPlaces() { const r = await this.sb.from("asset_places").select("id,asset_id,place_id,qty,note,sort").eq("household_id", this.hid).order("sort"); return r.error ? [] : r.data || []; },
+  async setAssetPlaces(assetId, rows) {
+    this.must(await this.sb.from("asset_places").delete().eq("household_id", this.hid).eq("asset_id", assetId));
+    if (rows.length) this.must(await this.sb.from("asset_places").insert(rows.map((u, sort) => ({ household_id: this.hid, asset_id: assetId, place_id: u.place_id || null, qty: u.qty, note: u.note || null, sort }))));
+  },
   async deleteAsset(id) { this.must(await this.sb.from("assets").delete().eq("id", id)); },   // 保养记录随外键级联删除
   async listMaintLogs() {
     return this.pageAll(() => this.sb.from("maintenance_logs").select("*").eq("household_id", this.hid).order("done_on", { ascending: false }).order("id"));   // 分页读，超过 1000 条也不丢

@@ -157,8 +157,11 @@ export const demoHouse = {
     this.db.assets = this.db.assets.filter((x) => x.id !== id);
     this.db.maint_logs = this.db.maint_logs.filter((l) => l.asset_id !== id);
     this.db.asset_valuations = (this.db.asset_valuations || []).filter((v) => v.asset_id !== id);
+    this.db.asset_places = (this.db.asset_places || []).filter((x) => x.asset_id !== id);
     this.persist();
   },
+  async listAssetPlaces() { return (this.db.asset_places || []).map((x, i) => ({ ...x, sort: x.sort ?? i })); },
+  async setAssetPlaces(assetId, rows) { this.db.asset_places = [...(this.db.asset_places || []).filter((x) => x.asset_id !== assetId), ...rows.map((u, sort) => ({ id: uid(), asset_id: assetId, place_id: u.place_id || null, qty: u.qty, note: u.note || null, sort }))]; this.persist(); },
   async listMaintLogs() { return this.db.maint_logs.map((x) => ({ ...x })); },
   async addMaintLog(l) { const id = uid(); this.db.maint_logs.push({ ...l, id, created_at: new Date().toISOString() }); this.persist(); return id; },
   async updateMaintLog(id, patch) { const i = this.db.maint_logs.findIndex((x) => x.id === id); if (i >= 0) { this.db.maint_logs[i] = { ...this.db.maint_logs[i], ...patch }; this.persist(); } },

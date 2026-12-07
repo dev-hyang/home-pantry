@@ -9,6 +9,7 @@ import { state } from "../core/state.js";
 import { Store } from "../core/store.js";
 import { $, armed, catOf, esc, fmtDate, money, num, todayISO, toast } from "../core/util.js";
 import { href } from "../core/router.js";
+import { assetPlaceRows } from "../core/place-text.js";
 import { t } from "../core/i18n.js";
 import { assetName } from "./assets.js";
 import { RECALL_STATUS, isRetired, recallActive, recallOf } from "./assets-logic.js";
@@ -118,7 +119,7 @@ export function recallSection(a) {
 /** 新设备表单 ?replaces=<旧id>：带入的默认值 */
 export function replaceDefaults(oldId) {
   const o = rawAsset(oldId); if (!o) return null;
-  return { from: o, v: { kind: o.kind, type: o.type, name: o.name, brand: o.brand || "", expected_life_years: o.expected_life_years ?? "", service_interval_months: o.service_interval_months ?? "", owner: o.owner || "self", notes: "", units: o.units || null } };
+  return { from: o, v: { kind: o.kind, type: o.type, name: o.name, brand: o.brand || "", expected_life_years: o.expected_life_years ?? "", service_interval_months: o.service_interval_months ?? "", owner: o.owner || "self", notes: "", units: assetPlaceRows(o.id).map(({ place_id, qty, note }) => ({ place_id, qty, note })) } };
 }
 
 const saveRecall = (a, recall) => Store.saveAsset({ ...a, recall });
