@@ -69,6 +69,8 @@ export const demoPantry = {
     for (const r of [...this.db.purchases, ...this.db.shopping]) if (r.item_id === id && r.category === old) r.category = cat;
     this.persist();
   },
+  /** 标记 / 取消「已迁移到设备」（和云端迁移 134 一样） */
+  async setItemUpgraded(id, assetId) { const it = this.db.items.find((x) => x.id === id); if (it) { it.upgraded_to_asset_id = assetId || null; this.persist(); } },
   async deleteItem(id) {
     this.db.items = this.db.items.filter((x) => x.id !== id);
     this.db.logs = this.db.logs.filter((l) => l.item_id !== id);

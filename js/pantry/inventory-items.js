@@ -1,6 +1,7 @@
 import { numAttrs } from "../core/ui-num.js";
 import { viewSwitch } from "../core/view-switch.js";
 import { $, catOf, esc, fmt, fmtShort, inSpace, isGear, num, spaceOf, stampText, todayISO } from "../core/util.js";
+import { upgradedAsset, upgradedTag } from "./item-upgraded.js";
 import { FD, changed, clearFiltersBtn } from "../core/clear-filters.js";
 import { STATUS, state } from "../core/state.js";
 import { Store } from "../core/store.js";
@@ -79,9 +80,11 @@ function selBar() {
 function renderInvRows(host) {
   const f = state.filter, pickCats = catSel(f).cats;
   const fold = (() => { try { return JSON.parse(localStorage.getItem("hmh-pv-fold") || "{}"); } catch { return {}; } })();
+  const hideEmpty = f.space === "all" && changed(f, FD.inv);
   const sec = (space, icon, title) => {
     if (pickCats.length && !pickCats.some((id) => spaceOf(id) === space)) return "";   // 按分类看：只留所选分类所在的容器
     const mine = state.enriched.filter(inSpace(space)), list = mine.filter(rowMatch).sort(invSorter(f.sort)), need = space === "gear" ? [] : secNeed(space);
+    if (!list.length && hideEmpty) return "";   // 全部组别 + 有搜索 / 筛选：没有命中的组别整张卡不显示，不占位置
     const lim = pageLimit(`inv-${space}`, JSON.stringify(f)), part = list.slice(0, lim);
     const body = list.length ? `<ul class="inv-list">${part.map(itemRow).join("")}</ul>${pageMoreBtn(`inv-${space}`, list.length, lim)}`
       : `<div class="empty">${mine.length ? `<strong>${t("没有符合条件的物品")}</strong>${t("换个关键词或筛选试试。")}`
@@ -93,7 +96,9 @@ function renderInvRows(host) {
       <div class="pv-body">${need.length && !state.invSel ? `<div class="inv-sec-bar"><span class="muted">${t("{n} 件要补货", { n: need.length })}</span><button type="button" class="ui-btn" data-size="sm" data-action="inv-sec-shop" data-space="${space}">🛒 ${t("全部加入购物车")}</button></div>` : ""}${body}</div></details>`;
   };
   const SEC = { pantry: ["🥫", t("日常消耗品")], house: ["🧰", t("汽车房屋消耗品")], gear: ["🛋️", t("家居耐用品")] };
-  host.innerHTML = `${addedRule(state.filter, visibleItemIds().length)}<div class="pv-cards">${invSpaces().filter((s) => f.space === "all" || s === f.space).map((s) => sec(s, ...SEC[s]) + (s === "gear" ? assetCardHtml(f) : "")).join("")}</div>`;
+  const cards = invSpaces().filter((s) => f.space === "all" || s === f.space).map((s) => sec(s, ...SEC[s]) + (s === "gear" ? assetCardHtml(f) : "")).join("");
+  const none = !cards && hideEmpty ? `<div class="empty"><strong>${t("没有符合条件的物品")}</strong>${t("换个关键词或筛选试试。")}</div>` : "";   // 每个组别都没命中：给一句提示，别留一片空白
+  host.innerHTML = `${addedRule(state.filter, visibleItemIds().length)}<div class="pv-cards">${cards}${none}</div>`;
 }
 /** 库存状态标签（缺货 / 少货 / 即将告罄 / 充足）：库存行用 badge，物品编辑页标题右边也用 */
 const mutedTag = () => `<span class="ui-badge b-muted" title="${esc(t("已设为不提醒；编辑页里可以恢复"))}">🔕 ${t("不提醒")}</span>`;
@@ -118,6 +123,7 @@ export function itemRow(it) {
   const meta = [`${c.icon} ${esc(t(it.subcategory || c.name))}`, ownerTag(it) && `<span class="own-tag">${esc(ownerTag(it))}</span>`, storageCond(it) && `${storageCond(it).icon} ${esc(t(storageCond(it).label))}`, visibleLocation(it) && `📍${esc(visibleLocation(it))}`, audienceLabel(it) && `👥${esc(audienceLabel(it))}`,
     it.daysLeft != null && it.qty > 0 && `${t("约够 {d} 天", { d: Math.max(0, Math.floor(it.daysLeft)) })}`, showStock() && esc(stockStamp(it, state.filter.addKind))].filter(Boolean).join(" · ");
   const badges = `${it.status !== "ok" ? statusTag(it) : remindChip(it, !!state.invSel)}${it.exp ? `<span class="ui-badge b-exp">${it.exp === "expired" ? t("已过期") : t("{d} 天内到期", { d: it.expDays })}</span>` : ""}${inList ? cartTag() : ""}`;
+  const mig = upgradedAsset(it);   // 已迁移到设备：行上显示标签，不再有数量加减
   const step = Units.step(it.du), nm = esc(it.name), sel = state.invSel, on = sel?.has(it.id);
   const rowAttrs = sel ? `data-row-sel="${it.id}"` : `data-row-open="${esc(href("item", it.id))}" data-swipe-del="item" data-swipe-alt="item" data-swipe-alt-label="${esc(t("加入购物车"))}" data-swipe-alt-go="${esc(t("松手加入"))}"`;
   const lp = sel ? "" : lpAttr([{ label: t("详情"), href: href("item", it.id), first: true }, { label: t("加入购物车"), action: "inv-shop", data: { id: it.id } }, { label: t("多选"), action: "inv-sel-start", data: { id: it.id } }, { label: t("删除"), action: "inv-del", data: { id: it.id }, danger: true }], it.name);
@@ -125,12 +131,12 @@ export function itemRow(it) {
     <span class="inv-bar" aria-hidden="true"></span>
     ${sel ? `<input type="checkbox" class="inv-chk" data-sel-id="${it.id}" ${on ? "checked" : ""} aria-label="${esc(t("选择 {name}", { name: it.name }))}">` : ""}
     <div class="inv-main"><div class="inv-name">${sel ? `<span class="inv-link">${nm}</span>` : `<a href="${esc(href("item", it.id))}" class="inv-link">${nm}</a>`}${badges}</div><div class="inv-meta">${meta}</div></div>
-    <div class="inv-qty" role="group" aria-label="${esc(t("{name} 数量", { name: it.name }))}">
+    ${mig ? `<div class="inv-qty">${upgradedTag(mig)}</div>` : `<div class="inv-qty" role="group" aria-label="${esc(t("{name} 数量", { name: it.name }))}">
       <button type="button" data-action="consume" data-id="${it.id}" aria-label="${esc(t("{name} 用掉 {q} {u}", { name: it.name, q: step, u: t(it.du) }))}">−</button>
       <input ${numAttrs("qty")} value="${fmt(it.dqty)}" data-inv-qty="${it.id}" data-keep="invq:${it.id}" aria-label="${esc(t("{name} 数量", { name: it.name }))}">
       ${unitSelect(`data-inv-unit="${it.id}" aria-label="${esc(t("{name} 单位", { name: it.name }))}"`, it.du, { cls: "inv-unit" })}
       <button type="button" data-action="restock" data-id="${it.id}" aria-label="${esc(t("{name} 补充 {q} {u}", { name: it.name, q: step, u: t(it.du) }))}">+</button>
-    </div>
+    </div>`}
     <button type="button" class="swipe-src" data-action="inv-del" data-id="${it.id}">${t("删除 {name}", { name: it.name })}</button>
     <button type="button" class="swipe-alt-src" data-action="inv-shop" data-id="${it.id}">${t("{name} 加入购物车", { name: it.name })}</button>
   </li>`;

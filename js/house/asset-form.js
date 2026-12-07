@@ -9,6 +9,7 @@ import { assetDetailPage } from "./asset-profile.js";
 import { assetName, isVehicle } from "./assets-logic.js";
 import { vehicleSpotsHtml } from "./vehicle-places.js";
 import { autofillBar } from "../core/autofill.js";
+import { assetSpendPanel } from "./asset-spend.js";
 import { fillFromItemPurchases } from "./asset-from-item.js";
 import { crumbNav } from "../core/hub.js";
 import { esc, fmt, fmtDate, num, todayISO } from "../core/util.js";
@@ -162,6 +163,7 @@ export function viewAssetForm() {
   if (a && sec === "log") return `<section class="section${r.q.get("log") === "1" ? " form-page" : ""}">${assetCrumb(a, root, hubHref, t("保养记录"))}${maintSection(a, r.q.get("log") === "1")}</section>`;
   if (a && sec === "schedule") return `<section class="section">${assetCrumb(a, root, hubHref, t("保养时间表"))}${vehicleSchedule(a)}</section>`;
   if (a && sec === "spots" && isVehicle(a)) return `<section class="section">${assetCrumb(a, root, hubHref, t("位置与设备"))}${vehicleSpotsHtml(a)}</section>`;
+  if (a && sec === "spend") return `<section class="section">${assetCrumb(a, root, hubHref, t("关联花费"))}${assetSpendPanel(a)}</section>`;
   if (a && sec === "supplies") return `<section class="section">${assetCrumb(a, root, hubHref, t("相关耗材"))}${suppliesSection(a)}</section>`;
   if (a && sec === "recall") return `<section class="section form-page">${assetCrumb(a, root, hubHref, t("产品召回"))}${recallSection(a)}</section>`;
   if (a && sec === "care") return `<section class="section">${assetCrumb(a, root, hubHref, t("检查卡"))}${careCard(a.type, { open: true, ask: assetAsk(a) })}</section>`;
@@ -176,7 +178,7 @@ export function viewAssetForm() {
       ${a && sec === "notes" ? "" : autofillBar(veh ? "vehicle" : "asset", "#assetForm")}
       <form id="assetForm" ${wizNew ? `data-vwz="1"` : ""} class="panel ${tool ? "is-tool" : ""} ${veh ? "is-vehicle" : ""} ${H().isFixtureType(v.type) ? "is-fixture" : ""} ${H().assetType(v.type)?.units ? "has-units" : ""} ${(a && sec && sec !== "all") || wizNew ? "one-sec" : ""}" novalidate ${wizNew ? "" : "data-autosave"}>
         <input type="hidden" name="asset_id" value="${d(a?.id)}">
-        ${fromItem ? `<input type="hidden" name="from_item" value="${esc(fromItem.id)}"><p class="hint" style="margin-top:0">${t("由家居耐用品“{name}”升级：名称、位置、备注已带入；补上品牌、型号、序列号、保修和保养周期后保存。", { name: esc(fromItem.name) })}<span data-from-buy hidden> ${t("购买价格和购买日期取自这件物品最早的一笔花费，可以改。")}</span></p>
+        ${fromItem ? `<input type="hidden" name="from_item" value="${esc(fromItem.id)}"><p class="hint" style="margin-top:0">${t("由家居耐用品“{name}”升级：名称、位置、备注已带入；补上品牌、型号、序列号、保修和保养周期后保存。", { name: esc(fromItem.name) })}<span class="muted"> ${t("保存后原物品会标为“已迁移到设备”，变成只读，它的关联花费保留；不想保留就勾下面。")}</span><span data-from-buy hidden> ${t("购买价格和购买日期取自这件物品最早的一笔花费，可以改。")}</span></p>
           <label class="check-inline" style="margin-bottom:10px"><input type="checkbox" name="drop_item"><span>${t("建好后从家居耐用品里移除这件物品")}</span></label>` : ""}
         ${rep ? `<input type="hidden" name="replaces" value="${esc(rep.from.id)}"><p class="hint" style="margin-top:0">🔁 ${t("替换被召回的“{name}”：填上新机的型号、序列号、购买日期和保修；保存后旧机标成“已更换”，不再提醒。", { name: esc(assetName(rep.from)) })}</p>` : ""}
         <fieldset data-sec="basic" ${hide("basic")}>

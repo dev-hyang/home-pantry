@@ -47,6 +47,13 @@ export const cloudSpend = {
     return this.must(await this.sb.from("purchases").select("id,purchased_at,store,quantity,unit,amount,currency").eq("household_id", this.hid).eq("item_id", itemId)
       .order("purchased_at", { ascending: false }).order("id").limit(limit)) || [];
   },
+  /** 一台设备的「关联花费」：这些物品名下的 + 这些 id 的（保养记录的那笔），新 → 旧，最多 limit 笔（设备页汇总用，不复制数据） */
+  async assetSpendRows(itemIds, purchaseIds, limit = 300) {
+    const parts = [itemIds.length && `item_id.in.(${itemIds.join(",")})`, purchaseIds.length && `id.in.(${purchaseIds.join(",")})`].filter(Boolean);
+    if (!parts.length) return [];
+    return this.must(await this.sb.from("purchases").select("id,purchased_at,store,name,quantity,unit,amount,currency,item_id").eq("household_id", this.hid).or(parts.join(","))
+      .order("purchased_at", { ascending: false }).order("id").limit(limit)) || [];
+  },
   /** 还没记在任何物品上、名字里带这些词的花费（排除银行对账单行；新 → 旧）：物品详情「找同名花费」。一个词一个查询再合并（词里的 % _ 转义；词中间的空格当通配，「牛 奶」「whole  milk」都找得到；1 个字的词只精确匹配） */
   async findUnlinkedPurchases(terms, limit = 60) {
     const out = new Map(), esc = (s) => s.replace(/[\\%_]/g, "\\$&");

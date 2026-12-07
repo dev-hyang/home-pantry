@@ -24,7 +24,7 @@ import { spendListNow } from "../lazy-modules.js";
 import { renderSpendList } from "../lazy-modules.js";
 
 /** 点击动作（储藏：库存、购物车、物品、分类、位置、耐用品）：这一组处理的 data-action */
-export const PANTRY_ACTIONS = new Set(["undo-restock","shop-jump","inv-sel-start","shop-sel-start","add-item","edit","item-cancel","item-delete","inv-space","supply-add","gear-enable","gear-broke","inv-view","supply-add-pick","add-item-pick","inv-cat-shop","inv-sec-shop","inv-select","inv-sel-all","inv-sel-shop","inv-sel-mute","inv-sel-del","item-remind","inv-del","inv-shop","consume","restock","inv-sub","cat","cat-new","cat-edit","cat-cancel","cat-restore","cat-hide","inv-clear","cat-delete","cat-sort","cat-move","goto-cat","goto-status","shop-add-item","shop-remove-item","shop-select","shop-sel-all","shop-sel-remove","cat-check-ok","cat-check-all","cat-check-alt","mute-item","shop-add-alerts","shop-import","shop-import-cancel","shop-claim","shop-unclaim","shop-bought","shop-qty","shop-del","shop-clear","diet","shuffle","slot-swap","page-more","purchase-del","recipe-missing","isp-find","isp-find-close","isp-link"]);
+export const PANTRY_ACTIONS = new Set(["undo-restock","shop-jump","inv-sel-start","shop-sel-start","add-item","edit","item-cancel","item-delete","item-unmigrate","inv-space","supply-add","gear-enable","gear-broke","inv-view","supply-add-pick","add-item-pick","inv-cat-shop","inv-sec-shop","inv-select","inv-sel-all","inv-sel-shop","inv-sel-mute","inv-sel-del","item-remind","inv-del","inv-shop","consume","restock","inv-sub","cat","cat-new","cat-edit","cat-cancel","cat-restore","cat-hide","inv-clear","cat-delete","cat-sort","cat-move","goto-cat","goto-status","shop-add-item","shop-remove-item","shop-select","shop-sel-all","shop-sel-remove","cat-check-ok","cat-check-all","cat-check-alt","mute-item","shop-add-alerts","shop-import","shop-import-cancel","shop-claim","shop-unclaim","shop-bought","shop-qty","shop-del","shop-clear","diet","shuffle","slot-swap","page-more","purchase-del","recipe-missing","isp-find","isp-find-close","isp-link"]);
 /** 点击动作（储藏：库存、购物车、物品、分类、位置、耐用品）：按 data-action 分支；el 是被点的元素，id 是它的 data-id，e 是点击事件 */
 export async function clickPantry(action, el, id, e) {
   switch (action) {
@@ -34,6 +34,11 @@ export async function clickPantry(action, el, id, e) {
       case "item-delete":
         if (!confirmDelete(t("删除这个物品？"))) return;
         await Store.deleteItem(state.route.id); toast(t("已删除")); return leaveItem(true);
+      case "item-unmigrate": {   // 取消「已迁移到设备」：物品恢复成可编辑的普通物品（设备档案不动）
+        if (!confirm(t("取消迁移后，这件物品又可以编辑，设备档案不受影响。继续？"))) return;
+        try { await Store.setItemUpgraded(id || state.route.id, null); } catch (err) { toast(err.message); return; }
+        toast(t("已取消迁移")); return refresh();
+      }
       case "inv-space": return go(el.dataset.space === "house" ? `${href("pantry", "inventory")}?space=house` : el.dataset.space === "gear" ? href("pantry", "gear") : href("pantry", "inventory"));
       case "supply-add": {   // 设备页“相关耗材”：一键把推荐耗材加进库存
         const it = await supplyItem(el.dataset.name); if (!it) return;

@@ -43,6 +43,7 @@ export function assetHub(a, root) {
   const base = href("asset", a.id);
   const more = [
     hubRow({ href: `${base}?sec=log`, icon: "🛠️", title: t("保养记录"), desc: a.logs.length ? t("{n} 条，最近 {d}", { n: a.logs.length, d: fmtDate(a.logs[0].done_on) }) : t("还没有记录"), badge: a.followUp ? `<span class="ui-badge b-out mcount">${t(C().RESULTS[a.followUp.result])}</span>` : a.service === "overdue" || a.service === "due" ? `<span class="ui-badge b-soon mcount">${t(SERVICE_BADGE[a.service].label)}</span>` : "" }),
+    veh ? "" : hubRow({ href: `${base}?sec=spend`, icon: "💳", title: t("关联花费"), desc: t("购买、保养和耗材的花费汇总") }),
     veh ? hubRow({ href: `${base}?sec=schedule`, icon: "📋", title: t("保养时间表"), desc: a.vSoonest ? t("下一项：{name} {d}", { name: t(a.vSoonest.name), d: fmtDate(a.vSoonest.next) }) : t("记一次保养后开始算") }) : "",
     veh ? vehDealRow(a) : "",
     veh ? (() => { const mine = state.enriched.filter(inSpace("house")).filter((x) => x.owner_asset_id === a.id), low = mine.filter((x) => x.status !== "ok" && !x.muted).length;

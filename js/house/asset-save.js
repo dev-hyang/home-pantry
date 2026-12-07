@@ -77,7 +77,8 @@ export async function saveAssetForm(f, { silent = false } = {}) {
     if (silent) return true;
     if (f.hasAttribute("data-vwz") && (a.id || savedId)) { state.skipAutosave = true; state.needsRefresh = true; toast(t("已添加 {name}", { name })); go(href("asset", a.id || savedId), { replace: true }); return true; }   // 添加车辆向导确认后：进新车的页面
     toast(a.id ? t("已保存修改") : t("已添加 {name}", { name }));
-    if (fe.from_item?.value && fe.drop_item?.checked) { await Store.deleteItem(fe.from_item.value); state.prevRoute = null; }   // 升级后移除原家居耐用品：别再退回那条已删除的物品页
+    if (fe.from_item?.value && fe.drop_item?.checked) { await Store.deleteItem(fe.from_item.value); state.prevRoute = null; }
+    else if (fe.from_item?.value) { try { await Store.setItemUpgraded(fe.from_item.value, a.id || savedId); } catch (e2) { toast(e2.message); } }   // 没删原物品：标记已迁移到这台设备（原物品变只读，关联花费保留）   // 升级后移除原家居耐用品：别再退回那条已删除的物品页
     leaveAsset(true);
     return true;
   } catch (e) { if (silent) throw e; err.textContent = t("保存失败：{msg}", { msg: e.message }); btn.disabled = false; return false; }

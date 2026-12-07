@@ -2,6 +2,12 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在当月文件最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-07.2", title: { zh: "耐用品升级为设备后：原物品只读、设备能看关联花费", en: "After a durable becomes equipment: the item turns read-only and the equipment shows linked spending" }, items: [
+    { k: "new", zh: "升级为设备后，原物品标成「已迁移到设备」：只能看详情和关联花费，不能再改，免得两边信息对不上；列表里有标签，点一下去设备页；想改可以「取消迁移」。", en: "After upgrading, the original item is marked Moved to equipment: view and linked spending only, so the two records can't drift apart. A tag in the list jumps to the equipment page; use Undo move to edit again." },
+    { k: "new", zh: "设备页新增「关联花费」：买这台设备的那笔、保养花费、和关联到它的耗材（比如机器人的滤网）都汇总在这里，只读，不改花费记录。", en: "Equipment pages now have Linked spending: the original purchase, service costs and supplies linked to it (e.g. a robot vacuum's filters), read-only." },
+    { k: "better", zh: "库存里选「全部组别」再搜索 / 筛选时，没有命中的组别整张卡不再显示，只留有结果的。", en: "Searching or filtering with All groups selected now hides groups with no matches." },
+    { k: "better", zh: "需要先在数据库执行 134 号升级脚本；没执行之前，升级设备照常，只是原物品不会被标记。", en: "Database upgrade 134 must be run first; until then upgrading still works but the original item isn't marked." },
+  ] },
   { v: "2026-12-07.1", title: { zh: "房间页分块编辑；耐用品升级为设备自动带信息", en: "Rooms page edits block by block; upgrading a durable to equipment fills in what it can" }, items: [
     { k: "better", zh: "「房间与位置」页：房间构成和每层的房间合成一张卡片，点它自己的「编辑」只改这一块，有自己的取消 / 保存；页面底部不再有整页的取消、保存。", en: "Rooms & places page: the layout and rooms-per-floor are one card with its own Edit, Cancel and Save; the page-wide bottom bar is gone." },
     { k: "better", zh: "家居耐用品「升级为设备档案」：带入名称、房间 / 点位、备注，并从最早一笔花费带入购买价格和购买日期。", en: "Upgrade to equipment record now carries over name, room / spot and notes, and fills purchase price and date from the earliest recorded purchase." },

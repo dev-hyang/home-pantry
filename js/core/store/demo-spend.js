@@ -49,6 +49,10 @@ export const demoSpend = {
     return this.db.purchases.filter((p) => p.item_id === itemId).sort((a, b) => String(b.purchased_at).localeCompare(String(a.purchased_at)) || String(a.id).localeCompare(String(b.id)))
       .slice(0, limit).map(({ id, purchased_at, store, quantity, unit, amount, currency }) => ({ id, purchased_at, store, quantity, unit, amount, currency }));
   },
+  async assetSpendRows(itemIds, purchaseIds, limit = 300) {
+    return this.db.purchases.filter((p) => itemIds.includes(p.item_id) || purchaseIds.includes(p.id)).sort((a, b) => String(b.purchased_at).localeCompare(String(a.purchased_at)) || String(a.id).localeCompare(String(b.id)))
+      .slice(0, limit).map(({ id, purchased_at, store, name, quantity, unit, amount, currency, item_id }) => ({ id, purchased_at, store, name, quantity, unit, amount, currency, item_id }));
+  },
   async findUnlinkedPurchases(terms, limit = 60) {
     const sq = (x) => String(x || "").toLowerCase().replace(/\s+/g, ""), keys = terms.map(sq), hit = (p) => keys.some((k) => (k.length >= 2 ? sq(p.name).includes(k) : sq(p.name) === k));   // 空格不参与比较（和云端一样）
     return this.db.purchases.filter((p) => !p.item_id && !p.import_batch && hit(p)).sort((a, b) => String(b.purchased_at).localeCompare(String(a.purchased_at))).slice(0, limit * Math.max(1, terms.length))

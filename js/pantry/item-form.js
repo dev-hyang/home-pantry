@@ -6,6 +6,7 @@ import { similarAssets } from "./inv-assets.js";
 import { assetName } from "../house/assets-logic.js";
 import { copyOf } from "../core/more-menu.js";
 import { viewItemDetail } from "./item-detail.js";
+import { upgradedAsset } from "./item-upgraded.js";
 import { Store } from "../core/store.js";
 import { MUTE_FOREVER, catOf, catsOf, du, esc, fmt, listRoute, num, spaceOf, stampText, todayISO } from "../core/util.js";
 import { SECTIONS, go, href } from "../core/router.js";
@@ -104,7 +105,7 @@ export function viewItemForm() {
   const space = r.q.get("space") || (state.filter.space && state.filter.space !== "all" ? state.filter.space : "pantry");
   // 已有的物品：先看详情页；点某一块的「编辑」（?edit=basic|qty|notes）才进表单（只显示那一块）
   ACTIVE_SEC = null;
-  if (it && !r.q.get("edit")) return viewItemDetail(it, { crumbBase: itemBase(spaceOf(it.category)), spaceInfo: SPACE_INFO });
+  if (it && (!r.q.get("edit") || upgradedAsset(it))) return viewItemDetail(it, { crumbBase: itemBase(spaceOf(it.category)), spaceInfo: SPACE_INFO });
   if (it) ACTIVE_SEC = ["basic", "qty", "notes"].includes(r.q.get("edit")) ? r.q.get("edit") : null;
   const qCat = r.q.get("cat");
   const defCat = qCat && CATEGORIES.some((c) => c.id === qCat) ? qCat

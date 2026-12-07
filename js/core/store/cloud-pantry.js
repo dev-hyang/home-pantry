@@ -116,6 +116,12 @@ export const cloudPantry = {
     if (r.error && /audience/.test(r.error.message || "")) throw new Error("数据库还没升级：请先执行 migrations/112_item_audience.sql");
     this.must(r);
   },
+  /** 家居耐用品升级为设备后，标记「已迁移到哪台设备」（迁移 134；assetId = null 即取消迁移）。没执行迁移时提示先执行，物品和设备本身的保存不受影响 */
+  async setItemUpgraded(id, assetId) {
+    const r = await this.sb.from("items").update({ upgraded_to_asset_id: assetId || null }).eq("id", id);
+    if (r.error && /upgraded_to_asset_id/.test(r.error.message || "")) throw new Error("数据库还没升级：请先执行 migrations/134_item_upgraded_asset.sql");
+    this.must(r);
+  },
   /** 采购方式 + 订阅周期（单独存：没执行迁移 100 的库，物品其余保存照常）；mode = online / bulk / fresh / other / null（自动） */
   async setItemBuy(id, mode, every) {
     const r = await this.sb.from("items").update({ buy_mode: mode || null, subscribe_every_days: every || null }).eq("id", id);
