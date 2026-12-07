@@ -2,6 +2,9 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在当月文件最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-06.29", title: { zh: "排水槽、烟雾报警器等设备也能记多个位置", en: "Gutters, alarms and more can now have several locations" }, items: [
+    { k: "new", zh: "排水槽、烟雾 / CO 报警器、漏水传感器、浴室排风扇、安防摄像头，现在和空调一样有「位置与数量」：每个墙角、每个房间的点位可以分别记一行。", en: "Gutters, smoke & CO alarms, leak sensors, bathroom fans and cameras now have Locations & quantity, like the AC: one row per corner or room." },
+  ] },
   { v: "2026-12-06.28", title: { zh: "录入确认页：没对上的商品，一点就能选相近的已有物品", en: "Receipt review: tap a similar existing item for unmatched lines" }, items: [
     { k: "better", zh: "订单 JSON / 小票识别后，没对上库存的商品会直接列出「相近的已有物品」，点一下就放进它的库存（以前要先改过名字才出现，而且只是文字）。", en: "Unmatched lines now list similar existing items as buttons; tap one to add to it." },
     { k: "better", zh: "名字里中英文混着的（如「Oridom橱柜收纳盒」）也能对上只写中文的物品（如「收纳盒」）。", en: "Mixed Chinese/English names can now match items named in Chinese only." },
