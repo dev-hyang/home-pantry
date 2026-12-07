@@ -242,8 +242,8 @@ export function itemCard(it) {
     const meta = [
       it.subcategory && `<span>${esc(t(it.subcategory))}</span>`,
       visibleLocation(it) && `<span>📍${esc(visibleLocation(it))}</span>`,
-      it.notes && `<span class="note" title="${esc(it.notes)}">${esc(it.notes.length > 40 ? `${it.notes.slice(0, 40)}…` : it.notes)}</span>`,
       stamp,
+      it.notes && `<span class="note" title="${esc(it.notes)}">📝 ${esc(it.notes)}</span>`,
     ].filter(Boolean).join("");
     return `<article class="item is-gear" aria-label="${esc(`${it.name}，${fmt(it.dqty)} ${du}${visibleLocation(it) ? t("，在{loc}", { loc: visibleLocation(it) }) : ""}`)}">
       <span class="gear-ico" aria-hidden="true">${catOf(it.category).icon}</span>
@@ -262,6 +262,7 @@ export function itemCard(it) {
     showStock() && `<span>${esc(stockStamp(it, state.filter.addKind))}</span>`,
     it.rate && `<span title="${it.rateSrc === "manual" ? t("手动设置") : t("根据最近使用记录估算")}">${t("日均 {q} {u}", { q: fmt(it.drate), u: esc(du) })}</span>`,
     stamp,
+    it.notes && `<span class="note" title="${esc(it.notes)}">📝 ${esc(it.notes)}</span>`,
   ].filter(Boolean).join("");
   const expBadge = it.exp ? `<span class="ui-badge b-exp">${it.exp === "expired" ? t("已过期") : t("{d} 天内到期", { d: it.expDays })}</span>${it.exp === "expired" && it.qty > 0 ? discardBtn(it) : ""}` : "";
   const label = `${it.name}，${t("剩余 {q} {u}", { q: fmt(it.dqty), u: du })}，${t(st.label)}`;

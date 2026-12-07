@@ -2,6 +2,10 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在当月文件最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-06.14", title: { zh: "库存「按分类」的物品卡片重新排版", en: "Inventory cards in the category view are redesigned" }, items: [
+    { k: "better", zh: "标签跟在物品名后面，不再一个标签占一行；第二行放小类、位置和其他信息，后面接着完整的描述。", en: "Tags now follow the item name instead of one per line; the second line shows sub-category, location and other info, followed by the full description." },
+    { k: "better", zh: "数量的 − / + 靠右对齐；手机上放在卡片下面一行。", en: "The − / + quantity buttons are right-aligned, and drop to their own row on phones." },
+  ] },
   { v: "2026-12-06.13", title: { zh: "电脑上房屋、信用卡页面排得更满", en: "House and card pages use the wide screen better" }, items: [
     { k: "better", zh: "电脑宽屏下，房屋首页的房产卡和车辆卡各占一半宽，右边不再空一块；下面的目录分两列。", en: "On wide screens, the property and vehicle cards on the House page each take half the width, and the directory below uses two columns." },
     { k: "better", zh: "信用卡列表里每张卡的额度进度条不再拉满整行。", en: "The credit-limit bar in the card list is no longer stretched across the whole row." },

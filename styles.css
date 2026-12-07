@@ -306,7 +306,7 @@ input[type="checkbox"]:disabled, input[type="radio"]:disabled { opacity: .5; cur
 .cat-group { margin-bottom: 22px; }
 .cat-group > h3 { display: flex; align-items: center; gap: 8px; font-size: 16px; margin-bottom: 8px; }
 .cat-group > h3 .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--cat); }
-.items { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 10px; }
+.items { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 400px), 1fr)); gap: 10px; }
 
 .item {
   display: grid; grid-template-columns: 34px 1fr auto; gap: 12px; align-items: center;
@@ -314,11 +314,21 @@ input[type="checkbox"]:disabled, input[type="radio"]:disabled { opacity: .5; cur
 }
 .item.st-out { border-color: var(--out); }
 .item-main { min-width: 0; }
-.item-title { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.item-title { display: flex; align-items: center; gap: 4px 6px; flex-wrap: wrap; }
+.item-title .ui-badge { white-space: nowrap; flex: none; }   /* 标签跟在名称后面，一个标签不折成两行 */
 .item-title button { border: 0; background: none; padding: 0; font-weight: 600; font-size: 15px; cursor: pointer; text-align: left; }
 .item-title button:hover { text-decoration: underline; }
-.item-meta { display: flex; gap: 4px 10px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin-top: 2px; }
-.qty { display: flex; align-items: center; gap: 4px; }
+/* 第二行：小类 · 位置 · 其他 · 描述，连成一段文字自然换行（最多 3 行），描述不再被挤成窄窄一列 */
+.item-meta { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; font-size: 12px; line-height: 1.5; color: var(--muted); margin-top: 2px; overflow-wrap: anywhere; }
+.item-meta > span + span::before { content: " · "; white-space: pre; }
+.item-meta .note { color: var(--ink); opacity: .75; }
+.qty { display: flex; align-items: center; justify-content: flex-end; gap: 4px; }
+@media (max-width: 560px) {   /* 手机：数量步进器放到下面一行，靠右 */
+  .item { grid-template-columns: 34px minmax(0, 1fr); grid-template-areas: "ico main" "ico qty"; align-items: start; gap: 6px 12px; }
+  .item > .jar, .item > .gear-ico { grid-area: ico; }
+  .item > .item-main { grid-area: main; }
+  .item > .qty { grid-area: qty; justify-self: end; }
+}
 .qty output { min-width: 54px; text-align: center; font-weight: 600; font-size: 15px; line-height: 1.1; }
 .qty output small { display: block; font-weight: 500; font-size: 11px; color: var(--muted); }
 .qty button {
@@ -344,7 +354,6 @@ input[type="checkbox"]:disabled, input[type="radio"]:disabled { opacity: .5; cur
 
 /* 装备卡片：用分类图标代替存量罐，没有 −/+ */
 .item.is-gear .gear-ico { font-size: 24px; text-align: center; line-height: 1; }
-.item.is-gear .item-meta .note { color: var(--ink); opacity: .75; }
 
 /* 物品编辑页：选到装备分类时隐藏补货相关字段 */
 #itemForm .only-house { display: none; }
