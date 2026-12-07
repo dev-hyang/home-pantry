@@ -3052,7 +3052,7 @@ export const EN = {
   "权限": "Access",
   "付款方": "Sender",
   "查看、搜索、补记收入；个人赠与 / 借款的还款": "View, search and add income; repayments of personal gifts / loans",
-  "谁给过我钱：今年 / 近 3 年 / 近 5 年 / 全部历史": "Who has sent me money: this year / 3 years / 5 years / all history",
+  "谁给过我钱：今年 / 去年 / 全部历史": "Who has sent me money: this year / last year / all history",
   "收入 vs 花费 vs 差额：双周 / 月 / 季 / 年，导出，AI 分析": "Income vs spending vs difference: biweekly / monthly / quarterly / yearly, export, AI analysis",
   "谁能看收入：申请 / 批准": "Who can see income: request / approve",
   "进账：工资、电汇、Zelle 转入、赠与；收入 vs 花费 vs 差额，付款方历史，只有家主（或被允许的人）能看全家的": "Money in: payroll, wires, Zelle received, gifts; income vs spending vs difference, history by sender; only the owner (or people they allow) sees the household's",

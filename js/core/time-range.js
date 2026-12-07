@@ -1,7 +1,7 @@
 /* ── 财务统一的时间条（设计见 docs/design-payees-time-range.md §2）──
  * 花费（概览 / 分类 / 收款方 / 预算趋势）和收入（收支总览 / 类型 / 付款方 / 收支对比 / 导出）共用一个时间范围，存在本机，切页面不丢。
  * 口径一律按日历月（含本月）。值：
- *   m 本月 · pm 上月 · 3 / 6 / 12 近 N 个月 · y:YYYY 某一年（今年到本月为止）· 3y / 5y 近 3 / 5 年 · all 全部历史 · c:YYYY-MM:YYYY-MM 自定义（按月）
+ *   m 本月 · pm 上月 · 3 / 6 / 12 近 N 个月 · y:YYYY 某一年（今年到本月为止）· all 全部历史 · c:YYYY-MM:YYYY-MM 自定义（按月）
  * 周期（有走势图的页面，2026-11 统一；2026-11-20 起从筛选条挪到每张图的标题行，收支对比页除外）：auto / month / quarter / year（收支对比另有 biweek 双周），存在本机、各页共用。
  *   规则：一张图最多 24 格（SLOT_CAP）。自动 = 放得下的最细周期（24 个月以内按月，6 年以内按季，再长按年）；
  *   手动选的太密：下拉里那一项灰掉并写明原因，已存的选择这时退回自动，图上提示「按月太密，已改按季」（chartUnit）。
@@ -26,11 +26,11 @@ const write = (k, v) => { try { localStorage.setItem(k, v); } catch { /* 忽略 
 /** 旧值换成新值：近 9 个月 / 近 24 个月去掉了；收支对比以前的 3m / 12m / ytd / lastyear / month / custom */
 export function normRange(v) {
   const s = String(v ?? "");
-  const map = { 9: "12", 24: "12", "3m": "3", "6m": "6", "12m": "12", "24m": "12", month: "m", ytd: `y:${thisYear()}`, lastyear: `y:${thisYear() - 1}`, custom: "12" };
+  const map = { "3y": "all", "5y": "all", 9: "12", 24: "12", "3m": "3", "6m": "6", "12m": "12", "24m": "12", month: "m", ytd: `y:${thisYear()}`, lastyear: `y:${thisYear() - 1}`, custom: "12" };
   if (map[s]) return map[s];
   return rangeOk(s) ? s : "12";
 }
-export const rangeOk = (v) => ["m", "pm", "3", "6", "12", "3y", "5y", "all"].includes(String(v)) || (/^y:\d{4}$/.test(v) && +v.slice(2) <= thisYear()) || /^c:\d{4}-\d{2}:\d{4}-\d{2}$/.test(v);
+export const rangeOk = (v) => ["m", "pm", "3", "6", "12", "all"].includes(String(v)) || (/^y:\d{4}$/.test(v) && +v.slice(2) <= thisYear()) || /^c:\d{4}-\d{2}:\d{4}-\d{2}$/.test(v);
 export const finRange = () => normRange(read(KEY, "12"));
 export const setFinRange = (v) => write(KEY, normRange(v));
 export const UNITS = [["auto", "自动"], ["month", "月"], ["quarter", "季"], ["year", "年"]];
@@ -46,8 +46,6 @@ export function rangeMonthsOf(v, { first = thisYear() } = {}) {
   v = normRange(v);
   if (v === "m") return [thisMonth()];
   if (v === "pm") return [addM(thisMonth(), -1)];
-  if (v === "3y") return lastN(36);
-  if (v === "5y") return lastN(60);
   if (v === "all") return monthsBetween(`${Math.min(first, thisYear())}-01`, thisMonth());
   if (v.startsWith("y:")) { const y = +v.slice(2); return monthsBetween(`${y}-01`, y === thisYear() ? thisMonth() : `${y}-12`); }
   if (v.startsWith("c:")) { let [a, b] = v.slice(2).split(":"); if (a > b) [a, b] = [b, a]; return monthsBetween(a, b > thisMonth() ? thisMonth() : b); }
@@ -65,8 +63,6 @@ export function rangeLabelOf(v) {
   v = normRange(v);
   if (v === "m") return t("本月");
   if (v === "pm") return t("上月");
-  if (v === "3y") return t("近 3 年");
-  if (v === "5y") return t("近 5 年");
   if (v === "all") return t("全部历史");
   if (v.startsWith("y:")) { const y = +v.slice(2); return y === thisYear() ? t("今年") : y === thisYear() - 1 ? t("去年") : t("{y} 年", { y }); }
   if (v.startsWith("c:")) { const ms = rangeMonthsOf(v); return ms.length === 1 ? monthName(ms[0]) : `${monthName(ms[0])} – ${monthName(ms.at(-1))}`; }
@@ -117,15 +113,13 @@ export const sumByPeriods = (periods, months, values) => { const idx = new Map(m
 export const lastByPeriods = (periods, months, values) => { const idx = new Map(months.map((m, i) => [m, i])); return periods.map((p) => { for (let j = p.months.length - 1; j >= 0; j--) { const v = values[idx.get(p.months[j])]; if (v != null) return v; } return null; }); };
 
 /* ── 控件 ── */
-/** 时间范围下拉的选项：本月 · 上月 · 近 3 / 6 / 12 个月 · 今年 · 去年 · 往年… · 近 3 / 5 年 · 全部历史 · 自定义… */
-export function rangeOptionsHtml(cur, { first = thisYear(), allFirst = false, extra = {}, none = false, noCustom = false } = {}) {   // allFirst：明细页用，「全部历史」「自定义」排最前（默认是全部历史）；extra：{ 某个值: 紧跟在它后面插入的 <option> 们 }（花费明细在「全部历史」后面放「自选日期」、「上月」后面放「近 7 天」等按天的选项）；none：这些月份选项都不选中（选中的是 extra 里的）；noCustom：不要按月的「自定义…」（花费明细用自选日期代替）
-  cur = none ? "" : normRange(cur);
+/** 统计页时间范围下拉的选项：本月 · 上月 · 近 3 / 6 / 12 个月 · 今年 · 去年 · 往年… · 全部历史 · 自定义…（明细 / 流水列表页不用这个，用 stats/spend-days.js 的 timeOptionsHtml） */
+export function rangeOptionsHtml(cur, { first = thisYear() } = {}) {
+  cur = normRange(cur);
   const y0 = thisYear(), older = Array.from({ length: Math.max(0, Math.min(10, y0 - 1 - first)) }, (_, i) => y0 - 2 - i);
-  const opt = (v, label = rangeLabelOf(v)) => `<option value="${esc(v)}" ${cur === v ? "selected" : ""}>${esc(label)}</option>${extra[v] || ""}`;
+  const opt = (v) => `<option value="${esc(v)}" ${cur === v ? "selected" : ""}>${esc(rangeLabelOf(v))}</option>`;
   const custom = cur.startsWith("c:") ? cur : `c:${addM(thisMonth(), -5)}:${thisMonth()}`;
-  const customOpt = `<option value="${esc(custom)}" ${cur.startsWith("c:") ? "selected" : ""}>${esc(t("自定义…"))}</option>`;
-  if (allFirst) return [opt("all"), ...(noCustom ? [] : [customOpt]), opt("m"), opt("pm"), opt("3"), opt("6"), opt("12"), opt(`y:${y0}`), opt(`y:${y0 - 1}`), ...older.map((y) => opt(`y:${y}`)), opt("3y"), opt("5y")].join("");
-  return [opt("m"), opt("pm"), opt("3"), opt("6"), opt("12"), opt(`y:${y0}`), opt(`y:${y0 - 1}`), ...older.map((y) => opt(`y:${y}`)), opt("3y"), opt("5y"), opt("all"),
+  return [opt("m"), opt("pm"), opt("3"), opt("6"), opt("12"), opt(`y:${y0}`), opt(`y:${y0 - 1}`), ...older.map((y) => opt(`y:${y}`)), opt("all"),
     `<option value="${esc(custom)}" ${cur.startsWith("c:") ? "selected" : ""}>${esc(t("自定义…"))}</option>`].join("");
 }
 /** 自定义的起止月份：两个下拉（type=month 在 Safari 上不好用） */

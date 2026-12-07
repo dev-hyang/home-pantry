@@ -2,6 +2,10 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在当月文件最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-06.23", title: { zh: "财务统计页去掉「近 3 年」「近 5 年」", en: "Finance charts drop Last 3 / 5 years" }, items: [
+    { k: "better", zh: "概览、分类、收款方、收支等统计页的时间范围去掉了很少用的「近 3 年」「近 5 年」；要看更长就选「全部历史」或具体某一年。", en: "Finance chart pages no longer list Last 3 / 5 years; use All history or a specific year instead." },
+    { k: "better", zh: "之前选过「近 3 / 5 年」的，会自动改成「全部历史」。", en: "If you had picked one of them, it now switches to All history." },
+  ] },
   { v: "2026-12-06.22", title: { zh: "收入明细和对账单的时间选项也精简了", en: "Income records and Statements get the same shorter time list" }, items: [
     { k: "better", zh: "收入明细和对账单的「时间范围」换成和花费明细一样的常用几项：全部历史、自选日期、今日、近 7 天、近 30 天、本月、上月、近 3 个月、今年。", en: "Income records and Statements now share the same short time list as Spend records." },
     { k: "better", zh: "去掉了按月的「自定义…」；选「自选日期」直接填起止日，旁边有「今年」「去年」快捷按钮。", en: "The month-based Custom option is gone; Pick dates has This year / Last year shortcuts." },
