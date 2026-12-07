@@ -27,6 +27,18 @@ function unitsOf(box) {
   return out;
 }
 
+/** 浮层默认和按钮右对齐；按钮靠左时它会伸到左侧导航栏下面（导航栏层级更高）被盖住，看上去像左边被截断。
+ *  打开时量一下：把浮层夹在「导航栏右边 ~ 窗口右边」之间，必要时改成相对按钮往右偏。 */
+function placePop(pop) {
+  pop.style.left = ""; pop.style.right = "";
+  if (pop.hidden || !mq.matches) return;
+  const btn = pop.parentElement.getBoundingClientRect(), w = pop.offsetWidth, gap = 8;
+  const minX = (document.querySelector("nav.tabs")?.getBoundingClientRect().right || 0) + gap, maxX = window.innerWidth - gap - w;
+  const x = Math.max(minX, Math.min(btn.right - w, maxX));   // 默认的右对齐位置，夹进可见范围
+  if (Math.abs(x - (btn.right - w)) < 1) return;
+  pop.style.right = "auto"; pop.style.left = `${Math.round(x - btn.left)}px`;
+}
+
 function addMore(tb) {
   const box = tb.querySelector(":scope > .tb-panel") || tb;
   if (box.querySelector(":scope > .fw-more")) return;
@@ -38,6 +50,7 @@ function addMore(tb) {
   more[0].els[0].before(wrap);
   const pop = wrap.lastElementChild;
   more.forEach((u) => u.els.forEach((e) => pop.appendChild(e)));
+  if (open) requestAnimationFrame(() => placePop(pop));   // 改了条件整页重画后保持打开的浮层，也要重新摆位置
 }
 
 /** 窄屏：把收进浮层的下拉放回原处 */
@@ -97,12 +110,13 @@ export function initFiltersWide() {
   main.addEventListener("input", () => later(450));   // 搜索框边输边更新标签（页面自己的防抖在前）
   main.addEventListener("click", (e) => {
     const btn = e.target.closest?.(".fw-more-btn");
-    if (btn) { const pop = btn.nextElementSibling, on = pop.hidden; closeAll(pop); pop.hidden = !on; btn.setAttribute("aria-expanded", String(on)); return; }
+    if (btn) { const pop = btn.nextElementSibling, on = pop.hidden; closeAll(pop); pop.hidden = !on; btn.setAttribute("aria-expanded", String(on)); placePop(pop); return; }
     const chip = e.target.closest?.("[data-fw-chip]"), tb = e.target.closest?.(".toolbar");
     if (chip && tb) { tb._fwChips?.[+chip.dataset.fwChip]?.reset(); return; }
     if (e.target.closest?.("[data-fw-clear]") && tb) { clearAll(tb); return; }
     if (!e.target.closest?.(".fw-more")) closeAll();   // 点浮层外：收起
   });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeAll(); });
+  window.addEventListener("resize", () => document.querySelectorAll(".fw-more-pop:not([hidden])").forEach(placePop));
   scan();
 }

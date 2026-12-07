@@ -2,6 +2,9 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在当月文件最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-06.16", title: { zh: "电脑上「更多筛选」面板不再被左边栏盖住", en: "The More filters panel is no longer hidden behind the sidebar" }, items: [
+    { k: "fix", zh: "花费明细等页面，点「更多筛选」时，如果按钮靠左，面板左边会被左侧导航栏盖住一截；现在面板会自动往右挪，完整显示。", en: "On Spend records and similar pages, the More filters panel used to be partly covered by the left sidebar when its button sat near the left; it now shifts right to stay fully visible." },
+  ] },
   { v: "2026-12-06.15", title: { zh: "房屋资料加回「房间与存放位置」，宽屏卡片排得更齐", en: "Rooms & storage is back in House profile; wide-screen cards line up" }, items: [
     { k: "better", zh: "房屋资料页里加回「房间与存放位置」这一张卡，从它的编辑页点面包屑回来就能找到。", en: "House profile has a Rooms & storage card again, so the breadcrumb from its edit page leads back to it." },
     { k: "better", zh: "电脑宽屏下，房屋资料的卡片自上而下接着排，矮卡片旁边不再空一大块。", en: "On wide screens, profile cards now flow top to bottom, so short cards no longer leave big gaps." },
