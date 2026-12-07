@@ -26,7 +26,7 @@ export function viewHouseProfile() {
   if (sec && PROFILE_SECTIONS.some((s) => s.id === sec)) return viewProfileSection(sec);
   const d = houseDraft(), first = !state.houseProfile;
   // 每个分区一个卡片（section container）：标题 + 完成度 + 「编辑」（进这一块自己的编辑页）+ 现在填的内容，整套房子的基本信息在这一页看全
-  const listed = PROFILE_SECTIONS.filter((s) => s.id !== "rooms");   // 「房间与存放位置」已单独成卡（房屋概览里），不在资料页里重复
+  const listed = PROFILE_SECTIONS;   // 含「房间与存放位置」：房屋概览里有入口，资料页里也留一张卡，从它的编辑页点面包屑回来才找得到
   const sts = Object.fromEntries(listed.map((s) => [s.id, sectionStatus(d, s.id)]));
   // 电脑上左边的分区目录（点一下滚到对应卡片；手机上隐藏）：用按钮不用 #锚点，免得改动路由的 hash
   const report = { icon: "📄", label: t("录入补全"), href: `${href("house", "profile")}?sec=report` };

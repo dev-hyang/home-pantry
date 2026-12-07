@@ -3490,7 +3490,7 @@ span.rem-tag { cursor: default; }
 .prof-t h3 { margin: 0; font-size: 16px; font-weight: 600; overflow-wrap: anywhere; }
 .prof-t small { color: var(--muted); font-size: 13px; }
 .prof-edit { flex: none; min-height: 44px; min-width: 56px; display: inline-flex; align-items: center; justify-content: center; }
-.prof-card .mprog { display: block; margin: 0 0 6px; }
+.prof-card .mprog { display: block; margin: 0 0 6px; max-width: none; }   /* 进度条拉满卡片宽度，和标题、编辑按钮对齐 */
 .prof-card .fact { grid-template-columns: 6.4em 1fr; }
 .prof-card .prof-empty { margin: 4px 0 2px; font-size: 13px; }
 .prof-tags { padding: 4px 0 2px; }

@@ -2,6 +2,11 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在当月文件最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-06.15", title: { zh: "房屋资料加回「房间与存放位置」，宽屏卡片排得更齐", en: "Rooms & storage is back in House profile; wide-screen cards line up" }, items: [
+    { k: "better", zh: "房屋资料页里加回「房间与存放位置」这一张卡，从它的编辑页点面包屑回来就能找到。", en: "House profile has a Rooms & storage card again, so the breadcrumb from its edit page leads back to it." },
+    { k: "better", zh: "电脑宽屏下，房屋资料的卡片自上而下接着排，矮卡片旁边不再空一大块。", en: "On wide screens, profile cards now flow top to bottom, so short cards no longer leave big gaps." },
+    { k: "better", zh: "每张卡的完成度进度条拉满卡片宽度，和标题、编辑按钮对齐。", en: "The progress bar on each card now spans the card width." },
+  ] },
   { v: "2026-12-06.14", title: { zh: "库存「按分类」的物品卡片重新排版", en: "Inventory cards in the category view are redesigned" }, items: [
     { k: "better", zh: "标签跟在物品名后面，不再一个标签占一行；第二行放小类、位置和其他信息，后面接着完整的描述。", en: "Tags now follow the item name instead of one per line; the second line shows sub-category, location and other info, followed by the full description." },
     { k: "better", zh: "数量的 − / + 靠右对齐；手机上放在卡片下面一行。", en: "The − / + quantity buttons are right-aligned, and drop to their own row on phones." },

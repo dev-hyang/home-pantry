@@ -109,6 +109,9 @@
 /* 很宽的屏幕：资料页的卡片分两列，卡片里的信息排一列，免得一行信息拉得太长 */
 @media (min-width: 1560px) {
   .prof-wide > .prof-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* 卡片高矮不一：普通网格同一行里矮的下面会空一大块；改成两栏瀑布流（每张卡不拆开，自上而下接着排），留白只剩统一的间距 */
+  .prof-wide > .prof-grid:not(.prof-one) { display: block; columns: 2; column-gap: 14px; }
+  .prof-wide > .prof-grid:not(.prof-one) > .prof-card { break-inside: avoid; margin: 0 0 14px; }
   .prof-wide .fact-grid.one { grid-template-columns: minmax(0, 1fr); }
 }
 
