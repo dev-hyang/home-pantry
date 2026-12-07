@@ -2,6 +2,10 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在当月文件最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-06.26", title: { zh: "物品可以放在多个位置", en: "Items can be kept in more than one place" }, items: [
+    { k: "new", zh: "物品编辑页「放在哪里」下面多了「也放在」：卫生纸放在主卫柜，也放在客卫柜，可以多选；数量仍是总数。", en: "Item edit has a new Also kept in field: toilet paper in the main bathroom cabinet and the guest one. Quantity stays a single total." },
+    { k: "better", zh: "物品详情和列表的位置会写出所有地方，搜索位置也能找到。", en: "Item pages and lists show every place, and searching by place finds them." },
+  ] },
   { v: "2026-12-06.25", title: { zh: "找同名花费：名字中间的空格也不影响", en: "Find same-name spending: spaces inside names no longer matter" }, items: [
     { k: "fix", zh: "「找同名花费」查候选时，名字中间的空格不再要求一模一样：「牛 奶」「Whole  Milk」（多个空格）也能找到。", en: "Spaces inside a name no longer have to match exactly when looking for same-name spending." },
   ] },

@@ -5,6 +5,7 @@ import { aliasesOf, findItem, normName } from "../core/item-match.js";
 import { muteChoice } from "./item-form-fields.js";
 import { audienceOf, readAudience, sameAudience } from "./item-audience.js";
 import { readPlace } from "./place-picker.js";
+import { readExtraPlaces, saveExtraPlaces } from "./item-extra-places.js";
 import { state } from "../core/state.js";
 import { t } from "../core/i18n.js";
 import { leaveItem } from "./item-form-common.js";
@@ -58,6 +59,7 @@ export async function saveItemForm(f, { silent = false } = {}) {
   try {
     Object.assign(it, await readPlace(fe, raw));   // 房间 / 点位 → place_id
     const savedId = await Store.saveItem(it);
+    if (savedId || it.id) await saveExtraPlaces(savedId || it.id, readExtraPlaces(fe, it.place_id));   // 也放在（迁移 131）
     if (fe.aliases && (savedId || it.id)) {   // 别名：整组替换（和名字本身一样的、空的去掉）
       const id = savedId || it.id, list = [...new Set(fe.aliases.value.split(/[,，、;；]/).map((x) => x.trim().slice(0, 60)).filter((x) => x && normName(x) !== normName(it.name)))];
       if (list.join("|") !== aliasesOf(id).join("|")) await Store.setItemAliases(id, list).then(() => Store.listItemAliases()).then((r) => { state.itemAliases = r || []; }).catch(() => {});

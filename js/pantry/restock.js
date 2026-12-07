@@ -6,7 +6,7 @@ import { compare, joinList, t } from "../core/i18n.js";
 import { href } from "../core/router.js";
 import { ownerMatch } from "./owner.js";
 import { lpAttr } from "../core/long-press.js";
-import { placeText } from "../core/place-text.js";
+import { placeTextMain as placeText } from "../core/place-text.js";
 
 /* ── 该补货了（储藏概览 / 房屋页共用）──
  * 2026-11-15：名字旁边一个小标签——「已加入」（在购物车里）/「未加入」；点标签或滑动来加入 / 移出：

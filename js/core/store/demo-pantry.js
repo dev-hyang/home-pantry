@@ -22,6 +22,9 @@ export const demoPantry = {
     this.persist();
   },
   async addItemAlias(itemId, alias) { const l = this.db.item_aliases ||= []; if (!l.some((x) => normName(x.alias) === normName(alias))) { l.push({ id: uid(), item_id: itemId, alias, created_at: new Date().toISOString() }); this.persist(); } },
+  /* 物品「也放在」（迁移 131） */
+  async listItemPlaces() { return (this.db.item_places || []).map((x) => ({ ...x })); },
+  async setItemPlaces(itemId, placeIds) { this.db.item_places = [...(this.db.item_places || []).filter((x) => x.item_id !== itemId), ...placeIds.map((place_id) => ({ id: uid(), item_id: itemId, place_id }))]; this.persist(); },
   async listTerms() { return (this.db.terms || []).map((x) => ({ ...x })); },
   async saveTerm(r) {
     const now = new Date().toISOString(); this.db.terms ||= [];

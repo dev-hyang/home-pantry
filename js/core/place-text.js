@@ -5,9 +5,21 @@ import { placePath } from "./rooms-logic.js";
 
 const placeOf = (it) => (it?.place_id && (state.places || []).find((x) => x.id === it.place_id)) || null;
 
+/** 物品「也放在」（迁移 131）：item id → 另外放的 place id 列表；按 state.itemPlaces 缓存（数组换了才重建） */
+let extraMemo = { src: null, map: new Map() };
+export function extraPlaceIds(it) {
+  const src = state.itemPlaces || [];
+  if (extraMemo.src !== src) { const map = new Map(); for (const x of src) (map.get(x.item_id) || map.set(x.item_id, []).get(x.item_id)).push(x.place_id); extraMemo = { src, map }; }
+  return (it?.id && extraMemo.map.get(it.id)) || [];
+}
+const textOf = (p) => placePath(p, state.places, lang === "en", (s) => t(s));
+
+/** 只要主位置的文字（位置筛选的选项名、按位置分组这类要一个稳定的名字的地方用） */
+export const placeTextMain = (it) => { const p = placeOf(it); return p ? textOf(p) : ""; };
+/** 位置文字：主位置，物品另有「也放在」的话接在后面（主卫 · 储物柜；客卫 · 储物柜）；没有位置 = "" */
 export function placeText(it) {
-  const p = placeOf(it);
-  return p ? placePath(p, state.places, lang === "en", (s) => t(s)) : "";
+  const p = placeOf(it), more = extraPlaceIds(it).filter((id) => id !== it.place_id).map((id) => (state.places || []).find((x) => x.id === id)).filter(Boolean);
+  return [p, ...more].map(textOf).filter(Boolean).join("；");
 }
 
 /** 位置筛选用的稳定键："p:<id>"（改名、换楼层、换语言都不变）；没有位置 = "" */

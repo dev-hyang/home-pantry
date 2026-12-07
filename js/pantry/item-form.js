@@ -13,6 +13,7 @@ import { crumbNav } from "../core/hub.js";
 import { memberName, openShopFor } from "../core/logic.js";
 import { t } from "../core/i18n.js";
 import { placeFields } from "./place-picker.js";
+import { extraPlacesField } from "./item-extra-places.js";
 import { autofillBar } from "../core/autofill.js";
 import { unitSelect } from "../core/unit-pick.js";
 import { assetField, buyField, guessCategory, muteField } from "./item-form-fields.js";
@@ -147,6 +148,7 @@ export function viewItemForm() {
             </label>
             ${audienceField(v)}
             ${placeFields(v, { preset: r.q.get("prop") ? `p:${r.q.get("prop")}` : r.q.get("veh") ? `a:${r.q.get("veh")}` : "" })}
+            ${extraPlacesField(v)}
             <label class="not-gear">${t("保质期至")}
               <input name="expiry_date" type="date" value="${esc(v.expiry_date || "")}">
             </label>

@@ -29,6 +29,12 @@ export const cloudPantry = {
     if (list.length) this.must(await this.sb.from("item_aliases").upsert(list.map((alias) => ({ household_id: this.hid, item_id: itemId, alias })), { onConflict: "household_id,alias_key", ignoreDuplicates: true }));
   },
   async addItemAlias(itemId, alias) { this.must(await this.sb.from("item_aliases").upsert({ household_id: this.hid, item_id: itemId, alias }, { onConflict: "household_id,alias_key", ignoreDuplicates: true })); },
+  /* 物品「也放在」（迁移 131）：主位置之外另放的房间 / 点位；还没执行迁移时读到空、写失败不挡保存 */
+  async listItemPlaces() { const r = await this.sb.from("item_places").select("id,item_id,place_id").eq("household_id", this.hid); return r.error ? [] : r.data || []; },
+  async setItemPlaces(itemId, placeIds) {   // 这件物品的「也放在」整组替换
+    this.must(await this.sb.from("item_places").delete().eq("household_id", this.hid).eq("item_id", itemId));
+    if (placeIds.length) this.must(await this.sb.from("item_places").insert(placeIds.map((place_id) => ({ household_id: this.hid, item_id: itemId, place_id }))));
+  },
   async listTerms() { return this.must(await this.sb.from("custom_terms").select("*").eq("household_id", this.hid)); },
   async saveTerm(r) { this.must(await this.sb.from("custom_terms").upsert(pick(r, TERM_FIELDS, { household_id: this.hid, updated_by: state.user.id }), { onConflict: "household_id,term" })); },
   async deleteTerm(term) { this.must(await this.sb.from("custom_terms").delete().eq("household_id", this.hid).eq("term", term)); },
