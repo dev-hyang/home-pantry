@@ -1,5 +1,5 @@
-# Supabase 建表与迁移脚本：本地保留，不上传
-supabase/**/*.sql
+# Supabase 整个文件夹（迁移 SQL、快照、CLI 链接信息 .temp）：只留在本机，不上传
+supabase/
 
 # AI 集成说明（含各家接口细节与排错记录）：本地保留，不上传
 docs/ai-integration.md
@@ -12,5 +12,3 @@ node_modules/
 
 # Chinese CLAUDE.md is the maintainer-local source (not shared); CLAUDE.en.md is committed
 CLAUDE.md
-
-supabase/migrations/*.json
