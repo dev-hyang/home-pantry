@@ -2,6 +2,11 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在当月文件最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-06.21", title: { zh: "花费明细的时间选项精简，新增「今日」", en: "Spend records: fewer time options, plus Today" }, items: [
+    { k: "better", zh: "时间下拉只留常用的：全部历史、自选日期、今日、近 7 天、近 30 天、本月、上月、近 3 个月、今年。", en: "The time list keeps the common ones: All history, Pick dates, Today, Last 7 / 30 days, This / Last month, Last 3 months, This year." },
+    { k: "new", zh: "选「自选日期」后，旁边有「今年」「去年」按钮，一点就填好整年的起止日。", en: "Pick dates now has This year / Last year buttons that fill in the whole year." },
+    { k: "better", zh: "从图表点进来的往年、近 6 / 12 个月等，会自动填成对应的起止日期。", en: "Links from charts for past years or the last 6 / 12 months now fill in the matching start and end dates." },
+  ] },
   { v: "2026-12-06.20", title: { zh: "花费明细的时间只留「自选日期」", en: "Spend records: only Pick dates remains" }, items: [
     { k: "better", zh: "去掉了按月的「自定义…」，想看某一段就选「自选日期…」直接填起止日；它现在排在「全部历史」后面。", en: "The month-based Custom option is gone; choose Pick dates to enter a start and end day. It now sits right after All history." },
     { k: "better", zh: "从图表点某个月进来时，会自动换成那个月的 1 日到月底。", en: "Opening a single month from a chart now fills in that month's first to last day." },

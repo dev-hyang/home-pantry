@@ -14,12 +14,13 @@ import { t } from "../../core/i18n.js";
 import { deleteMedBill, deleteMedPay } from "../lazy-modules.js";
 import { payAcctValue } from "../../bills/card-picker.js";
 import { aiDraftCard, deleteCard, runCleanup, setCardActive } from "../lazy-modules.js";
+import { yearDays } from "../../stats/spend-days.js";
 import { exportAnnual } from "../../stats/spend-stores.js";
 import { spendListNow } from "../lazy-modules.js";
 import { clearSpendFilter, renderSpendList, renderSpendRecords, spendRowsLoaded } from "../lazy-modules.js";
 
 /** 点击动作（财务：账单、缴费、卡、花费、统计、导出）：这一组处理的 data-action */
-export const MONEY_ACTIONS = new Set(["print-run","ov-group","bill-cancel","assess-cancel","assess-del","assess-undo","billpay-cancel","bill-delete","billpay-del","bill-verify","bill-link-asset","bill-link-ignore","billpay-backfill","bills-enable","tpl-all","spend-edit","spend-edit-collapse","trip-reclass","spend-copy","spend-open","spend-edit-cancel","spend-chip-clear","med-del","card-ai","card-del","card-del-keep","card-del-all","card-del-cancel","card-cleanup-open","card-cleanup-cancel","card-cleanup-run","card-deact","card-react","med-pay-del","spend-more","spend-sel-start","spend-sel-toggle","spend-sel-all","spend-sel-none","spend-sel-del","stats-months","spend-add-toggle","stats-node","stats-trips","csv-summary","csv-detail"]);
+export const MONEY_ACTIONS = new Set(["print-run","ov-group","bill-cancel","assess-cancel","assess-del","assess-undo","billpay-cancel","bill-delete","billpay-del","bill-verify","bill-link-asset","bill-link-ignore","billpay-backfill","bills-enable","tpl-all","spend-edit","spend-edit-collapse","trip-reclass","spend-copy","spend-open","spend-edit-cancel","spend-chip-clear","med-del","card-ai","card-del","card-del-keep","card-del-all","card-del-cancel","card-cleanup-open","card-cleanup-cancel","card-cleanup-run","card-deact","card-react","med-pay-del","spend-more","spend-day-year","spend-sel-start","spend-sel-toggle","spend-sel-all","spend-sel-none","spend-sel-del","stats-months","spend-add-toggle","stats-node","stats-trips","csv-summary","csv-detail"]);
 /** 点击动作（财务：账单、缴费、卡、花费、统计、导出）：按 data-action 分支；el 是被点的元素，id 是它的 data-id，e 是点击事件 */
 export async function clickMoney(action, el, id, e) {
   switch (action) {
@@ -64,6 +65,7 @@ export async function clickMoney(action, el, id, e) {
       case "spend-copy": return go(`${href("bills", "spend")}?form=new&copy=${encodeURIComponent(id)}`);   // 复制：同一个表单页，带上这笔的内容，日期今天
       case "spend-open": { state.spendOpen = state.spendOpen === id ? null : id; return renderSpendList(); }   // 花费明细一行的 ▾：编辑 / 复制 / 删除
       case "spend-edit-cancel": { if (state.spendDrafts && state.spendEdit) delete state.spendDrafts[state.spendEdit]; state.spendEdit = null; return renderSpendList(); }
+      case "spend-day-year": yearDays(state.spendFilter, +el.dataset.y); renderSpendRecords(); return renderSpendList();   // 自选日期旁的「今年 / 去年」快捷
       case "spend-chip-clear": clearSpendFilter(el.dataset.k); return renderSpendRecords();
       case "med-del": if (!confirmDelete(t("删除这张医疗账单？"))) return; { const stay = !!el.dataset.stay; await deleteMedBill(el.dataset.id, stay); if (stay) render(true); return; }
       case "card-ai": return aiDraftCard(el.closest("form"));

@@ -6,7 +6,7 @@ import { lang, t } from "../core/i18n.js";
 import { lastMonths, monthLabel, rangeMonths, rollup, spendAgg, statOpts, thisYear } from "./spend-roll.js";
 import { normRange, prevMonthsOf, rangeLabelOf } from "../core/time-range.js";
 import { state } from "../core/state.js";
-import { customMonthsToDays } from "./spend-days.js";
+import { listRangeToDays } from "./spend-days.js";
 import { NO_SPEND_FILTER } from "./records-lite.js";
 
 /* ── 钻取：图表色块、图例、名称、数字卡片都带 data-drill（查询串），点一下跳到 明细 并套上对应筛选（分类 / 商店 / 月份 / 近 N 个月）；
@@ -33,10 +33,11 @@ export function applySpendDrill(q) {
   if (q.get("store")) f.store = q.get("store");
   if (q.get("stores")) f.stores = q.get("stores").split(",").map(decodeURIComponent);
   const m = q.get("month") || "";
-  if (/^\d{4}-\d{2}$/.test(m)) { f.range = `c:${m}:${m}`; customMonthsToDays(f); }   // 一个月：换成自选日期（该月 1 日 → 月底）
+  if (/^\d{4}-\d{2}$/.test(m)) { f.range = `c:${m}:${m}`; listRangeToDays(f); }   // 一个月：换成自选日期（该月 1 日 → 月底）
   else if (q.get("mlist")) f.months = q.get("mlist").split(",").filter((x) => /^\d{4}-\d{2}$/.test(x));   // 一组月份：筛选条下面的标签
   else if (q.get("range")) { const n = +q.get("range") || 6; if ([3, 6, 12].includes(n)) f.range = String(n); else f.months = lastMonths(Math.max(1, Math.min(60, n))); }
   else if (/^\d{4}$/.test(q.get("year") || "")) f.range = `y:${q.get("year")}`;   // 年度预算 / 往年：整年（今年就是到今天为止）
+  listRangeToDays(f);   // 近 6 / 12 个月、往年等不在下拉里的 → 自选日期
   return true;
 }
 /* ── 时间范围的「这一段 vs 前一段」：随时间范围变化，两段时间长度对等 ──

@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import "./_dom-stub.mjs";
 import "./_win-stub.mjs";
-import { applyTimeChoice, customMonthsToDays, dayLabel, dayMode, dayOptionsExtra, dayWindow, mergeSpan, timeValue } from "../js/stats/spend-days.js";
+import { applyTimeChoice, listRangeToDays, yearDays, dayLabel, dayMode, timeOptionsHtml, dayWindow, mergeSpan, timeValue } from "../js/stats/spend-days.js";
 
 const now = new Date(2026, 10, 27, 15, 0);   // 2026-11-27
 const iso = (d) => d && `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
@@ -46,15 +46,25 @@ test("自选日期：切到「自选」保留已填的日期；切回「全部�
   applyTimeChoice(f, "d:c"); assert.equal(f.dfrom, "2026-11-01");
   applyTimeChoice(f, "all"); assert.deepEqual([f.range, f.dpre, f.dfrom, f.dto], ["all", "all", "", ""]);
 });
-test("近 7 / 30 天放在「上月」后面、自选日期放在「全部历史」后面，当前模式的那项带 selected", () => {
-  const x = dayOptionsExtra({ dpre: "30" }).pm;
-  assert.match(x, /value="d:7" >/); assert.match(x, /value="d:30" selected>/); assert.match(dayOptionsExtra({ dpre: "30" }).all, /value="d:c" >/);
-  assert.ok(!/selected/.test(dayOptionsExtra({ dpre: "all" }).pm));
+test("时间下拉：全部历史、自选日期排前，按天的几项在按月的前面，当前模式的那项带 selected", () => {
+  const vals = (h) => [...h.matchAll(/value="([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(vals(timeOptionsHtml({ dpre: "all", range: "all" })).slice(0, 8), ["all", "d:c", "d:t", "d:7", "d:30", "m", "pm", "3"]);
+  assert.match(timeOptionsHtml({ dpre: "30" }), /value="d:30" selected>/);
+  assert.match(timeOptionsHtml({ dpre: "all", range: "pm" }), /value="pm" selected>/);
+  assert.ok(!/selected/.test(timeOptionsHtml({ dpre: "c", dfrom: "" }).replace(/value="d:c" selected/, "")));
 });
-test("旧的按月自定义范围换成自选日期；自选日期排第二", () => {
-  const f = customMonthsToDays({ range: "c:2026-02:2026-03", dpre: "all" });
+test("今天：只含今天一天", () => {
+  const w = dayWindow({ dpre: "t" }, now);
+  assert.equal(dayLabel({ dpre: "t" }, now), "今日"); assert.equal(w.from.getDate(), 27); assert.equal(w.to.getDate(), 28);
+});
+test("不在下拉里的月份范围换成自选日期；下拉里有的不动；按天模式不动", () => {
+  const y = new Date().getFullYear();
+  const f = listRangeToDays({ range: "c:2026-02:2026-03", dpre: "all" });
   assert.deepEqual([f.range, f.dpre, f.dfrom, f.dto], ["all", "c", "2026-02-01", "2026-03-31"]);
-  assert.equal(customMonthsToDays({ range: "3" }).range, "3");
-  const ex = dayOptionsExtra({ dpre: "c" });
-  assert.match(ex.all, /d:c/); assert.doesNotMatch(ex.pm, /d:c/);
+  const g = listRangeToDays({ range: "y:2024", dpre: "all" });
+  assert.deepEqual([g.dfrom, g.dto], ["2024-01-01", "2024-12-31"]);
+  assert.equal(listRangeToDays({ range: "12", dpre: "all" }).dpre, "c");
+  for (const r of ["all", "m", "pm", "3", `y:${y}`]) assert.equal(listRangeToDays({ range: r, dpre: "all" }).range, r);
+  assert.equal(listRangeToDays({ range: "12", dpre: "7" }).range, "12");
+  const h = yearDays({}, 2025); assert.deepEqual([h.dpre, h.dfrom, h.dto], ["c", "2025-01-01", "2025-12-31"]);
 });

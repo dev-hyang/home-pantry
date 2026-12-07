@@ -3,6 +3,7 @@
  * 概览卡片带 ?dfrom=&dto= 进来（「最高的一天」「最近 7 天」）就是 dpre = c。数据库的 from / to 是真筛选（spend_page / spend_stats），按本地日期的 0 点换算。 */
 import { esc } from "../core/util.js";
 import { t } from "../core/i18n.js";
+import { rangeWindow } from "../core/time-range.js";
 
 const pad = (n) => String(n).padStart(2, "0");
 export const dayISO = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -12,7 +13,7 @@ export const DAYS_DEFAULT = { dpre: "all", dfrom: "", dto: "" };
 /** 当前日期筛选 → { from: Date（含）, to: Date（不含） }；没有筛选返回 null */
 export function dayWindow(f, now = new Date()) {
   const pre = f.dpre || "all", today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  if (pre === "7" || pre === "30") return { from: new Date(today.getFullYear(), today.getMonth(), today.getDate() - (+pre - 1)), to: new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1) };
+  if (pre === "t" || pre === "7" || pre === "30") return { from: new Date(today.getFullYear(), today.getMonth(), today.getDate() - ((pre === "t" ? 1 : +pre) - 1)), to: new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1) };
   if (pre !== "c") return null;
   let a = OK(f.dfrom) ? f.dfrom : "", b = OK(f.dto) ? f.dto : "";
   if (!a && !b) return null;
@@ -31,6 +32,7 @@ export function mergeSpan(span, win) {
 /** 标签文字：「11-23」「11-21 → 11-27」「近 7 天」 */
 export function dayLabel(f, now = new Date()) {
   const w = dayWindow(f, now); if (!w) return "";
+  if (f.dpre === "t") return t("今日");
   if (f.dpre === "7" || f.dpre === "30") return t("近 {d} 天", { d: f.dpre });
   const a = w.from ? dayISO(w.from) : "", b = w.to ? dayISO(new Date(w.to.getFullYear(), w.to.getMonth(), w.to.getDate() - 1)) : "";
   return a && b ? (a === b ? a : `${a} → ${b}`) : a ? t("{d} 起", { d: a }) : t("到 {d}", { d: b });
@@ -42,18 +44,22 @@ export const DAY_PREFIX = "d:";
 export const dayMode = (f) => (f.dpre || "all") !== "all";
 /** 下拉当前该选中的值：按天模式 → d:7 等；否则是月份范围 */
 export const timeValue = (f) => (dayMode(f) ? `${DAY_PREFIX}${f.dpre}` : f.range || "all");
-/** 插进月份选项里（「上月」后面）的按天选项；传给 rangeOptionsHtml 的 extra */
-export function dayOptionsExtra(f) {
-  const cur = dayMode(f) ? f.dpre : "", opt = (v, l) => `<option value="${DAY_PREFIX}${v}" ${cur === v ? "selected" : ""}>${esc(l)}</option>`;
-  return { all: opt("c", t("自选日期…")), pm: opt("7", t("近 7 天")) + opt("30", t("近 30 天")) };   // 自选日期排第二（全部历史后面），近 7 / 30 天在「上月」后面
+/** 列表页「时间」下拉保留的月份值：全部历史 / 本月 / 上月 / 近 3 个月 / 今年；其余（近 6、12 个月、往年、近 3、5 年、按月自定义）一律换成自选日期 */
+export const listRanges = () => ["all", "m", "pm", "3", `y:${new Date().getFullYear()}`];
+/** 筛选里的月份范围不在上面这几项里（钻取链接 / 旧书签带来的）→ 换成自选日期（起止日 = 那段范围的首日和末日）；已经是按天模式的不动 */
+export function listRangeToDays(f) {
+  if (dayMode(f) || listRanges().includes(f.range || "all")) return f;
+  const w = rangeWindow(f.range);
+  return Object.assign(f, { range: "all", dpre: "c", dfrom: w.from, dto: w.to });
 }
-/** 旧的按月自定义范围（c:YYYY-MM:YYYY-MM，来自旧书签 / 钻取）→ 自选日期：起 = 首月 1 日，止 = 末月最后一天 */
-export function customMonthsToDays(f) {
-  const m = /^c:(\d{4})-(\d{2}):(\d{4})-(\d{2})$/.exec(String(f.range || ""));
-  if (!m) return f;
-  const last = new Date(+m[3], +m[4], 0).getDate();
-  return Object.assign(f, { range: "all", dpre: "c", dfrom: `${m[1]}-${m[2]}-01`, dto: `${m[3]}-${m[4]}-${String(last).padStart(2, "0")}` });
+/** 「时间」下拉的选项：全部历史、自选日期、按天的几项，再是按月的几项；当前值带 selected */
+export function timeOptionsHtml(f) {
+  const cur = timeValue(f), o = (v, l) => `<option value="${v}" ${cur === v ? "selected" : ""}>${esc(t(l))}</option>`;
+  return [o("all", "全部历史"), o(`${DAY_PREFIX}c`, "自选日期…"), o(`${DAY_PREFIX}t`, "今日"), o(`${DAY_PREFIX}7`, "近 7 天"), o(`${DAY_PREFIX}30`, "近 30 天"),
+    o("m", "本月"), o("pm", "上月"), o("3", "近 3 个月"), o(listRanges()[4], "今年")].join("");
 }
+/** 点「今年 / 去年」→ 起止日填成那一整年 */
+export const yearDays = (f, y) => Object.assign(f, { range: "all", dpre: "c", dfrom: `${y}-01-01`, dto: `${y}-12-31`, months: null, dmax: null, year: "all", mon: "all" });
 /** 选了下拉里的某一项 → 改筛选字段（互斥）。返回 true = 选的是按天的 */
 export function applyTimeChoice(f, value) {
   const day = String(value).startsWith(DAY_PREFIX);
@@ -65,5 +71,6 @@ export function applyTimeChoice(f, value) {
 export function daysControlsHtml(f) {
   if ((f.dpre || "all") !== "c") return "";
   const inp = (which, v) => `<label class="tb-field"><span>${esc(which === "from" ? t("从") : t("到"))}</span><input type="date" data-spend-d="${which}" value="${esc(v || "")}" aria-label="${esc(which === "from" ? t("从哪天") : t("到哪天"))}"></label>`;
-  return `<div class="tb-dates">${inp("from", f.dfrom)}${inp("to", f.dto)}</div>`;   // 两个日期框并成一块：手机上 shared/compact-filters 只收下拉，toolbar-eye.js 的 merge 把这一块也挪进筛选面板
+  const y = new Date().getFullYear(), q = (yy, l) => `<button type="button" class="ui-btn" data-size="sm" data-tone="soft" data-action="spend-day-year" data-y="${yy}">${esc(t(l))}</button>`;
+  return `<div class="tb-dates">${inp("from", f.dfrom)}${inp("to", f.dto)}<div class="tb-quick">${q(y, "今年")}${q(y - 1, "去年")}</div></div>`;   // 两个日期框并成一块：手机上 shared/compact-filters 只收下拉，toolbar-eye.js 的 merge 把这一块也挪进筛选面板
 }

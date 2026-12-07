@@ -6,10 +6,9 @@ import { budgetBridge } from "../core/budget-bridge.js";
 import { toolbarEye } from "../core/toolbar-eye.js";
 import { compact } from "../core/list-query.js";
 import { compare, lang, t } from "../core/i18n.js";
-import { rangeOptionsHtml } from "../core/time-range.js";
 import { amtCustomHtml, amtParams, amtSelectHtml } from "../core/amount-filter.js";
 import { href } from "../core/router.js";
-import { customMonthsToDays, dayLabel, dayMode, dayOptionsExtra, dayWindow, daysControlsHtml, mergeSpan } from "./spend-days.js";
+import { dayLabel, dayWindow, daysControlsHtml, listRangeToDays, mergeSpan, timeOptionsHtml } from "./spend-days.js";
 import { memberName } from "../core/logic.js";
 import { moreBtn } from "../core/pager.js";
 import { serverList } from "../core/server-list.js";
@@ -65,6 +64,7 @@ function spanOf(f) {
 export const spendParams = () => spendParamsOf(state.spendFilter);
 /** 一组筛选 → 数据库的筛选对象（概览的「最近动态」卡片也用它读明细） */
 export function spendParamsOf(f) {
+  listRangeToDays(f);   // 不在下拉里的月份范围先换成自选日期
   const bt = f.batch ? batchOf(f.batch) : null;
   let stores = f.stores?.length ? [...f.stores] : null;   // “其他商店”：一组商店
   // 时间范围（js/core/time-range.js）→ 月份；和图表钻取带来的一组月份（f.months）同时有时取交集
@@ -192,7 +192,7 @@ export function renderSpendList() {
 export const spendRowsLoaded = () => spendList.rows.filter((p) => !p.virtual);
 export { NO_SPEND_FILTER, spendBase } from "./records-lite.js";
 export function spendRecordsHtml() {
-  const f = customMonthsToDays(state.spendFilter), fc = spendList.facets || {};
+  const f = listRangeToDays(state.spendFilter), fc = spendList.facets || {};
   if (fc.years && !fc.years.length) return `<div class="panel empty"><strong>${t("还没有花费记录")}</strong>${t("购物车点“已买到”、录入购物或上面的补记，都会出现在这里。")}</div>`;
   // 下拉选项：数据库读到的（全部年份）+ 联想里近 400 天的商店，在第一次统计读回来之前也有东西可选
   const y0 = new Date().getFullYear(), first = Math.min(state.stats.firstYear || y0, ...(fc.years || []).map(Number));
@@ -208,7 +208,7 @@ export function spendRecordsHtml() {
         <select id="spendNat" data-nosearch aria-label="${t("按经济性质筛选")}">${opt("all", t("全部性质"), f.nat || "all")}${NATURES.map((n) => opt(n.id, t(n.name), f.nat)).join("")}</select>
         ${activeProps().length > 1 || (f.prop && f.prop !== "all") ? `<select id="spendProp" data-nosearch aria-label="${t("按房产筛选")}">${opt("all", t("全部房产"), f.prop || "all")}${activeProps().map((p) => opt(p.id, p.name, f.prop)).join("")}${opt("none", t("没关联房产"), f.prop)}</select>` : ""}
         <select id="spendStore" data-search aria-label="${t("按收款方筛选")}">${opt("all", t("全部收款方"), f.store)}${stores.map((x) => opt(storeKey(x), x, f.store)).join("")}${opt("__none__", t("未填写收款方"), f.store)}</select>
-        <select id="spendRange" class="range-sel" data-default="all" data-nosearch aria-label="${t("时间范围")}">${rangeOptionsHtml(f.range || "all", { first, allFirst: true, extra: dayOptionsExtra(f), none: dayMode(f), noCustom: true })}</select>
+        <select id="spendRange" class="range-sel" data-default="all" data-nosearch aria-label="${t("时间范围")}">${timeOptionsHtml(f)}</select>
         ${daysControlsHtml(f)}
         ${amtSelectHtml({ id: "spendAmt", cur: f.amt || "all", neg: true })}${amtCustomHtml({ cur: f.amt || "all", min: f.amin, max: f.amax, minAttr: 'data-spend-amt="min"', maxAttr: 'data-spend-amt="max"' })}
         <select id="spendSort" data-nosearch aria-label="${t("排序")}">${SPEND_SORTS.map(([v, l]) => opt(v, t(l), f.sort)).join("")}</select>
