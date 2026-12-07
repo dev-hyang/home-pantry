@@ -5,7 +5,7 @@ import { ownerMatch } from "./owner.js";
 import { t } from "../core/i18n.js";
 import { addedActive, addedMatch, addedWindow } from "./stocked.js";
 import { audienceMatch } from "./item-audience.js";
-import { locKey, placeText } from "../core/place-text.js";
+import { itemLocKeys, placeText } from "../core/place-text.js";
 
 /** 按花费的二级分类分组显示（食品杂货 / 日用个护 / 家居家电…，js/core/taxonomy.js）：组的顺序 = 组里第一个分类在自定义顺序里的位置，组内保持自定义顺序 */
 export function groupedCats(space, cats = orderedCats(space)) {
@@ -31,7 +31,7 @@ export function matchItem(it, f, { withCat = true } = {}) {
   const q = f.q.trim().toLowerCase();
   if (withCat && !catMatch(it, f)) return false;
   if (q && !(`${it.name}${it.subcategory || ""}${t(it.subcategory || "")}${it.notes || ""}${placeText(it)}`).toLowerCase().includes(q)) return false;
-  if (f.locs?.length && !f.locs.includes(locKey(it))) return false;   // 位置可多选（js/pantry/multi-groups.js）：一件物品在所选位置之一
+  if (f.locs?.length && !itemLocKeys(it).some((k) => f.locs.includes(k))) return false;   // 位置可多选（js/pantry/multi-groups.js）：一件物品在所选位置之一
   if (!ownerMatch(it, f.owner, !!f.ownerScope)) return false;
   if (!audienceMatch(it, f.aud)) return false;   // 药品适用人群（item-audience.js）
   if (addedActive(f) && !addedMatch(it, addedWindow(f), f.addKind)) return false;   // 近 N 天 / 自选日期入库（stocked.js）

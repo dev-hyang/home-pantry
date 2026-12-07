@@ -4,7 +4,7 @@ import { t } from "../core/i18n.js";
 import { orderedCats } from "./inventory-sync-common.js";
 import { groupedCats, matchItem } from "./inventory-match.js";
 import { groupedMultiOptions, groupSummary as locSummary } from "./multi-groups.js";
-import { locKey, locRoom, placeText, placeTextMain, visibleLocation } from "../core/place-text.js";
+import { itemPlaceInfos } from "../core/place-text.js";
 import { ADDED_RANGES, addedActive, addedLabel } from "./stocked.js";
 
 /* ── 库存 ──
@@ -50,7 +50,7 @@ export function spaceFilter(space, { all = false } = {}) {   // all：物品视�
 export function locationFilter(mine, f) {
   // 按物品现在的位置（place_id，改名会跟着变）收集；旧数据没有 place_id 的才用存着的文字。选项值是 locKey（稳定键），显示的是现在的名字
   const byKey = new Map();
-  for (const x of mine) { const k = locKey(x), r = visibleLocation(x) && locRoom(x); if (k && r && !byKey.has(k)) byKey.set(k, { key: k, label: placeTextMain(x), ...r }); }
+  for (const x of mine) for (const e of itemPlaceInfos(x)) if (!byKey.has(e.key)) byKey.set(e.key, e);   // 主位置和「也放在」都进选项
   if (!byKey.size) return "";
   // 按房间分组：房间下有具体点位时多一个「全部 房间」分组头，点它 = 这个房间的位置全选（多选，见 multi-groups.js）；房间本身（没指到点位）叫「未指定」
   const byRoom = new Map();

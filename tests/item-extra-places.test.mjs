@@ -30,3 +30,9 @@ test("读表单：去掉主位置、不认识的，排序去重", () => {
   assert.deepEqual(readExtraPlaces(fe, "s1"), ["r3", "s2"]);
   assert.equal(readExtraPlaces({}, "s1"), null);
 });
+test("位置筛选：主位置和也放在都能命中；选项包含也放在的位置", async () => {
+  const { itemLocKeys, itemPlaceInfos } = await import("../js/core/place-text.js");
+  assert.deepEqual(itemLocKeys(tp), ["p:s1", "p:s2", "p:r3"]);
+  assert.deepEqual(itemPlaceInfos(tp).map((x) => [x.label, x.room, x.isRoom]), [["主卫 · 储物柜", "主卫", false], ["客卫 · 储物柜", "客卫", false], ["厨房", "厨房", true]]);
+  assert.deepEqual(itemLocKeys({ id: "o", place_id: "r3" }), ["p:r3"]);
+});

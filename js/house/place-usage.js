@@ -4,6 +4,7 @@
 import { state } from "../core/state.js";
 import { lang, t } from "../core/i18n.js";
 import { placePath } from "../core/rooms-logic.js";
+import { extraPlaceIds } from "../core/place-text.js";
 import { unitsOf } from "./asset-common.js";
 
 const ownerOfPlace = (p) => (p.asset_id ? `a:${p.asset_id}` : `p:${p.property_id}`);
@@ -11,7 +12,7 @@ const ownerOfPlace = (p) => (p.asset_id ? `a:${p.asset_id}` : `p:${p.property_id
 /** 返回 usage(place) → { items, assets, total }；物品 / 设备 / 位置这三份数据没换就沿用上次建好的索引（一张房间清单要查几十次） */
 let memo = { key: null, fn: null };
 export function placeUsage() {
-  const key = [state.places, state.items, state.assets];
+  const key = [state.places, state.items, state.assets, state.itemPlaces];
   if (memo.key && key.every((x, i) => x === memo.key[i])) return memo.fn;
   return (memo = { key, fn: buildUsage() }).fn;
 }
@@ -23,7 +24,7 @@ function buildUsage() {
     byText.set(`${ownerOfPlace(p)}|${placePath(p, places, false, (s) => s)}`, p.id);
     if (p.parent_id) (kids.get(p.parent_id) || kids.set(p.parent_id, []).get(p.parent_id)).push(p.id);
   }
-  for (const it of state.items || []) if (it.place_id && byId.has(it.place_id)) bucket(it.place_id).items.add(it.id);
+  for (const it of state.items || []) for (const id of [it.place_id, ...extraPlaceIds(it)]) if (id && byId.has(id)) bucket(id).items.add(it.id);   // 主位置 + 也放在（迁移 131）：同一件在每个位置各算一次
   for (const a of state.assets || []) {
     const base = a.place_id ? byId.get(a.place_id) : null;
     if (base) bucket(base.id).assets.add(a.id);

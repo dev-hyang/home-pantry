@@ -2,6 +2,10 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在当月文件最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-06.27", title: { zh: "位置筛选和房间计数认「也放在」", en: "Place filter and room counts now include Also kept in" }, items: [
+    { k: "better", zh: "库存按位置筛选时，放在多个位置的物品，在任何一个位置下都会出现；位置选项里也会列出「也放在」的位置。", en: "Filtering Inventory by place now finds an item in any of its places." },
+    { k: "better", zh: "房间和点位旁边的「n 件在用」，把「也放在」的物品也算进去。", en: "The in-use count beside rooms and spots includes Also kept in items." },
+  ] },
   { v: "2026-12-06.26", title: { zh: "物品可以放在多个位置", en: "Items can be kept in more than one place" }, items: [
     { k: "new", zh: "物品编辑页「放在哪里」下面多了「也放在」：卫生纸放在主卫柜，也放在客卫柜，可以多选；数量仍是总数。", en: "Item edit has a new Also kept in field: toilet paper in the main bathroom cabinet and the guest one. Quantity stays a single total." },
     { k: "better", zh: "物品详情和列表的位置会写出所有地方，搜索位置也能找到。", en: "Item pages and lists show every place, and searching by place finds them." },
