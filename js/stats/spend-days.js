@@ -75,6 +75,9 @@ export function daysControlsHtml(f, { dAttr = "data-spend-d", yAttr = 'data-acti
   const y = new Date().getFullYear(), q = (yy, l) => `<button type="button" class="ui-btn" data-size="sm" data-tone="soft" ${yAttr} data-y="${yy}">${esc(t(l))}</button>`;
   return `<div class="tb-dates">${inp("from", f.dfrom)}${inp("to", f.dto)}<div class="tb-quick">${q(y, "今年")}${q(y - 1, "去年")}</div></div>`;   // 两个日期框并成一块：手机上 shared/compact-filters 只收下拉，toolbar-eye.js 的 merge 把这一块也挪进筛选面板
 }
+/** 「当前筛选」标签行里这个时间下拉显示的文字（选了日期才有）；时间下拉的 data-chip 属性用它，改日期时也要同步（syncChip） */
+export const chipLabel = (f) => (dayWindow(f) ? `${t("日期")}：${dayLabel(f)}` : "");
+export const syncChip = (sel, f) => { if (!sel) return; const c = chipLabel(f); if (c) sel.dataset.chip = c; else delete sel.dataset.chip; };
 /** 列表页要查的日期段（含两端的 YYYY-MM-DD）：按天模式 → 那几天；否则按月份范围。不限 = { from: "", to: "" }；
  *  all: true（对账单）：不限时 / 只填了一头时，从最早有记录的年份 first 起、到今天止，补成完整的一段 */
 export function listWindowISO(o, { first = new Date().getFullYear(), all = false, now = new Date() } = {}) {

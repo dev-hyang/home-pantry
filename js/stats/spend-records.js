@@ -8,7 +8,7 @@ import { compact } from "../core/list-query.js";
 import { compare, lang, t } from "../core/i18n.js";
 import { amtCustomHtml, amtParams, amtSelectHtml } from "../core/amount-filter.js";
 import { href } from "../core/router.js";
-import { dayLabel, dayWindow, daysControlsHtml, listRangeToDays, mergeSpan, timeOptionsHtml } from "./spend-days.js";
+import { chipLabel, dayLabel, dayWindow, daysControlsHtml, listRangeToDays, mergeSpan, timeOptionsHtml } from "./spend-days.js";
 import { memberName } from "../core/logic.js";
 import { moreBtn } from "../core/pager.js";
 import { serverList } from "../core/server-list.js";
@@ -127,7 +127,6 @@ function activeFilterChips() {
     const label = f.months.length === 1 ? monthName(m0) : whole ? t("{y} 年", { y: m0.slice(0, 4) }) : `${monthName([...f.months].sort()[0])} → ${monthName([...f.months].sort().at(-1))}`;
     out.push(["months", f.dmax ? `${label}（${t("每月 1–{d} 日", { d: f.dmax })}）` : label]);
   } else if (f.dmax) out.push(["months", t("每月 1–{d} 日", { d: f.dmax })]);
-  if (dayWindow(f)) out.push(["days", `${t("日期")}：${dayLabel(f)}`]);
   if (f.batch) { const bt = batchOf(f.batch); out.push(["batch", t("导入批次：{name}", { name: bt ? (bt.b.account || bt.b.file || t("银行导入")) + (bt.b.from ? ` · ${bt.b.from} → ${bt.b.to || bt.b.from}` : bt.b.at ? ` · ${String(bt.b.at).slice(0, 10)}` : "") : f.batch })]); }
   return out;
 }
@@ -208,7 +207,7 @@ export function spendRecordsHtml() {
         <select id="spendNat" data-nosearch aria-label="${t("按经济性质筛选")}">${opt("all", t("全部性质"), f.nat || "all")}${NATURES.map((n) => opt(n.id, t(n.name), f.nat)).join("")}</select>
         ${activeProps().length > 1 || (f.prop && f.prop !== "all") ? `<select id="spendProp" data-nosearch aria-label="${t("按房产筛选")}">${opt("all", t("全部房产"), f.prop || "all")}${activeProps().map((p) => opt(p.id, p.name, f.prop)).join("")}${opt("none", t("没关联房产"), f.prop)}</select>` : ""}
         <select id="spendStore" data-search aria-label="${t("按收款方筛选")}">${opt("all", t("全部收款方"), f.store)}${stores.map((x) => opt(storeKey(x), x, f.store)).join("")}${opt("__none__", t("未填写收款方"), f.store)}</select>
-        <select id="spendRange" class="range-sel" data-default="all" data-nosearch aria-label="${t("时间范围")}">${timeOptionsHtml(f)}</select>
+        <select id="spendRange" class="range-sel" data-default="all" ${chipLabel(f) ? `data-chip="${esc(chipLabel(f))}"` : ""} data-nosearch aria-label="${t("时间范围")}">${timeOptionsHtml(f)}</select>
         ${daysControlsHtml(f)}
         ${amtSelectHtml({ id: "spendAmt", cur: f.amt || "all", neg: true })}${amtCustomHtml({ cur: f.amt || "all", min: f.amin, max: f.amax, minAttr: 'data-spend-amt="min"', maxAttr: 'data-spend-amt="max"' })}
         <select id="spendSort" data-nosearch aria-label="${t("排序")}">${SPEND_SORTS.map(([v, l]) => opt(v, t(l), f.sort)).join("")}</select>

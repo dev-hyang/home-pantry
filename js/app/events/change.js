@@ -7,7 +7,7 @@ import { Store } from "../../core/store.js";
 import { applyTypeDefaults, onAssetFormChange, onMaintFormChange, payExpNote, readHouseForm, renderAssetList, renderMaintLogs, setDealAiConsent, subOptions, toggleDealTask, toggleTask } from "../lazy-modules.js";
 import { changeLang } from "../page-events.js";
 import { customChanged, setFinUnit } from "../../core/time-range.js";
-import { applyTimeChoice } from "../../stats/spend-days.js";
+import { applyTimeChoice, syncChip } from "../../stats/spend-days.js";
 import { enrich } from "../../core/logic.js";
 import { friendlyErr } from "../errors.js";
 import { go, href } from "../../core/router.js";
@@ -82,6 +82,7 @@ export async function onMainChange(e) {
   if (e.target.id === "invLoc") { state.filter.locs = readGrouped(e.target, state.filter.locs || []); renderInvList(); }   // 位置多选：下拉不重画（面板要一直开着），只刷列表
   if (e.target.id === "invAud") { state.filter.aud = e.target.value; renderInvList(); }
   if (e.target.id === "invAdded" || e.target.id === "invAddKind") { Object.assign(state.filter, e.target.id === "invAdded" ? { added: e.target.value } : { addKind: e.target.value }); render(); }   // 入库时间范围会多 / 少一个「新物品 / 补货」下拉，所以整页重画
+  if (e.target.dataset?.invAd) { state.filter[e.target.dataset.invAd === "from" ? "addFrom" : "addTo"] = e.target.value; render(); return; }   // 入库时间的自选起止日期
   if (e.target.id === "invSort") { state.filter.sort = e.target.value; renderInvList(); }
   if (e.target.id === "ovRange") { setOverviewRange(e.target.value); render(); }
   if (e.target.dataset?.linkPerson) { try { await setDevicePerson(e.target.dataset.linkPerson, e.target.value || null); toast(t("已保存")); } catch (err) { toast(t("保存失败：{msg}", { msg: err.message })); } render(true); return; }   // 设备资料页：属于哪位家庭成员
@@ -189,7 +190,7 @@ export async function onMainChange(e) {
   }
   if (e.target.dataset?.ispPick) { (await import("../../pantry/item-spend-find.js")).findPick(e.target.dataset.ispPick, e.target.checked); return; }   // 物品详情「找同名花费」里勾 / 取消勾一笔（记在模块里，重画不丢）
   if (e.target.id === "spendRange") { applyTimeChoice(state.spendFilter, e.target.value); renderSpendRecords(); renderSpendList(); return; }   // 明细的「时间」下拉 = 月份范围 + 按天（stats/spend-days.js，两边互斥）：自定义月份 / 自选日期会多出各自的选择框，所以连筛选条一起重画
-  if (e.target.dataset?.spendD) { const f = state.spendFilter; f[e.target.dataset.spendD === "from" ? "dfrom" : "dto"] = e.target.value; renderSpendList(); }
+  if (e.target.dataset?.spendD) { const f = state.spendFilter; f[e.target.dataset.spendD === "from" ? "dfrom" : "dto"] = e.target.value; syncChip(document.getElementById("spendRange"), f); renderSpendList(); }
   { const k = { spendCat: "cat", spendNat: "nat", spendProp: "prop", spendStore: "store", spendAmt: "amt", spendSort: "sort" }[e.target.id]; if (k) { const f = state.spendFilter; f[k] = e.target.value; if (k === "store") f.stores = null; if (k === "cat") f.grp = null; if (k === "amt") renderSpendRecords(); renderSpendList(); } }   // 手动选了商店 / 年份 / 月份：去掉图表钻取带来的“一组商店 / 近 N 个月”；回到第一页重新查
   if (e.target.dataset?.action === "stats-excap") { state.stats.exCap = e.target.checked; saveStatToggles(); render(); }   // 花费统计：排除资本性 / 排除投资（概览趋势、分类、商店一起变）
   if (e.target.dataset?.action === "stats-exinv") { state.stats.exInv = e.target.checked; saveStatToggles(); render(); }

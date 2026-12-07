@@ -5,7 +5,7 @@ import { orderedCats } from "./inventory-sync-common.js";
 import { groupedCats, matchItem } from "./inventory-match.js";
 import { groupedMultiOptions, groupSummary as locSummary } from "./multi-groups.js";
 import { locKey, locRoom, placeText, visibleLocation } from "../core/place-text.js";
-import { ADDED_RANGES, addedActive } from "./stocked.js";
+import { ADDED_RANGES, addedActive, addedLabel } from "./stocked.js";
 
 /* ── 库存 ──
  * 宽屏（电脑 / iPad）：分类芯片导航 + 全部分组列表。
@@ -59,17 +59,20 @@ export function locationFilter(mine, f) {
     return { id: room, head: t("全部「{g}」", { g: room }), force: deep, items: es.map((e) => (e.isRoom && deep ? { value: e.key, label: t("未指定"), short: `${e.label} · ${t("未指定")}` } : { value: e.key, label: e.label, short: e.label })) }; });
   return `<select multiple id="invLoc" data-ms-label="" data-search data-empty="${esc(t("全部位置"))}" data-summary="${esc(locSummary(groups, f.locs))}" aria-label="${t("按位置筛选")}">${groupedMultiOptions(groups, new Set(f.locs))}</select>`;
 }
-/** 入库时间筛选：不限 / 近 7·30·90 天；选了范围后多一个「新物品 / 补货入库」下拉（口径见 stocked.js） */
+/** 入库时间筛选：不限 / 近 7·30·90 天 / 自选日期；选了范围后多一个「新物品 / 补货入库」下拉（口径见 stocked.js）。
+ *  补货入库只读最近 90 天的库存记录，所以自选日期里更早的只看得到「新物品」 */
 export function addedFilter(f) {
   const opt = (v, l, cur) => `<option value="${v}" ${cur === v ? "selected" : ""}>${t(l)}</option>`, on = addedActive(f);
-  return `<select id="invAdded" aria-label="${t("入库时间")}">${opt("all", "入库时间：不限", f.added || "all")}${ADDED_RANGES.map((d) => `<option value="${d}" ${f.added === d ? "selected" : ""}>${t("近 {d} 天入库", { d })}</option>`).join("")}</select>`
+  const dt = (which, v) => `<label class="tb-field"><span>${t(which === "from" ? "从" : "到")}</span><input type="date" data-inv-ad="${which}" value="${esc(v || "")}" aria-label="${esc(t(which === "from" ? "从哪天" : "到哪天"))}"></label>`;
+  return `<select id="invAdded"${f.added === "c" && on ? ` data-chip="${esc(addedLabel(f))}"` : ""} aria-label="${t("入库时间")}">${opt("all", "入库时间：不限", f.added || "all")}${ADDED_RANGES.map((d) => `<option value="${d}" ${f.added === d ? "selected" : ""}>${t("近 {d} 天入库", { d })}</option>`).join("")}${opt("c", "自选日期…", f.added)}</select>`
+    + (f.added === "c" ? `<div class="tb-dates">${dt("from", f.addFrom)}${dt("to", f.addTo)}</div>` : "")
     + (on ? `<select id="invAddKind" aria-label="${t("入库类型")}">${opt("all", "新物品或补货", f.addKind || "all")}${opt("new", "只看新物品", f.addKind)}${opt("restock", "只看补货入库", f.addKind)}</select>` : "");
 }
 /** 筛选了入库时间时，列表顶上一行说明口径和件数（方便核对概览卡片上的数字） */
 export function addedRule(f, n) {
   if (!addedActive(f)) return "";
   const how = f.addKind === "new" ? t("新物品：第一次建进库存") : f.addKind === "restock" ? t("补货入库：点 +、录入购物、购物车买到") : t("新物品，或补货入库（点 +、录入购物、购物车买到）");
-  return `<p class="inv-rule muted" role="status"><b>${t("近 {d} 天入库", { d: f.added })} · ${t("{n} 件", { n })}</b><span>${how}</span></p>`;
+  return `<p class="inv-rule muted" role="status"><b>${addedLabel(f)} · ${t("{n} 件", { n })}</b><span>${how}</span></p>`;
 }
 /** 手机上的分类仪表盘（参考 iOS 提醒事项 / 常见记账 App 的卡片）：顶部一条汇总，下面每个分类一张卡。
  * 有搜索 / 状态 / 位置筛选时：每张卡只数符合的物品，没有符合的卡变淡；点卡进入该分类，筛选条件保留。 */

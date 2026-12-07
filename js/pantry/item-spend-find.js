@@ -33,8 +33,8 @@ export function findHtml(it) {
 export async function findOpen(it) {
   reset(); S.id = it.id; redraw();
   try {
-    const terms = matchTerms(it.name, aliasesOf(it.id));
-    S.rows = splitCandidates(await Store.findUnlinkedPurchases(terms), terms, normName);
+    const al = aliasesOf(it.id);
+    S.rows = splitCandidates(await Store.findUnlinkedPurchases(matchTerms(it.name, al)), matchTerms(it.name, al, false), normName);   // 查的词带中文部分；「一样」只按名字和别名认
     S.sel = new Set(S.rows.filter((r) => r.exact).map((r) => r.id));
   } catch (e) { console.warn("[item-spend-find]", e.message); S.err = e.message || "error"; S.rows = []; }
   redraw();

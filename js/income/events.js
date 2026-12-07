@@ -22,7 +22,7 @@ import { sameAmountNear } from "../stats/dup-check.js";
 import { saveMeta } from "../bills/budget.js";
 import { state } from "../core/state.js";
 import { t } from "../core/i18n.js";
-import { applyTimeChoice, yearDays } from "../stats/spend-days.js";
+import { applyTimeChoice, syncChip, yearDays } from "../stats/spend-days.js";
 import { cur, incFormHref, incViewHref, incomeHref, rate, redraw, staleAll } from "./shared.js";
 import { download, toCsv } from "../stats/store-lite.js";
 
@@ -140,7 +140,7 @@ export function initIncome({ render, refresh }) {
     if (el.dataset?.incTog === "merge") { setIncMerge(el.checked); return rerender(); }
     if (el.dataset?.incKparent) { const kid = el.dataset.incKparent, v = el.value; guard(async () => { await saveMeta({ _income_kinds: rawKinds().map((k) => (k.id === kid ? { ...k, parent: v } : k)) }); rerender(); }); return; }
     if (el.dataset?.incSsort !== undefined) { const [k, dir] = el.value.split(":"); I.ssort = { k, dir }; I.slimit = S_PAGE(); return renderSenders(); }
-    if (el.dataset?.incD) { I[el.dataset.incD === "from" ? "dfrom" : "dto"] = el.value; I.limit = pageSize(); return renderIncList(); }   // 明细的自选起止日期
+    if (el.dataset?.incD) { I[el.dataset.incD === "from" ? "dfrom" : "dto"] = el.value; syncChip(document.getElementById("incRangeF"), I); I.limit = pageSize(); return renderIncList(); }   // 明细的自选起止日期
     if (el.dataset?.incF) {
       const k = el.dataset.incF; if (k === "q") return;
       if (k === "range") { applyTimeChoice(I, el.value); I.month = "all"; I.limit = pageSize(); return rerender(); }   // 时间下拉 = 月份 + 按天（stats/spend-days.js，互斥）；自选日期要多出日期框，整页重画

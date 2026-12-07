@@ -3,7 +3,7 @@ import { l2Of } from "../core/taxonomy.js";
 import { orderedCats } from "./inventory-sync-common.js";
 import { ownerMatch } from "./owner.js";
 import { t } from "../core/i18n.js";
-import { addedActive, addedMatch } from "./stocked.js";
+import { addedActive, addedMatch, addedWindow } from "./stocked.js";
 import { audienceMatch } from "./item-audience.js";
 import { locKey, placeText } from "../core/place-text.js";
 
@@ -34,7 +34,7 @@ export function matchItem(it, f, { withCat = true } = {}) {
   if (f.locs?.length && !f.locs.includes(locKey(it))) return false;   // 位置可多选（js/pantry/multi-groups.js）：一件物品在所选位置之一
   if (!ownerMatch(it, f.owner, !!f.ownerScope)) return false;
   if (!audienceMatch(it, f.aud)) return false;   // 药品适用人群（item-audience.js）
-  if (addedActive(f) && !addedMatch(it, f.added, f.addKind)) return false;   // 近 N 天入库（stocked.js）
+  if (addedActive(f) && !addedMatch(it, addedWindow(f), f.addKind)) return false;   // 近 N 天 / 自选日期入库（stocked.js）
   if (f.status === "alert") return it.status !== "ok" && !it.muted;   // 「要补货」= 需要提醒的；已设为不提醒的缺货物品用「缺货 / 少货」筛选仍能找到
   if (f.status === "exp") return !!it.exp;
   if (f.status !== "all") return it.status === f.status;

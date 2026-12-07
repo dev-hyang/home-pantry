@@ -96,7 +96,7 @@ function onRoute() {
   // 从目录或别的页进库存类清单：默认回到全部分类（从物品编辑页返回、或概览方块指定了分类时保留）
   if (isListRoute(next) && routeKey(prev) !== routeKey(next) && !isFormSection(prev)) {
     if (state.keepFilter) state.keepFilter = false;
-    else Object.assign(state.filter, { cat: "all", status: "all", q: "", locs: [], cats: [], subs: [], owner: "all", ownerScope: false, added: "all", addKind: "all", aud: "all" });
+    else Object.assign(state.filter, { cat: "all", status: "all", q: "", locs: [], cats: [], subs: [], owner: "all", ownerScope: false, added: "all", addFrom: "", addTo: "", addKind: "all", aud: "all" });
   }
   // 从首页看板 / 别的页点进其他清单页（购物车、设备、账单、缴费记录、医疗、花费）：筛选回到默认再套上链接里的条件
   // （从物品 / 设备 / 账单编辑页返回、或同一页内换标签 / 参数不算）；不然上一次留下的筛选（如「家人认领」）会让看板上的数字和清单对不上

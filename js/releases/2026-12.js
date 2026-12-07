@@ -2,6 +2,12 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在当月文件最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-06.24", title: { zh: "入库时间可自选日期，金额区间排在最后，找同名花费更宽松", en: "Pick dates for Stocked, amount range moves last, looser same-name search" }, items: [
+    { k: "new", zh: "库存的「入库时间」多了「自选日期…」，可以填起止日（补货入库只记得最近 90 天，更早的只看得到新物品）。", en: "Stocked in Inventory now has Pick dates (restocks are only kept for 90 days)." },
+    { k: "better", zh: "花费明细、收入明细选了「自定义金额」后，最低 / 最高两个框和日期框一样排在最后。", en: "The Min / Max amount boxes now sit last, like the date boxes." },
+    { k: "fix", zh: "收入明细选了自选日期后，「当前筛选」不再出现两行。", en: "Income records no longer show two Current filters rows for a custom date." },
+    { k: "better", zh: "「找同名花费」更宽松：大小写、空格、标点不同都算一样；名字里带中文的（如「Homedics加湿器」）也会找记成「加湿器」的花费。", en: "Find same-name spending ignores case, spaces and punctuation, and also finds the Chinese part of a mixed name." },
+  ] },
   { v: "2026-12-06.23", title: { zh: "财务统计页去掉「近 3 年」「近 5 年」", en: "Finance charts drop Last 3 / 5 years" }, items: [
     { k: "better", zh: "概览、分类、收款方、收支等统计页的时间范围去掉了很少用的「近 3 年」「近 5 年」；要看更长就选「全部历史」或具体某一年。", en: "Finance chart pages no longer list Last 3 / 5 years; use All history or a specific year instead." },
     { k: "better", zh: "之前选过「近 3 / 5 年」的，会自动改成「全部历史」。", en: "If you had picked one of them, it now switches to All history." },

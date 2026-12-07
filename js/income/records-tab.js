@@ -17,7 +17,7 @@ import { state } from "../core/state.js";
 import { t } from "../core/i18n.js";
 import { acctShow, empty, fmtMoney, incFormHref, incViewHref, incomeHref, personOptions, selOpts, yearsOf } from "./shared.js";
 import { acctLabel } from "../bills/card-picker.js";
-import { dayLabel, dayWindow, daysControlsHtml, listRangeToDays, listWindowISO, timeOptionsHtml } from "../stats/spend-days.js";
+import { chipLabel, daysControlsHtml, listRangeToDays, listWindowISO, timeOptionsHtml } from "../stats/spend-days.js";
 import { amtCustomHtml, amtParams, amtSelectHtml } from "../core/amount-filter.js";
 import { lpAttr } from "../core/long-press.js";
 
@@ -65,7 +65,6 @@ function incParams() {
 /** 明细顶部「当前筛选」：图表点进来的日期段、不含资本流入，可逐个去掉（和花费明细的筛选条一样） */
 function drillChips() {
   const I = inc(), out = [];
-  if (dayWindow(I)) out.push(["range", dayLabel(I)]);
   if (I.ex) out.push(["ex", t("不含资本流入")]);
   if (!out.length) return "";
   return `<div class="filter-chips" role="group" aria-label="${esc(t("当前筛选"))}"><span class="muted">${t("当前筛选")}</span>${out.map(([k, label]) => `<button type="button" class="chip fchip" data-inc="drill-clear" data-k="${k}" aria-label="${esc(t("去掉筛选：{x}", { x: label }))}">${esc(label)} <span aria-hidden="true">✕</span></button>`).join("")}</div>`;
@@ -112,7 +111,7 @@ export function recordsTab() {
     <select id="incKindF" data-search data-inc-f="kind" aria-label="${esc(t("按类型筛选"))}">${kindOptionsHtml(I.kind, { all: true, groups: true, allLabel: t("全部类型") })}</select>
     <select id="incAcctF" data-inc-f="acct" data-nosearch aria-label="${esc(t("按账户筛选"))}">${acctFilterOptions(I.acct || "all")}</select>
     <select id="incPersonF" data-inc-f="person" data-nosearch aria-label="${esc(t("按成员筛选"))}">${personOptions(I.person, { all: true })}</select>
-    <select id="incRangeF" class="range-sel" data-inc-f="range" data-default="all" data-nosearch aria-label="${esc(t("时间范围"))}">${timeOptionsHtml(I)}</select>
+    <select id="incRangeF" class="range-sel" data-inc-f="range" data-default="all" ${chipLabel(I) ? `data-chip="${esc(chipLabel(I))}"` : ""} data-nosearch aria-label="${esc(t("时间范围"))}">${timeOptionsHtml(I)}</select>
     ${daysControlsHtml(I, { dAttr: "data-inc-d", yAttr: 'data-inc="year-days"' })}
     ${amtSelectHtml({ id: "incAmtF", attr: 'data-inc-f="amt"', cur: I.amt || "all" })}${amtCustomHtml({ cur: I.amt || "all", min: I.amin, max: I.amax, minAttr: 'data-inc-f="amin"', maxAttr: 'data-inc-f="amax"' })}
     ${clearFiltersBtn("incRec", changed(I, FD.incRec))}

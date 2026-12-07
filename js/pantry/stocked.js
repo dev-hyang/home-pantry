@@ -28,11 +28,28 @@ export function stockInfo(it) {
   return { created, restock, at: Math.max(created, restock?.ts || 0) };
 }
 export const stockedAt = (it) => stockInfo(it).at;
-/** 是否在「近 N 天」里入库；kind = new 只看新物品、restock 只看补货、all 两者都算 */
+const dayOk = (x) => /^\d{4}-\d{2}-\d{2}$/.test(String(x || ""));
+const dayStart = (iso) => { const [y, m, d] = iso.split("-").map(Number); return new Date(y, m - 1, d).getTime(); };
+/** 当前入库时间筛选的窗口 { from, to }（毫秒，to 不含；某一头没填就是 null）；没有筛选返回 null。added = all | 7 | 30 | 90 | c（自选日期 addFrom / addTo） */
+export function addedWindow(f, now = Date.now()) {
+  if (f.added === "c") {
+    const from = dayOk(f.addFrom) ? dayStart(f.addFrom) : null, to = dayOk(f.addTo) ? dayStart(f.addTo) + DAY : null;
+    return from == null && to == null ? null : { from, to };
+  }
+  return f.added && f.added !== "all" ? { from: now - Number(f.added) * DAY, to: null } : null;
+}
+/** 是否在入库窗口里；days = 「近 N 天」的天数，或 addedWindow 给的 { from, to }；kind = new 只看新物品、restock 只看补货、all 两者都算 */
 export function addedMatch(it, days, kind = "all", now = Date.now()) {
-  const since = now - Number(days) * DAY, s = stockInfo(it);
-  const isNew = s.created >= since, isRe = !!s.restock && s.restock.ts >= since;
+  const w = typeof days === "object" && days ? days : { from: now - Number(days) * DAY, to: null }, s = stockInfo(it);
+  const inWin = (ts) => (w.from == null || ts >= w.from) && (w.to == null || ts < w.to);
+  const isNew = !!s.created && inWin(s.created), isRe = !!s.restock && inWin(s.restock.ts);
   return kind === "new" ? isNew : kind === "restock" ? isRe : isNew || isRe;
+}
+/** 标签文字：「近 7 天入库」「2026-07-01 → 07-31 入库」 */
+export function addedLabel(f) {
+  if (f.added !== "c") return t("近 {d} 天入库", { d: f.added });
+  const a = dayOk(f.addFrom) ? f.addFrom : "", b = dayOk(f.addTo) ? f.addTo : "";
+  return `${a && b ? (a === b ? a : `${a} → ${b}`) : a ? t("{d} 起", { d: a }) : t("到 {d}", { d: b })} ${t("入库")}`;
 }
 /** 行内小字：「📥 7/18 +2 瓶」「🆕 7/18 新物品」（有入库时间范围 / 按入库排序时才显示） */
 export function stockStamp(it, kind = "all") {
@@ -40,4 +57,4 @@ export function stockStamp(it, kind = "all") {
   if (s.restock && (kind === "restock" || (kind === "all" && s.restock.ts >= s.created))) return `📥 ${fmtShort(new Date(s.restock.ts).toISOString())} +${fmt(s.restock.delta * f)} ${t(it.du || "")}`.trim();
   return s.created ? `🆕 ${fmtShort(new Date(s.created).toISOString())} ${t("新物品")}` : "";
 }
-export const addedActive = (f) => !!f.added && f.added !== "all";
+export const addedActive = (f) => !!addedWindow(f);

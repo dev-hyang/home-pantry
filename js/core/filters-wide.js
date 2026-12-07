@@ -57,6 +57,7 @@ function addMore(tb) {
 function removeMore(tb) { tb.querySelectorAll(".fw-more").forEach((w) => w.replaceWith(...w.lastElementChild.children)); }
 
 export const labelOf = (s) => {
+  if (s.dataset.chip) return s.dataset.chip;   // 页面自己给的标签文字（自选日期：写出起止日）
   const txt = s.options[s.selectedIndex]?.text.trim() || "", pre = (s.getAttribute("aria-label") || "").replace(/^按|筛选$/g, "").trim();
   return pre && pre.length <= 6 && !txt.includes(pre) ? `${pre}：${txt}` : txt;
 };
