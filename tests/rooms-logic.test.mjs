@@ -121,3 +121,13 @@ test("placePath：点位 =「房间 · 点位」，房间带楼层前缀，英�
   assert.equal(placePath(all[4], all, false, tr), "游戏室 · 墙角置物架".replace("游戏室", "Game room").replace("墙角置物架", "Corner shelf"));
   assert.equal(placePath(null, all), "");
 });
+
+import { canSplit, splitDirs, splitSpots } from "../js/core/spot-split.js";
+test("按方位拆分：墙是东西南北，墙角是东北 / 东南 / 西南 / 西北；同房间已有同名的跳过；车辆和非墙面点位不能拆", () => {
+  assert.deepEqual(splitDirs("wall_in").map((d) => d.id), ["N", "E", "S", "W"]);
+  assert.deepEqual(splitSpots("wall_in", ["S", "N"]).map((s) => s.zh), ["北侧内墙面", "南侧内墙面"], "顺序按方位清单");
+  assert.deepEqual(splitSpots("corner", ["SE"]), [{ zh: "东南墙角", en: "Southeast corner" }]);
+  assert.equal(splitSpots("wall_out", ["N"])[0].en, "North exterior wall");
+  assert.deepEqual(splitSpots("wall_in", ["N", "W"], ["北侧内墙面"]).map((s) => s.zh), ["西侧内墙面"]);
+  assert.ok(canSplit({ key: "ceiling" }) === false && canSplit({ key: "corner" }) && !canSplit({ key: "corner", asset_id: "a" }) && !canSplit({ key: null }));
+});

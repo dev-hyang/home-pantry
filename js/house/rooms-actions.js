@@ -8,12 +8,13 @@ import { CUSTOM_TYPE_OF } from "../core/rooms-data.js";
 import { diffPlaces, planRooms } from "../core/rooms-logic.js";
 import { propPlaces, roomsPanel } from "./rooms-ui.js";
 import { editing, stopEditing } from "./spot-row.js";
-import { askRoom, askSpot } from "./place-dialog.js";
+import { askRoom, askSpot, askSplit } from "./place-dialog.js";
+import { canSplit, splitDirs, splitSpots } from "../core/spot-split.js";
 import { shown } from "./room-card.js";
 import { syncVehicle } from "../pantry/place-picker.js";
 import { vehiclePanel } from "./vehicle-places.js";
 import { houseDraft } from "./house-draft.js";
-import { checkDelete, confirmDisable } from "./place-usage.js";
+import { checkDelete, confirmDisable, placeUsage } from "./place-usage.js";
 
 const reload = async () => { state.places = (await Store.listPlaces()) || []; };
 /** 只重画「房间清单」这一块（整页重画会被表单保护拦住，而且会冲掉房间构成里还没保存的改动）；展开的房间卡片和滚动位置保持不变 */
@@ -69,6 +70,20 @@ async function generate(saveForm) {
   return true;
 }
 
+/** 按方位拆分：新建几个自建点位（房屋自带、同一房间），笼统的那个没人用就停用（模板点位不能删，停用后更新房间清单也不会补回来）；有物品在用就留着，让用户自己搬 */
+async function splitSpot(id) {
+  const p = state.places.find((q) => q.id === id); if (!canSplit(p)) return;
+  const picked = await askSplit(shown(p, state.places), splitDirs(p.key)); if (!picked) return;
+  const sibs = state.places.filter((q) => q.parent_id === p.parent_id), fresh = splitSpots(p.key, picked, sibs.map((q) => q.name));
+  if (!fresh.length) { toast(t("这些方位已经有了。")); return; }
+  let sort = nextSort(sibs);
+  await Store.addPlaces(fresh.map((s) => ({ id: uid(), ...ownerOf(p), parent_id: p.parent_id, kind: "spot", type: null, key: null, name: s.zh, name_en: s.en, built_in: true, sort: sort++, enabled: true })));
+  const used = placeUsage()(p).total > 0;
+  if (!used) await Store.savePlace({ id: p.id, enabled: false });
+  await reload(); repaint(); openCard(p.parent_id);
+  toast(used ? t("已拆出 {n} 个点位；「{name}」里还有东西，先保留", { n: fresh.length, name: shown(p, state.places) }) : t("已拆出 {n} 个点位，原来的笼统点位已停用", { n: fresh.length }));
+}
+
 export async function roomsAction(action, el, { saveForm }) {
   if (action === "room-generate") { if (await generate(saveForm)) repaint(); return; }
   if (action === "room-toggle") {   // 展开 / 折叠本身交给 <details>；等它切换完（下一轮），若是展开了，把同组别的房间折叠回去
@@ -95,6 +110,8 @@ export async function roomsAction(action, el, { saveForm }) {
     editing.ids.add(id); editing.focus = action === "room-spot-move" ? "[data-spot-room]" : "[data-spot-zh]"; repaint(); openCard(p.parent_id);
     document.querySelector(`[data-spot="${id}"] ${editing.focus}`)?.focus(); return;
   }
+  if (action === "room-use-list") { const p = state.places.find((q) => q.id === el.dataset.id); if (p) (await import("./place-things-dialog.js")).openPlaceThings(p); return; }
+  if (action === "room-spot-split") return splitSpot(el.dataset.id);
   if (action === "room-spot-up" || action === "room-spot-down") { await shiftSpot(el.dataset.id, action === "room-spot-up" ? -1 : 1); return repaint(); }
   if (action === "room-spot-cancel") { stopEditing(el.dataset.id); return repaint(); }
   if (action === "room-spot-toggle") {

@@ -1,0 +1,26 @@
+/* 「n 件在用」清单弹窗（js/house/place-things-dialog.js）。借用 .ask-dlg / .ask-form 的弹窗外观：电脑居中、手机贴底；放在 styles.css 之后加载 */
+.pt-dlg { width: min(640px, calc(100vw - 32px)); max-height: min(88vh, 960px); }   /* 和 defaultPageSize 的算法对上：最高 88% 屏高、不超过 960px */
+.pt-dlg .ask-form { overflow: hidden; }
+.pt-bar { display: grid; gap: 8px; margin: 8px 0 6px; }
+.pt-q { width: 100%; box-sizing: border-box; min-height: 44px; }
+.pt-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; }
+.pt-f { display: grid; gap: 2px; font-size: 12px; color: var(--muted, #6b6b6b); min-width: 0; }
+.pt-f select, .pt-size select { width: 100%; box-sizing: border-box; min-height: 44px; }
+.pt-body { display: flex; flex-direction: column; min-height: 0; flex: 1 1 auto; overflow-y: auto; border-top: 1px solid var(--line-soft); }
+.pt-list { list-style: none; margin: 0; padding: 0; }
+.pt-row { display: grid; gap: 2px; padding: 8px 0; border-bottom: 1px solid var(--line-soft); min-height: 44px; box-sizing: border-box; }
+.pt-name { display: flex; align-items: center; gap: 8px; min-width: 0; color: var(--ink); text-decoration: none; }
+.pt-name b { overflow-wrap: anywhere; font-weight: 600; }
+.pt-name:hover b, .pt-name:focus-visible b { text-decoration: underline; }
+.pt-meta { color: var(--muted, #6b6b6b); font-size: 12px; overflow-wrap: anywhere; }
+.pt-info, .pt-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex: 1 1 100%; min-width: 0; }
+.pt-count { font-size: 12px; }
+.pt-size { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+.pt-size select { width: auto; min-width: 72px; }
+.pt-pg { font-size: 13px; min-width: 44px; text-align: center; }
+.pt-empty { margin: 16px 0; text-align: center; }
+.pt-pager { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 0 2px; margin-top: auto; position: sticky; bottom: 0; background: var(--surface); border-top: 1px solid var(--line-soft); }
+@media (min-width: 641px) { .pt-row { grid-template-columns: minmax(0, 1fr) minmax(0, 46%); align-items: center; column-gap: 12px; } .pt-meta { text-align: right; } .pt-pager { flex-wrap: nowrap; gap: 16px; } .pt-info { flex: 1 1 auto; } .pt-nav { flex: 0 0 auto; gap: 10px; } .pt-filters { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.place-use-btn { appearance: none; border: 0; background: none; padding: 0; margin: 0; font: inherit; font-size: 12px; white-space: nowrap; color: var(--pine, #2f6f4f); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; position: relative; }
+.place-use-btn::after { content: ""; position: absolute; inset: -14px -6px; }   /* 点按区域延伸到 ≥ 44px，不撑高行 */
+.place-use-btn:focus-visible { outline: 2px solid var(--focus, currentColor); outline-offset: 2px; border-radius: 4px; }

@@ -31,6 +31,7 @@ export const ROOM_TYPES = {
   balcony: { zh: "阳台", en: "Balcony", group: "outdoor", spots: [S("washer_spot", "洗衣机位", "Washer spot"), S("shelf", "置物架", "Shelf"), S("storage_cab", "储物柜", "Storage cabinet")] },
   garage: { zh: "车库", en: "Garage", group: "outdoor", spots: [S("shelving", "货架", "Shelving"), S("tool_wall", "工具墙", "Tool wall"), S("overhead_cab", "吊柜", "Overhead cabinets", true), S("freezer", "冷冻柜", "Chest freezer")] },
   cabin: { zh: "车内", en: "Inside the car", group: "outdoor", spots: [] },   // 车辆的房间：区域和点位用 VEHICLE_ROOMS（见文件末尾）
+  exterior: { zh: "房屋外围", en: "Exterior", group: "outdoor", spots: [] },   // 整栋房子的外面：外墙面（一面外墙常常横跨好几个房间）
   yard: { zh: "院子", en: "Yard", group: "outdoor", spots: [S("shed", "棚屋", "Shed"), S("outdoor_cab", "户外储物柜", "Outdoor storage")] },
   patio: { zh: "露台", en: "Patio / deck", group: "outdoor", spots: [S("deck_box", "户外储物箱", "Deck box"), S("grill_spot", "烧烤位", "Grill spot")] },
   // 自建房间用的通用类型：只负责决定它归在哪一组（没有预设点位）；「储物」组用 type = null
@@ -41,12 +42,12 @@ export const ROOM_TYPES = {
 };
 
 /** 房屋本身的表面（墙面 / 天花板 / 墙角 / 外墙面）：可以挂画、贴挂钩、放东西，都是房屋自带；追加在各房间模板点位的最后。
- *  厨房、浴室等墙上有柜子的房间也有；车库 / 阳台 / 院子 / 露台有外墙面；院子、露台没有内墙面和天花板。 */
+ *  外墙面不属于某个房间：放在整栋房子的「房屋外围」里（独栋 / 联排才有）。 */
 const WALL = S("wall_in", "内墙面", "Interior walls", true), CEIL = S("ceiling", "天花板", "Ceiling", true), CORNER = S("corner", "墙角", "Corners", true), OUTWALL = S("wall_out", "外墙面", "Exterior walls", true);
 const SURFACES = {
   kitchen: [WALL, CEIL], dining: [WALL, CEIL, CORNER], nook: [WALL], living: [WALL, CEIL, CORNER], family: [WALL, CEIL, CORNER], study: [WALL, CEIL], bedroom: [WALL, CEIL, CORNER],
   bath: [WALL, CEIL], laundry: [WALL, CEIL], mudroom: [WALL], stairs: [WALL, CEIL], storage: [WALL, CEIL], basement: [WALL, CEIL, CORNER], attic: [WALL, CEIL],
-  garage: [WALL, CEIL, CORNER, OUTWALL], balcony: [WALL, CEIL, OUTWALL], yard: [OUTWALL], patio: [OUTWALL],
+  garage: [WALL, CEIL, CORNER], balcony: [WALL, CEIL], exterior: [OUTWALL],
 };
 for (const [type, extra] of Object.entries(SURFACES)) ROOM_TYPES[type].spots.push(...extra);
 

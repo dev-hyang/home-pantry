@@ -2,6 +2,11 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在当月文件最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-07.4", title: { zh: "墙面按方位拆分、外墙面归房屋外围；「n 件在用」点开看里面有什么", en: "Split walls by direction, exterior walls in one Exterior spot; tap \"n in use\" to see what's inside" }, items: [
+    { k: "new", zh: "房间 / 点位旁的「3 件在用」可以点开：列出里面的物品和设备，能搜索、按类型 / 分类 / 点位筛选、换排序（默认最近创建在前），每页 5 / 10 / 15 条；默认每页几条会按屏幕大小自动选。点名字直接进详情。", en: "Tap \"3 in use\" next to a room or spot to list its items and equipment: search, filter by type, category and spot, sort (newest first by default), 5 / 10 / 15 per page chosen to fit your screen. Tap a name to open it." },
+    { k: "new", zh: "「内墙面」「外墙面」「墙角」菜单里多了「按方位拆分」：一键拆成北 / 东 / 南 / 西（墙角是东北 / 东南 / 西南 / 西北）；大房间需要才拆，小房间保持一个。", en: "Interior wall, exterior wall and corner spots have Split by direction: North / East / South / West (corners NE / SE / SW / NW), only where you need it." },
+    { k: "better", zh: "外墙面不再放在车库、阳台、院子里，改成整栋房子一个「房屋外围」（独栋 / 联排有）；点「更新房间清单」补上。", en: "Exterior walls now live in one house-wide Exterior spot (houses and townhomes) instead of garage, balcony and yard. Tap Update room list to add it." },
+  ] },
   { v: "2026-12-07.3", title: { zh: "默认点位加上墙面、天花板；系统点位也能换房间", en: "Walls and ceilings are now default spots; built-in spots can move to another room" }, items: [
     { k: "new", zh: "各房间默认多了「内墙面、天花板、墙角」（房屋自带），车库、阳台、院子、露台还有「外墙面」，挂画、挂钩不用再一个个手动建。点「更新房间清单」就会补上；不需要的可以停用。", en: "Rooms now come with Interior walls, Ceiling and Corners (part of the house), and garage, balcony, yard and patio with Exterior walls. Tap Update room list to add them; disable any you don't need." },
     { k: "new", zh: "地下室的冷冻柜这类默认点位，现在也能「移到别的房间」（比如冷冻柜其实放在车库）；移走后更新房间清单不会在原房间再补一个。", en: "Built-in spots such as the basement chest freezer can now be moved to another room; updating the room list won't add a copy back in the original room." },

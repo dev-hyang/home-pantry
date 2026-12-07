@@ -30,8 +30,8 @@ function buildUsage() {
 
 /** 「5 件物品、1 台设备」 */
 export const usageText = (u) => [u.items && t("{n} 件物品", { n: u.items }), u.assets && t("{n} 台设备", { n: u.assets })].filter(Boolean).join(lang === "en" ? ", " : "、");
-/** 行尾小字「3 件在用」，没人用就不显示 */
-export const usageBadge = (u) => (u?.total ? `<small class="place-use muted">${t("{n} 件在用", { n: u.total })}</small>` : "");
+/** 行尾「3 件在用」：id = 房间 / 点位 id 时是按钮，点开看里面都有什么（room-use-list → place-things-dialog.js）；没人用就不显示 */
+export const usageBadge = (u, id) => (!u?.total ? "" : id ? `<button type="button" class="place-use-btn" data-action="room-use-list" data-id="${id}" aria-haspopup="dialog">${t("{n} 件在用", { n: u.total })}</button>` : `<small class="place-use muted">${t("{n} 件在用", { n: u.total })}</small>`);
 
 const nameOf = (p) => (lang === "en" ? p.name_en || t(p.name) : p.name_en ? p.name : t(p.name));
 const ask = async (o) => (await import("../pantry/shop-ask.js")).askConfirm(o);

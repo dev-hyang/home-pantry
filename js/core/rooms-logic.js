@@ -86,6 +86,7 @@ export function planRooms({ region = "na", houseType = "sfh", features = [], lay
   if (has("garage")) add("garage", "garage", T("garage"));
   if (has("lawn")) add("yard", "yard", T("yard"));
   if (has("deck")) add("patio", "patio", T("patio"));
+  if (houseType === "sfh" || houseType === "townhome") add("exterior", "exterior", T("exterior"));   // 外墙面是整栋房子的，不挂在某个房间里
   return rooms;
 }
 

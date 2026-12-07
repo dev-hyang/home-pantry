@@ -30,7 +30,7 @@ export function roomCard(r, all, spots, L, LV) {
   const zhF = nameF("中文名", "name", r.name), enF = nameF("英文名", "name_en", r.name_en || "", ` placeholder="${esc(t("英文名（选填）"))}"`);
   const rooms = all.map((x) => ({ id: x.id, label: shown(x, all) }));
   return `<details class="room-card ${off ? "is-off" : ""}" data-room="${r.id}"><summary data-action="room-toggle" data-id="${r.id}">
-      <span class="room-title"><b>${esc(main)}</b>${sub ? `<small class="room-sub">${esc(sub)}</small>` : ""}${off ? badge(t("已停用"), "caution") : ""}${usageBadge(placeUsage()(r))}</span>
+      <span class="room-title"><b>${esc(main)}</b>${sub ? `<small class="room-sub">${esc(sub)}</small>` : ""}${off ? badge(t("已停用"), "caution") : ""}${usageBadge(placeUsage()(r), r.id)}</span>
       <span class="muted">${t("{n} 个点位", { n: kids.filter((s) => s.enabled !== false).length })}</span><span class="ui-chev" data-dir="down" aria-hidden="true">▾</span></summary>
     <div class="room-body">
       <div class="form-grid">

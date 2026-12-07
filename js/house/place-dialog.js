@@ -47,3 +47,9 @@ export const askSpot = (rooms, roomId, { vehicle = false } = {}) => ask(t("添�
   `${nameFields()}${vehicle ? "" : field("类型", select("kind", [["furniture", t("家具 / 家电")], ["built_in", t("房屋自带")]], "furniture"))}
    ${field("所在房间", select("room", rooms.map((r) => [r.id, r.label]), roomId))}`, t("添加"),
   (f) => needZh(names(f)) || { ...names(f), built_in: f.kind?.value === "built_in", roomId: f.room.value });
+
+/** 按方位拆分：dirs = [{ id, zh, en }]，默认全选。返回选中的方位 id 列表或 null */
+export const askSplit = (spotName, dirs) => ask(t("按方位拆分"),
+  `<p class="muted">${esc(t("把「{name}」拆成几个方位的点位：", { name: spotName }))}</p>
+   ${dirs.map((d) => `<label class="check-inline pf-check"><input type="checkbox" name="dir" value="${d.id}" checked><span>${esc(lang === "en" ? d.en : d.zh)}</span></label>`).join("")}`, t("拆分"),
+  (f) => { const v = [...f.querySelectorAll('input[name="dir"]:checked')].map((x) => x.value); return v.length ? v : t("至少选一个方位。"); });
