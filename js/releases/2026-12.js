@@ -2,6 +2,10 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在当月文件最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-11.1", title: { zh: "「找附近的商店」恢复可用，还能按店名找", en: "Find nearby stores works again, and you can search by store name" }, items: [
+    { k: "fix", zh: "「找附近的商店」点搜索、用当前位置没反应的问题修好了；「一键加入常去的几家」和核对特价时「再加一行」也一起修好。", en: "Fixed Find nearby stores doing nothing on Search or Use my location; Add the usual stores and Add another row while reviewing deals work again." },
+    { k: "new", zh: "新增「店名（可选）」：填上店名（比如 Mariano's、H Mart）就在范围内按名字找，不限分类；不填还是按分类找附近的店。", en: "New Store name (optional) field: type a name such as Mariano's or H Mart to search by name within the range, any category; leave it blank to search by category as before." },
+  ] },
   { v: "2026-12-07.4", title: { zh: "墙面按方位拆分、外墙面归房屋外围；「n 件在用」点开看里面有什么", en: "Split walls by direction, exterior walls in one Exterior spot; tap \"n in use\" to see what's inside" }, items: [
     { k: "new", zh: "房间 / 点位旁的「3 件在用」可以点开：列出里面的物品和设备，能搜索、按类型 / 分类 / 点位筛选、换排序（默认最近创建在前），每页 5 / 10 / 15 条；默认每页几条会按屏幕大小自动选。点名字直接进详情。", en: "Tap \"3 in use\" next to a room or spot to list its items and equipment: search, filter by type, category and spot, sort (newest first by default), 5 / 10 / 15 per page chosen to fit your screen. Tap a name to open it." },
     { k: "new", zh: "「内墙面」「外墙面」「墙角」菜单里多了「按方位拆分」：一键拆成北 / 东 / 南 / 西（墙角是东北 / 东南 / 西南 / 西北）；大房间需要才拆，小房间保持一个。", en: "Interior wall, exterior wall and corner spots have Split by direction: North / East / South / West (corners NE / SE / SW / NW), only where you need it." },

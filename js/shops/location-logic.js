@@ -1,5 +1,6 @@
 /* 商店：位置（ZIP → 经纬度，按距离找门店）。 */
 import { CHAINS, chainOf } from "./logic.js";
+import { nameHits } from "./name-match.js";
 
 /* ───────────── 位置：ZIP → 经纬度，按距离找门店 ───────────── */
 const R_MI = 3958.8;
@@ -27,7 +28,7 @@ export async function zipToPoint(zip) {
 export function rememberPoint(p) { saveZip(p); }
 // OpenStreetMap 的 shop 标签 → 我们的分类
 const OSM_CAT = { supermarket: "groceries", greengrocer: "groceries", butcher: "groceries", seafood: "groceries", wholesale: "warehouse", department_store: "department",
-  general: "department", variety_store: "department", chemist: "pharmacy", hardware: "hardware", doityourself: "hardware", car_parts: "auto", tyres: "auto", pet: "pet", electronics: "electronics", furniture: "home", houseware: "home", interior_decoration: "home" };
+  general: "department", variety_store: "department", chemist: "pharmacy", pharmacy: "pharmacy", hardware: "hardware", doityourself: "hardware", car_parts: "auto", tyres: "auto", pet: "pet", electronics: "electronics", furniture: "home", houseware: "home", interior_decoration: "home" };
 const OSM_BY_CAT = (cats) => Object.entries(OSM_CAT).filter(([, c]) => !cats?.length || cats.includes(c)).map(([k]) => k);
 // Overpass 公共服务器常常忙（502 / 504）：先同时问前两个，谁先回用谁；都不行再问后两个。每次最多等 25 秒。
 const MIRRORS = ["https://maps.mail.ru/osm/tools/overpass/api/interpreter", "https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter", "https://overpass.kumi.systems/api/interpreter"];
@@ -61,17 +62,19 @@ async function overpass(pt, mi, cats) {
       phone: g.phone || g["contact:phone"], website: g.website || g["contact:website"] });
   });
 }
-/** 备用：Photon（komoot 的 OpenStreetMap 搜索，免费、不用 key）按连锁店名字在方框里搜。只认得 CHAINS 里的连锁店，所以只当后备 */
-async function photonChain(pt, mi, key) {
+/** Photon（komoot 的 OpenStreetMap 搜索，免费、不用 key）：在方框里按名字搜商店（含药房） */
+async function photonSearch(pt, mi, q, limit = 10) {
   const [s, w, n, e] = bbox(pt, mi);
-  const u = `https://photon.komoot.io/api/?q=${encodeURIComponent(CHAINS[key].name)}&bbox=${w},${s},${e},${n}&lat=${pt.lat}&lon=${pt.lon}&limit=10&osm_tag=shop`;
+  const u = `https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&bbox=${w},${s},${e},${n}&lat=${pt.lat}&lon=${pt.lon}&limit=${limit}&osm_tag=shop&osm_tag=amenity:pharmacy`;
   const j = await getJson(u, {}, 10000);
   return (j.features || []).map((f) => {
     const p = f.properties || {}, [lon, lat] = f.geometry?.coordinates || [];
     return shopRow(pt, { id: `${String(p.osm_type || "x")[0].toLowerCase()}${p.osm_id}`, name: p.name, shop: p.osm_value, lat, lon,
       address: addrOf(p.housenumber, p.street, p.city, p.state, p.postcode), zip: p.postcode });
-  }).filter((x) => x.chain === key);
+  });
 }
+/** 备用：按连锁店名字找。只认得 CHAINS 里的连锁店，所以只当后备 */
+const photonChain = async (pt, mi, key) => (await photonSearch(pt, mi, CHAINS[key].name)).filter((x) => x.chain === key);
 async function photonChains(pt, mi, keys) {
   const out = [];
   for (let i = 0; i < keys.length; i += 4) {   // 一次最多 4 个请求，别一下子压给公共服务
@@ -81,20 +84,23 @@ async function photonChains(pt, mi, keys) {
   }
   return out;
 }
-/** 再后备：Nominatim（OpenStreetMap 官方搜索）按连锁店名字搜。它要求一秒最多一次请求，所以一家一家慢慢问 */
+/** Nominatim（OpenStreetMap 官方搜索）：在方框里按名字搜商店。它要求一秒最多一次请求 */
+async function nominatimSearch(pt, mi, q, limit = 10) {
+  const [s, w, n, e] = bbox(pt, mi);
+  const u = `https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=${limit}&bounded=1&viewbox=${w},${n},${e},${s}&q=${encodeURIComponent(q)}`;
+  return ((await getJson(u, {}, 10000)) || []).filter((p) => p.category === "shop" || (p.category === "amenity" && p.type === "pharmacy")).map((p) => {
+    const a = p.address || {};
+    return shopRow(pt, { id: `${String(p.osm_type || "x")[0]}${p.osm_id}`, name: p.name, shop: p.type, lat: +p.lat, lon: +p.lon,
+      address: addrOf(a.house_number, a.road, a.city || a.town || a.village, a.state, a.postcode), zip: a.postcode });
+  });
+}
+/** 再后备：Nominatim 按连锁店名字搜，一家一家慢慢问 */
 async function nominatimChains(pt, mi, keys) {
-  const [s, w, n, e] = bbox(pt, mi), out = [];
+  const out = [];
   for (const [i, k] of keys.entries()) {
     if (i) await new Promise((r) => setTimeout(r, 1100));
-    const u = `https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=10&bounded=1&viewbox=${w},${n},${e},${s}&q=${encodeURIComponent(CHAINS[k].name)}`;
-    let j; try { j = await getJson(u, {}, 10000); } catch (err) { if (!i) throw err; continue; }   // 第一家就连不上：别再问了
-    for (const p of j || []) {
-      if (p.category !== "shop") continue;
-      const a = p.address || {};
-      const row = shopRow(pt, { id: `${String(p.osm_type || "x")[0]}${p.osm_id}`, name: p.name, shop: p.type, lat: +p.lat, lon: +p.lon,
-        address: addrOf(a.house_number, a.road, a.city || a.town || a.village, a.state, a.postcode), zip: a.postcode });
-      if (row.chain === k) out.push(row);
-    }
+    let rows; try { rows = await nominatimSearch(pt, mi, CHAINS[k].name); } catch (err) { if (!i) throw err; continue; }   // 第一家就连不上：别再问了
+    out.push(...rows.filter((x) => x.chain === k));
   }
   return out;
 }
@@ -127,6 +133,14 @@ export async function searchNearby(pt, radiusMi, cats, { fresh = false, onQuick 
   catch { rows = await quick; partial = true; if (!rows.length) throw new Error("overpass"); }
   if (!partial) putNear(key, rows);
   return Object.assign(rows, { partial });
+}
+/** 按店名找（任何店，不限连锁、不限分类）：先问 Photon，连不上再问 Nominatim；按距离排好。
+ * Photon 是模糊搜索，名字对不上的用 nameHits 去掉 */
+export async function searchByName(pt, radiusMi, name) {
+  const mi = Math.min(MAX_MI, Math.max(1, Math.round(radiusMi) || 10)), q = String(name || "").trim().slice(0, 80);
+  let rows;
+  try { rows = await photonSearch(pt, mi, q, 30); } catch { rows = await nominatimSearch(pt, mi, q, 30); }
+  return tidy(nameHits(rows, q), mi);
 }
 /** 第一次打开时加的那几家：直接用 Photon 按名字找最近的门店（每家一个轻量请求，比整片区域查询快、也不容易碰上服务器忙） */
 export async function nearestChains(pt, keys, mi = 20) {

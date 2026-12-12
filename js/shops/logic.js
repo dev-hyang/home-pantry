@@ -46,7 +46,7 @@ export const flippUrl = (s) => `https://flipp.com/en-us/search/${encodeURICompon
 export const adUrl = (s) => s.ad_url || CHAINS[s.chain]?.ad || flippUrl(s);
 export { CHAINS, DEAL_TYPES, chainOf, myItemNames, normDealType, restockWatch } from "./logic-common.js";
 export { HIST_DAYS, bestDealFor, dealMatches, dealsDue, dealsFor, histSince, lastWeekday, liveDeals, openShopping, rankDeals, replaceable, weekWindow } from "./deals-logic.js";
-export { MAX_MI, miles, nearestChains, rememberPoint, savedZip, searchNearby, zipToPoint } from "./location-logic.js";
+export { MAX_MI, miles, nearestChains, rememberPoint, savedZip, searchByName, searchNearby, zipToPoint } from "./location-logic.js";
 export { claudePrompt, cleanDeals, dealPrompt, importGroups, parseLooseJson, priceHistory } from "./ads-logic.js";
 export const mapUrl = (s) => (s.lat != null && s.lon != null ? `https://www.openstreetmap.org/?mlat=${s.lat}&mlon=${s.lon}#map=16/${s.lat}/${s.lon}`
   : `https://www.google.com/maps/search/${encodeURIComponent([s.name, s.address].filter(Boolean).join(" "))}`);

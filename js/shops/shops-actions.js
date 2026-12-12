@@ -1,6 +1,6 @@
 /* 常去的商店的操作：点击动作、导入特价、核对保存，以及页面加载后绑定表单提交 / 搜索 / 筛选。 */
 import { $, confirmDelete, toast } from "../core/util.js";
-import { MAX_MI, chainOf, claudePrompt, cleanDeals, dealPrompt, importGroups, linkItems, openShopping, parseLooseJson, rememberPoint, replaceable, weekWindow, zipToPoint } from "./logic.js";
+import { CHAINS, MAX_MI, STARTER, chainOf, claudePrompt, cleanDeals, dealPrompt, importGroups, linkItems, nearestChains, openShopping, parseLooseJson, rememberPoint, replaceable, searchByName, searchNearby, weekWindow, zipToPoint } from "./logic.js";
 import { Store } from "../core/store.js";
 import { aiReady, askText } from "../core/ai.js";
 import { attachPayload, attachReset } from "../core/attach.js";
@@ -133,6 +133,46 @@ async function importSave(render) {
   u.imp = null; u.impText = ""; u.claude = false;
   toast(t("已导入 {s} 家共 {n} 条特价", { s: groups.length, n }) + (m ? t("，替换了旧的 {m} 条", { m }) : "")); render();
 }
+/* 找附近的商店：填了店名就按店名找（不限分类），否则按分类找；连锁店先出（几秒），完整的结果（含小店）到了再换上。
+ * 2026-11-13.9 拆文件时 runFind / starter / keepReview 被误删，2026-12-11 补回 */
+async function runFind(render) {
+  const f = ui().find, name = String(f.name || "").trim();
+  if (!name && !f.cats.length) { f.error = t("至少选一个分类。"); return render(); }
+  f.busy = true; f.error = ""; f.byName = name; render();
+  try {
+    f.results = name ? await searchByName(f.pt, f.radius, name)
+      : await searchNearby(f.pt, f.radius, f.cats, { fresh: !!f.fresh, onQuick: (rows) => { if (f.busy) { f.results = rows; render(); } } });
+  } catch { f.results = null; f.error = t("地图服务这会儿太忙了，过一会儿再试；也可以手动添加。"); }
+  f.fresh = false; f.busy = false; render();
+}
+async function starter(render) {
+  const f = ui().find, zip = String($("[data-shops-zip]")?.value || f.zip || "").trim();
+  f.busy = true; f.error = ""; render();
+  let near = [];
+  if (zip) {
+    try { f.zip = zip; f.pt = await zipToPoint(zip); near = await nearestChains(f.pt, STARTER.filter((k) => !(state.shops || []).some((s) => s.chain === k))); }
+    catch (e) { f.error = e.message === "ZIP" ? t("没认出这个 ZIP，先只加名字。") : t("地图服务这会儿太忙了，先只加名字，地址以后可以补。"); }
+  }
+  let n = 0;
+  for (const key of STARTER) {
+    const c = CHAINS[key];
+    if ((state.shops || []).some((s) => s.chain === key)) continue;
+    const hit = near.find((x) => x.chain === key);
+    try { const { dist, ...row } = hit || {}; await addShop(hit ? { ...row, name: c.name } : { name: c.name, chain: key, category: c.cat, zip: zip || null }); n++; }
+    catch (e) { f.error = e.message; break; }
+  }
+  f.busy = false; if (n) toast(t("已加入 {n} 家商店", { n })); render();
+}
+/** 核对表里已经改过的格子先记回 du.rows，再加行 / 保存 */
+function keepReview(du) {
+  const f = $("#dealReviewForm"); if (!f || !du.rows) return;
+  du.rows.forEach((r, i) => {
+    const g = (n) => f.querySelector(`[name="${n}"][data-i="${i}"]`);
+    r.include = !!g("inc")?.checked;
+    for (const k of ["name", "size", "price", "price_text", "unit_price", "unit_label", "valid_to"]) { const el = g(k); if (el) r[k] = el.value.trim() === "" ? null : (["price", "unit_price"].includes(k) ? +el.value : el.value.trim()); }
+  });
+  du.replace = !!f.elements.replace?.checked;
+}
 async function readDeals(id, render) {
   const s = shopById(id), du = dealUi(id), att = `shopdeal-${id}`; if (!s) return;
   const pay = attachPayload(att);
@@ -191,7 +231,7 @@ export function bindShops(render) {
     e.preventDefault();
     try {
       if (f.id === "shopsFindForm") {
-        const f2 = ui().find, zip = f.elements.zip.value.trim();
+        const f2 = ui().find, zip = f.elements.zip.value.trim(); f2.name = f.elements.shopname?.value.trim() || "";
         if (zip) { try { f2.zip = zip; f2.pt = await zipToPoint(zip); } catch { f2.error = t("没认出这个 ZIP（5 位数字）。"); return R(); } }
         if (!f2.pt) { f2.error = t("先填 ZIP，或点「用当前位置」。"); return R(); }
         rememberPoint(f2.pt); return runFind(R);
@@ -212,6 +252,7 @@ export function bindShops(render) {
     else if (el.matches?.("[data-dv-q]")) { dvUi().q = el.value; R(); restoreFocus("[data-dv-q]", el); }
     else if (el.matches?.("[data-deal-q]")) { dealUi(el.dataset.dealQ).q = el.value; R(); restoreFocus(`[data-deal-q="${el.dataset.dealQ}"]`, el); }
     else if (el.matches?.("[data-shops-zip]")) ui().find.zip = el.value.trim();
+    else if (el.matches?.("[data-find-name]")) ui().find.name = el.value;
     else if (el.matches?.("[data-find-radius]")) { const v = Math.round(+el.value); if (v >= 1) { ui().find.radius = Math.min(MAX_MI, v); document.querySelectorAll('[data-action="shops-radius"]').forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.v === ui().find.radius))); } }
     else if (el.matches?.("[data-find-q]")) { ui().find.q = el.value; R(); restoreFocus("[data-find-q]", el); }
   });

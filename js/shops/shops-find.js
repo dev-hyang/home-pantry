@@ -17,11 +17,13 @@ export function viewFind() {
     <form class="panel shops-find" id="shopsFindForm" aria-label="${esc(t("找附近的商店"))}">
       <div class="shops-find-row">
         <label>${t("ZIP")}<input name="zip" data-shops-zip inputmode="numeric" maxlength="5" value="${esc(f.zip)}" placeholder="60103"></label>
+        <label class="find-name">${t("店名（可选）")}<input type="search" name="shopname" data-find-name maxlength="80" value="${esc(f.name || "")}" placeholder="${esc(t("例如 Mariano's、H Mart"))}" autocomplete="off"></label>
         <button type="button" class="ui-btn" data-tone="ghost" data-action="shops-locate">📍 ${t("用当前位置")}</button>
         <button type="submit" class="ui-btn" data-tone="primary" ${f.busy ? "disabled" : ""}>${f.busy ? t("正在找…") : t("搜索")}</button>
       </div>
       <div class="shops-find-opts"><span class="pick-lbl">${t("范围")}</span><div class="chips" role="group" aria-label="${esc(t("范围"))}">${[5, 10, 15, 20].map((m) => `<button type="button" class="chip" data-action="shops-radius" data-v="${m}" aria-pressed="${f.radius === m}">${t("{n} 英里", { n: m })}</button>`).join("")}
         <label class="find-mi"><span class="sr-only">${t("自己填范围（英里）")}</span><input type="number" data-find-radius min="1" max="${MAX_MI}" step="1" inputmode="numeric" value="${[5, 10, 15, 20].includes(f.radius) ? "" : f.radius}" placeholder="${esc(t("自己填"))}"><span aria-hidden="true">${t("英里")}</span></label></div></div>
+      <p class="muted find-hint">${t("填了店名就按店名找（不看下面的分类）；不填就按分类找附近的店。")}</p>
       <div class="shops-find-opts"><span class="pick-lbl">${t("分类")}</span><div class="chips" role="group" aria-label="${esc(t("分类"))}">${SHOP_CATS.filter(([c]) => c !== "other").map(([c, n, i]) => `<button type="button" class="chip" data-action="shops-fcat" data-v="${c}" aria-pressed="${f.cats.includes(c)}">${i} ${esc(t(n))}</button>`).join("")}</div></div>
       ${f.pt ? `<p class="muted" style="margin:0;font-size:12.5px">${t("中心：{p}", { p: esc(f.pt.place || `${f.pt.lat.toFixed(3)}, ${f.pt.lon.toFixed(3)}`) })} · ${t("门店数据来自 OpenStreetMap，可能不全；没找到的可以手动添加。")}</p>` : ""}
       ${f.error ? `<p class="form-error" role="alert">${esc(f.error)}</p>` : ""}
@@ -30,12 +32,12 @@ export function viewFind() {
     ${f.results?.partial && f.busy ? `<p class="shops-note" role="status">⏳ ${t("先列出附近的常见连锁店，正在找更多门店…")}</p>`
       : f.results?.partial ? `<p class="shops-note" role="status">${t("地图服务这会儿忙，先列出附近的常见连锁店；小店要等它不忙时再搜一次。")} <button type="button" class="ui-btn" data-size="sm" data-tone="ghost" data-action="shops-find-fresh">${t("再搜一次")}</button></p>`
       : f.results?.cached ? `<p class="muted shops-count">${t("这是 {d} 搜过的结果（一周内不重复问地图服务）。", { d: fmtShort(new Date(f.results.cached).toISOString()) })} <button type="button" class="ui-btn" data-size="sm" data-tone="ghost" data-action="shops-find-fresh">${t("重新搜索")}</button></p>` : ""}
-    ${res ? (res.length ? `<p class="muted shops-count">${fq ? t("{n} / {m} 家", { n: res.length, m: f.results.length }) : t("找到 {n} 家", { n: res.length })}</p><ul class="panel find-list">${res.map((x) => {
+    ${res ? (res.length ? `<p class="muted shops-count">${fq ? t("{n} / {m} 家", { n: res.length, m: f.results.length }) : f.byName ? t("按店名「{q}」找到 {n} 家", { q: esc(f.byName), n: res.length }) : t("找到 {n} 家", { n: res.length })}</p><ul class="panel find-list">${res.map((x) => {
       const mine = have.get(x.osm_id), [, cn, icon] = shopCat(x.category);
       const btn = mine ? (mine.archived ? `<button type="button" class="ui-btn" data-size="sm" data-action="shops-unarchive" data-id="${mine.id}">${t("加回常去")}</button>` : `<a class="ui-btn" data-size="sm" data-tone="ghost" href="${shopHref(mine)}">${t("已加入")} ›</a>`)
         : `<button type="button" class="ui-btn" data-size="sm" data-tone="primary" data-action="shops-add-osm" data-osm="${esc(x.osm_id)}">＋ ${t("加入")}</button>`;
       return `<li class="find-row"><span class="shop-ico" aria-hidden="true">${icon}</span><span class="shop-txt"><b>${esc(x.name)}</b><small>${esc(t(cn))} · ${t("{n} 英里", { n: x.dist.toFixed(1) })}${x.address ? ` · ${esc(x.address)}` : ""}</small></span>${btn}</li>`;
-    }).join("")}</ul>` : `<p class="muted shops-empty">${t("这个范围里没找到。放大范围或多选几个分类再试。")}</p>`) : ""}
+    }).join("")}</ul>` : `<p class="muted shops-empty">${f.byName && !fq ? t("这个范围里没找到「{q}」。放大范围，或只写店名的一部分再试。", { q: esc(f.byName) }) : t("这个范围里没找到。放大范围或多选几个分类再试。")}</p>`) : ""}
   </section>`;
 }
 /* ───────────── 用 Claude 整理（Chrome 侧边栏）：复制指令 → 贴回 JSON → 按商店导入 ───────────── */
