@@ -112,7 +112,7 @@ export function piOfDebt(debt) {
  *  debt：interest_rate、payment_frequency、term_months、first_payment_date / start_date、original_principal 或 opening_balance(_on)、statement_check
  *  payments：[{ id, paid_on, amount（不含滞纳金）, late_fee }]；others：不挂缴费的流水；manual：Map(id → { principal（含额外）, interest, escrow, fee, extra })
  *  extras：Map(id → 额外本金)；pi：每期本息（默认 piOfDebt）；untilK：至少算到第几期（校准用）
- *  返回 { rows: Map(id → { k, due, interest, principal（含额外本金）, extra, escrow, fee, balance, source, short }), trace: Map(k → 计划行), balance, pi, first, k0 }；
+ *  返回 { rows: Map(id → { k, due, interest, principal（含额外本金）, extra, escrow, fee, balance, source, short }), trace: Map(k → 计划行), balance, pi, first, k0, lastK（算到第几期）, events: [{ k, x }] }；
  *  不能拆（缺利率、本息、本金起点或第一期还款日）返回 null */
 export function splitBySchedule({ debt, payments = [], others = [], manual = new Map(), extras = new Map(), pi = null, untilK = 0 }) {
   if (debt.interest_rate == null) return null;
@@ -173,7 +173,8 @@ export function splitBySchedule({ debt, payments = [], others = [], manual = new
       b = before;
     }
   }
-  return { rows, trace, balance: Math.max(0, bal) / 100, pi: PI / 100, first, k0 };
+  const events = [...evAt].sort((a, b) => a[0] - b[0]).flatMap(([k, xs]) => xs.map((x) => ({ k, x })));   // 额外还本 / 调整算在第几期之后（摊还表画「实际」用）
+  return { rows, trace, balance: Math.max(0, bal) / 100, pi: PI / 100, first, k0, lastK, events };
 }
 
 /** 用一张对账单校准：statement = { date（这一期的还款日）, principal, interest, balance（还款后余额，可空）}；ctx = splitBySchedule 的其他参数。

@@ -2,6 +2,11 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在当月文件最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-17.2", title: { zh: "摊还表显示实际还款，提前还本金后自动重排", en: "The amortization table shows what you actually paid and re-plans after extra principal" }, items: [
+    { k: "new", zh: "贷款的摊还表默认是「实际 + 未来」：已还的期按真实拆分，额外还本金单独一行，往后按现在的余额重新排；月供不变，只是利息变少、本金变多、早几期还清。", en: "The loan's amortization table now defaults to Actual + ahead: paid installments use the real breakdown, extra principal gets its own row, and the rest is re-planned from today's balance. The monthly payment stays the same, with less interest, more principal and an earlier payoff." },
+    { k: "new", zh: "表上方一句话和原计划比：少付多少利息、早几期还清；随时可以切回「原计划」。", en: "A line above the table compares with the original plan: how much interest you save and how many payments sooner; switch back to Original plan any time." },
+    { k: "fix", zh: "「预计还清」从下一期还款日往后数，不再从今天数。", en: "Expected payoff now counts from the next due date instead of today." },
+  ] },
   { v: "2026-12-17.1", title: { zh: "提前还本金后余额算对了；贷款详情直接看到最近几期还款", en: "Balance is right after paying extra principal; recent payments on the loan page" }, items: [
     { k: "fix", zh: "先交了下一期月供、隔天又额外还本金时，那一期的利息不再被少算；未还本金、剩余期数、预计还清跟着改对。", en: "Paying extra principal right after paying the next installment no longer lowers that installment's interest; balance, payments left and payoff date are corrected." },
     { k: "new", zh: "贷款详情的概览页多了「最近还款」：最近 3 笔月供（本金 / 利息 / Escrow）和额外还本金，点进去看这一期，底下一行看全部。", en: "The loan page now shows Recent payments: the last 3 installments (principal / interest / escrow) and extra principal; tap one for details, or see all." },

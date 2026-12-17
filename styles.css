@@ -609,6 +609,17 @@ form.is-dirty .ui-btn[data-tone="primary"] { box-shadow: 0 0 0 3px color-mix(in 
 .amort-table td, .amort-table th { padding: 6px 10px; text-align: right; font-variant-numeric: tabular-nums; }
 .amort-table td:nth-child(2), .amort-table th:nth-child(2) { text-align: left; }
 .amort-table tr.muted td { color: var(--muted); }
+.amort-table tr.is-extra td { background: var(--soon-bg); font-weight: 600; }
+.amort-table .ui-badge { margin-left: 6px; vertical-align: 1px; }
+.amort-table .amort-d { white-space: nowrap; }
+@media (max-width: 480px) {   /* 手机：# 列和「已还」徽标省掉（已还的行本来就是灰的），额外还本金的徽标换到日期下面一行 */
+  .amort-table th:nth-child(1), .amort-table td:nth-child(1), .amort-table tr:not(.is-extra) .ui-badge { display: none; }
+  .dd-tbl.amort-table { font-size: 13px; }
+  .dd-tbl.amort-table td, .dd-tbl.amort-table th { padding: 6px 4px; }
+  .amort-table tr.is-extra .ui-badge { display: table; margin: 2px 0 0; }
+}
+.dd-amort-mode { margin: 0 0 10px; }
+.dd-amort-vs { margin: 0 0 10px; }
 .debt-pay { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-height: 44px; cursor: pointer; }
 .debt-pay small { color: var(--muted); font-variant-numeric: tabular-nums; }
 .fa-row details > form .ui-acts { flex-wrap: wrap; }

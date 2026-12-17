@@ -1,6 +1,7 @@
 /* 贷款详情的目录和次级页面：概览页只放最关键的内容，其余按主题拆成次级页面（?view=pays | terms | amort | calib | extra | link），
  * 概览页里的「目录」一行一个入口。次级页面顶上是返回概览的面包屑。 */
-import { amortHtml, breakdownHtml, termsHtml } from "./debt-detail-tables.js";
+import { breakdownHtml, termsHtml } from "./debt-detail-tables.js";
+import { amortHtml } from "./debt-amort.js";
 import { calibrateHtml, linkPanel, otherTxnsHtml, recordForm } from "./debt-detail.js";
 import { debtBlocks } from "./debt-sections.js";
 import { debtHref } from "./debt-logic.js";
@@ -19,7 +20,7 @@ const VIEWS = {
     (e) => `${resplitHead(e)}${panel(payTableHtml(e))}${SPLIT_HINT(e)}`],
   terms: ["📋", "条款与下一期构成", (e) => (e.payoff ? t("预计还清 {d}", { d: fmtDate(e.payoff) }) : t("本金 / 利率 / 期限")),
     (e) => `<div class="dd-grid"><div class="panel dd-card"><h3>${t("下一期构成")}</h3>${breakdownHtml(e)}</div><div class="panel dd-card"><h3>${t("贷款条款")}</h3>${termsHtml(e)}</div></div>${debtBlocks(e, ["terms", "pay", "link"])}`],
-  amort: ["📈", "摊还表", () => t("每一期的本金 / 利息 / 余额"), (e) => panel(amortHtml(e))],
+  amort: ["📈", "摊还表", (e) => (e.split && e.txns.some((x) => x.bill_payment_id) ? t("已还的实际 + 往后按当前余额排") : t("每一期的本金 / 利息 / 余额")), (e) => panel(amortHtml(e))],
   calib: ["✅", "用对账单校准", (e) => (e.statement_check ? t("已校准") : t("核对本金和利息")), (e) => panel(calibrateHtml(e))],
   extra: ["➕", "额外还本金和其他流水", (e) => { const n = e.txns.filter((x) => !x.bill_payment_id).length; return n ? t("{n} 条流水", { n }) : t("不和月供一起付的"); }, (e) => `${panel(recordForm(e))}${otherTxnsHtml(e)}`],
   link: ["🔗", "关联账单和资产", (e) => (e.bill ? esc(e.bill.name) : t("还没关联账单")), (e) => panel(linkPanel(e))],

@@ -5239,4 +5239,13 @@ export const EN = {
   "最近还款": "Recent payments",
   "从下一期起利息变少": "less interest from the next payment on",
   "全部 {n} 期还款拆分": "All {n} payment breakdowns",
+  "按计划（没记缴费）": "As scheduled (no payment recorded)",
+  "只看最近 {n} 行": "Show the nearest {n} rows",
+  "显示全部 {n} 行": "Show all {n} rows",
+  "已还 {p} 期{x}，往后还 {f} 期，最后一期 {d}；利息合计 {a}": "{p} payments made{x}, {f} to go, last one {d}; total interest {a}",
+  "，额外还本金 {a}": ", extra principal {a}",
+  "比原计划（{n} 期、利息 {oi}）少付利息 {s}，早 {e} 期还清。月供不变（没有 recast）：每期本息照旧，利息变少、本金变多。": "Compared with the original plan ({n} payments, {oi} interest): {s} less interest, paid off {e} payments sooner. The monthly payment stays the same (no recast): each payment has less interest and more principal.",
+  "实际 + 未来": "Actual + ahead",
+  "原计划": "Original plan",
+  "已还的实际 + 往后按当前余额排": "What was paid + the rest from today's balance",
 };

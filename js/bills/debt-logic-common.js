@@ -56,10 +56,18 @@ export function piOf(d, bill = billOfDebt(d)) {
 /** 能不能按摊还表拆分：填了利率、知道每期本息和某个时点的本金（原始本金 / 某天的余额 / 放款记录），还对得上期数（第一期还款日 / 起始日 / 某天的余额）；亲友借贷不按账单拆 */
 export const canSplit = (d) => !!d && !isPersonalDebt(d) && d.interest_rate != null && !!A.balanceAnchor(d, txnsOf(d.id)) && piOf(d) != null && !!(A.firstDue(d) || d.opening_balance_on);
 /** 已有拆分流水 → 摊还引擎的输入（缴费 = 流水本身）：算余额用，不用读缴费表 */
+const paysOfTxns = (txns) => txns.filter((x) => x.bill_payment_id && !isInitEscrow(x)).map((x) => ({ id: x.bill_payment_id, paid_on: x.txn_date, amount: r2(x.total - x.fee_amount), late_fee: x.fee_amount }));
+/** 摊还表「实际 + 未来」用：{ res（splitBySchedule 结果）, payments }；不能拆或还没有拆分流水 null */
+export function engineOf(d) {
+  const txns = txnsOf(d.id);
+  if (!canSplit(d) || !txns.some((x) => x.bill_payment_id)) return null;
+  const res = engineFromTxns(d, txns);
+  return res ? { res, payments: paysOfTxns(txns) } : null;
+}
 const engineFromTxns = (d, txns) => {
   const split = txns.filter((x) => x.bill_payment_id && !isInitEscrow(x));
   return A.splitBySchedule({ debt: d, pi: piOf(d),
-    payments: split.map((x) => ({ id: x.bill_payment_id, paid_on: x.txn_date, amount: r2(x.total - x.fee_amount), late_fee: x.fee_amount })),
+    payments: paysOfTxns(txns),
     others: txns.filter((x) => !x.bill_payment_id),
     manual: new Map(split.filter((x) => x.split_source === "manual").map((x) => [x.bill_payment_id, { principal: x.principal_amount, interest: x.interest_amount, escrow: x.escrow_amount, fee: x.fee_amount, extra: x.extra_principal }])),
     extras: new Map(split.filter((x) => x.extra_principal > 0).map((x) => [x.bill_payment_id, x.extra_principal])) });
@@ -76,7 +84,8 @@ export function enrichDebt(d) {
   const overdue = !closed && ((bill && bill.status === "overdue") || (!bill && !!d.maturity_date && d.maturity_date < todayISO() && (balance == null || balance > 0)) || d.status === "overdue");
   const status = closed ? d.status : overdue ? "overdue" : "active";
   const left = balance != null && d.interest_rate != null ? A.remainingPeriods(balance, rate, pi) : null;
-  const payoff = left != null && !closed ? A.addPeriods(todayISO(), freq, left) : null;
+  // 预计还清：能按摊还表算的，从下一期还款日（第 lastK + 1 期）往后数；否则从今天往后数
+  const payoff = left == null || closed ? null : eng && left > 0 ? A.addPeriods(eng.first, freq, eng.lastK + left - 1) : A.addPeriods(todayISO(), freq, left);
   const asset = d.asset_id ? state.assetsEnriched?.find((a) => a.id === d.asset_id) || state.assets.find((a) => a.id === d.asset_id) || null : null;
   const property = d.property_id ? state.properties.find((p) => p.id === d.property_id) || null : null;
   const original = d.original_principal ?? (txns.filter((x) => x.type === "disbursement").reduce((s, x) => s + x.principal_amount, 0) || null);
