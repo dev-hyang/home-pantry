@@ -73,9 +73,9 @@ function stageHtml(kind, s, open) {
   }
   return `<details class="panel plan-stage" ${open ? "open" : ""}><summary><b>${esc(tx(s.title))}</b><span class="ui-chev" aria-hidden="true">›</span></summary>
     <div class="plan-body"><p class="muted">${esc(tx(s.why))}</p>
-    <p><b>${t("怎么做")}</b></p>${list(s.steps)}
+    <div class="plan-grp plan-steps"><p><b>${t("怎么做")}</b></p>${list(s.steps)}</div>
     ${dec}
-    ${s.pitfalls?.length ? `<p><b>${t("常见的坑")}</b></p>${list(s.pitfalls)}` : ""}
+    ${s.pitfalls?.length ? `<div class="plan-grp plan-pits"><p><b>${t("常见的坑")}</b></p>${list(s.pitfalls)}</div>` : ""}
     ${chk}
     ${s.tip ? `<p class="plan-tip">💡 ${esc(tx(s.tip))}</p>` : ""}</div></details>`;
 }

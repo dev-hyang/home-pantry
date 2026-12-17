@@ -2,6 +2,9 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在当月文件最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-17.6", title: { zh: "买卖计划的步骤说明在大屏上更好读", en: "Buy / sell plan steps are easier to read on a big screen" }, items: [
+    { k: "better", zh: "买房 / 买车 / 卖房 / 卖车的每一步：「怎么做」和「常见的坑」并排，不再一行拉满整屏；看房 / 看车清单的勾选项分两栏。手机上照旧。", en: "Each step of the buy / sell home and car plans shows How to and Common pitfalls side by side instead of one very long line; the viewing checklists use two columns. Phones are unchanged." },
+  ] },
   { v: "2026-12-17.5", title: { zh: "电脑大屏上，长列表分两栏，不再一行拉满整屏", en: "On a computer, long lists use two columns instead of one stretched row" }, items: [
     { k: "better", zh: "注意事项、账单的缴费记录、银行 / 信用卡 / 钱包 / 投资账户、补货日志、家庭统计的「最常买」：够宽就分两栏，名字和金额 / 按钮离得近，一屏看到更多。", en: "Alerts, bill payment history, bank / card / wallet / investment accounts, the shopping log and Most bought in family stats now use two columns on a wide screen, keeping names close to amounts and buttons." },
     { k: "better", zh: "房产 / 车辆卡片里的资料、本月预算分两列；设置页的分块在很宽的屏幕上两栏排。", en: "Property and car cards, and this month's budget, use two columns; settings sections flow in two columns on very wide screens." },
