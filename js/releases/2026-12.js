@@ -2,6 +2,11 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在当月文件最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-17.5", title: { zh: "电脑大屏上，长列表分两栏，不再一行拉满整屏", en: "On a computer, long lists use two columns instead of one stretched row" }, items: [
+    { k: "better", zh: "注意事项、账单的缴费记录、银行 / 信用卡 / 钱包 / 投资账户、补货日志、家庭统计的「最常买」：够宽就分两栏，名字和金额 / 按钮离得近，一屏看到更多。", en: "Alerts, bill payment history, bank / card / wallet / investment accounts, the shopping log and Most bought in family stats now use two columns on a wide screen, keeping names close to amounts and buttons." },
+    { k: "better", zh: "房产 / 车辆卡片里的资料、本月预算分两列；设置页的分块在很宽的屏幕上两栏排。", en: "Property and car cards, and this month's budget, use two columns; settings sections flow in two columns on very wide screens." },
+    { k: "better", zh: "税务：家庭情况的勾选项铺成网格，账户与开户、事件指南两张一排；导出打印的选项和按钮排在一行。手机上都照旧。", en: "Taxes: household checkboxes form a grid, account and event guides sit two per row; export options and buttons share one line. Phones are unchanged." },
+  ] },
   { v: "2026-12-17.4", title: { zh: "电脑大屏上，「切换视图」直接摊开成一排", en: "On a computer, view switches are laid out as one row" }, items: [
     { k: "better", zh: "库存（物品 / 分类）、花费概览（不含 / 含账单）、特价（按商品 / 列表 / 卡片）、账单概览（按资产 / 按周期）、注意事项（按模块 / 按优先级）：大屏上几种视图并排成一排按钮，一眼看到当前是哪种，点一下就换，不用先点开菜单。手机上照旧。", en: "Inventory (items / categories), Spending overview (without / with bills), Deals (by item / list / cards), Bills overview (by asset / by cycle) and Alerts (by area / by priority): on a big screen the views sit side by side as one row of buttons, no menu to open first. Phones are unchanged." },
   ] },

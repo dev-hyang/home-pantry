@@ -189,3 +189,32 @@
   .vsw-wide { display: inline-flex; margin-left: auto; flex: none; }
   .vsw-wide > button { min-height: 34px; }
 }
+
+/* 长行和整屏宽的面板（2026-12-17）：宽屏上名字在最左、金额 / 按钮在最右，中间隔着一整屏；照「记录行」的办法改成够宽就两栏（每栏至少 500px）。
+ * 注意事项、缴费记录、卡与账户（银行 / 信用卡 / 钱包 / 投资）、家庭统计、补货日志；房产 / 车辆卡片里的资料两列；本月预算两列；
+ * 设置页的分块在很宽的屏幕上两栏瀑布流；税务页的勾选项、提示铺成网格，事件指南两张一排；导出页的选项和按钮排一行。 */
+@media (min-width: 1100px) {
+  :is(.alert-list, .pay-list, .card-list, .hb-list, .run-list) { display: grid; grid-template-columns: repeat(auto-fill, minmax(500px, 1fr)); column-gap: 32px; align-items: start; }
+  .restock-list:is(.alert-list, .pay-list, .card-list) > li:nth-last-child(2):nth-child(odd) { border-bottom: 0; }
+  .run-list { row-gap: 8px; }
+  .ic-facts.fact-grid.one { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; }
+  .ic-facts.fact-grid .fact:nth-last-child(2):nth-child(odd) { border-bottom: 0; }
+  .ic-facts.fact-grid .fact.wide { grid-column: auto; }
+  .panel:has(> .bud-row + .bud-row) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; align-items: start; }
+  .panel:has(> .bud-row + .bud-row) > :not(.bud-row) { grid-column: 1 / -1; }
+  .panel:has(> .bud-row + .bud-row) > .bud-row + .bud-row { border-top: 0; }
+  .panel:has(> .bud-row + .bud-row) > .bud-row ~ .bud-row ~ .bud-row { border-top: 1px solid var(--line); }
+  .tax-flags { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); column-gap: 24px; }
+  .tax-page .dt-block > .form-grid { max-width: 880px; }
+  .dt-block:has(> .tax-tip + .tax-tip) { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); column-gap: 32px; align-content: start; }
+  .dt-block:has(> .tax-tip + .tax-tip) > :not(.tax-tip) { grid-column: 1 / -1; }
+  .dt-block:has(> .tax-tip + .tax-tip) > .tax-tip { border-bottom: 0; }
+  .tax-page:has(> .tax-event + .tax-event) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; align-items: start; }
+  .tax-page:has(> .tax-event + .tax-event) > :not(.tax-event) { grid-column: 1 / -1; }
+  .export-grid { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px; }
+  .export-grid > p { flex: 1 1 100%; margin: 0; }
+}
+@media (min-width: 1400px) {
+  .settings:has(> .panel + .panel) { display: block; columns: 2; column-gap: 16px; }
+  .settings:has(> .panel + .panel) > * { break-inside: avoid; margin: 0 0 14px; }
+}
