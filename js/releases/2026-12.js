@@ -2,6 +2,9 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在当月文件最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-17.4", title: { zh: "电脑大屏上，「切换视图」直接摊开成一排", en: "On a computer, view switches are laid out as one row" }, items: [
+    { k: "better", zh: "库存（物品 / 分类）、花费概览（不含 / 含账单）、特价（按商品 / 列表 / 卡片）、账单概览（按资产 / 按周期）、注意事项（按模块 / 按优先级）：大屏上几种视图并排成一排按钮，一眼看到当前是哪种，点一下就换，不用先点开菜单。手机上照旧。", en: "Inventory (items / categories), Spending overview (without / with bills), Deals (by item / list / cards), Bills overview (by asset / by cycle) and Alerts (by area / by priority): on a big screen the views sit side by side as one row of buttons, no menu to open first. Phones are unchanged." },
+  ] },
   { v: "2026-12-17.3", title: { zh: "电脑大屏上，借贷页铺满整个屏幕", en: "Loans use the whole screen on a computer" }, items: [
     { k: "better", zh: "贷款详情不再只占左边一块：「贷款概览」和「最近还款」并排，目录分两列；摊还表的说明放在表格右边。", en: "Loan details now use the full width: Loan overview and Recent payments sit side by side, the menu has two columns, and the amortization notes sit to the right of the table." },
     { k: "better", zh: "全部借贷 / 资产融资 / 个人借贷：「现在欠的钱」和「按对方」并排；大屏上「按对方」直接是可排序的表格（带进度条），不用再点「切换视图」。手机上照旧。", en: "All loans / Asset financing / Personal: Owed now and By person sit side by side; on a big screen By person is a sortable table with progress bars, no view switch needed. Phones are unchanged." },

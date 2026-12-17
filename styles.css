@@ -2471,6 +2471,7 @@ html.force-phone .today-layout { grid-template-columns: minmax(0, 1fr); }
 .debt-sum .panel h3 { font-size: 16px; font-weight: 600; margin: 0 0 8px; }
 .debt-sum .chart-head h3 { margin: 0; }
 .ds-v-group[data-off], .ds-v-table[data-off] { display: none; }
+.vsw-wide { display: none; }   /* 视图切换的分段按钮：只在宽屏显示（shell-wide.css），窄屏用下拉按钮 */
 .ds-vsw-wrap { display: contents; }
 .ds-tpct { display: inline-flex; align-items: center; gap: 8px; }
 .ds-tpct .ds-bar { width: 72px; height: 8px; }
