@@ -12,7 +12,7 @@ import { ui } from "./debt-common.js";
 
 const resplitHead = (e) => `${e.bill && e.split ? `<div class="dd-resplit dd-resplit-bar"><label class="check-inline"><input type="checkbox" data-debt-overwrite ${ui().overwrite ? "checked" : ""}><span>${t("覆盖手动改过的")}</span></label><button type="button" class="ui-btn" data-size="sm" data-debt="resplit" data-id="${esc(e.id)}">${t("按摊还表重新拆分")}</button></div>` : ""}`;
 const SPLIT_HINT = (e) => `<p class="hint">${t("本息只按摊还表算（第 k 期 = 第一期还款日往后 k−1 个月，早几天晚几天交都对到那一期）；Escrow = 实付 − 本息 − 额外本金。本金记成「融资 / 还本」（不算消费），利息{e}算消费。", { e: e.escrow ? t("和 Escrow（房产税、保险）") : "" })}</p>`;
-const panel = (html) => `<div class="panel">${html}</div>`;
+const panel = (html, cls = "") => `<div class="panel${cls ? ` ${cls}` : ""}">${html}</div>`;
 
 /** 次级页面：key → [图标, 标题, 目录里的一句话, 页面内容] */
 const VIEWS = {
@@ -21,9 +21,9 @@ const VIEWS = {
   terms: ["📋", "条款与下一期构成", (e) => (e.payoff ? t("预计还清 {d}", { d: fmtDate(e.payoff) }) : t("本金 / 利率 / 期限")),
     (e) => `<div class="dd-grid"><div class="panel dd-card"><h3>${t("下一期构成")}</h3>${breakdownHtml(e)}</div><div class="panel dd-card"><h3>${t("贷款条款")}</h3>${termsHtml(e)}</div></div>${debtBlocks(e, ["terms", "pay", "link"])}`],
   amort: ["📈", "摊还表", (e) => (e.split && e.txns.some((x) => x.bill_payment_id) ? t("已还的实际 + 往后按当前余额排") : t("每一期的本金 / 利息 / 余额")), (e) => panel(amortHtml(e))],
-  calib: ["✅", "用对账单校准", (e) => (e.statement_check ? t("已校准") : t("核对本金和利息")), (e) => panel(calibrateHtml(e))],
-  extra: ["➕", "额外还本金和其他流水", (e) => { const n = e.txns.filter((x) => !x.bill_payment_id).length; return n ? t("{n} 条流水", { n }) : t("不和月供一起付的"); }, (e) => `${panel(recordForm(e))}${otherTxnsHtml(e)}`],
-  link: ["🔗", "关联账单和资产", (e) => (e.bill ? esc(e.bill.name) : t("还没关联账单")), (e) => panel(linkPanel(e))],
+  calib: ["✅", "用对账单校准", (e) => (e.statement_check ? t("已校准") : t("核对本金和利息")), (e) => panel(calibrateHtml(e), "dd-formpanel")],
+  extra: ["➕", "额外还本金和其他流水", (e) => { const n = e.txns.filter((x) => !x.bill_payment_id).length; return n ? t("{n} 条流水", { n }) : t("不和月供一起付的"); }, (e) => `<div class="dd-split">${panel(recordForm(e), "dd-formpanel")}<div class="dd-split-side">${otherTxnsHtml(e)}</div></div>`],
+  link: ["🔗", "关联账单和资产", (e) => (e.bill ? esc(e.bill.name) : t("还没关联账单")), (e) => panel(linkPanel(e), "dd-formpanel")],
 };
 export const isView = (k) => !!VIEWS[k];
 export const viewHref = (id, k) => debtHref(id, `&view=${k}`);

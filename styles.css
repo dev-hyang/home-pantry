@@ -2470,6 +2470,10 @@ html.force-phone .today-layout { grid-template-columns: minmax(0, 1fr); }
 .debt-sum > * { margin-bottom: 12px; }
 .debt-sum .panel h3 { font-size: 16px; font-weight: 600; margin: 0 0 8px; }
 .debt-sum .chart-head h3 { margin: 0; }
+.ds-v-group[data-off], .ds-v-table[data-off] { display: none; }
+.ds-vsw-wrap { display: contents; }
+.ds-tpct { display: inline-flex; align-items: center; gap: 8px; }
+.ds-tpct .ds-bar { width: 72px; height: 8px; }
 .ds-two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .ds-two > .panel { margin: 0; }
 @media (max-width: 760px) { .ds-two { grid-template-columns: 1fr; } }

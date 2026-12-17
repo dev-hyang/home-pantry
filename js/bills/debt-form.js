@@ -96,8 +96,9 @@ export function viewDebts() {
   const body = tabPage(tab, all);
   // 页头右边：有借贷记录时先放视图切换（借入 / 借出 ↔ 表格），再是筛选按钮（带「金额显示」）；还款记录页有自己的筛选条
   const sw = tab !== "txns" && all.length ? viewSwitch([["group", "借入 / 借出"], ["table", "表格"]], viewMode(), { action: "ds-view", label: "视图" }) : "";
+  const swWrap = sw ? `<span class="ds-vsw-wrap">${sw}</span>` : "";   // 宽屏固定显示表格，切换按钮藏起来（shell-wide.css）
   return `<section class="section debt-page">
-    ${pageHead({ title: t("借贷"), tabs: DEBT_TABS, tab, hrefOf: tabHref, label: t("借贷内容"), filter: body.includes("dr-tools") ? false : `${sw}${tabFilter(tab, all)}` })}
+    ${pageHead({ title: t("借贷"), tabs: DEBT_TABS, tab, hrefOf: tabHref, label: t("借贷内容"), filter: body.includes("dr-tools") ? false : `${swWrap}${tabFilter(tab, all)}` })}
     ${body}
   </section>`;
 }

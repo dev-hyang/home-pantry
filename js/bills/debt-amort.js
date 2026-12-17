@@ -54,12 +54,12 @@ export function amortHtml(e) {
   const orig = !act || ui().amortOrig === e.id;
   if (!orig) {
     const nPast = act.past.filter((r) => r.kind === "paid" || r.kind === "assumed").length;
-    return `${modeBtn(e, false)}${actualNote(e, act.summary, nPast)}${tableHtml(e, act.rows)}`;
+    return `<div class="dd-amort"><aside class="dd-amort-side">${modeBtn(e, false)}${actualNote(e, act.summary, nPast)}</aside><div class="dd-amort-main">${tableHtml(e, act.rows)}</div></div>`;
   }
   const rows = originalRows(e);
   if (!rows) return `<p class="muted">${t("填了本金和利率才有摊还表。")}</p>`;
   if (!rows.length) return `<p class="muted">${t("每期还款不够付利息，或缺期限 / 每期还款，算不出摊还表。")}</p>`;
   const totalInt = rows.reduce((s, r) => s + r.interest, 0);
-  return `${act ? modeBtn(e, true) : ""}<p class="muted dd-note">${t("{n} 期，利息合计 {a}，最后一期 {d}", { n: rows.length, a: mny(A.r2(totalInt), e.currency), d: fmtDate(rows.at(-1).date) })}${e.escrow ? ` · ${t("每期另有 Escrow 约 {a}", { a: mny(e.escrow, e.currency) })}` : ""}</p>
-    ${tableHtml(e, rows)}`;
+  return `<div class="dd-amort"><aside class="dd-amort-side">${act ? modeBtn(e, true) : ""}<p class="muted dd-note">${t("{n} 期，利息合计 {a}，最后一期 {d}", { n: rows.length, a: mny(A.r2(totalInt), e.currency), d: fmtDate(rows.at(-1).date) })}${e.escrow ? ` · ${t("每期另有 Escrow 约 {a}", { a: mny(e.escrow, e.currency) })}` : ""}</p></aside>
+    <div class="dd-amort-main">${tableHtml(e, rows)}</div></div>`;
 }

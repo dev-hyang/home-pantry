@@ -2,6 +2,11 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在当月文件最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-17.3", title: { zh: "电脑大屏上，借贷页铺满整个屏幕", en: "Loans use the whole screen on a computer" }, items: [
+    { k: "better", zh: "贷款详情不再只占左边一块：「贷款概览」和「最近还款」并排，目录分两列；摊还表的说明放在表格右边。", en: "Loan details now use the full width: Loan overview and Recent payments sit side by side, the menu has two columns, and the amortization notes sit to the right of the table." },
+    { k: "better", zh: "全部借贷 / 资产融资 / 个人借贷：「现在欠的钱」和「按对方」并排；大屏上「按对方」直接是可排序的表格（带进度条），不用再点「切换视图」。手机上照旧。", en: "All loans / Asset financing / Personal: Owed now and By person sit side by side; on a big screen By person is a sortable table with progress bars, no view switch needed. Phones are unchanged." },
+    { k: "better", zh: "额外还本金、对账单校准、关联账单这几张表单不再拉满整屏；额外还本的表单和「其他流水」并排。", en: "The extra principal, statement check and link forms no longer stretch across the screen; the extra principal form sits next to Other transactions." },
+  ] },
   { v: "2026-12-17.2", title: { zh: "摊还表显示实际还款，提前还本金后自动重排", en: "The amortization table shows what you actually paid and re-plans after extra principal" }, items: [
     { k: "new", zh: "贷款的摊还表默认是「实际 + 未来」：已还的期按真实拆分，额外还本金单独一行，往后按现在的余额重新排；月供不变，只是利息变少、本金变多、早几期还清。", en: "The loan's amortization table now defaults to Actual + ahead: paid installments use the real breakdown, extra principal gets its own row, and the rest is re-planned from today's balance. The monthly payment stays the same, with less interest, more principal and an earlier payoff." },
     { k: "new", zh: "表上方一句话和原计划比：少付多少利息、早几期还清；随时可以切回「原计划」。", en: "A line above the table compares with the original plan: how much interest you save and how many payments sooner; switch back to Original plan any time." },

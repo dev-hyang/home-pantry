@@ -111,7 +111,7 @@ function sortTable(rows, tab) {
   };
   const tr = (r) => `<tr><th scope="row">${rowLink(r, tab)}</th>
     <td>${r.dir === "payable" ? t("借入") : t("借出")}</td><td class="num">${r.n}</td><td class="num">${mny(r.total)}</td><td class="num">${mny(r.paid)}</td>
-    <td class="num">${r.unknown && !r.left ? "—" : mny(r.left)}</td><td class="num">${r.pct}%</td><td class="num">${r.last ? esc(fmtDate(r.last)) : "—"}</td></tr>`;
+    <td class="num">${r.unknown && !r.left ? "—" : mny(r.left)}</td><td class="num"><span class="ds-tpct">${bar(r.pct, r.pct >= 100 ? "done" : r.dir === "receivable" ? "recv" : "")}${r.pct}%</span></td><td class="num">${r.last ? esc(fmtDate(r.last)) : "—"}</td></tr>`;
   // 最多露 10 行，多的在框里上下滑（表头固定）；窄屏左右也能滑
   return `<div class="panel ds-tpanel"><div class="table-scroll ds-tscroll" ${rows.length > 10 ? 'data-cap="10"' : ""} tabindex="0" role="region" aria-label="${esc(t("按对方汇总，点表头排序"))}"><table class="dd-tbl ds-tbl"><caption class="sr-only">${t("按对方汇总，点表头排序")}</caption>
     <thead><tr>${SORT_COLS.map(th).join("")}</tr></thead><tbody>${sortRows(rows, s).map(tr).join("")}</tbody></table></div></div>`;
@@ -164,13 +164,14 @@ export function debtDashboard(tab, all) {
   const seg = SEGS.some(([k]) => k === tab) ? tab : "all", s = debtStats(all, seg);
   if (!s.list.length) return "";
   const view = viewMode(), dirs = new Set(s.rows.map((r) => r.dir));
-  const body = view === "table" ? sortTable(s.rows, seg)
-    : `<div class="ds-two ${dirs.size < 2 ? "ds-one" : ""}">${progressGroup(`🙏 ${t("借入（我欠别人）")}`, s.rows, "payable", seg)}${progressGroup(`🤝 ${t("借出（别人欠我）")}`, s.rows, "receivable", seg)}</div>`;
+  // 两种视图都画：窄屏只显示切换选中的那种（data-off 藏另一种）；宽屏（shell-wide.css）固定显示表格，切换按钮也藏起来
+  const group = `<div class="ds-two ${dirs.size < 2 ? "ds-one" : ""}">${progressGroup(`🙏 ${t("借入（我欠别人）")}`, s.rows, "payable", seg)}${progressGroup(`🤝 ${t("借出（别人欠我）")}`, s.rows, "receivable", seg)}</div>`;
+  const body = `<div class="ds-v-group"${view === "table" ? " data-off" : ""}>${group}</div><div class="ds-v-table"${view === "table" ? "" : " data-off"}>${sortTable(s.rows, seg)}</div>`;
   return `<div class="debt-sum">
     ${kpiRow(all, seg, s)}
     ${owedPanel(all, seg)}
-    <div class="ds-viewbar"><h3>${seg === "asset" ? t("按贷款方") : t("按对方")} <small class="muted">${t("{n} 位", { n: s.rows.length })}</small></h3></div>
-    ${body}
+    <div class="ds-who"><div class="ds-viewbar"><h3>${seg === "asset" ? t("按贷款方") : t("按对方")} <small class="muted">${t("{n} 位", { n: s.rows.length })}</small></h3></div>
+    ${body}</div>
     ${seg !== "personal" ? catPanel(s.cats) : ""}
   </div>`;
 }

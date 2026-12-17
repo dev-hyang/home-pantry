@@ -157,8 +157,7 @@ export function detail(id) {
       ${kpi(t("下次还款"), e.nextDue ? esc(fmtDate(e.nextDue)) : "—", e.nextDue ? `<span class="${e.overdue ? "dd-warn" : ""}">${esc(daysText(e.nextDue))}</span>` : e.bill ? t("账单没填到期日") : t("没挂账单"))}
     </div>
     ${proposalHtml(e)}
-    ${loanSummaryHtml(e, { compact: true })}
-    ${recentPaysHtml(e)}
+    <div class="dd-top">${loanSummaryHtml(e, { compact: true })}${recentPaysHtml(e)}</div>
     ${debtBlocks(e, ["basic", "notes"])}
     ${catalogHtml(e)}
   </section>`;

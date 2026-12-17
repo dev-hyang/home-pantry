@@ -153,3 +153,32 @@
 }
 /* 眼睛按钮（没有别的筛选项的页面）：和输入框同高的方形按钮，手机和宽屏一样 */
 .fpop-eyeonly .money-eye { width: 44px; height: 44px; border-radius: 12px; border-color: var(--line); }
+
+/* 借贷（2026-12-17）：贷款详情不再限宽 1120px；概览页「贷款概览」和「最近还款」并排，目录两列；摊还表说明放右边一栏；
+ * 借贷统计：「现在欠的钱」和「按对方」并排，「按对方」固定是表格（带进度条），不要「借入 / 借出 ↔ 表格」切换按钮 */
+@media (min-width: 1100px) {
+  .debt-detail { max-width: none; }
+  .dd-top { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(380px, 1fr); gap: 16px; align-items: start; margin: 16px 0; }
+  .dd-top > * { margin-top: 0; margin-bottom: 0; }
+  .dd-top:has(> :only-child) { grid-template-columns: minmax(0, 1fr); }
+  .debt-detail > .dd-catalog .ui-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .debt-detail > .dd-catalog li + li { border-top: 0; }
+  .debt-detail > .dd-catalog li:nth-child(n + 3) { border-top: 1px solid var(--line); }
+  .debt-detail > .dd-catalog li:nth-child(even) { border-left: 1px solid var(--line); }
+  .dd-amort { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; align-items: start; }
+  .dd-amort-side { grid-column: 2; grid-row: 1; position: sticky; top: calc(var(--topbar-h) + 16px); }
+  .dd-amort-main { grid-column: 1; grid-row: 1; min-width: 0; }
+  .debt-sum { display: grid; grid-template-columns: minmax(340px, 1fr) minmax(0, 2.2fr); column-gap: 16px; align-items: start; }
+  .debt-sum > * { grid-column: 1 / -1; }
+  .debt-sum > .ds-owed { grid-column: 1; }
+  .debt-sum > .ds-who { grid-column: 2; }
+  .ds-who > .ds-viewbar { margin-top: 0; }
+  .ds-v-group, .ds-vsw-wrap { display: none; }
+  .ds-v-table, .ds-v-table[data-off] { display: block; }
+  /* 贷款详情里的表单（额外还本、校准、关联）：和其他表单页一样最宽 880px；额外还本的表单和「其他流水」并排 */
+  .debt-detail .dd-formpanel { max-width: 880px; }
+  .dd-split { display: grid; grid-template-columns: minmax(0, 880px) minmax(0, 1fr); gap: 20px; align-items: start; }
+  .dd-split > .panel { margin: 0; }
+  .dd-split-side > .dd-sec:first-child { margin-top: 0; }
+  .dd-split-side .fa-list { grid-template-columns: minmax(0, 1fr); }
+}
