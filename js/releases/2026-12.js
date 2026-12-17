@@ -2,6 +2,10 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在当月文件最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-17.1", title: { zh: "提前还本金后余额算对了；贷款详情直接看到最近几期还款", en: "Balance is right after paying extra principal; recent payments on the loan page" }, items: [
+    { k: "fix", zh: "先交了下一期月供、隔天又额外还本金时，那一期的利息不再被少算；未还本金、剩余期数、预计还清跟着改对。", en: "Paying extra principal right after paying the next installment no longer lowers that installment's interest; balance, payments left and payoff date are corrected." },
+    { k: "new", zh: "贷款详情的概览页多了「最近还款」：最近 3 笔月供（本金 / 利息 / Escrow）和额外还本金，点进去看这一期，底下一行看全部。", en: "The loan page now shows Recent payments: the last 3 installments (principal / interest / escrow) and extra principal; tap one for details, or see all." },
+  ] },
   { v: "2026-12-11.1", title: { zh: "「找附近的商店」恢复可用，还能按店名找", en: "Find nearby stores works again, and you can search by store name" }, items: [
     { k: "fix", zh: "「找附近的商店」点搜索、用当前位置没反应的问题修好了；「一键加入常去的几家」和核对特价时「再加一行」也一起修好。", en: "Fixed Find nearby stores doing nothing on Search or Use my location; Add the usual stores and Add another row while reviewing deals work again." },
     { k: "new", zh: "新增「店名（可选）」：填上店名（比如 Mariano's、H Mart）就在范围内按名字找，不限分类；不填还是按分类找附近的店。", en: "New Store name (optional) field: type a name such as Mariano's or H Mart to search by name within the range, any category; leave it blank to search by category as before." },

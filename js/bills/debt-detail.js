@@ -4,6 +4,7 @@ import * as A from "../core/amortization.js";
 import { DIRECTIONS, debtCat, isClosedStatus, isLoanBillCat, isPersonalDebt } from "../core/debt-rules.js";
 import { daysText, kpi } from "./debt-detail-tables.js";
 import { catalogHtml, isView, subPage } from "./debt-subpages.js";
+import { recentPaysHtml } from "./debt-recent.js";
 import { preloadLinked } from "./debt-pay-link-info.js";
 import { payPage } from "./debt-pay-page.js";
 import { assetName } from "../house/assets.js";
@@ -157,6 +158,7 @@ export function detail(id) {
     </div>
     ${proposalHtml(e)}
     ${loanSummaryHtml(e, { compact: true })}
+    ${recentPaysHtml(e)}
     ${debtBlocks(e, ["basic", "notes"])}
     ${catalogHtml(e)}
   </section>`;

@@ -5093,6 +5093,11 @@ body.scan-mask-open { overflow: hidden; }
 .dd-cat-t { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .dd-cat-t b { font-size: 15px; }
 .dd-cat-t small { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+.dd-recent .section-head { margin-bottom: 8px; }
+.dd-recent-parts > span { white-space: nowrap; }
+@media (max-width: 599px) { .dd-recent-row .mi { display: none; } }
+.dd-recent-amt { flex: none; font-variant-numeric: tabular-nums; font-size: 15px; }
+.dd-recent-all .dd-cat-t b { font-size: 14px; color: var(--pine); font-weight: 600; }
 .dd-resplit-bar { margin: 0 0 10px; display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
 
 .dd-wide { margin: 6px 0 0; }

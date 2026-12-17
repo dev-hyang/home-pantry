@@ -131,9 +131,11 @@ export function splitBySchedule({ debt, payments = [], others = [], manual = new
   let k0 = 0;
   if (opening) { k0 = duesUpTo(first, freq, anchor.after); for (const [k, p] of byK) if (p.paid_on <= anchor.after && k > k0) k0 = k; }
   const evAt = new Map();
+  // 额外还本 / 调整算在「那天以前已经交了的最后一期」之后：提前交了下一期（12/16 交 1/1 那期）再额外还本（12/17），那一期的利息不变，从下一期起才按新余额算
+  const paidBy = (date) => { let m = 0; for (const [k, p] of byK) if (p.paid_on <= date && k > m) m = k; return m; };
   for (const x of evts) {
     if (opening && x.txn_date <= anchor.after) continue;
-    const kd = Math.max(k0, duesUpTo(first, freq, x.txn_date));
+    const kd = Math.max(k0, duesUpTo(first, freq, x.txn_date), paidBy(x.txn_date));
     if (!evAt.has(kd)) evAt.set(kd, []);
     evAt.get(kd).push(x);
   }

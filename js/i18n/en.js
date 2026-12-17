@@ -5236,4 +5236,7 @@ export const EN = {
   "原物品 · 购买": "Original item · purchase",
   "耗材": "Supplies",
   "含共用耗材，别的设备下也会显示": "includes shared supplies, which also show under other equipment",
+  "最近还款": "Recent payments",
+  "从下一期起利息变少": "less interest from the next payment on",
+  "全部 {n} 期还款拆分": "All {n} payment breakdowns",
 };
