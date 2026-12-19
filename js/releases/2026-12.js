@@ -2,6 +2,12 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在当月文件最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-19.1", title: { zh: "今日页和储藏的「要补货」数字对得上了", en: "Restock numbers on Today and Pantry now match" }, items: [
+    { k: "fix", zh: "今日页、储藏概览、注意事项、储藏目录上的「要补货」用同一个算法：缺货、少货、快用完都算，汽车房屋消耗品也算，设为不提醒的不算。", en: "Today, the pantry overview, attention items and the pantry menu now count items to restock the same way: out, low and running low, including car & home supplies, excluding muted items." },
+    { k: "better", zh: "已经加进购物车的，只算在「购物车」里，不再在「要补货」里重复算；点「要补货」直接滚到「该补货了」，清单行数和数字一样。", en: "Items already in the cart only count under Cart, not again under To restock; tapping To restock jumps straight to the restock list, which has the same number of rows." },
+    { k: "new", zh: "快到期的食材单独一行「临期食材」，点进去就是「先吃这些」，全部列出。", en: "Expiring food now has its own row; tapping it opens the full Eat these first list." },
+    { k: "better", zh: "储藏概览卡片上的缺货 / 少货只算会提醒的；设为不提醒的另用灰色「🔕 n」标出来。", en: "Pantry cards count only items you get reminded about; muted ones show separately as a grey 🔕 n." },
+  ] },
   { v: "2026-12-17.6", title: { zh: "买卖计划的步骤说明在大屏上更好读", en: "Buy / sell plan steps are easier to read on a big screen" }, items: [
     { k: "better", zh: "买房 / 买车 / 卖房 / 卖车的每一步：「怎么做」和「常见的坑」并排，不再一行拉满整屏；看房 / 看车清单的勾选项分两栏。手机上照旧。", en: "Each step of the buy / sell home and car plans shows How to and Common pitfalls side by side instead of one very long line; the viewing checklists use two columns. Phones are unchanged." },
   ] },

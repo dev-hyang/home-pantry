@@ -73,8 +73,9 @@ export function pantryAlertItems() {
           openShopFor(it.id) ? { type: "tag", href: "#/shopping", label: t("已加入"), cls: "b-ok" } : { type: "button", action: "shop-add-item", id: it.id, label: t("加入购物车") }] });
     }
   }
+  // 临期单独一个来源（2026-12-19）：和补货分开数，今日页、注意事项各占一行（口径同 core/restock-need.js 的 expiringItems）
   for (const it of state.enriched.filter((x) => x.exp && x.qty > 0 && spaceOf(x.category) === "pantry").sort((a, b) => a.expDays - b.expDays)) {
-    items.push({ source: "pantry", severity: it.exp === "expired" ? 2 : 3, must: false, due: it.expiry_date, daysLeft: it.expDays, title: it.name,
+    items.push({ source: "expiry", severity: it.exp === "expired" ? 2 : 3, must: false, due: it.expiry_date, daysLeft: it.expDays, title: it.name,
       detail: `${placeText(it) ? `${placeText(it)} ` : ""}${t("剩 {q} {u}", { q: Math.round(it.dqty * 100) / 100, u: t(it.du) })}`, href: null,
       badge: { label: it.exp === "expired" ? t("已过期") : it.expDays === 0 ? t("今天到期") : t("{d} 天后到期", { d: it.expDays }), cls: "b-exp" },
       actions: [{ type: "link", href: "#/pantry/meals", label: t("看看能做什么菜"), tone: "ghost" }] });

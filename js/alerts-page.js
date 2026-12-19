@@ -40,7 +40,8 @@ const AREAS = () => [
   { src: ["asset"], icon: "⚙️", name: "设备保养", href: href("house", "assets"), on: state.houseEnabled },
   { src: ["season"], icon: "📅", name: "季节任务", href: `${href("house")}?todo=season`, on: state.houseEnabled },   // 季节任务、交易可能分属几套房产：先到房屋首页的「各房产要处理的事」看全部
   { src: ["deal"], icon: "📝", name: "交易", href: `${href("house")}?todo=deal`, on: state.houseEnabled },
-  { src: ["pantry"], icon: "🥫", name: "储藏补货", href: href("pantry", "overview"), on: true },
+  { src: ["pantry"], icon: "🥫", name: "储藏补货", href: `${href("pantry", "overview")}?at=restock`, on: true },
+  { src: ["expiry"], icon: "🍳", name: "临期食材", href: `${href("pantry", "overview")}?at=exp`, on: true },
   { src: ["house"], icon: "🧰", name: "汽车房屋消耗品 · HOA · 保险", href: `${href("house")}?todo=house`, on: state.houseEnabled },
   { src: ["finance"], icon: "📈", name: "财务", href: href("bills", "overview"), on: state.billsEnabled },
   { src: ["join"], icon: "👥", name: "加入申请", href: `${href("me", "settings")}?sec=family`, on: true },
@@ -151,7 +152,7 @@ function bySeverity(list) {
 function byProperty(list) {
   const groups = liveProperties().filter((p) => propertyActive(p) || list.some((x) => x.property_id === p.id)).map((p) => ({ title: `🏠 ${esc(p.name)}`, sub: t(window.DEALS.PROPERTY_STATUS[p.status] || "持有"), items: list.filter((x) => x.property_id === p.id) }));
   groups.push({ title: t("与房产无关"), sub: t("手机、车险、订阅等"), items: list.filter((x) => !x.property_id && x.source !== "pantry" && x.source !== "house") });
-  groups.push({ title: t("家里的储藏"), sub: t("补货与临期"), items: list.filter((x) => !x.property_id && (x.source === "pantry" || x.source === "house")) });
+  groups.push({ title: t("家里的储藏"), sub: t("补货与临期"), items: list.filter((x) => !x.property_id && (x.source === "pantry" || x.source === "expiry" || x.source === "house")) });
   return groups.map((g) => section(g.title, g.sub, g.items)).join("") || EMPTY();
 }
 

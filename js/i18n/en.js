@@ -5248,4 +5248,7 @@ export const EN = {
   "实际 + 未来": "Actual + ahead",
   "原计划": "Original plan",
   "已还的实际 + 往后按当前余额排": "What was paid + the rest from today's balance",
+  // 2026-12-19 要补货 / 临期一个口径
+  "临期食材": "Expiring food", "要补货": "To restock", "快用完 {n}": "Running low {n}", "{n} 件还没加入购物车": "{n} not in the cart yet",
+  "设为不提醒的，不算进缺货 / 少货；库存页按状态筛选能找到": "Muted items aren't counted as out or low; filter the inventory by status to find them",
 };

@@ -17,6 +17,7 @@ import { Store } from "./core/store.js";
 import { href } from "./core/router.js";
 import { releaseBadgeHTML } from "./core/releases-ui.js";
 import { esc, money, num, spaceOf } from "./core/util.js";
+import { countByStatus, expiringItems, restockNeed } from "./core/restock-need.js";
 import { joinList, locale, t } from "./core/i18n.js";
 import { propertyActive } from "./core/lifecycle.js";
 import { financeOk, quickOk } from "./core/finance-access.js";
@@ -86,15 +87,16 @@ function headHtml() {
 let rerenderToday = () => {};
 export const initTodayRender = (fn) => { rerenderToday = fn; };
 
-/** 储藏里缺货 / 快用完的件数（只看储藏空间；耐用品、暂停提醒的 enrich 已经排除） */
-const restockCount = () => (state.enriched || []).filter((x) => spaceOf(x.category) === "pantry" && (x.status === "out" || x.status === "low") && !x.muted).length;
+/** 「缺货 2 · 快用完 3」（要补货的副标题；口径见 core/restock-need.js） */
+const needText = (list) => { const { out, low } = countByStatus(list); return [out && t("缺货 {n}", { n: out }), low && t("快用完 {n}", { n: low })].filter(Boolean).join(" · "); };
 /** 待办：首页只放能立刻数出来的几件事（购物车、储藏补货、待缴账单）；设备保养、季节任务、预算等各模块的提醒进「全部待办和提醒」（#/alerts，点开才加载） */
 function todoCard() {
   const open = state.shopping.filter((s) => s.status === "todo"), claimed = state.shopping.filter((s) => s.status === "claimed");
-  const short = restockCount(), rows = [];
+  const need = restockNeed().todo, exp = expiringItems(), rows = [];   // 要补货只算还没加进购物车的（已在购物车的算在购物车那一行，不重复）
   if (open.length + claimed.length) rows.push({ icon: "🛒", name: t("购物车"), href: href("shopping"), n: open.length + claimed.length,
     first: open.length ? (claimed.length ? t("{n} 项待买，{m} 项家人正在买", { n: open.length, m: claimed.length }) : t("{n} 项待买", { n: open.length })) : t("{who} 正在买", { who: joinList([...new Set(claimed.map((c) => c.claimed_by_name || t("家人")))]) }) });
-  if (short) rows.push({ icon: "🥫", name: t("储藏补货"), href: href("pantry", "overview"), n: short, first: t("{n} 件缺货或快用完", { n: short }) });
+  if (need.length) rows.push({ icon: "🥫", name: t("要补货"), href: `${href("pantry", "overview")}?at=restock`, n: need.length, first: needText(need) });
+  if (exp.length) rows.push({ icon: "🍳", name: t("临期食材"), href: `${href("pantry", "overview")}?at=exp`, n: exp.length, first: exp.slice(0, 2).map((x) => x.name).join("、") + (exp.length > 2 ? t("等") : "") });
   if (state.billsEnabled) { const b = unpaid30(); if (b.n) rows.push({ icon: "🧾", name: t("待缴账单（含逾期）"), href: UNPAID30_HREF, n: b.n, first: t("{n} 笔账单", { n: b.n }) }); }
   const n = rows.reduce((sum, r) => sum + r.n, 0);
   const badge = n ? `<span class="tbadge" aria-label="${esc(t("{n} 件可以留意", { n }))}">${n > 99 ? "99+" : n}</span>` : "";
@@ -136,8 +138,11 @@ function moneyCard() {
 }
 /* ── 家里 · 一览：库存、采购、设备；没有财务权限的家人还看到本月账单的笔数（不显示金额） ── */
 function homeCard() {
-  const items = state.enriched || [], pantry = items.filter((x) => spaceOf(x.category) === "pantry"), short = restockCount();
-  const rows = [rowLink(href("pantry", "overview"), "🗄️", t("储藏"), short ? t("{n} 件要补货", { n: short }) : pantry.length ? t("都够用") : t("还没记东西"), short)];
+  // 储藏一行只说状态（缺货 · 少货 · 临期，和储藏概览「全部库存」卡同一个口径），不催人做事——要做的在待办里
+  const items = state.enriched || [], pantry = items.filter((x) => spaceOf(x.category) === "pantry");
+  const { out, low } = countByStatus(restockNeed().all), exp = expiringItems().length;
+  const stateText = [out && t("缺货 {n}", { n: out }), low && t("少货 {n}", { n: low }), exp && t("临期 {n}", { n: exp })].filter(Boolean).join(" · ");
+  const rows = [rowLink(href("pantry", "overview"), "🗄️", t("储藏"), stateText || (pantry.length ? t("都够用") : t("还没记东西")), !!out)];
   if (state.houseEnabled) {
     // 2026-11-20：只留 储藏 / 房子 / 车子。每套房产一行进那套的概览（?prop= 先切到那一套）；每辆车一行进这辆车自己的首页
     for (const pr of state.properties.filter((p) => !p.archived).filter(propertyActive)) rows.push(rowLink(`${href("house", "overview")}?prop=${encodeURIComponent(pr.id)}`, "🏠", esc(pr.name || t("房产")), t("概览"), false));

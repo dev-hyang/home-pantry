@@ -3,7 +3,7 @@
  *   ② 该补货了   ③ 先吃这些（有临期的才有）   ④ 问咩咩：几个现成的问题，默认折叠，点开才看提问按钮和回答
  * 添加物品的「＋」只在库存页保留，概览不放。 */
 import { state } from "../core/state.js";
-import { alertsOf } from "../core/logic.js";
+import { countByStatus, expiringItems, mutedShortCount, restockNeed } from "../core/restock-need.js";
 import { askInline } from "../core/ask.js";
 import { esc, fmt, inSpace, num } from "../core/util.js";
 import { t } from "../core/i18n.js";
@@ -18,15 +18,20 @@ import { placeText } from "../core/place-text.js";
 /* 问题的展开状态记在内存里：点「问咩咩」会重画页面，不能把刚展开的问题收回去 */
 document.addEventListener("toggle", (e) => { const d = e.target; if (d?.matches?.("details[data-ask-q]")) (state.ovAskOpen ||= {})[d.dataset.askQ] = d.open; }, true);
 const badge = (tone, text) => `<span class="ui-badge" data-tone="${tone}" data-size="sm">${esc(text)}</span>`;
+/** 卡上的状态标签（口径同 core/restock-need.js）：缺货 / 少货只算会提醒的；设为不提醒、其实缺货少货的单独一个灰色 🔕 n */
+function stateTags(list, food) {
+  const { out, low } = countByStatus(food.filter((x) => x.status !== "ok" && !x.muted)), exp = expiringItems(food).length, muted = mutedShortCount(food);
+  const mutedTag = muted ? `<span class="ui-badge" data-tone="neutral" data-size="sm" title="${esc(t("设为不提醒的，不算进缺货 / 少货；库存页按状态筛选能找到"))}">🔕 ${muted}</span>` : "";
+  if (!list.length) return { html: badge("neutral", t("空")), out: 0, warn: 0 };
+  const hot = [out && badge("danger", t("缺货 {n}", { n: out })), low && badge("warn", t("少货 {n}", { n: low })), exp && badge("caution", t("临期 {n}", { n: exp }))].filter(Boolean).join("");
+  return { html: (hot || badge("ok", t("充足"))) + mutedTag, out, warn: low || exp };
+}
 /** 一张组别卡：标题、共几件、缺货 / 少货 / 临期标签；整张是链接，点进库存下的二级页 */
 function groupCard(id, icon, title, url) {
-  const list = state.enriched.filter(inSpace(id)), n = (s) => list.filter((x) => x.status === s).length;
-  const out = n("out"), low = n("low") + n("soon"), exp = id === "pantry" ? list.filter((x) => x.exp).length : 0;
+  const list = state.enriched.filter(inSpace(id));
   const eq = id === "gear" ? mirrorAssets().length : 0;   // 设备档案映射进来的台数（只读，不算在「件」里）
-  const tags = id === "gear" ? (eq ? badge("neutral", t("＋{n} 台设备", { n: eq })) : list.length ? "" : badge("neutral", t("空")))
-    : !list.length ? badge("neutral", t("空"))
-    : out || low || exp ? [out && badge("danger", t("缺货 {n}", { n: out })), low && badge("warn", t("少货 {n}", { n: low })), exp && badge("caution", t("临期 {n}", { n: exp }))].filter(Boolean).join("")
-    : badge("ok", t("充足"));
+  const st = id === "gear" ? { out: 0, warn: 0 } : stateTags(list, list), out = st.out, low = st.warn, exp = 0;
+  const tags = id === "gear" ? (eq ? badge("neutral", t("＋{n} 台设备", { n: eq })) : list.length ? "" : badge("neutral", t("空"))) : st.html;
   const total = id === "gear" ? list.reduce((a, x) => a + num(x.qty), 0) : list.length;
   return `<a class="ov-card ${out ? "has-out" : low || exp ? "has-low" : ""}" href="${esc(url)}" aria-label="${esc(`${title}，${t("共 {n} 件", { n: total })}`)}">
     <span class="ov-top"><span class="ov-ico" aria-hidden="true">${icon}</span><span class="ov-total"><b>${total}</b><small>${t("件")}</small></span></span>
@@ -35,12 +40,9 @@ function groupCard(id, icon, title, url) {
 /** 「全部库存」：所有组别汇总——件数是三张组别卡上数字之和（家居耐用品按件数），缺货 / 少货 / 临期是日常消耗品和汽车房屋消耗品的合计；点进库存的物品视图（全部组别） */
 function allCard() {
   const spaces = INV_SUBS.filter(([, , , , on]) => on()).map(([id]) => id), list = state.enriched.filter((x) => spaces.some((s) => inSpace(s)(x)));
-  const food = list.filter((x) => !inSpace("gear")(x)), n = (s) => food.filter((x) => x.status === s).length;
-  const out = n("out"), low = n("low") + n("soon"), exp = food.filter((x) => x.exp && inSpace("pantry")(x)).length;
+  const food = list.filter((x) => !inSpace("gear")(x)), st = stateTags(list, food), out = st.out, low = st.warn, exp = 0;
   const total = list.reduce((a, x) => a + (inSpace("gear")(x) ? num(x.qty) : 1), 0);
-  const tags = !list.length ? badge("neutral", t("空"))
-    : out || low || exp ? [out && badge("danger", t("缺货 {n}", { n: out })), low && badge("warn", t("少货 {n}", { n: low })), exp && badge("caution", t("临期 {n}", { n: exp }))].filter(Boolean).join("")
-    : badge("ok", t("充足"));
+  const tags = st.html;
   const title = t("全部库存");
   return `<a class="ov-card ${out ? "has-out" : low || exp ? "has-low" : ""}" href="${esc(href("pantry", "inventory"))}" aria-label="${esc(`${title}，${t("共 {n} 件", { n: total })}`)}">
     <span class="ov-top"><span class="ov-ico" aria-hidden="true">📦</span><span class="ov-total"><b>${total}</b><small>${t("件")}</small></span></span>
@@ -72,8 +74,9 @@ const cartBtn = () => {
 export function viewDashboard() {
   const withHouse = state.houseEnabled;   // 汽车房屋消耗品也算储藏：缺货、少货、补货提醒一起看
   const pantry = state.enriched.filter(inSpace("pantry")), house = withHouse ? state.enriched.filter(inSpace("house")) : [];
-  const list = [...pantry, ...house], alerts = alertsOf(list);
-  const expiring = pantry.filter((x) => x.exp).sort((a, b) => a.expDays - b.expDays);
+  // 「该补货了」= 全站「要补货」同一个口径：还没加进购物车的排前面（数字 = 今日页「要补货」），已在购物车的跟在后面
+  const list = [...pantry, ...house], need = restockNeed(), alerts = [...need.todo, ...need.inCart];
+  const expiring = expiringItems(pantry);
   return `${catCheckSection()}
     <section class="section" aria-labelledby="h-ov"><h2 id="h-ov" class="sr-only">${t("储藏概览")}</h2>${dashCards()}</section>
 
@@ -88,15 +91,15 @@ export function viewDashboard() {
     </section>
 
     <section class="section" aria-labelledby="h-restock">
-      <div class="section-head"><h2 id="h-restock">${t("该补货了")}</h2>
-        <div class="head-acts">${alerts.length ? `<button type="button" class="ui-btn" data-size="sm" data-tone="soft" data-action="shop-add-alerts" data-space="${withHouse ? "all" : "pantry"}">＋ ${t("全部加入购物车")}</button>` : ""}${cartBtn()}</div></div>
+      <div class="section-head"><h2 id="h-restock">${t("该补货了")}${need.todo.length ? ` <span class="ui-badge" data-shape="count" aria-label="${esc(t("{n} 件还没加入购物车", { n: need.todo.length }))}">${need.todo.length}</span>` : ""}</h2>
+        <div class="head-acts">${need.todo.length ? `<button type="button" class="ui-btn" data-size="sm" data-tone="soft" data-action="shop-add-alerts" data-space="${withHouse ? "all" : "pantry"}">＋ ${t("全部加入购物车")}</button>` : ""}${cartBtn()}</div></div>
       ${alerts.length ? rsHint() : ""}
-      <div class="panel">${alerts.length ? restockPanel(alerts) : `<div class="empty"><strong>${t("库存都很充足")}</strong>${t("用掉东西时在“库存”里点一下 −，提醒会更准。")}</div>`}</div>
+      <div class="panel">${alerts.length ? restockPanel(alerts, alerts.length) : `<div class="empty"><strong>${t("库存都很充足")}</strong>${t("用掉东西时在“库存”里点一下 −，提醒会更准。")}</div>`}</div>
     </section>
 
     ${expiring.length ? `<section class="section" aria-labelledby="h-exp">
       <div class="section-head"><h2 id="h-exp">${t("先吃这些")}</h2><p>${t("菜单推荐会优先用到它们")}</p></div>
-      <div class="panel"><ul class="restock-list">${expiring.slice(0, 6).map((it) => `<li>
+      <div class="panel"><ul class="restock-list">${expiring.map((it) => `<li>
         <span class="ui-badge b-exp">${it.exp === "expired" ? t("已过期") : it.expDays === 0 ? t("今天到期") : t("{d} 天后到期", { d: it.expDays })}</span>
         <div class="grow"><span class="name">${esc(it.name)}</span><small>${esc(placeText(it))} ${t("剩 {q} {u}", { q: fmt(it.dqty), u: esc(t(it.du)) })}</small></div>${it.exp === "expired" && it.qty > 0 ? discardBtn(it) : ""}</li>`).join("")}</ul></div>
     </section>` : ""}

@@ -36,7 +36,7 @@ export function matchItem(it, f, { withCat = true } = {}) {
   if (!audienceMatch(it, f.aud)) return false;   // 药品适用人群（item-audience.js）
   if (addedActive(f) && !addedMatch(it, addedWindow(f), f.addKind)) return false;   // 近 N 天 / 自选日期入库（stocked.js）
   if (f.status === "alert") return it.status !== "ok" && !it.muted;   // 「要补货」= 需要提醒的；已设为不提醒的缺货物品用「缺货 / 少货」筛选仍能找到
-  if (f.status === "exp") return !!it.exp;
+  if (f.status === "exp") return !!it.exp && it.qty > 0;   // 临期 = 还有库存的（口径同 core/restock-need.js）
   if (f.status !== "all") return it.status === f.status;
   return true;
 }

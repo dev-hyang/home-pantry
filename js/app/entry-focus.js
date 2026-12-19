@@ -19,6 +19,8 @@ export function focusEntry(route) {
   if (route.section === "bills" && route.sub === "income" && route.q?.get("form")) $("#incForm")?.elements[INC_SEC_FIELD[route.q.get("sec")] || "amount"]?.focus({ preventScroll: true });
   if (route.section === "shops" && route.sub === "shop" && route.q?.get("deal") && route.q?.get("edit") === "1") $("#dealEditForm")?.elements[DEAL_SEC_FIELD[route.q.get("sec")] || "name"]?.focus({ preventScroll: true });
   else if (route.section === "shops" && route.sub === "shop" && route.q?.get("edit") === "1") $("#shopEditForm")?.elements[SHOP_SEC_FIELD[route.q.get("sec")] || "name"]?.focus({ preventScroll: true });
+  // 今日页 / 注意事项点「要补货」「临期」进储藏概览：滚到那一块（?at=restock | exp）
+  if (route.section === "pantry" && (route.sub || "overview") === "overview" && route.q?.get("at")) $(`#h-${route.q.get("at")}`)?.closest("section")?.scrollIntoView({ block: "start" });
   if (route.section === "item") $("#itemForm")?.elements.name?.focus({ preventScroll: true });
   if (route.section === "asset") {
     const mf = $("#maintForm[data-focus]");

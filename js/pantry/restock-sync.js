@@ -1,5 +1,6 @@
 /* 储藏页面导航（每个储藏页顶上都要同步用到）。 */
-import { esc, inSpace, isGear } from "../core/util.js";
+import { esc } from "../core/util.js";
+import { restockNeed } from "../core/restock-need.js";
 import { href } from "../core/router.js";
 import { state } from "../core/state.js";
 import { t } from "../core/i18n.js";
@@ -27,8 +28,9 @@ function buyNode(cur) {
 }
 /** 储藏目录的结点（页头和深层页面的目录按钮共用） */
 export function pantryNodes(cur) {
-  const items = state.enriched || [], need = items.filter((x) => !isGear(x) && x.status !== "ok" && !x.muted).length;
-  const needIn = (sp) => (sp === "gear" ? 0 : items.filter((x) => inSpace(sp)(x) && x.status !== "ok" && !x.muted).length);
+  // 目录上的数字 = 「要补货」还没加进购物车的件数（core/restock-need.js，和今日页、概览「该补货了」同一个口径）
+  const need = restockNeed().todo.length;
+  const needIn = (sp) => (sp === "gear" ? 0 : restockNeed([sp]).todo.length);
   const kids = INV_SUBS.filter(([, , , , on]) => on()).map(([id, icon, name, h]) => ({ label: t(name), icon, href: h(), badge: needIn(id) || "", current: cur === `inventory:${id}` }));
   kids.push({ label: t("录入购物"), icon: "🧾", href: href("pantry", "scan"), current: cur === "scan" });   // 录入购物是库存下最后一个子页
   const inv = { label: t("库存"), icon: "📦", href: href("pantry", "inventory"), badge: need || "", current: cur === "inventory", open: cur.startsWith("inventory") || cur === "scan", children: kids };

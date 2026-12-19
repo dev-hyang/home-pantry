@@ -5261,3 +5261,5 @@ body:has(.ui-seq[data-variant="bar"]) .to-top { display: none; }
 /* 房间与存放位置页：几张卡片（应急位置 / 房间构成 / 房间清单）竖着排，间距一致；编辑中的卡片按钮条留在卡片里 */
 .rooms-page > * + * { margin-top: 12px; }
 .rooms-page form.prof-card .ui-acts { margin-top: 12px; }
+/* 储藏概览：从今日页 / 注意事项点进来（?at=restock | exp）滚到那一块时停在顶栏下面 */
+.section[aria-labelledby="h-restock"], .section[aria-labelledby="h-exp"] { scroll-margin-top: calc(var(--eco-h, 0px) + env(safe-area-inset-top, 0px) + 64px); }

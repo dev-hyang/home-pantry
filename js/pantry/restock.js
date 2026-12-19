@@ -48,7 +48,7 @@ export function shelfGrid(space, owner = "") {
     }
     const cnt = (s) => inCat.filter((x) => x.status === s).length;
     const seg = (s, color) => cnt(s) ? `<i style="width:${(cnt(s) / inCat.length) * 100}%;background:${color}"></i>` : "";
-    const bad = inCat.length - cnt("ok");
+    const bad = inCat.filter((x) => x.status !== "ok" && !x.muted).length;   // 「n 种需补」不算设为不提醒的（口径同 core/restock-need.js）
     return `<button type="button" class="shelf-cell" style="--cat:${c.color}" data-action="goto-cat" data-space="${space}" data-cat="${c.id}"${owner ? ` data-owner="${esc(owner)}"` : ""}>
       <span class="ico" aria-hidden="true">${c.icon}</span><h3>${t(c.name)}</h3>
       <p>${t("{n} 种", { n: inCat.length })}${bad ? t("，{n} 种需补", { n: bad }) : t("，都充足")}</p>
