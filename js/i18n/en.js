@@ -5251,4 +5251,8 @@ export const EN = {
   // 2026-12-19 要补货 / 临期一个口径
   "临期食材": "Expiring food", "要补货": "To restock", "快用完 {n}": "Running low {n}", "{n} 件还没加入购物车": "{n} not in the cart yet",
   "设为不提醒的，不算进缺货 / 少货；库存页按状态筛选能找到": "Muted items aren't counted as out or low; filter the inventory by status to find them",
+  // 2026-12-19 账单详情 · 缴费趋势
+  "和平时差不多": "About the same as usual", "比之前平均高 {p}%": "{p}% above the earlier average", "比之前平均低 {p}%": "{p}% below the earlier average",
+  "近 12 个月合计": "Last 12 months", "这 {n} 笔合计": "These {n} payments", "{n} 个月有缴费": "{n} months with payments", "平均每月": "Average per month",
+  "当月账单": "That month's bill", "每次缴费": "Each payment", "平均": "Average", "近 12 个月，按每期账单的到期月": "Last 12 months, by each bill's due month", "最近 {n} 笔": "Last {n} payments",
 };

@@ -5263,3 +5263,13 @@ body:has(.ui-seq[data-variant="bar"]) .to-top { display: none; }
 .rooms-page form.prof-card .ui-acts { margin-top: 12px; }
 /* 储藏概览：从今日页 / 注意事项点进来（?at=restock | exp）滚到那一块时停在顶栏下面 */
 .section[aria-labelledby="h-restock"], .section[aria-labelledby="h-exp"] { scroll-margin-top: calc(var(--eco-h, 0px) + env(safe-area-inset-top, 0px) + 64px); }
+/* 账单详情 · 缴费趋势卡（js/bills/bill-trend.js）：四个小数字手机两列、宽屏四列，下面是柱状图 */
+.bt-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 4px 0 12px; }
+/* 宽屏：左边四个数字（2 × 2），右边图，图不会被拉得又宽又高 */
+@media (min-width: 900px) { .bt-body { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 16px; align-items: start; } .bt-body .bt-stats { margin: 4px 0 0; } }
+.bt-stat { background: var(--surface-2); border-radius: var(--r-md); padding: 10px 12px; min-width: 0; }
+.bt-stat > span { display: block; font-size: 12.5px; color: var(--muted); }
+.bt-stat b { display: block; font-size: 17px; font-weight: 600; margin: 2px 0; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.bt-stat small { display: block; font-size: 12px; color: var(--muted); }
+.bt-stat small.bt-chg.is-bad { color: var(--out); } .bt-stat small.bt-chg.is-good { color: var(--ok); }
+.bt-card .chart { margin: 0; }

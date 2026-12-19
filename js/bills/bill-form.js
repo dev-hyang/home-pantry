@@ -11,6 +11,7 @@ import { assetSelectHtml } from "./asset-ui.js";
 import { autofillBar } from "../core/autofill.js";
 import { billAsk, billCat } from "./logic.js";
 import { billDetailPage } from "./bill-detail.js";
+import { billTrendCard } from "./bill-trend.js";
 import { billHeadCard, payFormPage, staleNotice } from "./bill-pay.js";
 import { copyOf } from "../core/more-menu.js";
 import { crumbNav } from "../core/hub.js";
@@ -189,7 +190,7 @@ function billHub(b, root) {
     ${seq.row}
     ${billHeadCard(b, base)}
     ${banner}
-    <div class="prof-grid bill-detail-grid one-col">${assessCard}${payCard}</div>
+    <div class="prof-grid bill-detail-grid one-col">${assessCard}${billTrendCard(b)}${payCard}</div>
     ${askInline(billAsk(b))}
     ${seq.bar}
   </section>`;

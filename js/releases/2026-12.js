@@ -2,6 +2,10 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在当月文件最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-19.2", title: { zh: "账单详情多了「缴费趋势」图", en: "Bill pages now show a payment trend chart" }, items: [
+    { k: "new", zh: "打开一条周期性账单，缴费记录上面多了「缴费趋势」：月付的按月画近 12 个月，季付、年付的按每一笔画，虚线是平均。", en: "Each recurring bill now has a Payment trend card above its records: monthly bills show the last 12 months, quarterly and yearly bills show each payment, with a dashed average line." },
+    { k: "new", zh: "上面四个数字：合计、平均、最高的一次、最近一次比之前平均高还是低（涨了标红，降了标绿）。", en: "Four numbers on top: total, average, the highest payment, and whether the latest one is above or below the earlier average (red if up, green if down)." },
+  ] },
   { v: "2026-12-19.1", title: { zh: "今日页和储藏的「要补货」数字对得上了", en: "Restock numbers on Today and Pantry now match" }, items: [
     { k: "fix", zh: "今日页、储藏概览、注意事项、储藏目录上的「要补货」用同一个算法：缺货、少货、快用完都算，汽车房屋消耗品也算，设为不提醒的不算。", en: "Today, the pantry overview, attention items and the pantry menu now count items to restock the same way: out, low and running low, including car & home supplies, excluding muted items." },
     { k: "better", zh: "已经加进购物车的，只算在「购物车」里，不再在「要补货」里重复算；点「要补货」直接滚到「该补货了」，清单行数和数字一样。", en: "Items already in the cart only count under Cart, not again under To restock; tapping To restock jumps straight to the restock list, which has the same number of rows." },
