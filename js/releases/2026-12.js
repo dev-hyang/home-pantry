@@ -2,6 +2,10 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在当月文件最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-19.4", title: { zh: "今日页直接列出今天要做的事", en: "Today now lists the actual things to do" }, items: [
+    { k: "new", zh: "「今天要做」列出最要紧的 5 件具体的事（逾期账单、要补的东西、该保养的设备…），每件旁边就有按钮：看账单、加入购物车、勾掉，不用先点进别的页面。", en: "To do today lists the 5 most urgent items (overdue bills, things to restock, equipment due for upkeep…), each with its own button: view bill, add to cart, tick off, without opening another page first." },
+    { k: "better", zh: "同一类最多列 2 件，不会被一种提醒刷屏；数字和「全部待办和提醒」一样。", en: "At most 2 of the same kind, so one type can't fill the list; the number matches All to-dos and reminders." },
+  ] },
   { v: "2026-12-19.3", title: { zh: "今日页改版：不再左右轮播，一屏看完", en: "Today page redesigned: no more sliding cards, everything on one screen" }, items: [
     { k: "better", zh: "问候下面一句话说清今天有几件事要处理、购物车里有几项。", en: "A line under the greeting says how many things need handling today and how many items are in the cart." },
     { k: "better", zh: "快捷操作挪到最上面一排，手机上左右滑；点最后的「编辑」增删、排序。", en: "Shortcuts are now a row at the top (swipe on phones); tap Edit at the end to add, remove or reorder." },

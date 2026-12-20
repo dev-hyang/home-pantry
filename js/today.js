@@ -13,7 +13,8 @@ import { locale, t } from "./core/i18n.js";
 import { financeOk, quickOk } from "./core/finance-access.js";
 import { allBillsHref } from "./bills/all-href.js";
 import { deviceLinkPrompt, myPersonOf, personNameOf } from "./settings/family-lite.js";
-import { summaryLine, todoCard, todoRows } from "./today-cards.js";
+import { summaryLine, todayAlerts, todoCard } from "./today-cards.js";
+import { LZ } from "./app/lazy-modules.js";
 import { askBar, statusTiles } from "./today-tiles.js";
 
 const PREF_KEY = "hmh-today";
@@ -28,9 +29,9 @@ export const initTodayRender = (fn) => { rerenderToday = fn; };
 export function viewToday() {
   state.quickEdit = false; state.quickAdd = false; state.quickSwap = null;   // 编辑快捷操作在自己的页面（#/quick）
   const noProfile = state.houseEnabled && state.propertyId && !state.houseProfiles[state.propertyId];
-  const rows = todoRows();
+  const loading = loadHouseAlerts(), all = todayAlerts();
   return `
-    ${headHtml(rows)}
+    ${headHtml(all)}
     ${Store.mode === "cloud" ? deviceLinkPrompt() : ""}
     ${releaseBadgeHTML() ? `<section class="section today-rl">${releaseBadgeHTML()}</section>` : ""}
     ${quickRow()}
@@ -38,13 +39,25 @@ export function viewToday() {
       <div><b>${t("还没填房屋资料")}</b><p class="muted">${t("填好后会提示哪些部位归自己维护、材料怎么保养，并一次加好常用的汽车房屋消耗品。")}</p></div>
       <a class="ui-btn" data-tone="primary" href="${href("house", "profile")}">${t("填写房屋资料")}</a></div></section>` : ""}
     <div class="section today-layout">
-      <div class="today-col">${todoCard(rows)}</div>
+      <div class="today-col">${todoCard(all, { loading })}</div>
       <div class="today-col">${statusTiles(() => rerenderToday())}${askBar()}</div>
     </div>`;
 }
 
+/* 房屋的提醒（季节任务、交易、设备保养）由那几个模块加载时注册进提醒总线；首页先画已有的，页面空闲后再下载它们（和注意事项页同一组），读完重画一次 */
+let houseAlerts = "idle";   // idle → busy → done
+function loadHouseAlerts() {
+  if (!state.houseEnabled || houseAlerts === "done") return false;
+  if (houseAlerts === "idle") {
+    houseAlerts = "busy";
+    const go = () => LZ.alertsPage.load().catch((e) => console.warn("[today] house alerts", e?.message)).finally(() => { houseAlerts = "done"; if (state.route?.section === "today") rerenderToday(); });
+    (window.requestIdleCallback || ((f) => setTimeout(f, 300)))(go, { timeout: 2000 });
+  }
+  return true;
+}
+
 /** 日期 · 星期 · 天气 一行小字在上，问候，下面一句话总结今天的事 */
-function headHtml(rows) {
+function headHtml(all) {
   const h = new Date().getHours(), hi = h < 5 ? t("夜深了") : h < 11 ? t("早上好") : h < 13 ? t("中午好") : h < 18 ? t("下午好") : t("晚上好");
   const dateText = new Date().toLocaleDateString(locale(), { month: "long", day: "numeric", weekday: "long" });
   const who = personNameOf(myPersonOf()) || state.displayName;   // 问候用家庭成员的名字；这台设备还没链接家庭成员时才用设备的称呼
@@ -54,7 +67,7 @@ function headHtml(rows) {
     : wxLoc() ? "" : `<button type="button" class="today-wx-on" data-action="wx-enable" title="${esc(t("允许定位后显示当地天气（位置只存在这台设备上）"))}">🌤️ ${t("显示天气")}</button>`;
   return `<section class="section today-head">
     <p class="today-date">${esc(dateText)}${wxHtml}</p>
-    <h2 class="today-hi">${esc(name ? t("{hi}，{name}", { hi, name }) : hi)}</h2>${summaryLine(rows)}</section>`;
+    <h2 class="today-hi">${esc(name ? t("{hi}，{name}", { hi, name }) : hi)}</h2>${summaryLine(all)}</section>`;
 }
 
 /* ── 快捷操作：问候下面一排（手机横滑，宽屏一行排开）；最后一个是「编辑」，进 #/quick 增删、换、拖动排序 ── */

@@ -5260,4 +5260,8 @@ export const EN = {
   "家里状况": "At home", "待买": "to buy", "{n} 项家人正在买": "{n} being bought by family", "待缴账单": "Bills due", "{n} 笔，{m} 笔逾期": "{n}, {m} overdue", "都缴了": "All paid",
   "问咩咩：保养、账单、收纳、今天吃什么…": "Ask Baa Baa: upkeep, bills, storage, what to cook…", "问咩咩：家里任何事": "Ask Baa Baa about anything at home", "本月日常消费": "Everyday spending this month",
   "最早逾期": "Oldest overdue",
+  "今天要做": "To do today",
+  "正在读房屋的提醒…": "Loading home reminders…",
+  "都处理完了": "All done",
+  "账单、储藏、保养和季节任务都不急。": "Bills, pantry, upkeep and seasonal tasks can all wait.",
 };
