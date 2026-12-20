@@ -2,6 +2,11 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在当月文件最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-19.7", title: { zh: "储藏概览多了「商店洞察」", en: "Pantry overview now has store insights" }, items: [
+    { k: "new", zh: "最常去哪家店、在哪家花得最多（本月 / 本季 / 今年，默认今年），以及各店排行。", en: "Which store you visit most and where you spend most (this month, quarter or year; this year by default), plus a store ranking." },
+    { k: "new", zh: "「哪家便宜」：同样的东西在两家以上买过时，哪家单价最低、便宜多少。", en: "Where it's cheaper: for things bought at two or more stores, which one has the lowest unit price and by how much." },
+    { k: "new", zh: "「涨价提醒」：近一年常买的东西，最近一次明显比以前贵的。", en: "Price increases: things you buy often whose latest price is clearly higher than before." },
+  ] },
   { v: "2026-12-19.6", title: { zh: "「钱 · 本月」改成和上月同一段日子比", en: "Spending this month is now compared with the same days last month" }, items: [
     { k: "fix", zh: "今日页「钱 · 本月」以前拿本月到今天和上月整月比，月初总显示「比上月少」；现在和上月 1 号到同一天比，例如 12 月 1–19 日比 11 月 1–19 日。", en: "Spending this month used to compare month-to-date with all of last month, so early in the month it always looked lower; it now compares with the same days last month, for example Dec 1–19 against Nov 1–19." },
   ] },

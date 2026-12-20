@@ -11,6 +11,7 @@ import { href } from "../core/router.js";
 import { INV_SUBS } from "./restock-sync.js";
 import { recentCards } from "./overview-recent.js";
 import { buysCards } from "./overview-buys.js";
+import { storeInsightsSection } from "./store-insights.js";
 import { catCheckSection, discardBtn, restockPanel, rsHint } from "./restock.js";
 import { mirrorAssets } from "./inv-assets.js";
 import { placeText } from "../core/place-text.js";
@@ -89,6 +90,8 @@ export function viewDashboard() {
       <div class="section-head"><h2 id="h-buys">${t("购买洞察")}</h2><p>${t("近 90 天，点进去看每一笔")}</p></div>
       <div class="ov-grid">${buysCards()}</div>
     </section>
+
+    ${storeInsightsSection()}
 
     <section class="section" aria-labelledby="h-restock">
       <div class="section-head"><h2 id="h-restock">${t("该补货了")}${need.todo.length ? ` <span class="ui-badge" data-shape="count" aria-label="${esc(t("{n} 件还没加入购物车", { n: need.todo.length }))}">${need.todo.length}</span>` : ""}</h2>
