@@ -1,4 +1,5 @@
 /* 读数据：refresh()（所有表一次并行读完）、按表重读（实时同步）、防抖。 */
+import { loadSnoozes } from "../core/alert-snooze.js";
 import * as Backup from "../core/backup.js";
 import { Store } from "../core/store.js";
 import { applyCustomCategories } from "../core/categories.js";
@@ -101,6 +102,7 @@ export async function refresh() {
       Promise.all([loadDebts(), loadNetWorth()]).then(() => { if (state.route?.section === "bills" || state.route?.section === "today") render(false); });
       loadPending();
       recordLoginOnce().then(loadLoginAlerts).then(() => render(false)).catch(() => {});   // 登录记录（迁移 086）：记这台设备，再读待确认的可疑登录
+      loadSnoozes().then(() => render(false));   // 提醒「稍后提醒 / 跳过这一次」（迁移 135）：读不到就当没有延后的
       loadShops().then(() => { if (["shops", "shopping", "pantry", "today"].includes(state.route?.section)) render(false); });   // 常去的商店与特价（迁移 067）：不挡首屏；今日页「此刻相关」也用特价
       ensureFirstYear().then((fresh) => { if (fresh && state.route?.section === "bills") render(false); });   // 「全部历史」的起始年：数据读好了再查（刷新页面时路由先到，那时查不到）
       setSync(Store.mode === "demo" ? t("本地演示数据") : t("已同步 {time}", { time: new Date().toLocaleTimeString(locale(), { hour: "2-digit", minute: "2-digit" }) }), false, Store.mode !== "demo");
@@ -149,6 +151,7 @@ const TABLE_RELOAD = {
   debt_accounts: () => loadDebts(), debt_transactions: () => loadDebts(),
   account_balances: () => loadNetWorth(), asset_valuations: () => loadNetWorth(), net_worth_snapshots: () => loadNetWorth(),
   property_deals: () => Store.listDeals().then((r) => { state.deals = r; }),
+  alert_snoozes: () => loadSnoozes(),
   deal_task_done: () => Store.listDealDone().then((r) => { state.dealDone = r; }),
   bills_recurring_assessments: reloadAssess, bills_recurring_assessment_items: reloadAssess,
   deal_plans: reloadPlans, plan_candidates: reloadPlans, plan_offers: reloadPlans,

@@ -51,6 +51,9 @@ export const demoHouse = {
     }
     const id = uid(); this.db.deals.push({ ...d, id, created_at: now, updated_at: now }); this.persist(); return id;
   },
+  async listAlertSnoozes() { return (this.db.alert_snoozes || []).map((x) => ({ ...x })); },
+  async setAlertSnooze(key, until) { this.db.alert_snoozes = [...(this.db.alert_snoozes || []).filter((x) => x.key !== key), { key, until }]; this.persist(); },
+  async clearAlertSnooze(key) { this.db.alert_snoozes = (this.db.alert_snoozes || []).filter((x) => x.key !== key); this.persist(); },
   async listDealDone() { return (this.db.deal_done || []).map((x) => ({ ...x })); },
   /** done_on：实际完成日期（不传 = 今天；已完成的再传 = 只改日期） */
   async setDealDone(deal_id, task_key, done, done_by_name, done_on) {

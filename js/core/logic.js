@@ -64,7 +64,7 @@ export function pantryAlertItems() {
   const spaces = state.houseEnabled ? ["pantry", "house"] : ["pantry"];
   for (const sp of spaces) {
     for (const it of alertsOf(state.enriched.filter((x) => spaceOf(x.category) === sp))) {
-      items.push({ source: sp, severity: it.status === "out" ? 2 : 3, must: false, due: null, daysLeft: it.daysLeft == null ? null : Math.floor(it.daysLeft),
+      items.push({ source: sp, key: `${sp}|${it.id}|${it.status}`, severity: it.status === "out" ? 2 : 3, must: false, due: null, daysLeft: it.daysLeft == null ? null : Math.floor(it.daysLeft),
         title: it.name, detail: `${t("剩 {q} {u}", { q: Math.round(it.dqty * 100) / 100, u: t(it.du) })}${it.daysLeft != null && it.qty > 0 ? t("，约够 {d} 天", { d: Math.max(0, Math.floor(it.daysLeft)) }) : ""}`,
         href: null, badge: { label: t(STATUS[it.status].label), cls: STATUS[it.status].cls },
         // 已在购物车里：按钮换成「已加入采购」标签（点开清单）；从清单删掉后自动变回「加入采购」
@@ -75,7 +75,7 @@ export function pantryAlertItems() {
   }
   // 临期单独一个来源（2026-12-19）：和补货分开数，今日页、注意事项各占一行（口径同 core/restock-need.js 的 expiringItems）
   for (const it of state.enriched.filter((x) => x.exp && x.qty > 0 && spaceOf(x.category) === "pantry").sort((a, b) => a.expDays - b.expDays)) {
-    items.push({ source: "expiry", severity: it.exp === "expired" ? 2 : 3, must: false, due: it.expiry_date, daysLeft: it.expDays, title: it.name,
+    items.push({ source: "expiry", key: `expiry|${it.id}|${it.expiry_date || ""}`, severity: it.exp === "expired" ? 2 : 3, must: false, due: it.expiry_date, daysLeft: it.expDays, title: it.name,
       detail: `${placeText(it) ? `${placeText(it)} ` : ""}${t("剩 {q} {u}", { q: Math.round(it.dqty * 100) / 100, u: t(it.du) })}`, href: null,
       badge: { label: it.exp === "expired" ? t("已过期") : it.expDays === 0 ? t("今天到期") : t("{d} 天后到期", { d: it.expDays }), cls: "b-exp" },
       actions: [{ type: "link", href: "#/pantry/meals", label: t("看看能做什么菜"), tone: "ghost" }] });

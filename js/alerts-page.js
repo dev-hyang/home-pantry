@@ -7,7 +7,8 @@ import { href } from "./core/router.js";
 import { esc } from "./core/util.js";
 import { joinList, t } from "./core/i18n.js";
 import { propertyActive } from "./core/lifecycle.js";
-import { SEVERITY_CLS, SEVERITY_LABEL, SOURCE_ICON, SOURCE_LABEL, alertCounts, alertRow, collectAlerts, liveProperties, multiProperty, propertyName, withProperty } from "./core/alerts.js";
+import { SEVERITY_CLS, SEVERITY_LABEL, SOURCE_ICON, SOURCE_LABEL, alertCounts, alertRow, collectAlerts, liveProperties, multiProperty, propertyName, snoozedAlerts, withProperty } from "./core/alerts.js";
+import { snoozeText } from "./core/alert-snooze.js";
 import { quickOk } from "./core/finance-access.js";
 import { allBillsHref } from "./bills/all-href.js";
 import { assetsDueCount } from "./house/assets.js";
@@ -109,7 +110,7 @@ export function viewAlerts() {
   const seg = `<div class="view-bar">${viewSwitch([["area", "按模块"], ["priority", "按优先级"]], view, { action: "today-view" })}</div>`;
   if (view === "area") {
     return `<nav class="crumb" aria-label="${t("当前位置")}"><a href="${href("today")}">‹ ${t("今日")}</a><span class="sep">/</span><b>${t("待办 | 注意事项")}</b></nav>
-      <section class="section today-head">${seg}</section>${byArea(myAlerts())}`;
+      <section class="section today-head">${seg}</section>${byArea(myAlerts())}${snoozedSection()}`;
   }
   const all = myAlerts(), counts = alertCounts(all);
   const canMine = Store.mode === "cloud" && collectAlerts().some((x) => x.assigned_person_id);
@@ -137,7 +138,15 @@ export function viewAlerts() {
     <nav class="crumb crumb-tools" aria-label="${t("当前位置")}"><a href="${href("today")}">‹ ${t("今日")}</a><span class="sep">/</span><b>${t("待办 | 注意事项")}</b>
       <label class="sort-dd"><span class="sr-only">${t("排序")}</span><select id="alertSort" aria-label="${t("排序")}">${sorts}</select></label></nav>
     <section class="section today-head">${seg}${pager}${tools}${clearFiltersBtn("alerts", !!src || !!pref.mine)}</section>
-    <div>${body}</div>`;
+    <div>${body}</div>${snoozedSection()}`;
+}
+/** 已延后 / 跳过的提醒（收起来，点开看；每条可以「恢复提醒」）。全家共用一份 */
+function snoozedSection() {
+  const list = snoozedAlerts(); if (!list.length) return "";
+  const row = (x) => `<li class="alert-row snz-row"><span class="ui-badge" data-soft>${esc(SOURCE_ICON[x.source] || "🔔")}</span><div class="grow"><span class="name">${esc(withProperty(x.property_id, x.title))}</span><small>${esc(snoozeText(x.snoozedUntil))}</small></div>
+    <div class="alert-acts"><button type="button" class="ui-btn" data-size="sm" data-tone="ghost" data-action="alert-unsnooze" data-key="${esc(x.key)}">${t("恢复提醒")}</button></div></li>`;
+  return `<section class="section"><details class="panel snz-box"><summary class="snz-sum">${t("已延后 {n} 件", { n: list.length })}<small class="muted">${t("到日子会自动回来；跳过的等下次到期")}</small></summary>
+    <ul class="restock-list alert-list">${list.map(row).join("")}</ul></details></section>`;
 }
 
 const section = (title, sub, items) => (items.length ? `<section class="section">

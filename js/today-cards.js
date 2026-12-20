@@ -7,7 +7,7 @@ import { state } from "./core/state.js";
 import { href } from "./core/router.js";
 import { esc, todayISO } from "./core/util.js";
 import { t } from "./core/i18n.js";
-import { collectAlerts, alertRow } from "./core/alerts.js";
+import { collectAlerts, alertRow, snoozedAlerts } from "./core/alerts.js";
 import { myPersonOf } from "./settings/family-lite.js";
 import { billInstances, rangeBounds, summarize } from "./bills/instances.js";
 import { allBillsHref } from "./bills/all-href.js";
@@ -53,7 +53,7 @@ export function todoCard(all, { loading = false } = {}) {
   const n = all.length, top = topAlerts(all), hot = all.some((x) => x.severity <= 1);
   const badge = n ? `<span class="tbadge ${hot ? "is-hot" : ""}" aria-label="${esc(t("{n} 件可以留意", { n }))}">${n > 99 ? "99+" : n}</span>` : "";
   const more = n > top.length ? t("全部 {n} 件", { n }) : t("全部待办和提醒");
-  const foot = `<p class="tcard-foot"><small class="muted">${loading ? esc(t("正在读房屋的提醒…")) : ""}</small><a class="tcard-more" href="${href("alerts")}">${esc(more)} ›</a></p>`;
+  const foot = `<p class="tcard-foot"><small class="muted">${loading ? esc(t("正在读房屋的提醒…")) : snoozedAlerts().length ? esc(t("另有 {n} 件已延后", { n: snoozedAlerts().length })) : ""}</small><a class="tcard-more" href="${href("alerts")}">${esc(more)} ›</a></p>`;
   if (!n) return card({ k: "todo", icon: "🗂️", title: t("今天要做"), headHref: href("alerts"),
     body: `<div class="tcard-ok"><span class="tok-ico" aria-hidden="true">✓</span><div><b>${t("都处理完了")}</b><small>${t("账单、储藏、保养和季节任务都不急。")}</small></div></div>${foot}` });
   return card({ k: "todo", icon: "🗂️", title: t("今天要做"), count: badge, headHref: href("alerts"), cls: "ttodo",

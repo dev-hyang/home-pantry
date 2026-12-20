@@ -47,6 +47,10 @@ export const cloudHouse = {
     await this.writeFin("property_deals", d.id || out.id, fin);
     return d.id || out.id;
   },
+  // 提醒「稍后提醒 / 跳过这一次」（迁移 135）：全家共用；key + 到哪天（空 = 跳过这一次）
+  async listAlertSnoozes() { return this.must(await this.sb.from("alert_snoozes").select("key, until").eq("household_id", this.hid)); },
+  async setAlertSnooze(key, until) { this.must(await this.sb.from("alert_snoozes").upsert({ household_id: this.hid, key, until }, { onConflict: "household_id,key" })); },
+  async clearAlertSnooze(key) { this.must(await this.sb.from("alert_snoozes").delete().eq("household_id", this.hid).eq("key", key)); },
   async listDealDone() { return this.must(await this.sb.from("deal_task_done").select("*").eq("household_id", this.hid)); },
   async setDealDone(deal_id, task_key, done, done_by_name, done_on) {
     if (done) {

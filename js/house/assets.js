@@ -21,7 +21,7 @@ export function assetAlertItems() {
   const live = new Set(activeProperties().map((p) => p.id));
   // 召回：停止使用 = 紧急·必须，待处理 = 尽快·必须，直到在设备页选了处理结果
   const out = assetAlerts(state.assetsEnriched.filter((a) => (isVehicle(a) ? V().inService(a) : live.has(a.property_id)))).map((a) => ({
-    source: "asset", severity: a.recallSt === "stop_use" ? 0 : a.recallSt ? 2 : a.followUp ? 2 : a.service === "overdue" ? 1 : 2, must: !!(a.recallSt || a.followUp), due: a.recallSt ? null : a.next,
+    source: "asset", key: `asset|${a.id}|${a.recallSt ? "recall" : a.followUp ? "followup" : `due:${a.next || ""}`}`, severity: a.recallSt === "stop_use" ? 0 : a.recallSt ? 2 : a.followUp ? 2 : a.service === "overdue" ? 1 : 2, must: !!(a.recallSt || a.followUp), due: a.recallSt ? null : a.next,
     daysLeft: a.recallSt ? (recallOf(a).found_on ? daysUntil(recallOf(a).found_on) : null) : a.followUp ? -(-daysUntil(a.followUp.done_on)) : a.service === "overdue" || a.service === "due" ? a.dueDays : a.wDays,
     asset_id: a.id, property_id: a.property_id, title: `${a.recallSt === "stop_use" ? "⛔" : a.t?.icon || "⚙️"} ${assetName(a)}`, detail: alertText(a), href: href("asset", a.id),
     badge: alertBadge(a), actions: [{ type: "link", ...alertAct(a) }], ask: assetAsk(a), dotRow: true, menu: assetMenu(a),
@@ -31,7 +31,7 @@ export function assetAlertItems() {
     const D = a.vDocs || {};
     const push = (key, label, d, within, sevLate, mustFlag) => {
       if (!d || d.days > within) return;
-      out.push({ source: "asset", severity: d.days < 0 ? sevLate : within <= 30 ? 2 : 3, must: mustFlag, due: d.date, daysLeft: d.days, asset_id: a.id, property_id: null,
+      out.push({ source: "asset", key: `asset|${a.id}|doc:${key}|${d.date}`, severity: d.days < 0 ? sevLate : within <= 30 ? 2 : 3, must: mustFlag, due: d.date, daysLeft: d.days, asset_id: a.id, property_id: null,
         title: `${a.t?.icon || "🚗"} ${assetName(a)} · ${label}`, detail: d.days < 0 ? t("已过期 {d} 天", { d: -d.days }) : d.days === 0 ? t("今天到期") : t("{d} 天后到期（{date}）", { d: d.days, date: fmtDate(d.date) }),
         href: href("asset", a.id), badge: { label: d.days < 0 ? t("已过期") : t("快到期"), cls: d.days < 0 ? "b-out" : "b-soon" }, actions: [{ type: "link", href: href("asset", a.id), label: t("更新") }], dotRow: true, menu: [{ label: t("详情"), href: href("asset", a.id) }] });
     };

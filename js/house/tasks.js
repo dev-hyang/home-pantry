@@ -67,7 +67,7 @@ export function seasonAlertItems() {
     return monthTasks(y, m, profile, p.id).filter((x) => !x.done).map((x) => {
       const late = x.task.once && x.task.rec.due_on < today;
       return {
-        source: "season", severity: late ? 1 : 3, must: false, due: x.task.once ? x.task.rec.due_on : null, daysLeft: null, property_id: p.id,
+        source: "season", key: `season|${p.id}|${x.task.custom ? x.task.rec?.id : x.task.key}|${x.task.once ? x.task.rec.due_on : `${y}-${m}`}`, severity: late ? 1 : 3, must: false, due: x.task.once ? x.task.rec.due_on : null, daysLeft: null, property_id: p.id,
         title: x.task.custom ? x.task.name : t(x.task.name), detail: x.task.once ? onceDue(x.task) : x.task.note ? t(x.task.note) : t("{month}季节任务", { month: monthName(m) }), href: href("house", "tasks"),
         actions: [{ type: "check", attrs: taskAttrs(x, y, m) }], ask: seasonAsk(x.task, p.id, m),
       };

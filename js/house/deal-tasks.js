@@ -160,12 +160,12 @@ export function dealAlertItems() {
   // 没有日期的交割后事项（比如等退款）不会「到期」，每笔交易汇总成一条，直到做完或跳过
   const summary = followups().filter((x) => x.open.some((o) => o.due == null)).map(({ deal, open }) => {
     const undated = open.filter((o) => o.due == null);
-    return { source: "deal", severity: 3, must: undated.some((o) => o.priority === "must"), due: null, daysLeft: null, property_id: deal.property_id,
+    return { source: "deal", key: `deal|${deal.id}|undated`, severity: 3, must: undated.some((o) => o.priority === "must"), due: null, daysLeft: null, property_id: deal.property_id,
       title: `${vehPrefix(deal)}${t("{kind}交割后还有 {n} 项待办", { kind: t(D().KINDS[deal.kind]), n: undated.length })}`,
       detail: undated.slice(0, 3).map((o) => t(o.name)).join("、"), href: dealHref(deal, "list"), actions: [] };
   });
   return [...summary, ...dealAlerts().map((x) => ({
-    source: "deal", severity: x.daysLeft < 0 ? (x.priority === "must" ? 0 : 1) : x.daysLeft === 0 ? 1 : 2, must: x.priority === "must",
+    source: "deal", key: `deal|${x.deal.id}|${x.key}|${x.due || ""}`, severity: x.daysLeft < 0 ? (x.priority === "must" ? 0 : 1) : x.daysLeft === 0 ? 1 : 2, must: x.priority === "must",
     due: x.due, daysLeft: x.daysLeft, property_id: x.deal.property_id, title: `${vehPrefix(x.deal)}${t(x.name)}`, detail: `${x.due ? `${fmtDate(x.due)} · ` : ""}${dueText(x)}${x.note ? ` · ${t(x.note)}` : ""}`,
     href: dealHref(x.deal), actions: [{ type: "check", attrs: { "data-deal-task": x.key, "data-deal": x.deal.id } }],
   }))];

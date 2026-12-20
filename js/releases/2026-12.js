@@ -2,6 +2,10 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在当月文件最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-20.2", title: { zh: "提醒可以「稍后提醒」或「跳过这一次」", en: "Reminders can be snoozed or skipped this time" }, items: [
+    { k: "new", zh: "今日页和注意事项里每条提醒的 ⋮ →「稍后提醒…」：明天、一周后、一个月后、三个月后再提醒；有到期日的（账单、保养、季节任务…）还能「跳过这一次」，下次到期再提醒。", en: "Each reminder's ⋮ menu now has Remind me later…: tomorrow, in a week, a month or 3 months; reminders with a due date (bills, maintenance, seasonal tasks…) can also be skipped this time and come back next time they're due." },
+    { k: "new", zh: "全家共用：一个人延后了，家里其他人也不再看到；注意事项页底部「已延后」里可以随时恢复。", en: "Shared with the family: once someone snoozes a reminder, everyone stops seeing it; restore it any time under Snoozed at the bottom of the alerts page." },
+  ] },
   { v: "2026-12-20.1", title: { zh: "登录提醒点进去就能处理；账单卡的 ⋮ 回到右上角", en: "Sign-in alerts open where you can act; bill card menu back in the corner" }, items: [
     { k: "fix", zh: "可疑登录的提醒以前点进去是家人列表，找不到要处理的那条；现在直接到那位家人的「登录记录」，待确认的排在最上面（不管多久以前）。", en: "Suspicious sign-in alerts used to open the family list; they now open that person's sign-in records with the ones to confirm at the top, however old." },
     { k: "new", zh: "可疑登录不止一条时，注意事项页和登录记录里都有「全部是家人」，一次确认完。", en: "When there are several suspicious sign-ins, the alerts page and sign-in records offer All are family to confirm them in one go." },

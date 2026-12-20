@@ -14,12 +14,30 @@ import { t } from "../../core/i18n.js";
 import { aiSettings } from "../../core/ai-common.js";
 import { saveAiForm } from "../../settings/settings-menu.js";
 import { hydrateModelSelect } from "../lazy-modules.js";
+import { SNOOZE_DAYS, snoozeAlert, unsnoozeAlert } from "../../core/alert-snooze.js";
+import { showSheet } from "../../core/long-press.js";
+
+/** 「稍后提醒…」的选择面板：明天 / 一周 / 一个月 / 三个月；有到期日的（账单、保养、季节任务…）再加「跳过这一次」 */
+function snoozeSheet({ key, title, skip }) {
+  document.querySelectorAll("details.act-more[open]").forEach((d) => { d.open = false; });
+  const items = SNOOZE_DAYS.map(([n, label]) => ({ label: t(label), action: "alert-snooze-do", data: { key, days: n } }));
+  if (skip) items.push({ label: t("跳过这一次（下次到期再提醒）"), action: "alert-snooze-do", data: { key, days: "" } });
+  showSheet(title || t("稍后提醒"), items);
+}
 
 /** 点击动作（今日页、咩咩咩、快捷操作、提醒页翻页、重新加载）：这一组处理的 data-action */
-export const TODAY_ACTIONS = new Set(["wx-enable","today-view","today-pref","today-source","quick-edit","quick-open","quick-swap","quick-swap-do","quick-add","quick-del","quick-reset","quick-run","alerts-prev","alerts-next","nav-back","ai-ask","ai-copy","ai-again","ai-add-missing","ai-topic","ai-copy-general","ai-copy-answer","ai-notice-dismiss","ai-models-refresh","ai-marks-clear","ai-usage-reset","ai-clear-adv","ai-test","ask-toggle","ask-run","ask-copy","ask-copy-answer","reload","reload-page"]);
+export const TODAY_ACTIONS = new Set(["alert-snooze","alert-snooze-do","alert-unsnooze","wx-enable","today-view","today-pref","today-source","quick-edit","quick-open","quick-swap","quick-swap-do","quick-add","quick-del","quick-reset","quick-run","alerts-prev","alerts-next","nav-back","ai-ask","ai-copy","ai-again","ai-add-missing","ai-topic","ai-copy-general","ai-copy-answer","ai-notice-dismiss","ai-models-refresh","ai-marks-clear","ai-usage-reset","ai-clear-adv","ai-test","ask-toggle","ask-run","ask-copy","ask-copy-answer","reload","reload-page"]);
 /** 点击动作（今日页、咩咩咩、快捷操作、提醒页翻页、重新加载）：按 data-action 分支；el 是被点的元素，id 是它的 data-id，e 是点击事件 */
 export async function clickToday(action, el, id, e) {
   switch (action) {
+      case "alert-snooze": return snoozeSheet(el.dataset);   // 提醒的 ⋮ →「稍后提醒…」：弹出选择面板
+      case "alert-snooze-do": {
+        el.closest("details")?.removeAttribute("open");
+        try { const until = await snoozeAlert(el.dataset.key, el.dataset.days ? Number(el.dataset.days) : null); toast(until ? t("{d} 再提醒；在注意事项页底部可以恢复", { d: until }) : t("这一次已跳过，下次到期再提醒；在注意事项页底部可以恢复")); }
+        catch (err) { toast(t("没保存上：{msg}", { msg: err.message })); }
+        return render();
+      }
+      case "alert-unsnooze": try { await unsnoozeAlert(el.dataset.key); toast(t("已恢复提醒")); } catch (err) { toast(t("没保存上：{msg}", { msg: err.message })); } return render();
       case "wx-enable": { el.disabled = true; const ok = await enableWeather(() => render()); if (!ok) { el.disabled = false; toast(t("没拿到位置：浏览器里允许定位后再点一次")); } return; }   // 今日日期旁的天气（js/core/weather.js）
       case "today-view": setTodayPref({ view: el.dataset.v }); return render();   // 待办 | 注意事项：按模块 / 按优先级
       case "today-pref": {

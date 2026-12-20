@@ -9,6 +9,7 @@ import { esc } from "./util.js";
 import { t } from "./i18n.js";
 import { moreMenu } from "./more-menu.js";
 import { FINANCE_ALERT_SOURCES, financeOk } from "./finance-access.js";
+import { snoozeMenuItem, splitSnoozed } from "./alert-snooze.js";
 
 export const SEVERITY_LABEL = ["紧急", "今天", "尽快", "留意"];
 export const SEVERITY_CLS = ["b-out", "b-low", "b-soon", "b-ok"];
@@ -18,7 +19,10 @@ export const SOURCE_ICON = { tax: "🧾", bill: "🧾", deal: "📝", asset: "�
 const providers = [];
 export const registerAlerts = (fn) => { providers.push(fn); };
 
-/** 汇总全部提醒：严重度 → 必须项 → 到期早的在前 */
+let snoozed = [];
+/** 上一次 collectAlerts 时被「稍后提醒 / 跳过这一次」藏起来的（注意事项页底部列出来，可以恢复） */
+export const snoozedAlerts = () => snoozed;
+/** 汇总全部提醒：严重度 → 必须项 → 到期早的在前；延后 / 跳过的不在里面（见 alert-snooze.js） */
 export function collectAlerts() {
   const out = [];
   for (const p of providers) {
@@ -28,7 +32,9 @@ export function collectAlerts() {
   // 带房产的房屋类提醒：链接加上 ?prop=，点进去先切到那套房产
   const withProp = (h, pid) => (h && pid && h.startsWith("#/house") && !h.includes("?") ? `${h}?prop=${pid}` : h);
   for (const it of out) if (it.property_id) { it.href = withProp(it.href, it.property_id); for (const a of it.actions || []) if (a.type === "link") a.href = withProp(a.href, it.property_id); }
-  return out.sort((a, b) => a.severity - b.severity || (b.must ? 1 : 0) - (a.must ? 1 : 0) || (a.daysLeft ?? 999) - (b.daysLeft ?? 999));
+  out.sort((a, b) => a.severity - b.severity || (b.must ? 1 : 0) - (a.must ? 1 : 0) || (a.daysLeft ?? 999) - (b.daysLeft ?? 999));
+  const [shown, hidden] = splitSnoozed(out); snoozed = hidden;
+  return shown;
 }
 
 /** 没归档的房产（含已卖出 / 退租）：给名称前缀、历史页面消除歧义用；“在用”的判断见 lifecycle.js */
@@ -60,7 +66,7 @@ export function dotRow({ cls = "b-soon", nameHtml, badge = null, detail = "", pr
   const panel = ask ? askPanel(ask) : "";
   const btn = (x, i) => (x.href ? `<a class="ui-btn" data-size="sm" data-tone="${i ? "ghost" : ""}" href="${esc(x.href)}">${esc(x.label)}</a>`
     : `<button type="button" class="ui-btn" data-size="sm" data-tone="ghost" data-action="${esc(x.action)}"${Object.entries(x.data || {}).map(([k, v]) => ` data-${k}="${esc(v)}"`).join("")}>${esc(x.label)}</button>`);
-  const ctl = acts.length > 2 ? moreMenu(acts.map((x, i) => (i ? x : { ...x, first: true })), { vertical: true }) : [primary, ...menu].filter(Boolean).map(btn).join("") + (ask ? askButton(ask) : "");
+  const ctl = acts.length > 2 || acts.some((x) => x.menuOnly) ? moreMenu(acts.map((x, i) => (i ? x : { ...x, first: true })), { vertical: true }) : [primary, ...menu].filter(Boolean).map(btn).join("") + (ask ? askButton(ask) : "");
   return `<li class="alert-row dot-row ${extraCls}"><span class="row-dot ${cls}" aria-hidden="true"></span>
     <div class="grow">${tagHtml}<div class="dr-title">${nameHtml}${badge ? `<span class="ui-badge ${badge.cls}">${esc(badge.label)}</span>` : ""}</div>${detail ? `<small>${esc(detail)}</small>` : ""}</div>
     <div class="alert-acts">${ctl}</div>${panel}</li>`;
@@ -72,7 +78,7 @@ export function alertRow(it) {
     const a0 = (it.actions || [])[0];
     return dotRow({ cls: it.badge?.cls || SEVERITY_CLS[it.severity], tagHtml: `${propertyTag(it.property_id)}${it.must ? `<span class="ui-badge b-out" style="margin-right:4px">${t("必须")}</span>` : ""}`,
       nameHtml: it.href ? `<a class="link-name" href="${esc(it.href)}">${esc(it.title)}</a>` : `<span class="name">${esc(it.title)}</span>`, badge: it.badge, detail: it.detail,
-      primary: a0 ? { href: a0.href, label: a0.label } : null, menu: it.menu || [], ask: it.ask });
+      primary: a0 ? { href: a0.href, label: a0.label } : null, menu: [...(it.menu || []), { ...snoozeMenuItem(it), menuOnly: true }], ask: it.ask });
   }
   const check = (it.actions || []).find((a) => a.type === "check");
   const lead = check
@@ -86,8 +92,10 @@ export function alertRow(it) {
     ? `<a class="${menu ? "act-item" : `ui-btn`}" data-size="sm" data-tone="${menu ? "" : a.tone || ""}" href="${esc(a.href)}" ${a.external ? 'target="_blank" rel="noopener noreferrer"' : ""}>${esc(a.label)}</a>`
     : a.type === "tag" ? (a.href ? `<a class="${menu ? "act-item" : `ui-badge ${a.cls || "b-ok"} act-tag`}" href="${esc(a.href)}">✓ ${esc(a.label)}</a>` : `<span class="${menu ? "act-item" : `ui-badge ${a.cls || "b-ok"} act-tag`}">✓ ${esc(a.label)}</span>`)
     : `<button type="button" class="${menu ? "act-item" : `ui-btn`}" data-size="sm" data-tone="${menu ? "" : a.tone || ""}" data-action="${esc(a.action)}" data-id="${esc(a.id || "")}">${esc(a.label)}</button>`;
-  const rest = list.filter((_, k) => k !== pi);
-  const acts = list.length ? `<div class="alert-acts">${one(list[pi], false)}${rest.length ? `<details class="act-more"><summary class="ui-btn" data-size="sm" data-tone="ghost" aria-label="${esc(t("更多操作"))}" title="${esc(t("更多操作"))}"><span class="dots3" aria-hidden="true"></span></summary><div class="act-menu">${rest.map((a) => one(a, true)).join("")}</div></details>` : ""}</div>` : "";
+  const rest = list.filter((_, k) => k !== pi), sz = snoozeMenuItem(it);
+  // 「稍后提醒…」一直收在 ⋮ 里（不占主按钮）；只有勾选框的提醒（季节任务、交易事项）也有一个 ⋮
+  const szBtn = `<button type="button" class="act-item" data-action="${sz.action}"${Object.entries(sz.data).map(([k, v]) => ` data-${k}="${esc(v)}"`).join("")}>${esc(sz.label)}</button>`;
+  const acts = `<div class="alert-acts">${list.length ? one(list[pi], false) : ""}<details class="act-more"><summary class="ui-btn" data-size="sm" data-tone="ghost" aria-label="${esc(t("更多操作"))}" title="${esc(t("更多操作"))}"><span class="dots3" aria-hidden="true"></span></summary><div class="act-menu">${rest.map((a) => one(a, true)).join("")}${szBtn}</div></details></div>`;
   return `<li class="alert-row sev-${it.severity}">${lead}<div class="grow">${propertyTag(it.property_id)}${it.must ? `<span class="ui-badge b-out" style="margin-right:4px">${t("必须")}</span>` : ""}${title}<small>${esc(it.detail || "")}</small></div>${acts}${it.ask ? askButton(it.ask) : ""}${it.ask ? askPanel(it.ask) : ""}</li>`;
 }
 

@@ -44,6 +44,9 @@ function openSheet(row, items) {
   document.addEventListener("keydown", onKey);
 }
 
+/** 不靠长按、直接弹同一个底部面板（例如提醒的「稍后提醒…」）：title 是面板标题，items 同 lpAttr 的项 */
+export const showSheet = (title, items) => openSheet({ dataset: { lpTitle: title } }, items);
+
 function fire() {
   const { row } = st; st = null;
   let items = null; try { items = JSON.parse(row.dataset.lp || "null"); } catch { /* 空属性：用行里的 ⋯ */ }

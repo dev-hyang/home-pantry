@@ -29,7 +29,7 @@ export const state = {
   tasksOnlyUndone: false,                                                          // 季节任务：只看未完成
   editProperty: null,                          // 设置页：正在编辑的房产 id（"new" = 新建）
   deleteProperty: null,                        // 设置页：正在确认彻底删除的已归档房产 id
-  deals: [], dealDone: [],                     // 房产交易（买入 / 卖出 / 退租）与清单完成记录
+  deals: [], dealDone: [], alertSnoozes: [],                     // 房产交易（买入 / 卖出 / 退租）与清单完成记录
   assess: [], assessItems: [],   // 周期性账单的特别摊派 + 付款计划（迁移 080）
   plans: [], planCands: [], planOffers: [], planEdit: null,   // 买卖计划（迁移 078）
   dealClosing: { heads: [], items: [], off: false, loaded: false, loading: false },   // 交易的 Closing statement 明细（迁移 122；打开那一页才读）

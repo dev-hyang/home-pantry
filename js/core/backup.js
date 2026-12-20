@@ -32,7 +32,9 @@ export const TABLES = ["properties", "house_profiles", "custom_categories", "cus
   // 迁移 067：常去的商店 → 特价（特价引用商店）
   "shops", "shop_deals", "shop_deal_runs",
   // 迁移 078：买卖计划 → 候选 → 出价（子表引用父表，写入顺序不能反）
-  "deal_plans", "plan_candidates", "plan_offers"];
+  "deal_plans", "plan_candidates", "plan_offers",
+  // 迁移 135：提醒的「稍后提醒 / 跳过这一次」
+  "alert_snoozes"];
 const PAGE = 1000;   // PostgREST 单次最多 1000 行，大表分页读
 
 /* ───────────── 设置（存本机：文件夹本来就是这台电脑的） ───────────── */
@@ -59,7 +61,7 @@ const stamp = () => { const d = new Date(), p = (n) => String(n).padStart(2, "0"
 export const fileName = () => `${APP}-${stamp()}.json`;
 export const FILE_RE = /^home-pantry-(\d{4}-\d{2}-\d{2})-\d{4}\.json$/;   // 清理旧备份时只认我们自己起的名字
 /** 分页必须有确定的排序，否则 Postgres 每页的顺序可能不同，跨页会漏行 / 重复；这几张表没有 id 列（每套房产 / 每人一行，不会超过一页） */
-const NO_ID = new Set(["house_profiles", "member_incomes", "household_budgets", "income_access", "property_financials", "deal_financials", "asset_financials", "deal_closings"]);
+const NO_ID = new Set(["house_profiles", "member_incomes", "household_budgets", "income_access", "property_financials", "deal_financials", "asset_financials", "deal_closings", "alert_snoozes"]);
 async function readAll(sb, table) {
   const out = [];
   for (let from = 0; ; from += PAGE) {
