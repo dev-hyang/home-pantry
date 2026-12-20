@@ -2,7 +2,7 @@
 import { $, armed, confirmDelete, num, toast } from "../../core/util.js";
 import * as Backup from "../../core/backup.js";
 import { CloudStore, DemoStore, Store } from "../../core/store.js";
-import { ackLoginDo, loginsMore } from "../../settings/logins.js";
+import { ackAllLoginsDo, ackLoginDo, loginsMore } from "../../settings/logins.js";
 import { afterLogin, waitTimer } from "../auth/household.js";
 import { changeLang } from "../page-events.js";
 import { doBackup, doRestore } from "../actions/backup.js";
@@ -20,11 +20,12 @@ import { refreshBackupUi } from "../../settings/backup-ui.js";
 import { deviceLinkDo, deviceLinkNew, removePerson } from "../lazy-modules.js";
 
 /** 点击动作（家庭与设置：成员、家人名册、邀请、加入、登录、备份）：这一组处理的 data-action */
-export const FAMILY_ACTIONS = new Set(["login-ack","logins-more","person-del-page","person-remove","person-new-cancel","device-link","device-link-new","discard","person-add-do","person-add-cancel","person-use","person-merge-open","person-merge-cancel","person-merge","copy-invite","fin-request","fin-cancel","fin-off","fin-yes","fin-no","notif","export","backup-now","backup-continue","backup-download","backup-pick-folder","backup-forget-folder","backup-pick-sql","backup-forget-sql","backup-grant","backup-relist","backup-src","backup-dl","backup-use","backup-rm","backup-gd-on","backup-gd-pick","backup-gd-clear","backup-gd-off","backup-dbx-on","backup-dbx-off","backup-restore-cancel","backup-restore-confirm","reset-demo","logout","login-mode","otp-back","lang","member-role","member-finance","member-remove","rotate-invite","close-invite","member-approve","member-reject","join-recheck","join-cancel"]);
+export const FAMILY_ACTIONS = new Set(["login-ack","login-ack-all","logins-more","person-del-page","person-remove","person-new-cancel","device-link","device-link-new","discard","person-add-do","person-add-cancel","person-use","person-merge-open","person-merge-cancel","person-merge","copy-invite","fin-request","fin-cancel","fin-off","fin-yes","fin-no","notif","export","backup-now","backup-continue","backup-download","backup-pick-folder","backup-forget-folder","backup-pick-sql","backup-forget-sql","backup-grant","backup-relist","backup-src","backup-dl","backup-use","backup-rm","backup-gd-on","backup-gd-pick","backup-gd-clear","backup-gd-off","backup-dbx-on","backup-dbx-off","backup-restore-cancel","backup-restore-confirm","reset-demo","logout","login-mode","otp-back","lang","member-role","member-finance","member-remove","rotate-invite","close-invite","member-approve","member-reject","join-recheck","join-cancel"]);
 /** 点击动作（家庭与设置：成员、家人名册、邀请、加入、登录、备份）：按 data-action 分支；el 是被点的元素，id 是它的 data-id，e 是点击事件 */
 export async function clickFamily(action, el, id, e) {
   switch (action) {
       case "login-ack": await ackLoginDo(id); return render(true);   // 登录记录：是我们家人
+      case "login-ack-all": await ackAllLoginsDo(); return render(true);   // 可疑登录全部确认是家人
       case "logins-more": await loginsMore(); return;   // 登录记录：再往前 6 天
       case "person-del-page": {   // 家庭成员详情页的「删除」：名下没有设备时才有这个按钮
         if (!confirmDelete(t("删除这位家庭成员？相关账单里的名字会保留，但不再关联到这个人。"))) return;

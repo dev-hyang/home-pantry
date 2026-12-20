@@ -2,6 +2,11 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在当月文件最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-20.1", title: { zh: "登录提醒点进去就能处理；账单卡的 ⋮ 回到右上角", en: "Sign-in alerts open where you can act; bill card menu back in the corner" }, items: [
+    { k: "fix", zh: "可疑登录的提醒以前点进去是家人列表，找不到要处理的那条；现在直接到那位家人的「登录记录」，待确认的排在最上面（不管多久以前）。", en: "Suspicious sign-in alerts used to open the family list; they now open that person's sign-in records with the ones to confirm at the top, however old." },
+    { k: "new", zh: "可疑登录不止一条时，注意事项页和登录记录里都有「全部是家人」，一次确认完。", en: "When there are several suspicious sign-ins, the alerts page and sign-in records offer All are family to confirm them in one go." },
+    { k: "fix", zh: "周期性账单卡片的 ⋮ 固定在卡片右上角，不再跟着标题落在中间。", en: "The ⋮ menu on recurring bill cards now sits in the top-right corner instead of floating beside the title." },
+  ] },
   { v: "2026-12-19.7", title: { zh: "储藏概览多了「商店洞察」", en: "Pantry overview now has store insights" }, items: [
     { k: "new", zh: "最常去哪家店、在哪家花得最多（本月 / 本季 / 今年，默认今年），以及各店排行。", en: "Which store you visit most and where you spend most (this month, quarter or year; this year by default), plus a store ranking." },
     { k: "new", zh: "「哪家便宜」：同样的东西在两家以上买过时，哪家单价最低、便宜多少。", en: "Where it's cheaper: for things bought at two or more stores, which one has the lowest unit price and by how much." },

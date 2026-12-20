@@ -11,6 +11,7 @@ import { moreMenu } from "../core/more-menu.js";
 import { t } from "../core/i18n.js";
 import { DEVICE_ICON, deviceInfo } from "../core/device-info.js";
 import { amOwner, famMembers, familyHref, meId } from "./members.js";
+import { myPersonOf, personHref } from "./family-lite.js";
 
 const cloud = () => Store.mode === "cloud";
 export const LOGIN_STEP = 6, FETCH_DAYS = 60;
@@ -43,6 +44,18 @@ export async function loadLogins() {
 }
 export const ensureLogins = () => { if (cloud() && !L.loaded && !L.busy) loadLogins(); };
 export const loginsMore = () => { const y = window.scrollY; L.days = Math.min(FETCH_DAYS, L.days + LOGIN_STEP); window.dispatchEvent(new HashChangeEvent("hashchange")); requestAnimationFrame(() => window.scrollTo(0, y)); setTimeout(() => window.scrollTo(0, y), 60); };   // 留在原来的位置，不回到页面顶端
+/** 一次确认全部待确认的可疑登录（注意事项页、登录记录上的「全部是家人」） */
+export async function ackAllLoginsDo() {
+  const ids = L.bad.filter((e) => amOwner() || e.user_id === meId()).map((e) => e.id); let ok = 0;
+  for (const id of ids) { try { await CloudStore.ackLogin(id); ok++; } catch (e) { console.warn("[login ack]", e.message); } }
+  toast(ok === ids.length ? t("已确认 {n} 条", { n: ok }) : t("确认了 {n} 条，{m} 条失败", { n: ok, m: ids.length - ok }));
+  await loadLoginAlerts(); L.loaded = false; L.busy = false; ensureLogins();
+}
+/** 可疑登录提醒点进去的地方：那台设备所属家庭成员的「登录记录」；设备还没关联成员 → 自己的页面、看全家 */
+export function loginAlertHref(userId) {
+  const pid = personOfDevice(userId), mine = myPersonOf(), target = pid || mine;
+  return target ? `${personHref(target)}&at=logs${pid ? "" : "&all=1"}` : familyHref();
+}
 export async function ackLoginDo(id) {
   try { await CloudStore.ackLogin(id); toast(t("已确认")); } catch (e) { toast(t("操作失败：{msg}", { msg: e.message })); }
   await loadLoginAlerts(); L.loaded = false; L.busy = false; ensureLogins();
@@ -73,10 +86,9 @@ export function loginRowHtml(e, personNameOf, canRemove = () => false) {
 /** 提醒总线：每条可疑登录一条提醒；新设备更紧急 */
 export function loginAlertItems() {
   if (!cloud()) return [];
-  const link = familyHref();
   return L.bad.filter((e) => amOwner() || e.user_id === meId()).map((e) => {
-    const isNewDev = e.new_device, name = e.user_id === meId() ? t("你") : deviceName(e.user_id);
-    return { source: "security", severity: isNewDev ? 1 : 2, must: isNewDev, due: String(e.at).slice(0, 10),
+    const link = loginAlertHref(e.user_id), isNewDev = e.new_device, name = e.user_id === meId() ? t("你") : deviceName(e.user_id);
+    return { source: "security", key: `security|${e.id}`, severity: isNewDev ? 1 : 2, must: isNewDev, due: String(e.at).slice(0, 10),
       title: `🔐 ${isNewDev ? t("{n} 用一台没见过的设备登录", { n: name }) : t("{n} 从一个新的网络登录", { n: name })}`,
       detail: `${fmtDateTime(e.at)} · ${deviceText(e.device)} · ${e.browser || ""}${e.location ? ` · ${e.location}` : ""}${e.ip ? ` · IP ${e.ip}` : ""}。${t("如果不是你们家人，可能账号被盗了：家主请马上重新生成邀请码、把这台设备移出家庭，并检查登录用的邮箱 / 手机。")}`,
       href: link, actions: [{ type: "button", action: "login-ack", id: e.id, label: t("是我们家人"), tone: "primary" }, { type: "link", href: link, label: t("去处理") }] };

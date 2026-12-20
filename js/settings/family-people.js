@@ -118,10 +118,18 @@ function devicesBody(p) {
 }
 function logsBody(p) {
   ensureLogins();
-  const devs = devicesOf(p.id).map((d) => d.user_id), all = amOwner() && F.scopeAll, rows = loginWindow(all ? null : devs), more = loginHasMore(all ? null : devs);
+  // 从可疑登录提醒点进来（&all=1）：先看全家；只在这次进来时设一次，之后按钮照常切换
+  const q = new URLSearchParams(location.hash.split("?")[1] || "");
+  if (q.get("all") === "1" && F.allFrom !== location.hash) { F.allFrom = location.hash; F.scopeAll = true; }
+  const devs = devicesOf(p.id).map((d) => d.user_id), all = amOwner() && F.scopeAll, more = loginHasMore(all ? null : devs);
+  // 待确认的可疑登录放最上面，不管多久以前（下面的记录只列最近几天，旧的可疑登录会看不到）；同一条不在下面重复
+  const pend = L.bad.filter((e) => (amOwner() || e.user_id === meId()) && (all || devs.includes(e.user_id))), pendIds = new Set(pend.map((e) => e.id));
+  const rows = loginWindow(all ? null : devs).filter((e) => !pendIds.has(e.id));
+  const pendHtml = pend.length ? `<h4 class="fam-sub">${t("待确认（{n} 条）", { n: pend.length })}</h4><ul class="restock-list login-list">${pend.map((e) => loginRowHtml(e, personNameOf, canRemoveDevice)).join("")}</ul>
+    ${pend.length > 1 ? `<div class="ui-acts"><button type="button" class="ui-btn" data-size="sm" data-action="login-ack-all">${t("全部是家人（{n} 条）", { n: pend.length })}</button></div>` : ""}<h4 class="fam-sub">${t("最近的登录")}</h4>` : "";
   const scope = amOwner() ? `<div class="chips fam-scope" role="group" aria-label="${esc(t("范围"))}"><button type="button" class="chip" aria-pressed="${!all}" data-action="logs-scope" data-all="0">${t("只看 {n}", { n: esc(p.name) })}</button><button type="button" class="chip" aria-pressed="${all}" data-action="logs-scope" data-all="1">${t("全家")}</button></div>` : "";
   return `${scope}<p class="muted mem-note" style="margin-top:0">${t("最近 {d} 天；出现没见过的设备或网络会标“可疑”，并在“注意事项”里提醒。", { d: L.days })}</p>
-    ${!L.loaded ? `<p class="muted" role="status">${t("加载中…")}</p>` : rows.length ? `<ul class="restock-list login-list">${rows.map((e) => loginRowHtml(e, personNameOf, canRemoveDevice)).join("")}</ul>` : `<div class="empty"><strong>${t("这段时间没有登录记录")}</strong></div>`}
+    ${pendHtml}${!L.loaded ? `<p class="muted" role="status">${t("加载中…")}</p>` : rows.length ? `<ul class="restock-list login-list">${rows.map((e) => loginRowHtml(e, personNameOf, canRemoveDevice)).join("")}</ul>` : `<div class="empty"><strong>${t("这段时间没有登录记录")}</strong></div>`}
     ${more ? `<div class="ui-acts"><button type="button" class="ui-btn" data-size="sm" data-tone="ghost" data-action="logins-more">${t("加载更多（再往前 6 天）")}</button></div>` : ""}
     ${amOwner() && L.bad.length ? `<details class="login-help" open><summary>${t("不是我们家人登录的？怎么办")}</summary><ol class="muted"><li>${t("在可疑记录右边的 ⋯ 里选“移出设备”，或到上面“登录设备”里点“移除”")}</li><li>${t("回到家庭与成员页，点“重新生成”换一个邀请码，旧邀请码立刻作废")}</li><li>${t("检查登录用的邮箱 / 手机号有没有被别人动过，必要时改密码或开启两步验证")}</li></ol></details>` : ""}`;
 }

@@ -5293,4 +5293,10 @@ export const EN = {
   "最近 {p}，之前平均 {a}": "Latest {p}, earlier average {a}",
   "商店洞察": "Store insights",
   "这段时间还没有记了商店的购买": "No purchases with a store in this period",
+  "已确认 {n} 条": "Confirmed {n}",
+  "确认了 {n} 条，{m} 条失败": "Confirmed {n}, {m} failed",
+  "全部是家人（{n} 条）": "All are family ({n})",
+  "登录提醒全部是家人（{n} 条）": "All sign-in alerts are family ({n})",
+  "待确认（{n} 条）": "To confirm ({n})",
+  "最近的登录": "Recent sign-ins",
 };

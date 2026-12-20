@@ -21,6 +21,8 @@ export function focusEntry(route) {
   else if (route.section === "shops" && route.sub === "shop" && route.q?.get("edit") === "1") $("#shopEditForm")?.elements[SHOP_SEC_FIELD[route.q.get("sec")] || "name"]?.focus({ preventScroll: true });
   // 今日页 / 注意事项点「要补货」「临期」进储藏概览：滚到那一块（?at=restock | exp）
   if (route.section === "pantry" && (route.sub || "overview") === "overview" && route.q?.get("at")) $(`#h-${route.q.get("at")}`)?.closest("section")?.scrollIntoView({ block: "start" });
+  // 可疑登录提醒点进家庭成员页（&at=logs）：滚到「登录记录」
+  if (route.section === "me" && route.q?.get("at")) $(`[data-fam-sec="${route.q.get("at")}"]`)?.scrollIntoView({ block: "start" });
   if (route.section === "item") $("#itemForm")?.elements.name?.focus({ preventScroll: true });
   if (route.section === "asset") {
     const mf = $("#maintForm[data-focus]");

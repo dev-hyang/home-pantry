@@ -5319,3 +5319,7 @@ body:has(.ui-seq[data-variant="bar"]) .to-top { display: none; }
 .si-panel .restock-list li { gap: 10px; padding: 8px 0; }
 .si-panel .restock-list .grow { min-width: 0; }
 .si-panel .restock-list small { display: block; color: var(--muted); overflow-wrap: anywhere; }
+/* 2026-12-20 账单卡的 ⋮ 固定在卡片右上角（以前跟着标题行，上面有「全家共用」一行时就落在中间） */
+.bill-head { position: relative; }
+.bill-head > .bh-top > .act-more { position: absolute; top: 10px; right: 10px; }
+.bill-head:has(> .bh-top > .act-more) > :is(:first-child, .bh-top) { padding-right: 40px; }

@@ -126,9 +126,11 @@ export function viewAlerts() {
   // 来源筛选：下拉列表（全部 / 各来源 + 数量），换来源不用左右翻页
   const pager = tabs.length > 1 ? `<label class="src-dd"><span class="sr-only">${t("提醒来源")}</span><select id="alertSource" aria-label="${t("提醒来源")}">${tabs.map((k) => `<option value="${k}" ${k === tabs[idx] ? "selected" : ""}>${tabName(k)} (${tabCount(k)})</option>`).join("")}</select></label>` : "";
   const restockHere = src === "pantry" && all.some((x) => x.source === "pantry" && x.actions?.some((a) => a.action === "shop-add-item"));   // 只有选了「储藏」才显示；其他来源（账单、房屋…）和「全部」都不显示
-  const tools = canMine || restockHere ? `<div class="chips today-chips">
+  const loginsHere = (!src || src === "security") && all.filter((x) => x.source === "security").length > 1;   // 可疑登录不止一条：一次全部确认
+  const tools = canMine || restockHere || loginsHere ? `<div class="chips today-chips">
         ${canMine ? toggle("mine", t("只看我负责的"), !!pref.mine) : ""}
         ${restockHere ? `<button type="button" class="chip" data-action="shop-add-alerts" data-space="pantry">${t("补货全部加入购物车")}</button>` : ""}
+        ${loginsHere ? `<button type="button" class="chip" data-action="login-ack-all">🔐 ${t("登录提醒全部是家人（{n} 条）", { n: all.filter((x) => x.source === "security").length })}</button>` : ""}
       </div>` : "";
 
   return `
