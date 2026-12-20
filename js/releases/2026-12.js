@@ -2,6 +2,12 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在当月文件最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-19.3", title: { zh: "今日页改版：不再左右轮播，一屏看完", en: "Today page redesigned: no more sliding cards, everything on one screen" }, items: [
+    { k: "better", zh: "问候下面一句话说清今天有几件事要处理、购物车里有几项。", en: "A line under the greeting says how many things need handling today and how many items are in the cart." },
+    { k: "better", zh: "快捷操作挪到最上面一排，手机上左右滑；点最后的「编辑」增删、排序。", en: "Shortcuts are now a row at the top (swipe on phones); tap Edit at the end to add, remove or reorder." },
+    { k: "new", zh: "「家里状况」四个小格子：储藏、购物车、本月花了多少、待缴账单（最早逾期 / 下一笔是哪个），点哪格进哪页。", en: "At home shows four tiles: pantry, cart, spending this month and bills due (oldest overdue or next one); tap a tile to open it." },
+    { k: "better", zh: "问咩咩缩成一行放在下面；房产、车辆的入口在「房屋」页里。", en: "Ask Baa Baa is now a single line at the bottom; properties and cars are under the Home tab." },
+  ] },
   { v: "2026-12-19.2", title: { zh: "账单详情多了「缴费趋势」图", en: "Bill pages now show a payment trend chart" }, items: [
     { k: "new", zh: "打开一条周期性账单，缴费记录上面多了「缴费趋势」：月付的按月画近 12 个月，季付、年付的按每一笔画，虚线是平均。", en: "Each recurring bill now has a Payment trend card above its records: monthly bills show the last 12 months, quarterly and yearly bills show each payment, with a dashed average line." },
     { k: "new", zh: "上面四个数字：合计、平均、最高的一次、最近一次比之前平均高还是低（涨了标红，降了标绿）。", en: "Four numbers on top: total, average, the highest payment, and whether the latest one is above or below the earlier average (red if up, green if down)." },

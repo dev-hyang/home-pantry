@@ -5255,4 +5255,9 @@ export const EN = {
   "和平时差不多": "About the same as usual", "比之前平均高 {p}%": "{p}% above the earlier average", "比之前平均低 {p}%": "{p}% below the earlier average",
   "近 12 个月合计": "Last 12 months", "这 {n} 笔合计": "These {n} payments", "{n} 个月有缴费": "{n} months with payments", "平均每月": "Average per month",
   "当月账单": "That month's bill", "每次缴费": "Each payment", "平均": "Average", "近 12 个月，按每期账单的到期月": "Last 12 months, by each bill's due month", "最近 {n} 笔": "Last {n} payments",
+  // 2026-12-19 今日页重排
+  "今天 {n} 件要处理": "{n} things to handle today", "购物车 {n} 项": "{n} in the cart", "今天没有要处理的事": "Nothing to handle today", "添加快捷操作": "Add shortcuts",
+  "家里状况": "At home", "待买": "to buy", "{n} 项家人正在买": "{n} being bought by family", "待缴账单": "Bills due", "{n} 笔，{m} 笔逾期": "{n}, {m} overdue", "都缴了": "All paid",
+  "问咩咩：保养、账单、收纳、今天吃什么…": "Ask Baa Baa: upkeep, bills, storage, what to cook…", "问咩咩：家里任何事": "Ask Baa Baa about anything at home", "本月日常消费": "Everyday spending this month",
+  "最早逾期": "Oldest overdue",
 };
