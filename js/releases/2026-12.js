@@ -2,6 +2,9 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在当月文件最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-19.6", title: { zh: "「钱 · 本月」改成和上月同一段日子比", en: "Spending this month is now compared with the same days last month" }, items: [
+    { k: "fix", zh: "今日页「钱 · 本月」以前拿本月到今天和上月整月比，月初总显示「比上月少」；现在和上月 1 号到同一天比，例如 12 月 1–19 日比 11 月 1–19 日。", en: "Spending this month used to compare month-to-date with all of last month, so early in the month it always looked lower; it now compares with the same days last month, for example Dec 1–19 against Nov 1–19." },
+  ] },
   { v: "2026-12-19.5", title: { zh: "今日页多了「此刻相关」", en: "Today now has a Right now section" }, items: [
     { k: "new", zh: "有内容时才出现：购物车里哪几样正在特价、今晚可以先吃快过期的、这个月还没做的季节任务，点一下直接去。", en: "Shows up only when relevant: cart items that are on sale, food to eat tonight before it expires, and seasonal tasks left this month; tap to go straight there." },
   ] },

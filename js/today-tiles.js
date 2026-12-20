@@ -27,11 +27,12 @@ function cartTile() {
   return tile({ k: "cart", href: href("shopping"), icon: "🛒", name: t("购物车"), tone: open + claimed ? "" : "calm",
     big: esc(open + claimed ? t("{n} 项", { n: open + claimed }) : t("空的")), sub: esc(claimed ? t("{n} 项家人正在买", { n: claimed }) : open ? t("待买") : "") });
 }
-/** 钱 · 本月：本月日常消费 + 比上月多 / 少几 %（花得多是红 ▲） */
+/** 钱 · 本月：本月到今天的日常消费，和上月同一段日子（1 号到上月的今天）比，多 / 少几 %（花得多是红 ▲） */
 function moneyTile(rerender) {
-  const M = homeMoney(rerender), cur = M ? num(M.living.at(-1)) : null, prev = M ? num(M.living.at(-2)) : null;
+  const M = homeMoney(rerender), cur = M ? num(M.living.at(-1)) : null, prev = M?.livingPrevToDate != null ? num(M.livingPrevToDate) : null;
   const pct = M && prev > 0 ? Math.round(((cur - prev) / prev) * 100) : null;
-  const trend = pct ? `<span class="${pct > 0 ? "down" : "up"}"><span aria-hidden="true">${pct > 0 ? "▲" : "▼"}</span> ${esc(pct > 0 ? t("比上月多 {p}%", { p: pct }) : t("比上月少 {p}%", { p: -pct }))}</span>` : esc(t("本月日常消费"));
+  const tip = prev != null ? ` title="${esc(t("上月同期（1–{d} 日）{m}", { d: new Date().getDate(), m: money(prev) }))}"` : "";
+  const trend = pct ? `<span class="${pct > 0 ? "down" : "up"}"${tip}><span aria-hidden="true">${pct > 0 ? "▲" : "▼"}</span> ${esc(pct > 0 ? t("比上月同期多 {p}%", { p: pct }) : t("比上月同期少 {p}%", { p: -pct }))}</span>` : esc(pct === 0 ? t("和上月同期差不多") : t("本月日常消费"));
   return tile({ k: "money", href: `${href("bills", "income")}?tab=overview&range=m`, icon: "💰", name: t("钱 · 本月"),
     big: M ? mask(esc(money(cur))) : `<span class="muted" aria-label="${esc(t("加载中…"))}">…</span>`, sub: M ? trend : "" });
 }

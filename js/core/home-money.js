@@ -5,6 +5,7 @@
 import { Store } from "./store.js";
 import { state } from "./state.js";
 import { lang, t } from "./i18n.js";
+import { samePeriodEnd } from "./same-period.js";
 import { aggregate, incAggregate, livingSeries, normIncRow, normRow, outflowSeries, withHousingSeries } from "../stats/report.js";
 
 const TTL = 60_000;
@@ -25,17 +26,19 @@ const nextMonth = (m) => { const [y, mo] = m.split("-").map(Number); return mo =
 let cache = null, loading = null, stale = false;
 window.addEventListener("spend-rows-changed", () => { stale = true; });
 
-/** 读好的数：{ months: [上月, 本月], living: [上月, 本月], housing, outflow, income }；还在读 / 读失败返回 null。读完调 onReady 让首页重画 */
+/** 读好的数：{ months: [上月, 本月], living: [上月, 本月], housing, outflow, income, livingPrevToDate（上月同期的日常消费，读不到是 null） }；还在读 / 读失败返回 null。读完调 onReady 让首页重画 */
 export function homeMoney(onReady) {
   const fresh = cache && !stale && Date.now() - cache.at < TTL;
   if (!fresh && !loading) {
     stale = false;
     const months = lastMonths(2), from = `${months[0]}-01`, to = `${nextMonth(months[1])}-01`, cur = Units.region.currency;
-    loading = Promise.all([Store.spendRollup(from, to, tz()), Store.incRollup(from, to, tz()).catch(() => null)])
-      .then(([sp, inc]) => {
+    // 第三个：上月 1 号到「上月的今天」（含），首页拿本月到今天和它比，月初不会总显示「比上月少」
+    loading = Promise.all([Store.spendRollup(from, to, tz()), Store.incRollup(from, to, tz()).catch(() => null), Store.spendRollup(from, samePeriodEnd(), tz()).catch(() => null)])
+      .then(([sp, inc, same]) => {
         const A = aggregate((sp || []).map(normRow), months, { cur, exCap: state.stats?.exCap !== false, exInv: state.stats?.exInv !== false });
         const I = inc ? incAggregate(inc.map(normIncRow), months, { cur }) : null;
-        cache = { at: Date.now(), months, living: livingSeries(A), housing: withHousingSeries(A), outflow: outflowSeries(A), income: I ? I.income : null };
+        cache = { at: Date.now(), months, living: livingSeries(A), housing: withHousingSeries(A), outflow: outflowSeries(A), income: I ? I.income : null,
+          livingPrevToDate: same ? livingSeries(aggregate(same.map(normRow), [months[0]], { cur, exCap: state.stats?.exCap !== false, exInv: state.stats?.exInv !== false }))[0] : null };
       })
       .catch((e) => { console.warn("[home money]", e.message); cache = null; })
       .finally(() => { loading = null; onReady?.(); });

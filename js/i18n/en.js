@@ -5269,4 +5269,8 @@ export const EN = {
   "今晚先吃快过期的": "Eat what's expiring tonight",
   "这个月的季节任务还有 {n} 件": "{n} seasonal tasks left this month",
   "此刻相关": "Right now",
+  "比上月同期多 {p}%": "{p}% more than this time last month",
+  "比上月同期少 {p}%": "{p}% less than this time last month",
+  "和上月同期差不多": "About the same as this time last month",
+  "上月同期（1–{d} 日）{m}": "Last month, days 1–{d}: {m}",
 };
