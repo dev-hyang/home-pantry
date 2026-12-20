@@ -5301,3 +5301,12 @@ body:has(.ui-seq[data-variant="bar"]) .to-top { display: none; }
 .task-bar:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .task-bar .grow { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .task-ico { display: inline-flex; }
+/* 今日页 · 此刻相关（js/today-now.js）：一行一件，整行可点 */
+.tnow-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.tnow-row { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 6px 8px; margin: 0 -8px; border-radius: var(--r-md); color: inherit; text-decoration: none; }
+.tnow-row:hover { background: var(--surface-2); }
+.tnow-row:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }
+.tnow-ico { font-size: 20px; line-height: 1; flex: none; }
+.tnow-row .grow { flex: 1; min-width: 0; display: grid; }
+.tnow-row b { font-size: 14px; font-weight: 600; }
+.tnow-row small { font-size: 12.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

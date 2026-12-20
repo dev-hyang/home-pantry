@@ -5264,4 +5264,9 @@ export const EN = {
   "正在读房屋的提醒…": "Loading home reminders…",
   "都处理完了": "All done",
   "账单、储藏、保养和季节任务都不急。": "Bills, pantry, upkeep and seasonal tasks can all wait.",
+  "购物车里 {n} 样有特价": "{n} cart items are on sale",
+  "还有 {n} 样": "{n} more",
+  "今晚先吃快过期的": "Eat what's expiring tonight",
+  "这个月的季节任务还有 {n} 件": "{n} seasonal tasks left this month",
+  "此刻相关": "Right now",
 };

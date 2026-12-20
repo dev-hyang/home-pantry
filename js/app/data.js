@@ -101,7 +101,7 @@ export async function refresh() {
       Promise.all([loadDebts(), loadNetWorth()]).then(() => { if (state.route?.section === "bills" || state.route?.section === "today") render(false); });
       loadPending();
       recordLoginOnce().then(loadLoginAlerts).then(() => render(false)).catch(() => {});   // 登录记录（迁移 086）：记这台设备，再读待确认的可疑登录
-      loadShops().then(() => { if (["shops", "shopping", "pantry"].includes(state.route?.section)) render(false); });   // 常去的商店与特价（迁移 067）：不挡首屏
+      loadShops().then(() => { if (["shops", "shopping", "pantry", "today"].includes(state.route?.section)) render(false); });   // 常去的商店与特价（迁移 067）：不挡首屏；今日页「此刻相关」也用特价
       ensureFirstYear().then((fresh) => { if (fresh && state.route?.section === "bills") render(false); });   // 「全部历史」的起始年：数据读好了再查（刷新页面时路由先到，那时查不到）
       setSync(Store.mode === "demo" ? t("本地演示数据") : t("已同步 {time}", { time: new Date().toLocaleTimeString(locale(), { hour: "2-digit", minute: "2-digit" }) }), false, Store.mode !== "demo");
       if (!pendingAny()) notifyIfNeeded();

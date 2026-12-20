@@ -1,5 +1,5 @@
 /* 首页 · 今日（2026-12-19 重排：不再轮播，一屏看完，设计说明见 docs/design-today.md）：
- *   问候 + 一句话总结 → 快捷操作一排（手机横滑）→ 待办（左栏）‖ 家里状况小格子 + 问咩咩一行（右栏）
+ *   问候 + 一句话总结 → 快捷操作一排（手机横滑）→ 今天要做（左栏）‖ 家里状况小格子 + 此刻相关（today-now.js）+ 问咩咩一行（右栏）
  * 手机一栏（读屏和 Tab 顺序 = 视觉顺序），宽屏 ≥ 900px 两栏。各块在 today-cards.js / today-tiles.js。
  * 角色：没有财务权限的家人看不到「钱 · 本月」格子（不是 CSS 隐藏，是根本不画），账单格子不显示金额，快捷操作里没有财务专属的页面。
  * 首页不读提醒总线；全部模块的提醒在「全部待办和提醒」（alerts-page.js，点开才加载）。 */
@@ -16,6 +16,7 @@ import { deviceLinkPrompt, myPersonOf, personNameOf } from "./settings/family-li
 import { summaryLine, todayAlerts, todoCard } from "./today-cards.js";
 import { LZ } from "./app/lazy-modules.js";
 import { askBar, statusTiles } from "./today-tiles.js";
+import { nowCard } from "./today-now.js";
 
 const PREF_KEY = "hmh-today";
 export function setTodayPref(patch) {
@@ -40,7 +41,7 @@ export function viewToday() {
       <a class="ui-btn" data-tone="primary" href="${href("house", "profile")}">${t("填写房屋资料")}</a></div></section>` : ""}
     <div class="section today-layout">
       <div class="today-col">${todoCard(all, { loading })}</div>
-      <div class="today-col">${statusTiles(() => rerenderToday())}${askBar()}</div>
+      <div class="today-col">${statusTiles(() => rerenderToday())}${nowCard(all)}${askBar()}</div>
     </div>`;
 }
 
