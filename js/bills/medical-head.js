@@ -6,6 +6,7 @@ import { dots } from "../core/dots.js";
 import { esc, fmtDate, num } from "../core/util.js";
 import { lang, t } from "../core/i18n.js";
 const L = (zh, en) => (lang === "en" ? en : zh);   // 这几个词在别处的英文含义不同（账单 = Bills、到期 = ends），直接按语言写
+import { contactLinks } from "./bill-carry.js";
 import { refChips } from "./bill-refs.js";
 import { moreMenu } from "../core/more-menu.js";
 import { PLAN_TYPES, STATUS, STATUS_CLS, detailHref, kindOf, subIcon } from "./medical.js";
@@ -36,7 +37,7 @@ export function medHeadCard(b, { listed = false } = {}) {   // listed = 放在�
   return `<section class="panel bill-head${listed ? " is-open-card" : ""}" aria-label="${esc(t("账单概要"))}"${listed ? ` data-row-open="${esc(`${base}?sec=detail`)}"` : ""}>
     <div class="bh-top"><span class="mi" aria-hidden="true">${subIcon(b)}</span><div class="bh-t"><h2>${esc(b.provider)}</h2>${badges}</div>${menu}</div>
     <div class="oh-lines">${line(t(K.who.split(/[ （(]/)[0]), who)}${line(t("日期"), dates)}${line(t("保险"), ins)}</div>
-    ${refChips(b)}
+    ${refChips(b)}${contactLinks(b)}
     <div class="ot-stats" role="group" aria-label="${esc(t("应付 / 已付 / 余额"))}"><div><small>${t("应付")}</small><b>${mny(owed, c)}</b></div><div><small>${t("已付")}</small><b>${mny(b.paid || 0, c)}</b></div><div><small>${t("余额")}</small><b>${owed == null ? "—" : mny(b.balance || 0, c)}</b></div></div>
     ${owed != null ? `<span class="mprog ot-prog" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></span>` : `<p class="muted ot-note">${t("还没填自付金额或总额，余额未知")}</p>`}
     ${formula.length ? `<small class="muted ot-note dots">${dots(formula)}</small>` : ""}

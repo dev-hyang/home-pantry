@@ -2,6 +2,7 @@
  *   表单每行的名字固定（reft_0、refv_0…），预先画好 REF_MAX 行、没用到的藏起来：后台刷新重画时，没保存的输入才能按名字填回去。 */
 import { esc, toast } from "../core/util.js";
 import { t } from "../core/i18n.js";
+import { accountHint } from "./bill-carry.js";
 import { REF_MAX, REF_TYPES, normRefs, refName } from "./bill-refs-lib.js";
 
 const FORM = "#medBillForm";
@@ -25,7 +26,7 @@ function rowHtml(r, i, K, shown) {
 }
 
 /** 医疗账单：Account # 单独一格，和账单号并排 */
-export const accountField = (v, K) => (K.guarantor ? `<label>${t("账户号 Account #")}<input name="ref_account" maxlength="60" autocomplete="off" value="${esc(split(v.refs, true).account?.value || "")}"><small>${t("打电话、付款时对方最常问的号")}</small></label>` : "");
+export const accountField = (v, K) => (K.guarantor ? `<label>${t("账户号 Account #")}<input name="ref_account" maxlength="60" autocomplete="off" value="${esc(split(v.refs, true).account?.value || "")}"><small>${t("打电话、付款时对方最常问的号")}</small><small data-acct-hint>${v.id ? "" : accountHint(v.provider)}</small></label>` : "");
 
 /** 其余编号 + 「加一个编号」+ 说明 */
 export function refRows(v, K) {

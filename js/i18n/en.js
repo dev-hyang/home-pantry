@@ -5460,4 +5460,10 @@ export const EN = {
   "复制 {name} {value}": "Copy {name} {value}",
   "编号（点一下复制）": "Numbers (tap to copy)",
   "已复制 {v}": "Copied {v}",
+  "Billing 电话": "Billing phone",
+  "付款网址": "Payment website",
+  "去网上付款": "Pay online",
+  "这家上次的是": "Last time here:",
+  "填上": "Use",
+  "付款网址看起来不对，例如 https://pay.example.com": "That payment website doesn't look right, e.g. https://pay.example.com",
 };

@@ -2,6 +2,11 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在当月文件最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-21.8", title: { zh: "一次性账单：记电话和付款网址，同一家自动带出", en: "One-time bills: billing phone and payment site, filled in for the same provider" }, items: [
+    { k: "new", zh: "一次性账单可以记 Billing 电话和付款网址；账单和「记一次沟通」页上点一下就能打电话或去网上付款，拍账单也会识别。", en: "One-time bills can store a billing phone and payment website; tap to call or pay online from the bill and the Log a call page. Scanning a bill picks them up too." },
+    { k: "better", zh: "同一家机构的新账单，自动带出以前的电话和付款网址；担保人也一样时，带出 Guarantor ID。", en: "A new bill from the same provider fills in the earlier phone and payment site, and the Guarantor ID when the guarantor is the same." },
+    { k: "better", zh: "Account # 可能每次就诊都换，所以只提示这家上次用的号，点「填上」才填。", en: "Account # can change with each visit, so the last one used is only suggested; tap Use to fill it in." },
+  ] },
   { v: "2026-12-21.7", title: { zh: "一次性账单：Account #、Guarantor ID 等编号都能记", en: "One-time bills: keep Account #, Guarantor ID and other numbers" }, items: [
     { k: "new", zh: "医疗账单多了「账户号 Account #」，还能「加一个编号」：Guarantor ID、第二个理赔号、就诊号等；别的一次性账单也能加。", en: "Medical bills now have an Account # field, plus Add a number for Guarantor ID, extra claim numbers, visit numbers and more; other one-time bills can add numbers too." },
     { k: "new", zh: "表单里点「这些号有什么区别？」，看每种号是什么、什么时候用。", en: "Tap What's the difference between these numbers? on the form to see what each one is and when you need it." },

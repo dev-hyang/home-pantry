@@ -10,6 +10,7 @@ import { t } from "../core/i18n.js";
 import { propertyActive } from "../core/lifecycle.js";
 import { assetChoices } from "./asset-suggest.js";
 import { KINDS, PEOPLE_KINDS, peopleFor } from "./medical.js";
+import { carryRow } from "./bill-carry-lib.js";
 import { OT_KINDS, OT_LAST, OT_STEPS, newOtDraft, otRowFromDraft, validateOtStep } from "./ot-wizard.js";
 
 const base = () => href("otbill", "new");
@@ -128,7 +129,7 @@ async function finish() {
   if (dup && !d.__dupAck) { d.__dupAck = true; return say(t("已经有一张很像的账单（同一机构、同一天、同一金额）。确认是另一张，再点一次“完成并创建”。")); }
   const btn = document.querySelector('[data-otw="finish"]'); if (btn) btn.disabled = true;
   try {
-    const id = await Store.saveMedicalBill(otRowFromDraft(d, { currency: Units.region.currency, K, patientId: pid, patientName: whoName(d) || null, prior: priorBill(d, pid) }));
+    const id = await Store.saveMedicalBill(carryRow(otRowFromDraft(d, { currency: Units.region.currency, K, patientId: pid, patientName: whoName(d) || null, prior: priorBill(d, pid) }), state.medEnriched));
     state.otDraft = null;
     document.dispatchEvent(new CustomEvent("bill-created", { detail: { id, via: "wizard", kind: "onetime" } }));
   } catch (err) { if (btn) btn.disabled = false; say(t("保存失败：{msg}", { msg: err.message })); }

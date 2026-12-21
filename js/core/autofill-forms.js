@@ -2,6 +2,7 @@
 import { num, todayISO } from "./util.js";
 import { state } from "./state.js";
 import { suggestAssetLinks } from "../bills/asset-suggest.js";
+import { cleanUrl } from "../bills/bill-carry-lib.js";
 import { REF_PROMPT, refsFromScan } from "../bills/bill-refs-lib.js";
 import { t } from "./i18n.js";
 import { B, H, MED, SYSTEM, clean, idList, isDate, last4, numOr } from "./autofill-common.js";
@@ -96,11 +97,12 @@ export const KINDS = {
         "service_date = date of service. bill_date = statement / invoice date. due_on = payment due date.",
         "billed_amount = total charges before insurance. insurance_paid = amount the insurer paid. adjustment = contractual adjustment / discount / write-off total. patient_amount = what the patient (customer) owes now: 'patient responsibility', 'amount due' or 'balance due'.",
         "NEVER extract diagnoses, procedure / ICD codes, medications or any clinical details. notes should stay null unless there is a payment-plan or due-date remark worth keeping (one short line).",
-        "Return exactly: " + JSON.stringify({ provider: null, patient: null, guarantor: null, subkind: null, bill_ref: null, claim_ref: null, refs: null, insurer: null, service_date: null, bill_date: null, due_on: null,
+        "Return exactly: " + JSON.stringify({ provider: null, patient: null, guarantor: null, subkind: null, bill_ref: null, claim_ref: null, refs: null, billing_phone: null, pay_url: null, insurer: null, service_date: null, bill_date: null, due_on: null,
           billed_amount: null, insurance_paid: null, adjustment: null, patient_amount: null, notes: null }) ].join("\n") };
     },
     apply({ form, d, fill }) {
       const kind = form.elements.kind?.value || "medical", K = MED()[kind] || MED().medical;
+      fill("billing_phone", clean(d.billing_phone).slice(0, 40), t("Billing 电话")); fill("pay_url", cleanUrl(d.pay_url), t("付款网址"));   // 先于机构名：填了机构会从以前的账单带出，信上印的优先
       fill("provider", clean(d.provider).slice(0, 60), t(K.provider)); fill("patient", clean(d.patient).slice(0, 40), t(K.who));
       if (K.guarantor) fill("guarantor", clean(d.guarantor).slice(0, 40), t("担保人"));
       if (d.subkind && K.subs.some(([id]) => id === d.subkind)) fill("subkind", d.subkind, t("小类"));

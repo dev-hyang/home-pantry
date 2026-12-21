@@ -15,6 +15,8 @@ import { viewOneTimeWizard } from "./ot-wizard-views.js";
 import { propertyOptionsHtml } from "../core/lifecycle.js";
 import { KINDS, PEOPLE_KINDS, PLAN_TYPES, STATUS, STATUS_CLS, detailHref, findPerson, kindOf, peopleFor, subIcon, subName } from "./medical.js";
 import { applyMedical, reloadMedical } from "./medical-data.js";
+import { contactFields, telHref } from "./bill-carry.js";
+import { carryRow, cleanUrl } from "./bill-carry-lib.js";
 import { accountField, collectRefs, refFacts, refRows, refValue } from "./bill-refs.js";
 import { lpAttr } from "../core/long-press.js";
 import { medHeadCard } from "./medical-head.js";
@@ -63,7 +65,7 @@ function viewDetail(id, payId) {
   if (msrc) msrc.refs = (msrc.refs || []).filter((r) => r.type === "guarantor");   // 复制：只留担保人编号，其余编号是那一张的
   if (msrc) Object.assign(msrc, { status: "open", service_date: "", insurance_paid: 0, adjustment: 0 });
   // 新建装修 / 项目账单默认挂当前房产（其他种类留空，要挂自己选）
-  const v = b || msrc || { kind: newKind, status: "open", visibility: KINDS[newKind].visibility, currency: cur(), insurance_paid: 0, adjustment: 0, service_date: "", hsa_eligible: false, property_id: newKind === "project" && state.properties.some((p) => p.id === state.propertyId) ? state.propertyId : null, ...pre }, K = kindOf(v);
+  const v0 = b || msrc || { kind: newKind, status: "open", visibility: KINDS[newKind].visibility, currency: cur(), insurance_paid: 0, adjustment: 0, service_date: "", hsa_eligible: false, property_id: newKind === "project" && state.properties.some((p) => p.id === state.propertyId) ? state.propertyId : null, ...pre }, v = isNew && !msrc && v0.provider ? carryRow(v0, state.medEnriched) : v0, K = kindOf(v);
   const subs = K.subs.map(([k, n, ic]) => `<option value="${k}" ${v.subkind === k ? "selected" : ""}>${ic} ${t(n)}</option>`).join("");
   const num0 = (x) => (x == null || x === "" ? "" : num(x).toFixed(2));
   const secQ = b ? pq.get("sec") : "", hide = (k2) => (secQ && secQ !== k2 ? "hidden" : "");   // 已保存的账单：?sec=basic|amount|other 只显示那一块（其余字段仍在表单里一起保存）
@@ -85,6 +87,7 @@ function viewDetail(id, payId) {
         ${K.guarantor ? `<label>${t("担保人 Guarantor")}<select name="guarantor_id" data-last="${d(v.guarantor_id || (v.guarantor_text ?? v.guarantor ? "__text" : ""))}">${peopleOptions(["adult"], v.guarantor_id, v.guarantor_id ? "" : v.guarantor)}</select><small>${t("负责付款的人，例如孩子的家长")}</small></label>` : ""}
         ${accountField(v, K)}
         <label>${t("账单号 Bill #")}<input name="bill_ref" maxlength="60" autocomplete="off" value="${d(v.bill_ref)}"><small>${t("这一张的号：Statement / Bill / Invoice #")}</small></label>
+        ${contactFields(v)}
         </div>
         ${refRows(v, K)}
       </fieldset>
@@ -135,7 +138,8 @@ function medFacts(b, id) {
   const dl = (rows) => `<dl class="fact-grid one">${rows.filter(Boolean).map(([k, val]) => `<div class="fact"><dt>${k}</dt><dd>${val || none}</dd></div>`).join("")}</dl>`;
   const prop = b.property_id ? state.properties.find((p) => p.id === b.property_id) : null, asset = b.asset_id ? state.assets.find((a) => a.id === b.asset_id) : null;
   if (id === "basic") return dl([[t(K.provider), esc(b.provider || "")], [OTL("小类", "Type"), subName(b) ? `${subIcon(b)} ${esc(t(subName(b)))}` : ""], [t(K.who), esc(b.patient || "")], K.guarantor ? [OTL("担保人", "Guarantor"), esc(b.guarantor || "")] : null,
-    ...refFacts(b, ["account", "guarantor"]), [OTL("账单号", "Bill #"), refValue(b.bill_ref)], ...refFacts(b, ["visit", "other"])]);
+    ...refFacts(b, ["account", "guarantor"]), [OTL("账单号", "Bill #"), refValue(b.bill_ref)], ...refFacts(b, ["visit", "other"]),
+    b.billing_phone ? [OTL("Billing 电话", "Billing phone"), `<a href="${esc(telHref(b.billing_phone))}">${esc(b.billing_phone)}</a>`] : null, b.pay_url ? [OTL("付款网址", "Payment site"), `<a href="${esc(b.pay_url)}" target="_blank" rel="noopener noreferrer">${esc(b.pay_url)}</a>`] : null]);
   if (id === "insurance") return dl([[OTL("保险公司", "Insurer"), esc(b.insurer || "")], [OTL("计划类型", "Plan type"), b.plan_type ? esc(PLAN_TYPES[b.plan_type] ? t(PLAN_TYPES[b.plan_type]) : b.plan_type) : ""], [OTL("理赔号", "Claim #"), refValue(b.claim_ref)], ...refFacts(b, ["claim"]), [OTL("保险已付", "Insurance paid"), b.insurance_paid ? mny(b.insurance_paid, c) : ""]]);
   if (id === "amount") return dl([[OTL(b.kind === "medical" || b.kind === "pet" ? "就诊日期" : b.kind === "travel" ? "出发日期" : "服务日期", "Service date"), b.service_date ? esc(fmtDate(b.service_date)) : ""], [OTL("账单日期", "Bill date"), b.bill_date ? esc(fmtDate(b.bill_date)) : ""],
     [OTL("到期日", "Due date"), b.due_on ? esc(fmtDate(b.due_on)) : ""], [t(K.billed), b.billed_amount != null ? mny(b.billed_amount, c) : ""],
@@ -186,10 +190,11 @@ const amt = (el) => (el && el.value !== "" ? Math.round(Math.max(0, num(el.value
 export async function saveMedBillForm(f) {
   const fe = f.elements, err = $("#medBillError"), provider = val(fe.provider);
   if (!provider) { err.textContent = t("请填写商家 / 机构名称。"); fe.provider.focus(); return false; }
+  if (fe.pay_url.value.trim() && !cleanUrl(fe.pay_url.value)) { err.textContent = t("付款网址看起来不对，例如 https://pay.example.com"); fe.pay_url.focus(); return false; }
   const pid = fe.patient_id ? (fe.patient_id.value && fe.patient_id.value !== "__text" ? fe.patient_id.value : null) : null, gid = fe.guarantor_id ? (fe.guarantor_id.value && fe.guarantor_id.value !== "__text" ? fe.guarantor_id.value : null) : null;
   const optText = (sel) => (sel && sel.value === "__text" ? sel.selectedOptions[0].textContent.replace(/（[^）]*）\s*$/, "").trim() : null);   // 旧记录里手填的名字，未关联名册
   const row = { property_id: fe.property_id?.value || null, asset_id: fe.asset_id?.value || null, kind: fe.kind.value || "medical", subkind: fe.subkind.value || null, provider, patient: fe.patient_id ? (pid ? state.people.find((x) => x.id === pid)?.name || null : optText(fe.patient_id)) : val(fe.patient), patient_id: pid,
-    guarantor: fe.guarantor_id ? (gid ? state.people.find((x) => x.id === gid)?.name || null : optText(fe.guarantor_id)) : val(fe.guarantor), guarantor_id: gid, bill_ref: val(fe.bill_ref), claim_ref: val(fe.claim_ref), refs: collectRefs(f), insurer: val(fe.insurer), plan_type: fe.plan_type?.value || null,
+    guarantor: fe.guarantor_id ? (gid ? state.people.find((x) => x.id === gid)?.name || null : optText(fe.guarantor_id)) : val(fe.guarantor), guarantor_id: gid, bill_ref: val(fe.bill_ref), claim_ref: val(fe.claim_ref), refs: collectRefs(f), billing_phone: val(fe.billing_phone), pay_url: cleanUrl(fe.pay_url.value) || null, insurer: val(fe.insurer), plan_type: fe.plan_type?.value || null,
     service_date: fe.service_date.value || null, bill_date: fe.bill_date.value || null, due_on: fe.due_on.value || null, billed_amount: amt(fe.billed_amount), insurance_paid: amt(fe.insurance_paid) ?? 0,
     adjustment: amt(fe.adjustment) ?? 0, patient_amount: amt(fe.patient_amount), currency: cur(), status: fe.status.value, hsa_eligible: !!fe.hsa_eligible?.checked, visibility: fe.visibility.value, notes: val(fe.notes) };
   if (f.dataset.id) { const old = state.medBills.find((x) => x.id === f.dataset.id); if (old?.currency) row.currency = old.currency; }

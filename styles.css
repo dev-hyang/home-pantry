@@ -5403,3 +5403,8 @@ body:has(.ui-seq[data-variant="bar"]) .to-top { display: none; }
 .ref-help dd { margin: 0; }
 .ref-help p { margin: 8px 0 0; }
 @media (max-width: 640px) { .ref-row { grid-template-columns: minmax(0, 1fr) 44px; padding-bottom: 12px; border-bottom: 1px dashed var(--line); } .ref-row label { grid-column: 1 / -1; } .ref-row label:nth-of-type(3) { grid-column: 1; } .ref-help dl > div { grid-template-columns: 1fr; gap: 2px; } }
+a.ref-link { color: var(--pine); text-decoration: none; }
+.ref-chips + .ref-chips { margin-top: 0; }
+.ref-use { position: relative; padding: 2px 0; border: 0; background: none; color: var(--pine); font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; }
+.ref-use::after { content: ""; position: absolute; inset: -11px -6px; }
+[data-acct-hint]:empty { display: none; }

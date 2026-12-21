@@ -44,4 +44,4 @@ export function findDupBill(row, bills) {
 /** 给 AI 的编号说明：两处识别（拍账单、扫描新账单）共用一份，口径才一致 */
 export const REF_PROMPT = "bill_ref = the statement / bill / invoice number ONLY, copied exactly as printed; if only an account number is printed, leave bill_ref null and put the account number in refs. claim_ref = the first insurance claim number if shown. "
   + "refs = other reference numbers, each { type, label, value }: type \"account\" (account / patient account number), \"guarantor\" (guarantor ID / number), \"claim\" (any additional claim number), \"visit\" (visit / encounter number), \"other\" (e.g. confirmation, contract or case number); label = the wording printed on the bill; value = copied exactly. Use [] if none. "
-  + "NEVER include medical record numbers (MRN), member / subscriber / policy IDs, SSN, or online payment access / security codes in refs.";
+  + "NEVER include medical record numbers (MRN), member / subscriber / policy IDs, SSN, or online payment access / security codes in refs. billing_phone = phone number for billing questions. pay_url = website for paying the bill online, exactly as printed.";

@@ -1,6 +1,7 @@
 /* 自动填表：页面上的按钮和交互。 */
 import { $, esc, num, todayISO } from "./util.js";
 import { KINDS } from "./autofill-forms.js";
+import { carryRow } from "../bills/bill-carry-lib.js";
 import { REF_PROMPT, findDupBill } from "../bills/bill-refs-lib.js";
 import { SCAN_SHAPE, needsConsent, onetimeFromScan, recurringFromScan, routeScan } from "../bills/scan-lib.js";
 import { Store } from "./store.js";
@@ -57,7 +58,7 @@ async function createOnetimeFromScan(d, kind, say) {
   if (!row) { say(t("没读到机构名或金额，打开表单补上。")); return false; }
   const hit = findDupBill(row, state.medBills);
   if (hit && !window.confirm(t("已经有类似的账单「{name}」。确定 = 仍然新建一张；取消 = 打开已有的那张。", { name: hit.provider }))) { go(`${href("bills", "onetime")}?bill=${hit.id}`); return true; }
-  const id = await Store.saveMedicalBill(row);
+  const id = await Store.saveMedicalBill(carryRow(row, state.medEnriched));   // 同一机构以前的电话、付款网址、担保人编号
   document.dispatchEvent(new CustomEvent("bill-created", { detail: { id, via: "ai", kind: "onetime" } }));
   return true;
 }

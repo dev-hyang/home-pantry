@@ -1,4 +1,5 @@
 import { refsFromScan } from "./bill-refs-lib.js";
+import { cleanUrl } from "./bill-carry-lib.js";
 import { askDay, billFromDraft, defaultsFor, newDraft, WIZARD_FREQS } from "./wizard.js";
 
 /* 扫描信件 / 账单（#/bill/new 的「选类型」页上）：AI 读完图片后，判断是周期性还是一次性、该进哪张表单、要不要先让用户确认（纯函数，Node 可测）。
@@ -14,7 +15,7 @@ export const SCAN_SHAPE = {
   // 周期性账单（和「拍账单」同一组字段）
   name: null, category: null, payee: null, account_last4: null, amount: null, frequency: null, due_date: null, autopay: null, pay_url: null, currency: null,
   // 一次性账单（和「拍账单 / 保险说明」同一组字段）
-  provider: null, patient: null, guarantor: null, subkind: null, bill_ref: null, claim_ref: null, refs: null, insurer: null, service_date: null, bill_date: null, due_on: null,
+  provider: null, patient: null, guarantor: null, subkind: null, bill_ref: null, claim_ref: null, refs: null, billing_phone: null, insurer: null, service_date: null, bill_date: null, due_on: null,
   billed_amount: null, insurance_paid: null, adjustment: null, patient_amount: null,
   notes: null,
 };
@@ -66,7 +67,7 @@ export function onetimeFromScan(d, { kind, subIds = [], currency, visibility }) 
   const money = (v) => (v != null && v >= 0 ? Math.round(v * 100) / 100 : null), date = (v) => (isDate(v) ? v : null);
   const refs = refsFromScan(d);
   return { property_id: null, asset_id: null, kind, subkind: subIds.includes(d?.subkind) ? d.subkind : null, provider, patient: clean(d?.patient).slice(0, 40) || null, patient_id: null,
-    guarantor: clean(d?.guarantor).slice(0, 40) || null, guarantor_id: null, bill_ref: clean(d?.bill_ref).slice(0, 60) || null, claim_ref: clean(d?.claim_ref).slice(0, 60) || null, refs: refs.length ? refs : null, insurer: clean(d?.insurer).slice(0, 60) || null,
+    guarantor: clean(d?.guarantor).slice(0, 40) || null, guarantor_id: null, bill_ref: clean(d?.bill_ref).slice(0, 60) || null, claim_ref: clean(d?.claim_ref).slice(0, 60) || null, refs: refs.length ? refs : null, billing_phone: clean(d?.billing_phone).slice(0, 40) || null, pay_url: cleanUrl(d?.pay_url) || null, insurer: clean(d?.insurer).slice(0, 60) || null,
     service_date: date(d?.service_date), bill_date: date(d?.bill_date), due_on: date(d?.due_on), billed_amount: money(billed), insurance_paid: money(numOr(d?.insurance_paid)) ?? 0, adjustment: money(numOr(d?.adjustment)) ?? 0,
     patient_amount: money(owed), currency: /^[A-Za-z]{3}$/.test(clean(d?.currency)) ? clean(d.currency).toUpperCase() : currency, status: "open", hsa_eligible: false, visibility, notes: clean(d?.notes).slice(0, 500) || null };
 }

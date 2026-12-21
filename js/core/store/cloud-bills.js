@@ -24,6 +24,7 @@ export const cloudBills = {
     let r = await run();
     if (r.error && /asset_id/i.test(r.error.message) && !row.asset_id) { delete row.asset_id; r = await run(); }   // 还没执行迁移 077 且没挂资产：照旧保存
     if (r.error && /\brefs\b/i.test(r.error.message) && !row.refs) { delete row.refs; r = await run(); }   // 还没执行迁移 139 且没填编号：照旧保存
+    if (r.error && /billing_phone|pay_url/i.test(r.error.message) && !row.billing_phone && !row.pay_url) { delete row.billing_phone; delete row.pay_url; r = await run(); }   // 还没执行迁移 140 且没填：照旧保存
     const out = this.must(r);
     return b.id || out.id;
   },
