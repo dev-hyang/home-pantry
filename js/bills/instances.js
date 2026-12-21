@@ -92,11 +92,11 @@ function recurringRows(b, { from, to, today }) {
 }
 
 /* ── 一次性：一张账单 → 一行 ── */
-const ONETIME_DONE = ["paid", "written_off"];
+const ONETIME_DONE = ["paid", "written_off", "waived"];
 function onetimeRow(b, { from, to, today }) {
   const hasDue = !!b.due_on, dueOn = b.due_on || b.bill_date || b.service_date || null;
   const owed = b.owed == null ? null : num(b.owed), paid = r2(num(b.paid)), balance = owed == null ? 0 : Math.max(0, r2(owed - paid));
-  let status = b.status;                       // paid / partial / disputed / collections / written_off / awaiting_insurance
+  let status = b.status;                       // paid / partial / disputed / collections / written_off / waived（调整减到 0）/ awaiting_insurance
   if (b.open && ["open", "partial"].includes(status)) {
     const s = hasDue ? unpaidStatus({ dueOn }, today) : "pending";
     status = s === "pending" ? (status === "partial" ? "partial" : "pending") : s;   // 逾期 / 今天 / 即将 优先于「部分已付」；到期还远的保留「部分已付」
@@ -122,7 +122,7 @@ export function billInstances({ recurring = [], onetime = [] } = {}, { from, to,
 }
 
 /** 默认顺序：没缴的按到期日从早到晚（逾期自然在最前），已缴 / 跳过的放最后按到期日新→旧 */
-export const DONE_STATUS = ["paid", "skipped", "written_off"];
+export const DONE_STATUS = ["paid", "skipped", "written_off", "waived"];
 export function sortByDue(rows) {
   const done = (r) => (DONE_STATUS.includes(r.status) ? 1 : 0);
   return [...rows].sort((a, b) => done(a) - done(b) || (done(a) ? (b.dueOn || "").localeCompare(a.dueOn || "") : (a.dueOn || "9999").localeCompare(b.dueOn || "9999")) || String(a.name).localeCompare(String(b.name)));

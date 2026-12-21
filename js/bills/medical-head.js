@@ -25,12 +25,13 @@ export function medHeadCard(b, { listed = false } = {}) {   // listed = 放在�
   const pct = owed ? Math.max(0, Math.min(100, Math.round((num(b.paid) / owed) * 100))) : 0;
   const badges = [listed ? `<span class="ui-badge">${esc(t("一次性"))}</span>` : "", `<span class="ui-badge ${STATUS_CLS[b.status] || ""}">${esc(t(STATUS[b.status] || b.status))}</span>`,
     b.visibility === "private" ? `<span class="ui-badge" title="${esc(t("仅自己和家主可见"))}" aria-label="${esc(t("仅自己和家主可见"))}">🔒 ${t("私密")}</span>` : ""].filter(Boolean).join("");
-  const menu = moreMenu([{ label: t("详情"), href: `${base}?sec=detail`, first: true }, { label: t("记缴费"), href: `${base}?pay=new` }, { label: t("复制"), href: `${detailHref("new")}?copy=${encodeURIComponent(b.id)}` },
+  const menu = moreMenu([{ label: t("详情"), href: `${base}?sec=detail`, first: true }, { label: t("记缴费"), href: `${base}?pay=new` },
+    ...(b.open && b.balance > 0 ? [{ label: t("一次付清（有折扣）"), href: `${base}?adj=settle` }] : []), ...(b.open ? [{ label: t("不用付了 / 减免"), href: `${base}?adj=waive` }] : []), { label: t("复制"), href: `${detailHref("new")}?copy=${encodeURIComponent(b.id)}` },
     { label: t("删除"), action: "med-del", data: { id: b.id, ...(listed ? { stay: "1" } : {}) }, danger: true }], { label: `${b.provider} · ${t("更多操作")}` });
   const dates = [b.service_date ? `${L("就诊", "Visit")} ${fmtDate(b.service_date)}` : "", b.bill_date ? `${L("账单", "Billed")} ${fmtDate(b.bill_date)}` : "", b.due_on ? `${L("到期", "Due")} ${fmtDate(b.due_on)}` : ""].filter(Boolean).map(esc);
   const who = [b.patient, b.bill_ref ? `#${b.bill_ref}` : ""].filter(Boolean).map(esc);
   const ins = K.insurance ? insuranceItems(b) : [];
-  const formula = b.billed_amount != null ? [`${t("总额")} ${mny(b.billed_amount, c)}`, num(b.insurance_paid) ? `${t("保险")} −${mny(b.insurance_paid, c)}` : "", num(b.adjustment) ? `${t("冲减")} −${mny(b.adjustment, c)}` : ""].filter(Boolean).map(esc) : [];
+  const formula = b.billed_amount != null ? [`${t("总额")} ${mny(b.billed_amount, c)}`, num(b.insurance_paid) ? `${t("保险")} −${mny(b.insurance_paid, c)}` : "", num(b.adjustment) ? `${t("冲减")} −${mny(b.adjustment, c)}` : "", b.saved ? `${t("调整")} −${mny(b.saved, c)}` : ""].filter(Boolean).map(esc) : b.saved ? [esc(`${t("调整")} −${mny(b.saved, c)}`)] : [];
   return `<section class="panel bill-head${listed ? " is-open-card" : ""}" aria-label="${esc(t("账单概要"))}"${listed ? ` data-row-open="${esc(`${base}?sec=detail`)}"` : ""}>
     <div class="bh-top"><span class="mi" aria-hidden="true">${subIcon(b)}</span><div class="bh-t"><h2>${esc(b.provider)}</h2>${badges}</div>${menu}</div>
     <div class="oh-lines">${line(t(K.who.split(/[ （(]/)[0]), who)}${line(t("日期"), dates)}${line(t("保险"), ins)}</div>

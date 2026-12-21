@@ -14,7 +14,7 @@ import { allBillsHref } from "./bills/all-href.js";
 
 /* ── 待缴账单：未来 30 天范围内没缴清的账单期（含逾期、含一次性） ── */
 export const UNPAID30_HREF = () => allBillsHref({ range: "30d", status: "unpaid" });
-const DONE = ["paid", "skipped", "written_off"];
+const DONE = ["paid", "skipped", "written_off", "waived"];
 export function unpaid30() {
   const today = todayISO(), { from, to } = rangeBounds("30d", today), cur = Units.region.currency;
   const { rows } = billInstances({ recurring: state.billsEnriched, onetime: state.medEnriched }, { from, to, today });

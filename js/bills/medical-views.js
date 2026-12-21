@@ -15,10 +15,11 @@ import { viewOneTimeWizard } from "./ot-wizard-views.js";
 import { propertyOptionsHtml } from "../core/lifecycle.js";
 import { KINDS, PEOPLE_KINDS, PLAN_TYPES, STATUS, STATUS_CLS, detailHref, findPerson, kindOf, peopleFor, subIcon, subName } from "./medical.js";
 import { applyMedical, reloadMedical } from "./medical-data.js";
-import { accountOptions, acctById, paymentPayLabel } from "./card-picker.js";
 import { lpAttr } from "../core/long-press.js";
 import { medHeadCard } from "./medical-head.js";
-import { medPayDetail, medPayPage, paymentsSection } from "./medical-pays.js";
+import { medPayDetail, medPayPage, payMethodFields, paymentsSection } from "./medical-pays.js";
+import { adjustActs, adjustPage, eventsSection } from "./ot-adjust.js";
+export { deleteMedEvent, saveAdjForm } from "./ot-adjust.js";
 import { billSeqHTML } from "./bill-seq.js";
 export { applyMedical, medBillLabel, reloadMedical } from "./medical-data.js";
 
@@ -43,6 +44,7 @@ function viewDetail(id, payId) {
     const q0 = state.route.q;
     if (isNew && q0.get("mode") !== "full" && !q0.get("copy") && !q0.get("provider") && !q0.get("date") && !q0.get("patient") && !q0.get("note")) return viewOneTimeWizard();
     if (b && q0.get("payview")) return medPayDetail(b, b.pays.find((p) => p.id === q0.get("payview")) || null);   // ?payview=<缴费 id>：缴费详情（只读，分块）
+    if (b && q0.get("adj")) return adjustPage(b, q0.get("adj"));   // ?adj=settle | waive | <记录 id>：一次付清有折扣 / 不用付了·减免 / 编辑一条调整
     if (b && payId) return medPayPage(b, payId === "new" ? null : b.pays.find((p) => p.id === payId) || null, q0.get("copy") ? b.pays.find((p) => p.id === q0.get("copy")) || null : null);   // ?pay=new | <缴费 id>（&copy=<缴费 id>）：缴费的独立页
     if (b && q0.get("sec") === "detail") return medDetailPage(b);
     if (b && !q0.get("sec")) return medCardsPage(b);
@@ -152,7 +154,9 @@ function medCardsPage(b) {
     ${seq.row}
     ${medHeadCard(b)}
     ${medBanner(b, state.route.q)}
+    ${adjustActs(b)}
     ${paymentsSection(b)}
+    ${eventsSection(b)}
     ${seq.bar}
   </section>`;
 }
@@ -191,9 +195,8 @@ export async function saveMedPayForm(f) {
   const fe = f.elements, err = $("#medPayError"), amount = amt(fe.amount);
   if (!amount || amount <= 0) { err.textContent = t("请填写大于 0 的金额。"); fe.amount.focus(); return false; }
   const b = state.medEnriched.find((x) => x.id === f.dataset.bill); if (!b) return false;
-  const acct = acctById(fe.method.value), old = f.dataset.id ? state.medPayments.find((x) => x.id === f.dataset.id) : null;   // 选了卡 / 账户：card_id 记卡，method 记种类文字（导出 / 旧版本显示用）
-  const row = { paid_on: fe.paid_on.value || todayISO(), amount: fe.refund?.checked ? -amount : amount, currency: b.currency, method: acct ? ({ credit: "信用卡", debit: "借记卡", wallet: "网上支付" }[acct.kind] || "银行转账（ACH）") : val(fe.method), confirmation_ref: val(fe.confirmation_ref), notes: val(fe.notes),
-    ...(acct || old?.card_id ? { card_id: acct ? acct.id : null } : {}) };
+  const old = f.dataset.id ? state.medPayments.find((x) => x.id === f.dataset.id) : null;
+  const row = { paid_on: fe.paid_on.value || todayISO(), amount: fe.refund?.checked ? -amount : amount, currency: b.currency, ...payMethodFields(fe, old), confirmation_ref: val(fe.confirmation_ref), notes: val(fe.notes) };
   try {
     if (f.dataset.id) await Store.updateMedicalPayment(f.dataset.id, row); else await Store.addMedicalPayment({ ...row, bill_id: b.id });
     await reloadMedical(); toast(f.dataset.id ? t("已保存修改") : t("已记一笔缴费"));

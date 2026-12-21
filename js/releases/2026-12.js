@@ -2,6 +2,11 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在当月文件最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-21.3", title: { zh: "一次性账单：「不用付了」和「一次付清有折扣」", en: "One-time bills: Nothing to pay and Pay in full with a discount" }, items: [
+    { k: "new", zh: "账单上多了「不用付了 / 减免」：保险后来付了、医院核销或减免、经济援助，记一条就从余额里减掉；全部减完，账单显示「不用付了」，不再提醒。", en: "Bills now have Nothing to pay / reduced: when insurance pays later, the provider writes it off or reduces it, or assistance is approved, record it and it comes off the balance; once it reaches zero the bill shows Nothing to pay and reminders stop." },
+    { k: "new", zh: "「一次付清（有折扣）」：填实际付了多少，差额自动记成谈价折扣，账单上写「省了多少」。", en: "Pay in full (discount): enter what you actually paid and the difference is saved as a negotiated discount, with the savings shown on the bill." },
+    { k: "better", zh: "减免和折扣不算花费，花费只算真正付出去的钱；填了自付金额的账单，后来的减免也能正确扣掉。", en: "Reductions and discounts aren't counted as spending; only money actually paid is. Later reductions now come off correctly even when a patient amount was entered." },
+  ] },
   { v: "2026-12-21.2", title: { zh: "收款方：同一家店的不同写法合成一行", en: "Payees: different spellings of the same store shown as one" }, items: [
     { k: "better", zh: "花费 → 收款方里，COSTCO WHSE 各门店、WWW COSTCO COM 和 Costco 合成一行「Costco」，下面写门店、网购各花了多少；Amazon、Aldi、Jewel-Osco、Target、Walmart、Weee! 等也一样。", en: "In Spending → Payees, Costco warehouses, costco.com and Costco now show as one Costco row with in-store and online totals; Amazon, Aldi, Jewel-Osco, Target, Walmart, Weee! and others too." },
     { k: "better", zh: "展开这一行能看到合并了哪几种写法、各自金额和门店 / 网购；原来的名字不改，加油和会员费仍单独一行。", en: "Expand the row to see which names were combined, with amounts and in-store / online; original names are kept, and gas and memberships stay separate." },

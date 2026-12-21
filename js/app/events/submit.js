@@ -20,7 +20,7 @@ import { runAi } from "../../pantry/ai.js";
 import { saveHouseForm } from "../actions/house-form.js";
 import { saveShopScan } from "../../pantry/shop-scan.js";
 import { state } from "../../core/state.js";
-import { saveMedBillForm, saveMedPayForm } from "../lazy-modules.js";
+import { saveAdjForm, saveMedBillForm, saveMedPayForm } from "../lazy-modules.js";
 import { purchasePayFields, rememberCard } from "../../bills/card-picker.js";
 import { saveCardForm } from "../lazy-modules.js";
 import { saveAiForm } from "../../settings/settings-menu.js";
@@ -88,6 +88,7 @@ export async function onMainSubmit(e) {
     if (f.id === "medBillForm") return saveMedBillForm(f);
     if (f.id === "cardForm") return saveCardForm(f);
     if (f.id === "medPayForm") return saveMedPayForm(f);
+    if (f.id === "medAdjForm") return saveAdjForm(f);
     if (f.id === "billPayForm") {
       const btn = f.querySelector('button[type="submit"]'); btn.disabled = true;
       const billId = f.elements.bill_id.value;

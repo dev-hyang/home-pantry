@@ -22,12 +22,17 @@ export const demoBills = {
   },
   async deleteMedicalBill(id) {
     this.db.bills_one_time = this.db.bills_one_time.filter((x) => x.id !== id);
-    this.db.bills_one_time_payments = this.db.bills_one_time_payments.filter((p) => p.bill_id !== id); this.persist();
+    this.db.bills_one_time_payments = this.db.bills_one_time_payments.filter((p) => p.bill_id !== id);
+    this.db.bills_one_time_events = (this.db.bills_one_time_events || []).filter((p) => p.bill_id !== id); this.persist();
   },
   async listMedicalPayments() { return this.db.bills_one_time_payments.map((x) => ({ ...x })); },
   async addMedicalPayment(p) { const id = uid(); this.db.bills_one_time_payments.push({ ...p, id, created_at: new Date().toISOString() }); this.persist(); return id; },
   async updateMedicalPayment(id, patch) { const i = this.db.bills_one_time_payments.findIndex((x) => x.id === id); if (i >= 0) { this.db.bills_one_time_payments[i] = { ...this.db.bills_one_time_payments[i], ...patch }; this.persist(); } },
   async deleteMedicalPayment(id) { this.db.bills_one_time_payments = this.db.bills_one_time_payments.filter((x) => x.id !== id); this.persist(); },
+  async listMedicalEvents() { return (this.db.bills_one_time_events || []).map((x) => ({ ...x })); },
+  async addMedicalEvent(e) { const id = uid(); (this.db.bills_one_time_events ||= []).push({ follow_done: false, ...e, id, created_at: new Date().toISOString() }); this.persist(); return id; },
+  async updateMedicalEvent(id, patch) { const L = this.db.bills_one_time_events || [], i = L.findIndex((x) => x.id === id); if (i >= 0) { L[i] = { ...L[i], ...patch }; this.persist(); } },
+  async deleteMedicalEvent(id) { this.db.bills_one_time_events = (this.db.bills_one_time_events || []).filter((x) => x.id !== id); this.persist(); },
   /* 信用卡（用卡）：卡档案 + 返现画像 */
   async listCards() { return (this.db.cards || []).map((x) => ({ ...x })); },
   async saveCard(c) {

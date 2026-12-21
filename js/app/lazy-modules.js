@@ -156,6 +156,8 @@ export const personMergeOpen = lazyFn(LZ.medViews, "personMergeOpen");
 export const personUse = lazyFn(LZ.medViews, "personUse");
 export const saveMedBillForm = lazyFn(LZ.medViews, "saveMedBillForm");
 export const saveMedPayForm = lazyFn(LZ.medViews, "saveMedPayForm");
+export const saveAdjForm = lazyFn(LZ.medViews, "saveAdjForm");   // 一次性账单：一次付清有折扣 / 不用付了·减免（bills/ot-adjust.js）
+export const deleteMedEvent = lazyFn(LZ.medViews, "deleteMedEvent");
 export const viewOtBill = lazyFn(LZ.medViews, "viewOtBill");
 LZ.netWorth = lazyModule(() => import("../bills/net-worth.js"));
 export const initNetWorth = lazyFn(LZ.netWorth, "initNetWorth");

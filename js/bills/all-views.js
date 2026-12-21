@@ -22,8 +22,8 @@ import { BILL_RANGES, VEHICLE_CATS, billInstances, filterRows, rangeBounds, rang
 
 const cur = () => Units.region.currency;
 const mny = (v, c) => Units.money(num(v), c || cur());
-const BADGE = { overdue: "b-out", due: "b-low", soon: "b-soon", pending: "", verify: "b-soon", partial: "b-soon", paid: "b-ok", skipped: "", escrow: "b-ok", awaiting_insurance: "b-soon", disputed: "b-out", collections: "b-out", written_off: "" };
-const LABEL = { overdue: "逾期", due: "今天到期", soon: "即将到期", pending: "待缴", verify: "待核对", partial: "部分已付", paid: "已缴", skipped: "已跳过", escrow: "Escrow 代缴", awaiting_insurance: "等保险理赔", disputed: "争议中", collections: "催收中", written_off: "已冲销" };
+const BADGE = { overdue: "b-out", due: "b-low", soon: "b-soon", pending: "", verify: "b-soon", partial: "b-soon", paid: "b-ok", skipped: "", escrow: "b-ok", awaiting_insurance: "b-soon", disputed: "b-out", collections: "b-out", written_off: "", waived: "b-ok" };
+const LABEL = { overdue: "逾期", due: "今天到期", soon: "即将到期", pending: "待缴", verify: "待核对", partial: "部分已付", paid: "已缴", skipped: "已跳过", escrow: "Escrow 代缴", awaiting_insurance: "等保险理赔", disputed: "争议中", collections: "催收中", written_off: "已冲销", waived: "不用付了" };
 const STATUS_OPTS = [["all", "全部状态"], ["unpaid", "未缴（含逾期）"], ["overdue", "逾期"], ["soon", "即将到期（7 天内）"], ["verify", "待核对（自动扣款）"], ["partial", "部分已付"], ["paid", "已缴"], ["other", "等保险理赔 / 争议 / 催收"]];
 const PAY_OPTS = [["all", "全部付款方式"], ["auto", "自动扣款"], ["manual", "手动缴费"], ["escrow", "Escrow 代缴"]];
 const SORT_OPTS = [["due", "到期日：近 → 远"], ["amount", "金额：高 → 低"], ["name", "名称 A → Z"]];
@@ -85,15 +85,15 @@ export function assetKeyLabel(key) {
 }
 
 const action = (r) => {
-  if (r.status === "paid" || r.status === "skipped" || r.status === "written_off" || r.escrow) return "";
+  if (r.status === "paid" || r.status === "skipped" || r.status === "written_off" || r.status === "waived" || r.escrow) return "";
   if (r.kind === "onetime") return `<a class="ui-btn" data-size="sm" href="${detailHref(r.billId)}">${t("记付款")}</a>`;
   if (r.autopay) return r.status === "verify" ? `<button type="button" class="ui-btn" data-size="sm" data-action="bill-verify" data-id="${r.billId}">${t("已核对")}</button>` : "";
   return `<a class="ui-btn" data-size="sm" href="${href("bill", r.billId)}?pay=1">${t("记缴费")}</a>`;
 };
 /** 长按这一行的菜单：周期性 = 详情 / 记缴费（自动扣款是记核对）/ 缴费记录 / 编辑账单；一次性 = 详情（付款在详情里记） */
 function rowItems(r) {
-  if (r.kind === "onetime") return [{ label: t("详情"), href: detailHref(r.billId), first: true }, ["paid", "skipped", "written_off"].includes(r.status) ? null : { label: t("缴费"), href: detailHref(r.billId) }];
-  const base = href("bill", r.billId), open = !["paid", "skipped", "written_off"].includes(r.status) && !r.escrow;
+  if (r.kind === "onetime") return [{ label: t("详情"), href: detailHref(r.billId), first: true }, ["paid", "skipped", "written_off", "waived"].includes(r.status) ? null : { label: t("缴费"), href: detailHref(r.billId) }];
+  const base = href("bill", r.billId), open = !["paid", "skipped", "written_off", "waived"].includes(r.status) && !r.escrow;
   return [{ label: t("详情"), href: base, first: true }, open ? (r.autopay ? (r.status === "verify" ? { label: t("已核对"), action: "bill-verify", data: { id: r.billId } } : null) : { label: t("缴费"), href: `${base}?pay=1` }) : null,
     { label: t("缴费记录"), href: `${base}?sec=pay` }, { label: t("编辑"), href: `${base}?sec=detail` }];
 }
@@ -111,7 +111,7 @@ function payInfo(r) {
 }
 const L = (zh, en) => (lang === "en" ? en : zh);
 export function rowHtml(r) {
-  const c = r.currency || cur(), done = ["paid", "skipped", "written_off"].includes(r.status), info = payInfo(r);
+  const c = r.currency || cur(), done = ["paid", "skipped", "written_off", "waived"].includes(r.status), info = payInfo(r);
   const single = !info.split && info.lines.length ? info.lines.at(-1) : null, isOne = r.kind === "onetime";
   // 名称行：类别图标 + 名称 + 名称后面的标志（🔒…）+ 状态徽章
   const name = nameLine({ ico: isOne ? (KINDS[r.category]?.icon || "🧾") : billCat(r.category).icon, name: r.name, href: isOne ? detailHref(r.billId) : href("bill", r.billId), flags: [r.isPrivate && lockFlag()],

@@ -31,6 +31,11 @@ export const cloudBills = {
   async addMedicalPayment(p) { return this.must(await this.sb.from("bills_one_time_payments").insert({ ...p, household_id: this.hid, paid_by: state.user.id }).select("id").single()).id; },
   async updateMedicalPayment(id, patch) { this.must(await this.sb.from("bills_one_time_payments").update(patch).eq("id", id)); },
   async deleteMedicalPayment(id) { this.must(await this.sb.from("bills_one_time_payments").delete().eq("id", id)); },
+  /** 调整 / 沟通记录（迁移 137）：不进花费；表还没建时调用方当作空 */
+  async listMedicalEvents() { return this.pageAll(() => this.sb.from("bills_one_time_events").select("*").eq("household_id", this.hid).order("on_date", { ascending: false }).order("id")); },
+  async addMedicalEvent(e) { return this.must(await this.sb.from("bills_one_time_events").insert({ ...e, household_id: this.hid }).select("id").single()).id; },
+  async updateMedicalEvent(id, patch) { this.must(await this.sb.from("bills_one_time_events").update(patch).eq("id", id)); },
+  async deleteMedicalEvent(id) { this.must(await this.sb.from("bills_one_time_events").delete().eq("id", id)); },
   /* 信用卡（迁移 032） */
   async listCards() { return this.must(await this.sb.from("cards").select("*").eq("household_id", this.hid).order("created_at")); },
   async saveCard(c) {

@@ -20,8 +20,13 @@ const d = (x) => esc(x ?? "");
 /** 常用的付款方式（存中文标准词，显示时翻译；具体是哪张卡、哪个账户写在备注里）；旧记录里手填的方式保留成一个选项 */
 const METHODS = ["信用卡", "借记卡", "HSA 卡", "FSA 卡", "支票", "银行转账（ACH）", "网上支付", "电话支付", "现金", "其他"];
 /** 付款方式下拉：先列我的卡 / 账户（选了就记到那张卡上，和花费记录一样），再列通用方式 */
-const methodOptions = (edit) => { const cur = edit?.card_id && acctById(edit.card_id) ? edit.card_id : edit?.method || ""; return `${accountOptions(cur, { none: "（未选）", extra: METHODS.map((m) => [m, m]) })}${cur && !METHODS.includes(cur) && !acctById(cur) ? `<option value="${esc(cur)}" selected>${esc(cur)}</option>` : ""}`; };
+export const methodOptions = (edit) => { const cur = edit?.card_id && acctById(edit.card_id) ? edit.card_id : edit?.method || ""; return `${accountOptions(cur, { none: "（未选）", extra: METHODS.map((m) => [m, m]) })}${cur && !METHODS.includes(cur) && !acctById(cur) ? `<option value="${esc(cur)}" selected>${esc(cur)}</option>` : ""}`; };
 
+/** 表单里的付款方式 → 存哪几列：选了卡 / 账户记 card_id，method 记种类文字（导出 / 旧版本显示用）；old = 编辑前的那笔 */
+export function payMethodFields(fe, old = null) {
+  const acct = acctById(fe.method.value), v = (fe.method.value || "").trim() || null;
+  return { method: acct ? ({ credit: "信用卡", debit: "借记卡", wallet: "网上支付" }[acct.kind] || "银行转账（ACH）") : v, ...(acct || old?.card_id ? { card_id: acct ? acct.id : null } : {}) };
+}
 /** 一行缴费：日期（点一下编辑）+ 方式 / 确认号 / 备注 + 金额；电脑右键、手机长按有 编辑、复制、删除 */
 function payRow(b, p) {
   const edit = `${detailHref(b.id)}?pay=${encodeURIComponent(p.id)}`, refund = num(p.amount) < 0;

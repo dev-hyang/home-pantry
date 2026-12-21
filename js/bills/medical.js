@@ -9,6 +9,7 @@ import { t } from "../core/i18n.js";
 import { href } from "../core/router.js";
 import { registerAlerts } from "../core/alerts.js";
 import { Store } from "../core/store.js";
+import { applyAdjust } from "./ot-adjust-lib.js";
 
 /* 事件型账单的种类：同一套数据（账单 + 分次付款 + 余额），换标签和小类。
  * insurance = 有没有“保险已付 / 保险公司 / 理赔号”这几项；visibility = 新建时默认谁能看（医疗、法律默认私密）；
@@ -26,8 +27,8 @@ export const kindOf = (b) => KINDS[b?.kind] || KINDS.medical;
 export const subName = (b) => (kindOf(b).subs.find(([k]) => k === b?.subkind) || [])[1] || "";
 export const subIcon = (b) => (kindOf(b).subs.find(([k]) => k === b?.subkind) || [])[2] || kindOf(b).icon;
 export const PLAN_TYPES = { ppo: "PPO", hmo: "HMO", epo: "EPO", pos: "POS", hdhp: "HDHP", gov: "Medicare / Medicaid", other: "其他" };   // 保险计划类型（每张账单自己填，bills_one_time.plan_type）
-export const STATUS = { awaiting_insurance: "等保险理赔", open: "待付", disputed: "争议中", collections: "催收中", written_off: "已冲销", partial: "部分已付", paid: "已结清" };
-export const STATUS_CLS = { awaiting_insurance: "b-soon", open: "b-low", disputed: "b-out", collections: "b-out", written_off: "", partial: "b-soon", paid: "b-ok" };
+export const STATUS = { awaiting_insurance: "等保险理赔", open: "待付", disputed: "争议中", collections: "催收中", written_off: "已冲销", partial: "部分已付", paid: "已结清", waived: "不用付了" };
+export const STATUS_CLS = { awaiting_insurance: "b-soon", open: "b-low", disputed: "b-out", collections: "b-out", written_off: "", partial: "b-soon", paid: "b-ok", waived: "b-ok" };
 /** 一次性账单详情页 / 新建页：#/otbill/<id|new>（2026-11 路由整理，不再挂在「一次性账单」目录页下面） */
 export const detailHref = (id) => `${href("otbill", id || "new")}`;
 
@@ -53,23 +54,27 @@ export function owedOf(b) {
   return null;
 }
 
-/** 丰富账单：已付、应付、余额、状态（已结清 / 部分已付由付款算出，其余是手动状态）、距到期天数、等保险天数 */
-export function enrichMedical(bills, payments) {
+/** 丰富账单：已付、应付（扣掉调整记录）、余额、状态（已结清 / 部分已付 / 不用付了由付款和调整算出，其余是手动状态）、距到期天数、等保险天数；
+ *  events = 调整 / 沟通记录（迁移 137），saved = 调整合计（省了多少），base = 账单上原来的应付 */
+export function enrichMedical(bills, payments, events = []) {
   const today = todayISO();
   return bills.map((b) => {
     const pays = payments.filter((p) => p.bill_id === b.id).sort((x, y) => String(y.paid_on).localeCompare(String(x.paid_on)));
-    const paid = r2(pays.reduce((s, p) => s + num(p.amount), 0)), owed = owedOf(b);
+    const evts = events.filter((e) => e.bill_id === b.id).sort((x, y) => String(y.on_date).localeCompare(String(x.on_date)) || String(y.created_at).localeCompare(String(x.created_at)));
+    const base = owedOf(b), { owed, adjusted } = applyAdjust(base, evts);
+    const paid = r2(pays.reduce((s, p) => s + num(p.amount), 0));
     const balance = owed == null ? null : Math.max(0, r2(owed - paid));
     const manual = ["disputed", "collections", "written_off"].includes(b.status);
     let status = b.status;
-    if (!manual && owed != null && owed > 0 && balance <= 0.005) status = "paid";
+    if (!manual && adjusted > 0 && owed === 0 && paid <= 0.005) status = "waived";   // 调整把应付减到 0、一分没付：不用付了
+    else if (!manual && owed != null && owed > 0 && balance <= 0.005) status = "paid";
     else if (!manual && paid > 0 && balance > 0.005) status = "partial";
     else if (!manual && owed === 0 && b.status !== "awaiting_insurance") status = "paid";
-    const open = status !== "paid" && status !== "written_off" && (balance == null || balance > 0.005);
+    const open = !["paid", "written_off", "waived"].includes(status) && (balance == null || balance > 0.005);
     const daysLeft = b.due_on && open ? daysUntil(b.due_on) : null;
     const refDate = b.bill_date || b.service_date;
     const waitDays = b.status === "awaiting_insurance" && refDate ? -daysUntil(refDate) : null;
-    return { ...b, patient_text: b.patient, patient: personName(b.patient_id, b.patient), guarantor: personName(b.guarantor_id, b.guarantor), pays, paid, owed, balance, status, open, daysLeft, waitDays, overdue: daysLeft != null && daysLeft < 0 && today > b.due_on };
+    return { ...b, patient_text: b.patient, patient: personName(b.patient_id, b.patient), guarantor: personName(b.guarantor_id, b.guarantor), pays, evts, base, saved: adjusted, paid, owed, balance, status, open, daysLeft, waitDays, overdue: daysLeft != null && daysLeft < 0 && today > b.due_on };
   });
 }
 

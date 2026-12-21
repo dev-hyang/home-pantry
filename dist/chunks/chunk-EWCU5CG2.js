@@ -1,1 +1,0 @@
-import{f as a}from"./chunk-ZJ6VDDN2.js";import{l as s}from"./chunk-BKKR7X2R.js";var l=({label:t=s("加载中…"),inline:i=!1}={})=>`<div class="${i?"":"panel "}ui-loading" role="status" aria-live="polite"><span class="ui-spin" aria-hidden="true"></span><span>${a(t)}</span></div>`;export{l as a};

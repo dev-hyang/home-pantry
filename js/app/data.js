@@ -26,7 +26,7 @@ import { setSync, toast } from "../core/util.js";
 import { spendChanged } from "../core/spend-data.js";
 import { state } from "../core/state.js";
 import { loadDebts } from "../bills/debt-logic-common.js";
-import { applyMedical, reloadMedical } from "../bills/medical-data.js";
+import { applyMedical, loadEvents, reloadMedical } from "../bills/medical-data.js";
 import { renderInvList } from "./lazy-modules.js";
 import { refreshBackupUi } from "../settings/backup-ui.js";
 import { spendListNow } from "./lazy-modules.js";
@@ -57,7 +57,7 @@ export async function refresh() {
       Store.listItemPlaces().then((r) => { state.itemPlaces = r || []; }).catch(() => { state.itemPlaces = state.itemPlaces || []; });   // 物品「也放在」（迁移 131）：不挡首屏   // 物品别名（迁移 066）：不挡首屏
       Store.listAssetPlaces().then((r) => { state.assetPlaces = r || []; }).catch(() => { state.assetPlaces = state.assetPlaces || []; });   // 设备「位置与数量」每一行（迁移 133）：不挡首屏
       Store.listPlaces().then((r) => { state.places = r || []; }).catch((e) => { console.warn("[places]", e.message); state.places = state.places || []; });   // 房间与点位（迁移 120）：没执行迁移时读不到，不影响其他功能
-      const [properties, items, logs, shopping, profiles, assets, maintLogs, seasonalDone, bills, billPayments, deals, dealDone, customCats, dealExtras, customSeasonal, terms, budget, incomes, people, medBills, medPays, , cards, planData, assessData] = await Promise.all([
+      const [properties, items, logs, shopping, profiles, assets, maintLogs, seasonalDone, bills, billPayments, deals, dealDone, customCats, dealExtras, customSeasonal, terms, budget, incomes, people, medBills, medPays, , cards, planData, assessData, medEvents] = await Promise.all([
         Store.listProperties(), Store.listItems(),
         soft("logs", Store.listLogs(), state.logs || [], (r) => { state.logs = r; state.enriched = enrich(state.items, r); }),
         Store.listShopping(), Store.listHouseProfiles(),
@@ -77,7 +77,8 @@ export async function refresh() {
         members,
         Store.listCards().catch((e) => { console.warn("[cards]", e.message); return []; }),
         Store.listPlans().catch((e) => { console.warn("[plans]", e.message); return { plans: [], cands: [], offers: [] }; }),
-        Store.listAssess().catch(() => ({ as: [], items: [] }))]);   // 迁移 078 没执行时读不到：计划页显示空   // 迁移 032 没执行时读不到：不影响其他功能
+        Store.listAssess().catch(() => ({ as: [], items: [] })),
+        loadEvents()]);   // 一次性账单的调整 / 沟通记录（迁移 137）：没建表时当作空   // 迁移 078 没执行时读不到：计划页显示空   // 迁移 032 没执行时读不到：不影响其他功能
       state.budget = budget; state.incomes = incomes;
       state.plans = planData.plans; state.planCands = planData.cands; state.planOffers = planData.offers;
       state.assess = assessData.as; state.assessItems = assessData.items;
@@ -95,7 +96,7 @@ export async function refresh() {
       state.enriched = enrich(items, logs);
       state.assetsEnriched = enrichAssets(assets, maintLogs);
       state.billsEnriched = enrichBills(bills, billPayments);
-      state.people = people; applyMedical(medBills, medPays);
+      state.people = people; applyMedical(medBills, medPays, medEvents);
       loadIncome().then(() => { if (state.route?.section === "bills" && ["income", "statements"].includes(state.route?.sub)) render(false); });   // 收入（迁移 042）单独读：行级安全只给家主 / 已允许的人全家的；读不到不影响别的功能
       state.cards = cards || [];
       // 借贷（迁移 058）、净资产（迁移 059）：只有财务权限读得到；表不存在时借贷页 / 净资产页给提示。两样都读完再画（净资产要用贷款余额）

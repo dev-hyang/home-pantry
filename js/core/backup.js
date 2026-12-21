@@ -34,7 +34,9 @@ export const TABLES = ["properties", "house_profiles", "custom_categories", "cus
   // 迁移 078：买卖计划 → 候选 → 出价（子表引用父表，写入顺序不能反）
   "deal_plans", "plan_candidates", "plan_offers",
   // 迁移 135：提醒的「稍后提醒 / 跳过这一次」
-  "alert_snoozes"];
+  "alert_snoozes",
+  // 迁移 137：一次性账单的调整 / 沟通记录（引用 bills_one_time，在它后面写）
+  "bills_one_time_events"];
 const PAGE = 1000;   // PostgREST 单次最多 1000 行，大表分页读
 
 /* ───────────── 设置（存本机：文件夹本来就是这台电脑的） ───────────── */

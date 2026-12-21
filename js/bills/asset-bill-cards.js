@@ -17,7 +17,7 @@ export function belongsTo(key, b, kind) {
 
 /** 这张账单是不是「已经没事了」：一次性已付清 / 已冲销；周期性已停用 / 已结束。排在最后 */
 export function isSettled(b, kind) {
-  if (kind === "onetime") return ["paid", "written_off"].includes(b.status);
+  if (kind === "onetime") return ["paid", "written_off", "waived"].includes(b.status);
   return b.active === false || !!b.ended;
 }
 
