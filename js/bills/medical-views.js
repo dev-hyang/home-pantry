@@ -20,6 +20,7 @@ import { medHeadCard } from "./medical-head.js";
 import { medPayDetail, medPayPage, payMethodFields, paymentsSection } from "./medical-pays.js";
 import { adjustActs, adjustPage, eventsSection } from "./ot-adjust.js";
 export { deleteMedEvent, saveAdjForm } from "./ot-adjust.js";
+export { markFollowDone } from "./ot-contact.js";
 import { billSeqHTML } from "./bill-seq.js";
 export { applyMedical, medBillLabel, reloadMedical } from "./medical-data.js";
 

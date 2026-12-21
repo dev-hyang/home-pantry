@@ -5355,3 +5355,4 @@ body:has(.ui-seq[data-variant="bar"]) .to-top { display: none; }
 .ot-adj-acts { justify-content: flex-start; flex-wrap: wrap; margin: -4px 0 16px; }
 .ui-acts.ot-adj-acts > .ui-btn:first-child:nth-last-child(2):has(+ .ui-btn) { margin-right: 0; }   /* 两个并列的操作，不分到两头（不是「取消 / 保存」） */
 .form-lead { margin: 0 0 12px; font-size: var(--fs-sm); line-height: 1.5; }
+@media (max-width: 640px) { .ot-adj-acts > .ui-btn { flex: 1 1 auto; } }   /* 手机：三个按钮折成两行时每行撑满，不留参差的空白 */

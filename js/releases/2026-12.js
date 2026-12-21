@@ -2,6 +2,10 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在当月文件最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-21.4", title: { zh: "一次性账单：记一次沟通，到日子提醒跟进", en: "One-time bills: log calls and get follow-up reminders" }, items: [
+    { k: "new", zh: "账单上多了「记一次沟通」：找的谁、参考号、说了什么，下次谁打电话都知道上次说到哪了。", en: "Bills now have Log a call: who you talked to, the reference number and what was said, so whoever calls next knows where things stand." },
+    { k: "new", zh: "填了「哪天再跟进」，到那天提醒里会出现一条，点「已跟进」就收起。", en: "Add a follow-up date and a reminder shows up that day; tap Followed up to clear it." },
+  ] },
   { v: "2026-12-21.3", title: { zh: "一次性账单：「不用付了」和「一次付清有折扣」", en: "One-time bills: Nothing to pay and Pay in full with a discount" }, items: [
     { k: "new", zh: "账单上多了「不用付了 / 减免」：保险后来付了、医院核销或减免、经济援助，记一条就从余额里减掉；全部减完，账单显示「不用付了」，不再提醒。", en: "Bills now have Nothing to pay / reduced: when insurance pays later, the provider writes it off or reduces it, or assistance is approved, record it and it comes off the balance; once it reaches zero the bill shows Nothing to pay and reminders stop." },
     { k: "new", zh: "「一次付清（有折扣）」：填实际付了多少，差额自动记成谈价折扣，账单上写「省了多少」。", en: "Pay in full (discount): enter what you actually paid and the difference is saved as a negotiated discount, with the savings shown on the bill." },

@@ -16,6 +16,7 @@ import { reloadMedical } from "./medical-data.js";
 import { methodOptions, payMethodFields } from "./medical-pays.js";
 import { payBody, payRowHtml } from "./pay-row-fmt.js";
 import { ADJ_KINDS, isAdjust, settleDiscount } from "./ot-adjust-lib.js";
+import { contactPage, contactRow, saveContact } from "./ot-contact.js";
 
 const mny = (v, c) => Units.money(num(v), c || Units.region.currency);
 const d = (x) => esc(x ?? "");
@@ -25,9 +26,10 @@ const MISSING = () => `<div class="panel notice" role="status">${t("还没执行
 
 /** 综合信息卡下面的两个按钮：还有余额（或还不知道余额）的账单才出现 */
 export function adjustActs(b) {
-  if (!b.open || state.medEventsMissing) return "";
-  const base = detailHref(b.id), settle = b.balance > 0 ? `<a class="ui-btn" data-size="sm" data-tone="ghost" href="${base}?adj=settle">🏷️ ${t("一次付清（有折扣）")}</a>` : "";
-  return `<div class="ui-acts ot-adj-acts" role="group" aria-label="${esc(t("结清方式"))}">${settle}<a class="ui-btn" data-size="sm" data-tone="ghost" href="${base}?adj=waive">🧾 ${t("不用付了 / 减免")}</a></div>`;
+  if (state.medEventsMissing) return "";
+  const base = detailHref(b.id), btn = (q, label) => `<a class="ui-btn" data-size="sm" data-tone="ghost" href="${base}?adj=${q}">${label}</a>`;
+  const settle = b.open && b.balance > 0 ? btn("settle", `🏷️ ${t("一次付清（有折扣）")}`) : "", waive = b.open ? btn("waive", `🧾 ${t("不用付了 / 减免")}`) : "";
+  return `<div class="ui-acts ot-adj-acts" role="group" aria-label="${esc(t("结清方式"))}">${settle}${waive}${btn("contact", `📞 ${t("记一次沟通")}`)}</div>`;   // 沟通随时可以记（付清了也可能要问退款）
 }
 
 /** 一条调整记录的一行（和缴费行同一套样式） */
@@ -40,9 +42,10 @@ function eventRow(b, e) {
 }
 /** 缴费记录下面：调整记录（没有就不显示） */
 export function eventsSection(b) {
-  const list = (b.evts || []).filter(isAdjust); if (!list.length) return "";
-  return `<div class="section-head"><h2>${t("调整记录")}</h2><p>${esc(t("省了 {m} · 不算花费，只让余额变少", { m: mny(b.saved, b.currency) }))}</p></div>
-    <div class="panel"><ul class="restock-list pay-list">${list.map((e) => eventRow(b, e)).join("")}</ul></div>`;
+  const list = b.evts || []; if (!list.length) return "";   // evts 已按日期新→旧排好；调整和沟通混在一起，按时间看来龙去脉
+  const saved = b.saved > 0 ? t("省了 {m} · 不算花费，只让余额变少", { m: mny(b.saved, b.currency) }) : "";
+  return `<div class="section-head"><h2>${list.some(isAdjust) ? t("调整与沟通记录") : t("沟通记录")}</h2>${saved ? `<p>${esc(saved)}</p>` : ""}</div>
+    <div class="panel"><ul class="restock-list pay-list">${list.map((e) => (isAdjust(e) ? eventRow(b, e) : contactRow(b, e))).join("")}</ul></div>`;
 }
 
 /** ?adj=settle | waive | <记录 id> */
@@ -50,6 +53,8 @@ export function adjustPage(b, mode) {
   const crumbs = (label) => crumbNav([...billScopeParts(b, "onetime"), { href: detailHref(b.id), label: b.provider, icon: subIcon(b) }, { label }]);
   if (state.medEventsMissing) return `<section class="section form-page">${crumbs(t("结清方式"))}${MISSING()}</section>`;
   if (mode === "settle") return settlePage(b, crumbs);
+  if (mode === "contact") return contactPage(b, null, crumbs);
+  const ce = (b.evts || []).find((e) => e.id === mode && e.kind === "contact"); if (ce) return contactPage(b, ce, crumbs);
   const edit = mode === "waive" ? null : (b.evts || []).find((e) => e.id === mode && isAdjust(e));
   if (mode !== "waive" && !edit) return `<section class="section">${crumbs(t("调整"))}<div class="panel empty"><strong>${t("找不到这条记录")}</strong></div></section>`;
   const title = edit ? t("编辑调整") : t("不用付了 / 减免"), kind = edit?.kind || (b.status === "awaiting_insurance" ? "insurance" : "writeoff");
@@ -90,6 +95,7 @@ function settlePage(b, crumbs) {
 export async function saveAdjForm(f) {
   const fe = f.elements, err = $("#medAdjError"), amount = amt(fe.amount), b = state.medEnriched.find((x) => x.id === f.dataset.bill);
   if (!b) return false;
+  if (f.dataset.mode === "contact") return saveContact(f, b);
   if (!amount || amount <= 0) { err.textContent = t("请填写大于 0 的金额。"); fe.amount.focus(); return false; }
   if (f.dataset.mode === "settle") return saveSettle(f, b, amount);
   const row = { kind: fe.kind.value, on_date: fe.on_date.value || todayISO(), amount, ref: val(fe.ref), notes: val(fe.notes) };

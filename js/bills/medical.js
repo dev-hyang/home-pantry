@@ -87,7 +87,15 @@ export function mergeMedical() {
 export function medicalAlertItems() {
   if (!state.billsEnabled) return [];
   const out = [];
+  const today = todayISO();
   for (const b of state.medEnriched) {
+    for (const e of b.evts || []) {   // 沟通记录的跟进日到了还没跟进（付清了的账单也提醒：可能在等退款）
+      if (e.kind !== "contact" || !e.follow_up_on || e.follow_done || e.follow_up_on > today) continue;
+      const late = daysUntil(e.follow_up_on), link = `${detailHref(b.id)}?adj=${encodeURIComponent(e.id)}`;
+      out.push({ source: "medical", key: `medical-follow|${e.id}|${e.follow_up_on}`, severity: 2, must: false, due: e.follow_up_on, daysLeft: late, title: `📞 ${t("该跟进账单了：{who}", { who: b.provider })}`,
+        detail: [e.contact, e.notes].filter(Boolean).join(" · ") || t("上次沟通 {d}", { d: e.on_date }), href: link, badge: { label: late < 0 ? t("过了 {d} 天", { d: -late }) : t("今天"), cls: late < 0 ? "b-out" : "b-soon" },
+        actions: [{ type: "button", action: "med-follow-done", id: e.id, label: t("已跟进") }, { type: "link", href: link, label: t("看记录"), tone: "ghost" }] });
+    }
     if (!b.open) continue;
     const link = detailHref(b.id), who = [b.patient, b.provider].filter(Boolean).join(" · ");
     const mk = (severity, title, detail, label, cls) => out.push({ source: "medical", key: `medical|${b.id}|${b.due_on || ""}|${severity}`, severity, must: severity <= 1, due: b.due_on, daysLeft: b.daysLeft, title: `${kindOf(b).icon} ${title}`, detail, href: link,
