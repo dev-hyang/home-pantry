@@ -35,7 +35,7 @@ export function validateOtStep(step, d) {
 export function otRowFromDraft(d, { currency, K, patientId = null, patientName = null, prior = null }) {   // prior：同一位患者最近一张账单（带入保险公司和计划类型）
   return {
     property_id: d.property_id || null, asset_id: d.asset_id || null, kind: d.kind, subkind: d.subkind || null, provider: d.provider.trim().slice(0, 60),
-    patient: d.patient_id ? (patientName || d.patient.trim().slice(0, 40) || null) : (d.patient.trim().slice(0, 40) || null), patient_id: d.patient_id || patientId, guarantor: null, guarantor_id: null, bill_ref: null, claim_ref: null, insurer: K?.insurance && prior?.insurer ? prior.insurer : null, plan_type: K?.insurance && prior?.plan_type ? prior.plan_type : null,
+    patient: d.patient_id ? (patientName || d.patient.trim().slice(0, 40) || null) : (d.patient.trim().slice(0, 40) || null), patient_id: d.patient_id || patientId, guarantor: null, guarantor_id: null, bill_ref: null, claim_ref: null, refs: null, insurer: K?.insurance && prior?.insurer ? prior.insurer : null, plan_type: K?.insurance && prior?.plan_type ? prior.plan_type : null,
     service_date: dateOrNull(d.service_date), bill_date: dateOrNull(d.bill_date), due_on: dateOrNull(d.due_on),
     billed_amount: numOrNull(d.billed_amount), insurance_paid: K?.insurance ? numOrNull(d.insurance_paid) ?? 0 : 0, adjustment: 0, patient_amount: numOrNull(d.patient_amount),
     currency, status: "open", hsa_eligible: false, visibility: d.visibility || K?.visibility || "family", notes: d.notes.trim().slice(0, 500) || null,

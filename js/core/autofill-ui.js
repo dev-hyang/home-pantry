@@ -1,6 +1,7 @@
 /* 自动填表：页面上的按钮和交互。 */
 import { $, esc, num, todayISO } from "./util.js";
 import { KINDS } from "./autofill-forms.js";
+import { REF_PROMPT, findDupBill } from "../bills/bill-refs-lib.js";
 import { SCAN_SHAPE, needsConsent, onetimeFromScan, recurringFromScan, routeScan } from "../bills/scan-lib.js";
 import { Store } from "./store.js";
 import { aiReady, askText, visionCapable } from "./ai.js";
@@ -54,7 +55,7 @@ async function createOnetimeFromScan(d, kind, say) {
   const K = MED()[kind] || MED().medical;
   const row = onetimeFromScan(d, { kind, subIds: K.subs.map(([id]) => id), currency: Units.region.currency, visibility: K.visibility });
   if (!row) { say(t("没读到机构名或金额，打开表单补上。")); return false; }
-  const hit = (state.medBills || []).find((x) => norm(x.provider) === norm(row.provider) && ((row.bill_ref && x.bill_ref === row.bill_ref) || (!row.bill_ref && (x.bill_date || x.service_date) === (row.bill_date || row.service_date) && num(x.patient_amount) === num(row.patient_amount))));
+  const hit = findDupBill(row, state.medBills);
   if (hit && !window.confirm(t("已经有类似的账单「{name}」。确定 = 仍然新建一张；取消 = 打开已有的那张。", { name: hit.provider }))) { go(`${href("bills", "onetime")}?bill=${hit.id}`); return true; }
   const id = await Store.saveMedicalBill(row);
   document.dispatchEvent(new CustomEvent("bill-created", { detail: { id, via: "ai", kind: "onetime" } }));
@@ -75,7 +76,7 @@ async function scanNewBill(input) {
       "bill_type = \"recurring\" for bills that come again on a schedule (utilities, internet, mobile, rent, mortgage, insurance premium or renewal, property tax, subscriptions, credit card, HOA); \"onetime\" for a single event with a total that may be paid in parts (medical, vet, legal / tax-preparation, contractor / renovation project, travel booking).",
       `For onetime: kind = best id from: ${idList(kinds)}.`,
       `For recurring: category = best id from: ${idList(cats)}. frequency = best id from: ${idList(freqs)}. name = short bill name. payee = who is paid. account_last4 = last 4 characters of the account number only. amount = amount due. due_date = due date. autopay = true only if it says autopay.`,
-      "For onetime: provider = who billed. patient = the person / pet / project name. subkind = unknown ids may be null. bill_ref = invoice / statement number. claim_ref = insurance claim number. service_date / bill_date / due_on = dates. billed_amount = total charges. insurance_paid, adjustment, patient_amount (what is owed now).",
+      "For onetime: provider = who billed. patient = the person / pet / project name. subkind = unknown ids may be null. " + REF_PROMPT + " service_date / bill_date / due_on = dates. billed_amount = total charges. insurance_paid, adjustment, patient_amount (what is owed now).",
       "NEVER extract diagnoses, procedure / ICD codes, medications or any clinical details. Fill only what is clearly visible; use null otherwise.",
       "Return exactly: " + JSON.stringify(SCAN_SHAPE) ].join("\n");
     const d = parseJson(await askText(SYSTEM, user, { json: true, images, temperature: 0.1, maxTokens: 1800 }));

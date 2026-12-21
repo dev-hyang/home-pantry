@@ -8,6 +8,7 @@ import { t } from "../core/i18n.js";
 import { go } from "../core/router.js";
 import { detailHref } from "./medical.js";
 import { reloadMedical } from "./medical-data.js";
+import { refChips } from "./bill-refs.js";
 import { payBody, payRowHtml } from "./pay-row-fmt.js";
 
 const d = (x) => esc(x ?? "");
@@ -29,6 +30,7 @@ export function contactPage(b, edit, crumbs) {
   return `<section class="section form-page">${crumbs(title)}
     <form id="medAdjForm" class="panel" novalidate data-bill="${b.id}" data-id="${d(edit?.id)}" data-mode="contact">
       <p class="muted form-lead">${esc(t("打电话、发消息问账单都记一下：以后谁再打，知道上次说到哪了。填了跟进日期，到那天会提醒。"))}</p>
+      ${refChips(b)}
       <div class="form-grid">
         <label>${t("日期")}<input name="on_date" type="date" required value="${d(edit?.on_date || todayISO())}" max="${todayISO()}"></label>
         <label>${t("找的谁（部门 / 名字 / 电话）")}<input name="contact" maxlength="60" value="${d(edit?.contact)}" placeholder="${esc(t("例如：Billing 部门 Maria"))}"></label>

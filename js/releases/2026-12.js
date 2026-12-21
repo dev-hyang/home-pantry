@@ -2,6 +2,12 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在当月文件最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-21.7", title: { zh: "一次性账单：Account #、Guarantor ID 等编号都能记", en: "One-time bills: keep Account #, Guarantor ID and other numbers" }, items: [
+    { k: "new", zh: "医疗账单多了「账户号 Account #」，还能「加一个编号」：Guarantor ID、第二个理赔号、就诊号等；别的一次性账单也能加。", en: "Medical bills now have an Account # field, plus Add a number for Guarantor ID, extra claim numbers, visit numbers and more; other one-time bills can add numbers too." },
+    { k: "new", zh: "表单里点「这些号有什么区别？」，看每种号是什么、什么时候用。", en: "Tap What's the difference between these numbers? on the form to see what each one is and when you need it." },
+    { k: "better", zh: "账单和「记一次沟通」页上列出全部编号，点一下就复制，打电话时照着念。", en: "The bill and the Log a call page list every number; tap one to copy it or read it out on the phone." },
+    { k: "fix", zh: "拍账单时 Account # 和账单号分开填，同一家的下一张账单不会再被误认成重复。", en: "Scanning now keeps Account # apart from the bill number, so the next bill from the same provider is no longer mistaken for a duplicate." },
+  ] },
   { v: "2026-12-21.6", title: { zh: "账单概览：省下的钱", en: "Bills overview: money saved" }, items: [
     { k: "new", zh: "账单概览最下面多了「省下的钱」：今年和累计一共省了多少、涉及几张账单，按保险后来付了、医院减免、谈价折扣、经济援助分开列。", en: "The bills overview now ends with Money saved: how much was saved this year and in total, on how many bills, split by later insurance payments, provider reductions, negotiated discounts and financial assistance." },
   ] },

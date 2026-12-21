@@ -5378,3 +5378,28 @@ body:has(.ui-seq[data-variant="bar"]) .to-top { display: none; }
 .ot-saved-note { margin: 8px 0 0; font-size: var(--fs-sm); }
 @media (max-width: 560px) { .ot-saved-kpis .kpi:last-child:nth-child(even) { grid-column: auto; } }   /* 两张卡：手机上并排，不让第二张占满一行 */
 @media (max-width: 480px) { .ot-saved-row { grid-template-columns: 1fr auto; row-gap: 2px; padding: 6px 0; } .ot-saved-row .ba-bar { grid-column: 1 / -1; grid-row: 2; } }
+
+/* 一次性账单 · 编号（bill-refs.js）：可以复制的号码、表单里的编号行、「有什么区别」说明 */
+.ref-chips { display: flex; flex-wrap: wrap; gap: 12px 8px; margin: 10px 0 12px; }
+.ref-copy { position: relative; display: inline-flex; align-items: center; gap: 6px; max-width: 100%; min-height: 32px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-2); color: var(--ink); font: inherit; font-size: 13px; text-align: left; cursor: pointer; }
+.ref-copy::after { content: ""; position: absolute; inset: -6px 0; }   /* 点按区域 ≥ 44px */
+.ref-copy small { color: var(--muted); font-size: 12px; white-space: nowrap; }
+.ref-copy b { min-width: 0; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.ref-copy > span { color: var(--muted); }
+.ref-copy:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.fact dd .ref-copy small { display: inline; margin: 0; }
+.ref-rows { margin: 12px 0 0; }
+.ref-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) 44px; align-items: end; gap: 12px; margin-bottom: 12px; }
+.ref-row[hidden] { display: none; }
+.ref-row label { display: grid; gap: 4px; min-width: 0; font-size: 13px; font-weight: 700; }
+.ref-row input, .ref-row select { box-sizing: border-box; width: 100%; min-width: 0; min-height: var(--control-h); font-size: var(--control-fs); }
+.ref-del { width: 44px; min-height: var(--control-h); padding: 0; }
+.ref-help { margin: 10px 0 0; font-size: 13px; }
+.ref-help summary { display: flex; align-items: center; min-height: 44px; color: var(--pine); cursor: pointer; }
+.ref-help summary::before { content: "ⓘ"; margin-right: 6px; }
+.ref-help dl { margin: 0; }
+.ref-help dl > div { display: grid; grid-template-columns: 11em 1fr; gap: 12px; padding: 8px 0; border-bottom: 1px dashed var(--line); line-height: 1.5; }
+.ref-help dt { font-weight: 700; }
+.ref-help dd { margin: 0; }
+.ref-help p { margin: 8px 0 0; }
+@media (max-width: 640px) { .ref-row { grid-template-columns: minmax(0, 1fr) 44px; padding-bottom: 12px; border-bottom: 1px dashed var(--line); } .ref-row label { grid-column: 1 / -1; } .ref-row label:nth-of-type(3) { grid-column: 1; } .ref-help dl > div { grid-template-columns: 1fr; gap: 2px; } }

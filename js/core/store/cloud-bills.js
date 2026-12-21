@@ -23,6 +23,7 @@ export const cloudBills = {
     const run = () => (b.id ? this.sb.from("bills_one_time").update(row).eq("id", b.id) : this.sb.from("bills_one_time").insert(row).select("id").single());
     let r = await run();
     if (r.error && /asset_id/i.test(r.error.message) && !row.asset_id) { delete row.asset_id; r = await run(); }   // 还没执行迁移 077 且没挂资产：照旧保存
+    if (r.error && /\brefs\b/i.test(r.error.message) && !row.refs) { delete row.refs; r = await run(); }   // 还没执行迁移 139 且没填编号：照旧保存
     const out = this.must(r);
     return b.id || out.id;
   },

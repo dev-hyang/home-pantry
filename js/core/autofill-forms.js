@@ -2,6 +2,7 @@
 import { num, todayISO } from "./util.js";
 import { state } from "./state.js";
 import { suggestAssetLinks } from "../bills/asset-suggest.js";
+import { REF_PROMPT, refsFromScan } from "../bills/bill-refs-lib.js";
 import { t } from "./i18n.js";
 import { B, H, MED, SYSTEM, clean, idList, isDate, last4, numOr } from "./autofill-common.js";
 
@@ -91,11 +92,11 @@ export const KINDS = {
         `Photos / screenshots of a ${kind === "medical" ? "MEDICAL" : kind === "pet" ? "VET / PET-CARE" : kind === "legal" ? "LEGAL / TAX-PREPARATION" : kind === "travel" ? "TRAVEL BOOKING (airline, hotel, cruise, tour operator, rental car)" : "CONTRACTOR / PROJECT"} bill, statement or invoice${K.insurance ? ", or an insurance Explanation of Benefits (EOB)" : ""}.`,
         "provider = the business that billed (hospital, clinic, lab, vet, law firm, contractor). " + (K.insurance ? "patient = the person (or pet) the service was for. guarantor = the responsible party if shown. " : "patient = the client or project name if shown. "),
         `subkind = best id from: ${idList(subs)}; null if unsure.`,
-        "bill_ref = statement / invoice / account number (copy exactly as printed, it is a reference not a secret). claim_ref = insurance claim number if shown.",
+        REF_PROMPT,
         "service_date = date of service. bill_date = statement / invoice date. due_on = payment due date.",
         "billed_amount = total charges before insurance. insurance_paid = amount the insurer paid. adjustment = contractual adjustment / discount / write-off total. patient_amount = what the patient (customer) owes now: 'patient responsibility', 'amount due' or 'balance due'.",
         "NEVER extract diagnoses, procedure / ICD codes, medications or any clinical details. notes should stay null unless there is a payment-plan or due-date remark worth keeping (one short line).",
-        "Return exactly: " + JSON.stringify({ provider: null, patient: null, guarantor: null, subkind: null, bill_ref: null, claim_ref: null, insurer: null, service_date: null, bill_date: null, due_on: null,
+        "Return exactly: " + JSON.stringify({ provider: null, patient: null, guarantor: null, subkind: null, bill_ref: null, claim_ref: null, refs: null, insurer: null, service_date: null, bill_date: null, due_on: null,
           billed_amount: null, insurance_paid: null, adjustment: null, patient_amount: null, notes: null }) ].join("\n") };
     },
     apply({ form, d, fill }) {
@@ -104,6 +105,7 @@ export const KINDS = {
       if (K.guarantor) fill("guarantor", clean(d.guarantor).slice(0, 40), t("担保人"));
       if (d.subkind && K.subs.some(([id]) => id === d.subkind)) fill("subkind", d.subkind, t("小类"));
       fill("bill_ref", clean(d.bill_ref).slice(0, 60), t("账单号"));
+      const refs = refsFromScan(d); if (refs.length) form.dispatchEvent(new CustomEvent("refs-fill", { bubbles: true, detail: refs }));   // 其余编号由 bills/bill-refs.js 填进那几行
       if (K.insurance) { fill("claim_ref", clean(d.claim_ref).slice(0, 60), t("理赔号")); fill("insurer", clean(d.insurer).slice(0, 60), t("保险公司")); }
       for (const [k, name, label] of [["service_date", "service_date", "就诊日期"], ["bill_date", "bill_date", "账单日期"], ["due_on", "due_on", "付款截止日"]]) if (isDate(d[k])) fill(name, d[k], t(label));
       for (const [k, name, label] of [["billed_amount", "billed_amount", K.billed], ["insurance_paid", "insurance_paid", "保险已付"], ["adjustment", "adjustment", "折扣 / 冲减"], ["patient_amount", "patient_amount", K.owed]]) {
