@@ -5314,6 +5314,7 @@ body:has(.ui-seq[data-variant="bar"]) .to-top { display: none; }
 .si-grid { display: grid; gap: 12px; margin-top: 12px; }
 @media (min-width: 900px) { .si-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .si-grid > :first-child { grid-column: 1 / -1; } }
 .si-panel { min-width: 0; }
+.si-panel .hb-name { word-break: keep-all; overflow-wrap: anywhere; }   /* 只在「·」和空格处换行：不把「网购 3 单」拆成两行 */
 .si-panel h3 { font-size: 15px; margin: 0; }
 .si-sub { margin: 2px 0 8px; font-size: 12.5px; }
 .si-panel .restock-list li { gap: 10px; padding: 8px 0; }

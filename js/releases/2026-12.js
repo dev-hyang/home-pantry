@@ -2,6 +2,11 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在当月文件最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-21.1", title: { zh: "商店洞察算全了：同一家店合成一家，分门店和网购", en: "Store insights now count everything, one entry per store, split in-store and online" }, items: [
+    { k: "fix", zh: "刷卡记下的整笔购物（比如 Costco、Aldi、Jewel 的超市杂货）现在也算进商店洞察，花费和去了几趟不再偏少。", en: "Whole card purchases (like groceries at Costco, Aldi or Jewel) now count in Store insights, so spending and trips are no longer too low." },
+    { k: "better", zh: "同一家店的不同写法合成一家：COSTCO WHSE 门店和 WWW COSTCO COM 网购都是 Costco，排行里分开写门店几趟、网购几单。", en: "Different spellings of the same store are combined: Costco warehouse and costco.com are both Costco, with in-store trips and online orders shown separately." },
+    { k: "better", zh: "加油（Costco Gas）、会员费（Amazon Prime）和账单不算进商店。", en: "Gas (Costco Gas), memberships (Amazon Prime) and bills are not counted as store shopping." },
+  ] },
   { v: "2026-12-20.4", title: { zh: "咩咩可以为每台设备写一份保养指南", en: "Mie Mie can write a care guide for each device" }, items: [
     { k: "new", zh: "保养指南里点「让咩咩写一份」：按这台设备的品牌、型号、年份和保养记录，写出定期保养清单、自己怎么做、什么时候叫人；有检查卡的设备只补卡上没写到的。", en: "In a device's care guide, tap Ask Mie Mie to write one: a maintenance checklist, DIY steps and when to call a pro, based on the brand, model, age and service log; for devices with a check card it only adds what the card doesn't cover." },
     { k: "new", zh: "写好的存在设备上，家里人打开都能看，不用每人各问一次；记保养的「这次要做什么？」也会提示去看。", en: "The guide is saved on the device so everyone in the family can read it without asking again; What should I do this time? on the service form points to it." },
