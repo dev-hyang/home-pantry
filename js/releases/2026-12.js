@@ -2,6 +2,10 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在当月文件最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-21.2", title: { zh: "收款方：同一家店的不同写法合成一行", en: "Payees: different spellings of the same store shown as one" }, items: [
+    { k: "better", zh: "花费 → 收款方里，COSTCO WHSE 各门店、WWW COSTCO COM 和 Costco 合成一行「Costco」，下面写门店、网购各花了多少；Amazon、Aldi、Jewel-Osco、Target、Walmart、Weee! 等也一样。", en: "In Spending → Payees, Costco warehouses, costco.com and Costco now show as one Costco row with in-store and online totals; Amazon, Aldi, Jewel-Osco, Target, Walmart, Weee! and others too." },
+    { k: "better", zh: "展开这一行能看到合并了哪几种写法、各自金额和门店 / 网购；原来的名字不改，加油和会员费仍单独一行。", en: "Expand the row to see which names were combined, with amounts and in-store / online; original names are kept, and gas and memberships stay separate." },
+  ] },
   { v: "2026-12-21.1", title: { zh: "商店洞察算全了：同一家店合成一家，分门店和网购", en: "Store insights now count everything, one entry per store, split in-store and online" }, items: [
     { k: "fix", zh: "刷卡记下的整笔购物（比如 Costco、Aldi、Jewel 的超市杂货）现在也算进商店洞察，花费和去了几趟不再偏少。", en: "Whole card purchases (like groceries at Costco, Aldi or Jewel) now count in Store insights, so spending and trips are no longer too low." },
     { k: "better", zh: "同一家店的不同写法合成一家：COSTCO WHSE 门店和 WWW COSTCO COM 网购都是 Costco，排行里分开写门店几趟、网购几单。", en: "Different spellings of the same store are combined: Costco warehouse and costco.com are both Costco, with in-store trips and online orders shown separately." },

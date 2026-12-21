@@ -2558,6 +2558,13 @@ th.num .ds-sort { text-align: right; }
 .pd-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-bottom: 4px; }
 .pd-parts { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 0; }
 .payee-detail .ui-acts { margin-top: 6px; }
+.payee-tbl .payee-sub { display: block; margin-top: 2px; color: var(--muted); font-size: var(--fs-xs); font-weight: 400; }   /* 合成一行的门店 / 网购小计 */
+.pd-members { margin-top: 8px; text-align: start; }
+.pd-members ul { list-style: none; margin: 4px 0 0; padding: 0; }
+.pd-members li { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-top: 1px solid var(--line-soft); font-size: var(--fs-sm); }
+.pd-members li .grow { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.pd-members li b { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pd-members li small { white-space: nowrap; }
 .tidy-hint { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 8px 0 0; font-size: 13px; }
 @media (max-width: 640px) { .payee-tbl tr.s-detail > td { padding: 4px 0 8px; } .payee-detail { padding: 6px 4px; } }
 /* 工具条里的可搜索下拉（data-search）：给个合适的宽度，不被挤窄；:where 不抬高优先级，收入 / 明细工具条自己的规则照旧生效 */

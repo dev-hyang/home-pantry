@@ -16,6 +16,7 @@ import { rangeLabel } from "./add-lite.js";
 import { storeL1Of } from "./payees-l1.js";
 import { lpAttr } from "../core/long-press.js";
 import { infoTip } from "../core/info-tip.js";
+import { groupByBrand, groupSub, keysOf } from "./payees-brand.js";
 
 /* ── 全历史名单（最近一次、整理预览）：读一次缓存，花费变了重读 ── */
 export const NAMES = { rows: null, busy: false, missing: false };
@@ -38,7 +39,9 @@ function payeeList(months, sel, l1) {
   const sp = statKit.spanOfMonths(months), rows = statKit.rollup(sp.from, sp.to, true);
   if (!rows) return null;
   const last = namesByKey();
-  const agg = storeAgg(rows, months, { sel, l1, ...statKit.statOpts() }), out = agg.map((a) => ({ ...a, name: a.key === "__none__" ? t(STORE_NONE.name) : a.name || a.key, node: mainNode(a), last: last.get(a.key)?.last_at || "" }));
+  const agg = storeAgg(rows, months, { sel, l1, ...statKit.statOpts() }), named = agg.map((a) => ({ ...a, name: a.key === "__none__" ? t(STORE_NONE.name) : a.name || a.key, last: last.get(a.key)?.last_at || "" }));
+  named.hid = agg.hid;
+  const out = groupByBrand(named).map((a) => ({ ...a, node: mainNode(a) }));   // 同一家店的不同写法合成一行（payees-brand.js）
   out.hid = agg.hid;
   return out;
 }
@@ -54,7 +57,7 @@ export const filtered = (list) => {
 /* ── 钻取：收款方 / 一组收款方 / 分类 → 明细，套上同样的时间范围 ── */
 export let CTX = { sel: "", l1: "all" };
 const win = () => (CTX.sel ? { month: CTX.sel } : statKit.winDrill());
-export const payeeDrill = (keys) => dq({ ...(keys.length === 1 ? { store: keys[0] } : { stores: keys.map(encodeURIComponent).join(",") }), ...(CTX.l1 !== "all" ? { cat: CTX.l1 } : {}), ...win() });
+export const payeeDrill = (list) => { const keys = list.flatMap(keysOf); return dq({ ...(keys.length === 1 ? { store: keys[0] } : { stores: keys.map(encodeURIComponent).join(",") }), ...(CTX.l1 !== "all" ? { cat: CTX.l1 } : {}), ...win() }); };
 /* ── 页面 ── */
 export function viewPayees(months, month = state.stats.month) {
   const sel = month && months.includes(month) ? month : "";
@@ -137,7 +140,7 @@ function listHtml(all) {
   const row = (x) => {
     const own = x.key !== "__none__", picked = S.sel?.has(x.key);
     const pick = S.sel && own ? `<input type="checkbox" class="sel" data-action="payee-pick" data-key="${esc(x.key)}" ${picked ? "checked" : ""} aria-label="${esc(t("选中 {name}", { name: x.name }))}">` : "";
-    const tr = `<tr${picked ? ' class="is-picked"' : ""} ${S.sel ? "" : lpAttr(rowMenu(x), x.name)}><th scope="row" class="s-name"><span class="s-name-in">${pick}<button type="button" class="link-name linkbtn" data-drill="${esc(payeeDrill([x.key]))}" title="${esc(t("查看明细"))}">${esc(x.name)}</button></span></th>
+    const tr = `<tr${picked ? ' class="is-picked"' : ""} ${S.sel ? "" : lpAttr(rowMenu(x), x.name)}><th scope="row" class="s-name"><span class="s-name-in">${pick}<button type="button" class="link-name linkbtn" data-drill="${esc(payeeDrill([x.key]))}" title="${esc(t("查看明细"))}">${esc(x.name)}</button></span>${groupSub(x)}</th>
       ${cell("kind", x.node ? `<span class="ix-kind">${esc(nodeText(x.node))}</span>` : "")}${cell("n", x.count)}${cell("total", `<b>${esc(money(x.total))}</b>`)}${cell("share", total > 0 ? `${Math.round((x.total / total) * 1000) / 10}%` : "–")}${cell("avg", esc(money(x.total / x.count)))}${hasLast ? cell("last", x.last ? esc(fmtDay(x.last)) : "–") : ""}</tr>
       ${S.open === x.key ? `<tr class="s-form s-detail"><td colspan="${span}">${detailHtml(x)}</td></tr>` : ""}`;
     const form = S.renameKey === x.key ? `<tr class="s-form"><td colspan="${span}"><div class="payee-form">

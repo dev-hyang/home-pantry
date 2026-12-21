@@ -57,3 +57,29 @@ export function brandCanonFor(stores = [], shops = []) {
   };
   return (v) => { const m = String(v ?? ""); if (!memo.has(m)) memo.set(m, canon(m)); return memo.get(m); };
 }
+
+const addTo = (g, a) => {
+  g.total += a.total; g.count += a.count;
+  for (const [k, v] of Object.entries(a.byL2 || {})) g.byL2[k] = (g.byL2[k] || 0) + v;
+  if ((a.last || "") > (g.last || "")) g.last = a.last;
+};
+/** 收款方排行合并：list = [{ key, name, total, count, byL2, last }]；只合并对得上常去的商店 / 内置品牌、且有两种以上写法的，
+ *  合成的一行 { key: "g:…", name, total, count, byL2, last, members: [{ key, name, total, count, channel }] }（members 按金额排）；其余原样（未排序） */
+export function groupByBrand(list, shops = []) {
+  const canon = brandCanonFor([], shops), by = new Map(), out = [];
+  for (const a of list) {
+    const c = a.key === "__none__" ? null : canon(a.name);
+    if (!c || !/^(shop|b):/.test(c.key)) { out.push(a); continue; }
+    const gk = `g:${c.key}`;
+    let g = by.get(gk);
+    if (!g) by.set(gk, g = { key: gk, name: c.name, total: 0, count: 0, byL2: {}, last: "", members: [], src: [] });
+    addTo(g, a); g.src.push(a); g.members.push({ key: a.key, name: a.name, total: a.total, count: a.count, channel: c.channel });
+  }
+  for (const { src, ...g } of by.values()) {
+    if (src.length === 1) { out.push(src[0]); continue; }
+    g.members.sort((x, y) => y.total - x.total); out.push(g);
+  }
+  return out;
+}
+/** 门店 / 网购小计：{ store, online } */
+export const channelSums = (members) => members.reduce((s, m) => ({ ...s, [m.channel]: s[m.channel] + m.total }), { store: 0, online: 0 });

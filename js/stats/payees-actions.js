@@ -13,6 +13,7 @@ import { state } from "../core/state.js";
 import { storeAgg } from "./report.js";
 import { t } from "../core/i18n.js";
 import { P } from "./payees-common.js";
+import { keysOf, membersHtml } from "./payees-brand.js";
 import { monthLabel } from "./spend-roll.js";
 import { dq } from "./spend-drill.js";
 import { download, statKit, toCsv } from "./store-lite.js";
@@ -21,15 +22,17 @@ import { download, statKit, toCsv } from "./store-lite.js";
 export function detailHtml(x) {
   const ms = rangeMonthsOf("12"), rows = statKit.rollup(`${ms[0]}-01`, `${nextMonth(ms.at(-1))}-01`, true);
   if (!rows) return statKit.LOADING();
-  const mine = rows.filter((r) => (r.sk || "__none__") === x.key), opts = { l1: CTX.l1, ...statKit.statOpts() };
+  const ks = keysOf(x.key), set = new Set(ks), one = ks.length === 1 ? { store: ks[0] } : { stores: ks.map(encodeURIComponent).join(",") };
+  const mine = rows.filter((r) => set.has(r.sk || "__none__")), opts = { l1: CTX.l1, ...statKit.statOpts() };
   const vals = ms.map((m) => Math.round((storeAgg(mine, [m], opts)[0]?.total || 0) * 100) / 100), tot = vals.reduce((a, v) => a + v, 0);
   const all = storeAgg(mine, ms, opts)[0], parts = all ? Object.entries(all.byL2).sort((a, b) => b[1] - a[1]).slice(0, 4) : [];
   const chart = window.Charts.bars({ title: t("{name} 近 12 个月", { name: x.name }), labels: ms.map(monthLabel), fmt: money, showTotals: false,
-    series: [{ name: x.name, color: "var(--pine, #2c6a57)", values: vals }], drill: (_, i) => dq({ store: x.key, month: ms[i], ...(CTX.l1 !== "all" ? { cat: CTX.l1 } : {}) }) });
+    series: [{ name: x.name, color: "var(--pine, #2c6a57)", values: vals }], drill: (_, i) => dq({ ...one, month: ms[i], ...(CTX.l1 !== "all" ? { cat: CTX.l1 } : {}) }) });
   const used = vals.filter((v) => v > 0).length;
   return `<div class="payee-detail"><div class="pd-head"><b>${esc(t("近 12 个月"))}</b><span class="muted small">${esc(t("合计 {m} · {n} 个月有花费 · 月均 {a}", { m: money(tot), n: used, a: money(used ? tot / used : 0) }))}</span></div>
     ${chart}
     ${parts.length ? `<p class="pd-parts">${parts.map(([k, v]) => `<span class="chip tidy-chip">${esc(nodeText(nodeOf(k)) || k)} <small>${all.total > 0 ? Math.round((v / all.total) * 100) : 0}%</small></span>`).join("")}</p>` : ""}
+    ${membersHtml(x.key)}
     <div class="ui-acts"><button type="button" class="ui-btn" data-size="sm" data-tone="ghost" data-drill="${esc(payeeDrill([x.key]))}">${t("查看明细")} ›</button></div></div>`;
 }
 const nextMonth = (m) => { const d = new Date(+m.slice(0, 4), +m.slice(5, 7), 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`; };
@@ -117,14 +120,14 @@ export async function payeeAction(act, el, { render }) {
     case "payee-rename-go": {
       const to = $("#payeeTo")?.value.trim(); if (!to) return;
       el.disabled = true;
-      const n = await mergeGroups([{ keys: [el.dataset.key], to }]);
+      const n = await mergeGroups([{ keys: keysOf(el.dataset.key), to }]);
       S.renameKey = null; if (n) toast(t("已改名：{n} 笔记成「{to}」", { n, to }));
       return render();
     }
     case "payee-sel": S.sel = S.sel ? null : new Set(); S.mergeTo = ""; S.renameKey = null; return render();
     case "payee-pick": { const k = el.dataset.key; S.sel.has(k) ? S.sel.delete(k) : S.sel.add(k); return renderPayeeList(); }
     case "payee-merge": {
-      const to = ($("#payeeMergeTo")?.value || "").trim(), keys = [...S.sel]; if (!to || keys.length < 2) return;
+      const to = ($("#payeeMergeTo")?.value || "").trim(), keys = [...S.sel].flatMap(keysOf); if (!to || keys.length < 2) return;
       el.disabled = true;
       const n = await mergeGroups([{ keys, to }]);
       if (n) toast(t("已合并：{n} 笔记成「{to}」", { n, to }));
