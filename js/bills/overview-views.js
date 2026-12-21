@@ -13,6 +13,7 @@ import { detailHref } from "./medical.js";
 import { BILL_RANGES, STATUS_GROUPS, assetBreakdown, billInstances, cycleBreakdown, filterRows, monthBounds, monthlySeries, nextDue, rangeBounds, seriesMonths, sortRows, summarize } from "./instances.js";
 import { allBillsHref, assetKeyLabel, assetOptions, rowHtml } from "./all-views.js";
 import { assetBillsHref } from "./all-href.js";
+import { savedSection } from "./ot-saved.js";
 
 const cur = () => Units.region.currency;
 const mny = (v) => Units.money(num(v), cur());
@@ -100,6 +101,6 @@ export function viewBillsHome() {
         <label class="tb-field"><span>${t("资产")}</span><select id="ovAsset" data-search aria-label="${t("按资产筛选")}">${assetOptions(C.base.rows, f.asset)}</select></label></div>`, { id: "ov", count: (f.range !== "m" ? 1 : 0) + (f.asset !== "all" ? 1 : 0), eye: true }) })}
       ${empty ? `<div class="panel empty"><strong>${t("还没有账单")}</strong>${t("先按常用账单模板一次建好水电气、网络、HOA、房产税、房贷、保险，再补金额和到期日。")}<p><a class="ui-btn" data-tone="primary" href="${href("bills", "template")}">${t("按模板建账单")}</a> <a class="ui-btn" data-tone="ghost" href="${href("bill", "new")}">${t("手动添加一条")}</a></p></div>` : `${cardsHtml(C)}`}
     </section>
-    ${empty ? "" : `${urgentHtml(C)}${groupHtml(C)}${trendHtml(C)}${billTrendSection()}
+    ${empty ? "" : `${urgentHtml(C)}${groupHtml(C)}${trendHtml(C)}${billTrendSection()}${savedSection()}
     ${fabHtml()}`}`;
 }

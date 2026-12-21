@@ -5368,3 +5368,13 @@ body:has(.ui-seq[data-variant="bar"]) .to-top { display: none; }
 .ot-plan-edit label { margin: 0; }
 .ot-plan-del { margin: 16px 0 0; }
 @media (max-width: 480px) { .ot-plan-row { grid-template-columns: auto 1fr auto auto; gap: 8px; } .ot-plan-edit { grid-template-columns: 3em minmax(0, 1.2fr) minmax(0, 1fr); gap: 8px; } .ot-plan-edit input { min-width: 0; width: 100%; } }
+
+/* 账单概览 · 省下的钱（ot-saved.js）：原因 · 条 · 金额 */
+.ot-saved-list { list-style: none; margin: 0; padding: 0; }
+.ot-saved-row { display: grid; grid-template-columns: minmax(9em, auto) 1fr auto; align-items: center; gap: 12px; min-height: 44px; border-bottom: 1px solid var(--line); }
+.ot-saved-row:last-child { border-bottom: 0; }
+.ot-saved-row b { font-variant-numeric: tabular-nums; }
+.ot-saved-row .ba-bar { grid-area: auto; }   /* 概览分组那套 .ba-bar 用命名区域，这里是普通三列 */
+.ot-saved-note { margin: 8px 0 0; font-size: var(--fs-sm); }
+@media (max-width: 560px) { .ot-saved-kpis .kpi:last-child:nth-child(even) { grid-column: auto; } }   /* 两张卡：手机上并排，不让第二张占满一行 */
+@media (max-width: 480px) { .ot-saved-row { grid-template-columns: 1fr auto; row-gap: 2px; padding: 6px 0; } .ot-saved-row .ba-bar { grid-column: 1 / -1; grid-row: 2; } }

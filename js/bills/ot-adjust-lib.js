@@ -30,3 +30,22 @@ export function settleDiscount(balance, pay) {
   const discount = r2(b - p);
   return { discount, pct: Math.round((discount / b) * 100) };
 }
+
+/** 全家「省了多少」：bills = 丰富过的一次性账单（带 evts）；按调整日期算 year 年，和全部年份合计。
+ *  byKind 按 ADJ_KINDS 的顺序，只含有金额的；n = 有调整的账单张数。只算同一币种（cur），其他币种另计条数 */
+export function savedSummary(bills, year, cur) {
+  const y = { total: 0, n: 0, byKind: {} }, all = { total: 0, n: 0 }; let other = 0;
+  for (const b of bills || []) {
+    const adj = (b.evts || []).filter(isAdjust); if (!adj.length) continue;
+    if (cur && b.currency && b.currency !== cur) { other++; continue; }
+    let inYear = false;
+    for (const e of adj) {
+      const a = Number(e.amount) || 0; all.total += a;
+      if (String(e.on_date || "").startsWith(`${year}-`)) { y.total += a; y.byKind[e.kind] = (y.byKind[e.kind] || 0) + a; inYear = true; }
+    }
+    all.n++; if (inYear) y.n++;
+  }
+  const r2 = (x) => Math.round(x * 100) / 100;
+  const byKind = Object.keys(ADJ_KINDS).filter((k) => y.byKind[k] > 0).map((k) => ({ kind: k, amount: r2(y.byKind[k]) }));
+  return { year: { total: r2(y.total), n: y.n, byKind }, all: { total: r2(all.total), n: all.n }, other };
+}
