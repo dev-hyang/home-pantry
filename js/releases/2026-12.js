@@ -2,6 +2,10 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在当月文件最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-20.4", title: { zh: "咩咩可以为每台设备写一份保养指南", en: "Mie Mie can write a care guide for each device" }, items: [
+    { k: "new", zh: "保养指南里点「让咩咩写一份」：按这台设备的品牌、型号、年份和保养记录，写出定期保养清单、自己怎么做、什么时候叫人；有检查卡的设备只补卡上没写到的。", en: "In a device's care guide, tap Ask Mie Mie to write one: a maintenance checklist, DIY steps and when to call a pro, based on the brand, model, age and service log; for devices with a check card it only adds what the card doesn't cover." },
+    { k: "new", zh: "写好的存在设备上，家里人打开都能看，不用每人各问一次；记保养的「这次要做什么？」也会提示去看。", en: "The guide is saved on the device so everyone in the family can read it without asking again; What should I do this time? on the service form points to it." },
+  ] },
   { v: "2026-12-20.3", title: { zh: "每台设备都有「保养指南」", en: "Every device now has a care guide" }, items: [
     { k: "new", zh: "设备页多了「保养指南」：多久保养一次、上次和下次、用了几年，日常要点和检查卡（有的设备才有）；没写到的可以直接问咩咩要一份保养清单。", en: "Each device has a Care guide: how often to service it, last and next service, its age, key points and the check card where available; ask Mie Mie for a checklist on anything not covered." },
     { k: "better", zh: "记保养的表单上方多了「这次要做什么？」，点开看要点，不熟悉的设备也知道该做什么。", en: "The service form now starts with What should I do this time?, so you know what to do even on an unfamiliar device." },

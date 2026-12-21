@@ -53,7 +53,7 @@ export function askInline(ask, { inPanel = false } = {}) {
   return `<div class="ask-inline ${inPanel ? "" : "standalone"}">${c ? "" : `<small class="muted ask-q">${esc(ask.question)}</small>`}<div class="ui-acts ask-acts">${btn}${!can && !ready ? `<a class="ask-keylink" href="${href("me", "settings")}?sec=ai">${t("填 key 直接出答案")}</a>` : ""}</div>${err}${shown}</div>`;
 }
 /** 回答做最简渲染：转义后按行分段，- / 1. 开头的行做成列表，**粗体** */
-function renderAnswer(text) {
+export function renderAnswer(text) {
   const lines = String(text || "").split(/\r?\n/).map((l) => l.trim()).filter(Boolean), out = []; let list = null;
   const inline = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
   for (const l of lines) {

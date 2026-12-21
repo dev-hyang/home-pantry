@@ -5339,3 +5339,6 @@ body:has(.ui-seq[data-variant="bar"]) .to-top { display: none; }
 .maint-hint { margin-bottom: 12px; }
 .maint-hint > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; }
 .maint-hint p, .maint-hint .tips { margin: 6px 0; line-height: 1.6; }
+.guide-ai-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0 0 8px; }
+.guide-ai-body { margin: 0 0 10px; }
+.guide-ai-note { font-size: 12.5px; margin: 8px 0 0; }

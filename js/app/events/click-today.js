@@ -26,10 +26,12 @@ function snoozeSheet({ key, title, skip }) {
 }
 
 /** 点击动作（今日页、咩咩咩、快捷操作、提醒页翻页、重新加载）：这一组处理的 data-action */
-export const TODAY_ACTIONS = new Set(["alert-snooze","alert-snooze-do","alert-unsnooze","wx-enable","today-view","today-pref","today-source","quick-edit","quick-open","quick-swap","quick-swap-do","quick-add","quick-del","quick-reset","quick-run","alerts-prev","alerts-next","nav-back","ai-ask","ai-copy","ai-again","ai-add-missing","ai-topic","ai-copy-general","ai-copy-answer","ai-notice-dismiss","ai-models-refresh","ai-marks-clear","ai-usage-reset","ai-clear-adv","ai-test","ask-toggle","ask-run","ask-copy","ask-copy-answer","reload","reload-page"]);
+export const TODAY_ACTIONS = new Set(["guide-gen","guide-copy","alert-snooze","alert-snooze-do","alert-unsnooze","wx-enable","today-view","today-pref","today-source","quick-edit","quick-open","quick-swap","quick-swap-do","quick-add","quick-del","quick-reset","quick-run","alerts-prev","alerts-next","nav-back","ai-ask","ai-copy","ai-again","ai-add-missing","ai-topic","ai-copy-general","ai-copy-answer","ai-notice-dismiss","ai-models-refresh","ai-marks-clear","ai-usage-reset","ai-clear-adv","ai-test","ask-toggle","ask-run","ask-copy","ask-copy-answer","reload","reload-page"]);
 /** 点击动作（今日页、咩咩咩、快捷操作、提醒页翻页、重新加载）：按 data-action 分支；el 是被点的元素，id 是它的 data-id，e 是点击事件 */
 export async function clickToday(action, el, id, e) {
   switch (action) {
+      case "guide-gen": { const { genCareGuide } = await import("../../house/asset-guide-ai.js"); return genCareGuide(id); }   // 设备保养指南：咩咩写一份，存在设备上
+      case "guide-copy": { const { copyCareGuide } = await import("../../house/asset-guide-ai.js"); return copyCareGuide(id); }
       case "alert-snooze": return snoozeSheet(el.dataset);   // 提醒的 ⋮ →「稍后提醒…」：弹出选择面板
       case "alert-snooze-do": {
         el.closest("details")?.removeAttribute("open");

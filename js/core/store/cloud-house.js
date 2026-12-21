@@ -153,6 +153,8 @@ export const cloudHouse = {
     const [rows, fin] = await Promise.all([this.pageAll(() => this.sb.from("assets").select("*").eq("household_id", this.hid).order("name").order("id")), this.finRows("assets")]);
     return this.mergeFin("assets", rows, fin);
   },
+  /** 设备保养指南里咩咩写的那一份（迁移 136 assets.care_guide）：只改这一列，不碰设备的其他资料 */
+  async setAssetCareGuide(id, guide) { this.must(await this.sb.from("assets").update({ care_guide: guide }).eq("id", id).eq("household_id", this.hid)); },
   async saveAsset(a) {
     const row = pick(a, ASSET_FIELDS, { household_id: this.hid, updated_by: state.user.id });
     if (row.kind === "vehicle") row.property_id = null;   // 车辆挂在家庭上

@@ -139,6 +139,7 @@ export const demoHouse = {
   async listHouseProfiles() { return Object.entries(this.db.house_profiles).map(([pid, p]) => ({ ...p, property_id: pid })); },
   async saveHouseProfile(p, pid) { this.db.house_profiles[pid] = { ...p, property_id: pid, updated_at: new Date().toISOString() }; this.persist(); },
   async listAssets() { return this.db.assets.map((x) => ({ ...x })); },
+  async setAssetCareGuide(id, guide) { const a = (this.db.assets || []).find((x) => x.id === id); if (a) { a.care_guide = guide; this.persist(); } },
   async saveAsset(a) {
     const now = new Date().toISOString();
     if (a.id) {
