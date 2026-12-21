@@ -5356,3 +5356,15 @@ body:has(.ui-seq[data-variant="bar"]) .to-top { display: none; }
 .ui-acts.ot-adj-acts > .ui-btn:first-child:nth-last-child(2):has(+ .ui-btn) { margin-right: 0; }   /* 两个并列的操作，不分到两头（不是「取消 / 保存」） */
 .form-lead { margin: 0 0 12px; font-size: var(--fs-sm); line-height: 1.5; }
 @media (max-width: 640px) { .ot-adj-acts > .ui-btn { flex: 1 1 auto; } }   /* 手机：三个按钮折成两行时每行撑满，不留参差的空白 */
+
+/* 一次性账单 · 分期计划（ot-plan.js）：每期一行 第几期 · 日期 · 金额 · 状态；下一期加粗 */
+.ot-plan-list { list-style: none; margin: 0; padding: 0; }
+.ot-plan-row { display: grid; grid-template-columns: 4.5em 1fr auto auto; align-items: center; gap: 12px; min-height: 44px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.ot-plan-row:last-child { border-bottom: 0; }
+.ot-plan-row.is-next { font-weight: 600; }
+.ot-plan-n { color: var(--muted); white-space: nowrap; }
+.ot-plan-a { font-variant-numeric: tabular-nums; text-align: right; }
+.ot-plan-edit { display: grid; grid-template-columns: 4.5em 1fr 1fr; align-items: center; gap: 12px; margin-bottom: 10px; }
+.ot-plan-edit label { margin: 0; }
+.ot-plan-del { margin: 16px 0 0; }
+@media (max-width: 480px) { .ot-plan-row { grid-template-columns: auto 1fr auto auto; gap: 8px; } .ot-plan-edit { grid-template-columns: 3em minmax(0, 1.2fr) minmax(0, 1fr); gap: 8px; } .ot-plan-edit input { min-width: 0; width: 100%; } }

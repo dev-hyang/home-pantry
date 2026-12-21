@@ -19,8 +19,10 @@ import { lpAttr } from "../core/long-press.js";
 import { medHeadCard } from "./medical-head.js";
 import { medPayDetail, medPayPage, payMethodFields, paymentsSection } from "./medical-pays.js";
 import { adjustActs, adjustPage, eventsSection } from "./ot-adjust.js";
+import { planSection } from "./ot-plan.js";
 export { deleteMedEvent, saveAdjForm } from "./ot-adjust.js";
 export { markFollowDone } from "./ot-contact.js";
+export { clearPlan } from "./ot-plan.js";
 import { billSeqHTML } from "./bill-seq.js";
 export { applyMedical, medBillLabel, reloadMedical } from "./medical-data.js";
 
@@ -156,6 +158,7 @@ function medCardsPage(b) {
     ${medHeadCard(b)}
     ${medBanner(b, state.route.q)}
     ${adjustActs(b)}
+    ${planSection(b)}
     ${paymentsSection(b)}
     ${eventsSection(b)}
     ${seq.bar}

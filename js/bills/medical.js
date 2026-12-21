@@ -10,6 +10,7 @@ import { href } from "../core/router.js";
 import { registerAlerts } from "../core/alerts.js";
 import { Store } from "../core/store.js";
 import { applyAdjust } from "./ot-adjust-lib.js";
+import { planStatus } from "./ot-plan-lib.js";
 
 /* 事件型账单的种类：同一套数据（账单 + 分次付款 + 余额），换标签和小类。
  * insurance = 有没有“保险已付 / 保险公司 / 理赔号”这几项；visibility = 新建时默认谁能看（医疗、法律默认私密）；
@@ -71,10 +72,11 @@ export function enrichMedical(bills, payments, events = []) {
     else if (!manual && paid > 0 && balance > 0.005) status = "partial";
     else if (!manual && owed === 0 && b.status !== "awaiting_insurance") status = "paid";
     const open = !["paid", "written_off", "waived"].includes(status) && (balance == null || balance > 0.005);
-    const daysLeft = b.due_on && open ? daysUntil(b.due_on) : null;
+    const plan = open ? planStatus(b.pay_plan, paid) : null, nextDue = plan?.next?.due || b.due_on || null;   // 分期：提醒 / 天数看下一期，账单上的到期日不动
+    const daysLeft = nextDue && open ? daysUntil(nextDue) : null;
     const refDate = b.bill_date || b.service_date;
     const waitDays = b.status === "awaiting_insurance" && refDate ? -daysUntil(refDate) : null;
-    return { ...b, patient_text: b.patient, patient: personName(b.patient_id, b.patient), guarantor: personName(b.guarantor_id, b.guarantor), pays, evts, base, saved: adjusted, paid, owed, balance, status, open, daysLeft, waitDays, overdue: daysLeft != null && daysLeft < 0 && today > b.due_on };
+    return { ...b, patient_text: b.patient, patient: personName(b.patient_id, b.patient), guarantor: personName(b.guarantor_id, b.guarantor), pays, evts, base, saved: adjusted, paid, owed, balance, status, open, plan, nextDue, daysLeft, waitDays, overdue: daysLeft != null && daysLeft < 0 && today > nextDue };
   });
 }
 
@@ -98,9 +100,13 @@ export function medicalAlertItems() {
     }
     if (!b.open) continue;
     const link = detailHref(b.id), who = [b.patient, b.provider].filter(Boolean).join(" · ");
-    const mk = (severity, title, detail, label, cls) => out.push({ source: "medical", key: `medical|${b.id}|${b.due_on || ""}|${severity}`, severity, must: severity <= 1, due: b.due_on, daysLeft: b.daysLeft, title: `${kindOf(b).icon} ${title}`, detail, href: link,
+    const mk = (severity, title, detail, label, cls) => out.push({ source: "medical", key: `medical|${b.id}|${b.nextDue || ""}|${severity}`, severity, must: severity <= 1, due: b.nextDue, daysLeft: b.daysLeft, title: `${kindOf(b).icon} ${title}`, detail, href: link,
       badge: { label, cls }, actions: [{ type: "link", href: link, label: t("看账单"), tone: "ghost" }] });
-    if (b.balance != null && b.balance > 0 && b.daysLeft != null) {
+    if (b.plan?.next && b.daysLeft != null && b.daysLeft <= 7) {   // 分期：说第几期、这期还差多少
+      const p = b.plan.next, d = { n: p.n, c: b.plan.count, a: Units.money(p.left, b.currency) };
+      if (b.daysLeft < 0) mk(0, t("分期第 {n}/{c} 期已逾期：{who}", { ...d, who }), t("逾期 {d} 天，这期还差 {a}", { ...d, d: -b.daysLeft }), t("逾期"), "b-out");
+      else mk(2, t("分期第 {n}/{c} 期快到期：{who}", { ...d, who }), t("{d} 天后到期，这期 {a}", { ...d, d: b.daysLeft }), t("{d} 天", { d: b.daysLeft }), "b-soon");
+    } else if (!b.plan?.next && b.balance != null && b.balance > 0 && b.daysLeft != null) {
       if (b.daysLeft < 0) mk(0, t("{k}账单已逾期：{who}", { k: t(kindOf(b).name), who }), t("逾期 {d} 天，余额 {a}", { d: -b.daysLeft, a: Units.money(b.balance, b.currency) }), t("逾期"), "b-out");
       else if (b.daysLeft <= 7) mk(2, t("{k}账单快到期：{who}", { k: t(kindOf(b).name), who }), t("{d} 天后到期，余额 {a}", { d: b.daysLeft, a: Units.money(b.balance, b.currency) }), t("{d} 天", { d: b.daysLeft }), "b-soon");
       else if (b.daysLeft <= 30) mk(3, t("{k}账单一个月内到期：{who}", { k: t(kindOf(b).name), who }), t("{d} 天后到期，余额 {a}", { d: b.daysLeft, a: Units.money(b.balance, b.currency) }), t("{d} 天", { d: b.daysLeft }), "b-ok");

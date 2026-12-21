@@ -32,6 +32,7 @@ export const demoBills = {
   async listMedicalEvents() { return (this.db.bills_one_time_events || []).map((x) => ({ ...x })); },
   async addMedicalEvent(e) { const id = uid(); (this.db.bills_one_time_events ||= []).push({ follow_done: false, ...e, id, created_at: new Date().toISOString() }); this.persist(); return id; },
   async updateMedicalEvent(id, patch) { const L = this.db.bills_one_time_events || [], i = L.findIndex((x) => x.id === id); if (i >= 0) { L[i] = { ...L[i], ...patch }; this.persist(); } },
+  async setMedicalPlan(id, plan) { const b = this.db.bills_one_time.find((x) => x.id === id); if (!b) throw new Error("账单不存在"); b.pay_plan = plan; this.persist(); },
   async deleteMedicalEvent(id) { this.db.bills_one_time_events = (this.db.bills_one_time_events || []).filter((x) => x.id !== id); this.persist(); },
   /* 信用卡（用卡）：卡档案 + 返现画像 */
   async listCards() { return (this.db.cards || []).map((x) => ({ ...x })); },

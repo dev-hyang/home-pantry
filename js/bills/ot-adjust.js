@@ -17,6 +17,7 @@ import { methodOptions, payMethodFields } from "./medical-pays.js";
 import { payBody, payRowHtml } from "./pay-row-fmt.js";
 import { ADJ_KINDS, isAdjust, settleDiscount } from "./ot-adjust-lib.js";
 import { contactPage, contactRow, saveContact } from "./ot-contact.js";
+import { planPage, savePlan } from "./ot-plan.js";
 
 const mny = (v, c) => Units.money(num(v), c || Units.region.currency);
 const d = (x) => esc(x ?? "");
@@ -29,7 +30,8 @@ export function adjustActs(b) {
   if (state.medEventsMissing) return "";
   const base = detailHref(b.id), btn = (q, label) => `<a class="ui-btn" data-size="sm" data-tone="ghost" href="${base}?adj=${q}">${label}</a>`;
   const settle = b.open && b.balance > 0 ? btn("settle", `🏷️ ${t("一次付清（有折扣）")}`) : "", waive = b.open ? btn("waive", `🧾 ${t("不用付了 / 减免")}`) : "";
-  return `<div class="ui-acts ot-adj-acts" role="group" aria-label="${esc(t("结清方式"))}">${settle}${waive}${btn("contact", `📞 ${t("记一次沟通")}`)}</div>`;   // 沟通随时可以记（付清了也可能要问退款）
+  const plan = b.open && b.balance > 0 && !b.pay_plan?.items?.length ? btn("plan", `📅 ${t("分期付款")}`) : "";   // 有计划了：在分期计划那一节里改
+  return `<div class="ui-acts ot-adj-acts" role="group" aria-label="${esc(t("结清方式"))}">${settle}${plan}${waive}${btn("contact", `📞 ${t("记一次沟通")}`)}</div>`;   // 沟通随时可以记（付清了也可能要问退款）
 }
 
 /** 一条调整记录的一行（和缴费行同一套样式） */
@@ -54,6 +56,7 @@ export function adjustPage(b, mode) {
   if (state.medEventsMissing) return `<section class="section form-page">${crumbs(t("结清方式"))}${MISSING()}</section>`;
   if (mode === "settle") return settlePage(b, crumbs);
   if (mode === "contact") return contactPage(b, null, crumbs);
+  if (mode === "plan") return planPage(b, crumbs);
   const ce = (b.evts || []).find((e) => e.id === mode && e.kind === "contact"); if (ce) return contactPage(b, ce, crumbs);
   const edit = mode === "waive" ? null : (b.evts || []).find((e) => e.id === mode && isAdjust(e));
   if (mode !== "waive" && !edit) return `<section class="section">${crumbs(t("调整"))}<div class="panel empty"><strong>${t("找不到这条记录")}</strong></div></section>`;
@@ -96,6 +99,7 @@ export async function saveAdjForm(f) {
   const fe = f.elements, err = $("#medAdjError"), amount = amt(fe.amount), b = state.medEnriched.find((x) => x.id === f.dataset.bill);
   if (!b) return false;
   if (f.dataset.mode === "contact") return saveContact(f, b);
+  if (f.dataset.mode === "plan") return savePlan(f, b);
   if (!amount || amount <= 0) { err.textContent = t("请填写大于 0 的金额。"); fe.amount.focus(); return false; }
   if (f.dataset.mode === "settle") return saveSettle(f, b, amount);
   const row = { kind: fe.kind.value, on_date: fe.on_date.value || todayISO(), amount, ref: val(fe.ref), notes: val(fe.notes) };

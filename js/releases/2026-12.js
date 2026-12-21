@@ -2,6 +2,10 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在当月文件最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-21.5", title: { zh: "一次性账单：分期付款", en: "One-time bills: payment plans" }, items: [
+    { k: "new", zh: "和医院谈好分期后，点「分期付款」排出每期日期和金额（可以平均分，也可以逐期改）。", en: "After agreeing on installments, tap Payment plan to set each payment's date and amount (split evenly or edit each one)." },
+    { k: "new", zh: "账单上列出各期：已付、付了一部分、待付；每期快到期时提醒，写明第几期、这期还差多少。", en: "The bill lists each installment as paid, partly paid or to pay, and reminds you before each one is due with how much is left on it." },
+  ] },
   { v: "2026-12-21.4", title: { zh: "一次性账单：记一次沟通，到日子提醒跟进", en: "One-time bills: log calls and get follow-up reminders" }, items: [
     { k: "new", zh: "账单上多了「记一次沟通」：找的谁、参考号、说了什么，下次谁打电话都知道上次说到哪了。", en: "Bills now have Log a call: who you talked to, the reference number and what was said, so whoever calls next knows where things stand." },
     { k: "new", zh: "填了「哪天再跟进」，到那天提醒里会出现一条，点「已跟进」就收起。", en: "Add a follow-up date and a reminder shows up that day; tap Followed up to clear it." },

@@ -35,6 +35,12 @@ export const cloudBills = {
   async listMedicalEvents() { return this.pageAll(() => this.sb.from("bills_one_time_events").select("*").eq("household_id", this.hid).order("on_date", { ascending: false }).order("id")); },
   async addMedicalEvent(e) { return this.must(await this.sb.from("bills_one_time_events").insert({ ...e, household_id: this.hid }).select("id").single()).id; },
   async updateMedicalEvent(id, patch) { this.must(await this.sb.from("bills_one_time_events").update(patch).eq("id", id)); },
+  /** 只改分期计划这一列（迁移 138）；编辑账单的表单不碰它。还没执行迁移：报一句能看懂的错 */
+  async setMedicalPlan(id, plan) {
+    const r = await this.sb.from("bills_one_time").update({ pay_plan: plan }).eq("id", id);
+    if (r.error && /pay_plan/i.test(r.error.message)) throw new Error("还没执行数据库迁移 138（分期计划）");
+    this.must(r);
+  },
   async deleteMedicalEvent(id) { this.must(await this.sb.from("bills_one_time_events").delete().eq("id", id)); },
   /* 信用卡（迁移 032） */
   async listCards() { return this.must(await this.sb.from("cards").select("*").eq("household_id", this.hid).order("created_at")); },
