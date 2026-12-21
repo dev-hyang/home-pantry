@@ -1,4 +1,5 @@
 /* 保养记录：列表、筛选、分区，和保存一条保养记录。 */
+import { maintHint } from "./asset-guide.js";
 import { numAttrs } from "../core/ui-num.js";
 import { $, esc, fmt, fmtDate, fmtShort, num, toast, todayISO } from "../core/util.js";
 import { FD, changed, clearFiltersBtn } from "../core/clear-filters.js";
@@ -86,6 +87,7 @@ function maintSectionHtml(a, focusLog, { K, R, veh, editLog, e, isInspect, preIt
   return `
     <div class="section-head"><p>${veh ? t("按保养项目算下次到期；维修不重置") : t("检查、保养、更换会重算下次保养日期；维修不会")}</p></div>
     ${followUp}
+    ${veh || editLog ? "" : maintHint(a)}
     ${autofillBar("maint", "#maintForm")}
     <form id="maintForm" class="panel ${isInspect ? "is-inspect" : ""}" ${focusLog ? 'data-focus="1"' : ""}>
       ${storeDatalist()}

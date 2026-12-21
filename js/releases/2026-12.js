@@ -2,6 +2,10 @@
  * 每次推送：升 js/core/version.js 的 APP_VERSION，同时在当月文件最上面加一条同版本号的记录（没有这一条就不出提示）。
  * 写给家里人看：一句话标题 + 1–4 条短要点，k = new 新功能 / better 改进 / fix 修复，不写技术词。 */
 export const RELEASES = [
+  { v: "2026-12-20.3", title: { zh: "每台设备都有「保养指南」", en: "Every device now has a care guide" }, items: [
+    { k: "new", zh: "设备页多了「保养指南」：多久保养一次、上次和下次、用了几年，日常要点和检查卡（有的设备才有）；没写到的可以直接问咩咩要一份保养清单。", en: "Each device has a Care guide: how often to service it, last and next service, its age, key points and the check card where available; ask Mie Mie for a checklist on anything not covered." },
+    { k: "better", zh: "记保养的表单上方多了「这次要做什么？」，点开看要点，不熟悉的设备也知道该做什么。", en: "The service form now starts with What should I do this time?, so you know what to do even on an unfamiliar device." },
+  ] },
   { v: "2026-12-20.2", title: { zh: "提醒可以「稍后提醒」或「跳过这一次」", en: "Reminders can be snoozed or skipped this time" }, items: [
     { k: "new", zh: "今日页和注意事项里每条提醒的 ⋮ →「稍后提醒…」：明天、一周后、一个月后、三个月后再提醒；有到期日的（账单、保养、季节任务…）还能「跳过这一次」，下次到期再提醒。", en: "Each reminder's ⋮ menu now has Remind me later…: tomorrow, in a week, a month or 3 months; reminders with a due date (bills, maintenance, seasonal tasks…) can also be skipped this time and come back next time they're due." },
     { k: "new", zh: "全家共用：一个人延后了，家里其他人也不再看到；注意事项页底部「已延后」里可以随时恢复。", en: "Shared with the family: once someone snoozes a reminder, everyone stops seeing it; restore it any time under Snoozed at the bottom of the alerts page." },

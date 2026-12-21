@@ -50,7 +50,8 @@ export function assetHub(a, root) {
       return hubRow({ href: `${href("house", "supplies")}?veh=${a.id}`, icon: "🧰", title: t("汽车房屋消耗品"), desc: mine.length ? t("{n} 种", { n: mine.length }) : t("还没有记录"), badge: low ? `<span class="ui-badge b-soon mcount">${t("{n} 项要补", { n: low })}</span>` : "" }); })() : "",
     !veh && supplyRows(a).length ? (() => { const rs = supplyRows(a), have = rs.filter((r) => r.item), low = have.filter((r) => r.item.status !== "ok" && !r.item.muted).length;
       return hubRow({ href: `${base}?sec=supplies`, icon: "🧰", title: t("相关耗材"), desc: t("{n} / {m} 项已在库存", { n: have.length, m: rs.length }), badge: low ? `<span class="ui-badge b-soon mcount">${t("{n} 项要补", { n: low })}</span>` : "" }); })() : "",
-    !veh && C().cardOf(a.type) ? hubRow({ href: `${base}?sec=care`, icon: "🔍", title: t("检查卡"), desc: t("怎么查、什么时候叫人") }) : "",
+    // 保养指南：每台设备都有（以前只有带检查卡的类型才有「检查卡」这一行）
+    veh ? "" : hubRow({ href: `${base}?sec=care`, icon: "📘", title: t("保养指南"), desc: C().cardOf(a.type) ? t("多久保养、怎么查、什么时候叫人") : t("多久保养、日常要点；没写到的问咩咩") }),
     // 出了问题：常见小毛病（离线）+ 咩咩诊断（可拍照）+ 配件加采购；车辆也能用（保养项以外的毛病）
     (() => { const n = C().fixesOf(a.type).length; return hubRow({ href: `${href("house", "fix")}?asset=${a.id}`, icon: "🩺", title: t("出了问题？"), desc: n ? t("{n} 个常见小毛病先看；描述毛病让咩咩分析原因、给方案，配件直接加采购", { n }) : t("描述毛病（可拍照），咩咩分析原因、给方案，配件直接加采购") }); })(),
     veh ? "" : hubRow(recallHubRow(a)),   // 产品召回：登记 → 修 / 换 / 退（车辆召回走保养项里的“召回查询”）

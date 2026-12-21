@@ -1,8 +1,9 @@
 /* 设备表单（整页；编辑时下方带保养记录）：类型、车辆字段、位置与数量、保养计划。 */
+import { guidePage } from "./asset-guide.js";
 import { numAttrs } from "../core/ui-num.js";
 import { ASSET_SECTIONS, suppliesSection } from "./asset-supplies.js";
 import { SECTIONS, go, href } from "../core/router.js";
-import { assetAsk, assetBase, assetCrumb, careCard } from "./asset-list.js";
+import { assetBase, assetCrumb } from "./asset-list.js";
 import { assetHub, vehicleOverview, vehicleProfile } from "./asset-hub.js";
 import { vwActions, vwChrome } from "./veh-wizard.js";
 import { assetDetailPage } from "./asset-profile.js";
@@ -166,7 +167,7 @@ export function viewAssetForm() {
   if (a && sec === "spend") return `<section class="section">${assetCrumb(a, root, hubHref, t("关联花费"))}${assetSpendPanel(a)}</section>`;
   if (a && sec === "supplies") return `<section class="section">${assetCrumb(a, root, hubHref, t("相关耗材"))}${suppliesSection(a)}</section>`;
   if (a && sec === "recall") return `<section class="section form-page">${assetCrumb(a, root, hubHref, t("产品召回"))}${recallSection(a)}</section>`;
-  if (a && sec === "care") return `<section class="section">${assetCrumb(a, root, hubHref, t("检查卡"))}${careCard(a.type, { open: true, ask: assetAsk(a) })}</section>`;
+  if (a && sec === "care") return `<section class="section">${assetCrumb(a, root, hubHref, t("保养指南"))}${guidePage(a)}</section>`;   // 每台设备都有（2026-12-20.3）：节奏 + 要点 + 检查卡 + 问咩咩
   // 添加车辆 / 设备 / 工具向导（veh-wizard.js）：一步一页，最后确认页，点「确认并创建」才建；表单还是这一个，各分区一次显示一个
   const wizNew = !a && !fromItem && !rep;   // 新建车辆 / 设备 / 工具都走向导；「从家居耐用品升级」「召回换新」带着原物品的信息，仍是一页
   if (fromItem) fillFromItemPurchases(fromItem.id);   // 价格 / 购买日期：读到花费后再填

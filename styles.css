@@ -5327,3 +5327,15 @@ body:has(.ui-seq[data-variant="bar"]) .to-top { display: none; }
 .snz-box > .snz-sum { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; min-height: 44px; padding: 4px 0; cursor: pointer; font-weight: 600; list-style-position: inside; }
 .snz-box > .snz-sum small { font-weight: 400; font-size: 12.5px; }
 .snz-box[open] > .snz-sum { margin-bottom: 6px; }
+/* 设备「保养指南」（js/house/asset-guide.js）：节奏两列（手机一列）、小标题、提示条；记保养表单上方的「这次要做什么？」 */
+.guide-dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 24px; margin: 0 0 12px; }
+.guide-dl > div { min-width: 0; }
+.guide-dl dt { font-size: 12.5px; color: var(--muted); }
+.guide-dl dd { margin: 2px 0 0; font-weight: 600; overflow-wrap: anywhere; }
+@media (max-width: 600px) { .guide-dl { grid-template-columns: 1fr; } }
+.guide-h { font-size: 15px; margin: 18px 0 8px; }
+.guide-tip { margin: 0 0 10px; line-height: 1.6; }
+.guide-none { margin: 4px 0; }
+.maint-hint { margin-bottom: 12px; }
+.maint-hint > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; }
+.maint-hint p, .maint-hint .tips { margin: 6px 0; line-height: 1.6; }
